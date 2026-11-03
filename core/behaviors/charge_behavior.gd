@@ -34,7 +34,7 @@ const AIM := &"charge_aim"
 
 ## How near it has to be before it will commit. Its dash reach should comfortably
 ## exceed this, or it stops just short and charges at nothing.
-@export var trigger_distance: float = 260.0
+@export var trigger_distance: float = 520.0
 
 ## Share of its speed while walking in. Below 1.0 because MOVEMENT_SPEED is the
 ## DASH speed - see the note on `dash_speed_share` - so this is the fraction it

@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_proj")
 display_key = "PROJ_BULLET"
-collider_radius = 4.0
-speed = 520.0
+collider_radius = 8.0
+speed = 1040.0
 lifetime = 1.6
 speed_scale = 1.0
 damage_retained_on_pierce = 0.75

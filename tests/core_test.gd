@@ -422,8 +422,8 @@ func _test_authored_tres() -> void:
 	var entity := EntityModel.new()
 	entity.add_item(item, 2)
 
-	# 2x (flat +100), 2x (percent +50%)  ->  (0 + 200) * (1 + 1.0)
-	_check("tres: stats loaded from file", entity.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED), 400.0)
+	# 2x (flat +200), 2x (percent +50%)  ->  (0 + 400) * (1 + 1.0)
+	_check("tres: stats loaded from file", entity.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED), 800.0)
 
 	entity.notify(Hooks.Hook.ON_WAVE_ENDED, WaveEvent.new())
 	_check_int("tres: dynamic effect from file", entity.get_currency(), 50)
@@ -3342,16 +3342,16 @@ func _test_the_authored_popper_bursts_on_death() -> void:
 	popper.faction = WorldTypes.Faction.ENEMIES
 	popper.world_position = Vector2.ZERO
 
-	var close := _sided(Vector2(20.0, 0.0), WorldTypes.Faction.PLAYERS)
-	var far := _sided(Vector2(200.0, 0.0), WorldTypes.Faction.PLAYERS)
-	var swarm_mate := _sided(Vector2(20.0, 0.0), WorldTypes.Faction.ENEMIES)
+	var close := _sided(Vector2(40.0, 0.0), WorldTypes.Faction.PLAYERS)
+	var far := _sided(Vector2(400.0, 0.0), WorldTypes.Faction.PLAYERS)
+	var swarm_mate := _sided(Vector2(40.0, 0.0), WorldTypes.Faction.ENEMIES)
 	var census := _census_of([popper, close, far, swarm_mate])
 
 	_hit(popper, 500.0)
 
 	# Asserted against the AUTHORED file rather than against numbers invented
-	# here: 12 damage at the centre, tapering to 45% at the authored 85 radius,
-	# so 12 * (1 - 0.55 * 20/85) twenty units out.
+	# here: 12 damage at the centre, tapering to 45% at the authored 170 radius,
+	# so 12 * (1 - 0.55 * 40/170) forty units out.
 	_check("the player next to it was hurt", close.current_hp, 100.0 - 10.4470588)
 	_check("the one across the arena was not", far.current_hp, 100.0)
 	_check("and the swarm is spared, as authored", swarm_mate.current_hp, 100.0)

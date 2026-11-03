@@ -7,12 +7,12 @@
 
 [sub_resource type="Resource" id="burst"]
 script = ExtResource("4_blast")
-radius = 70.0
+radius = 140.0
 edge_damage_share = 0.5
 max_targets = 0
 base_damage = 10.0
 damage_type = 2
-reach = 0
+reach = 0.0
 flash_color = Color(0.98, 0.85, 0.45, 1)
 
 [sub_resource type="Resource" id="e_kill"]

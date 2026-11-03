@@ -36,7 +36,7 @@ extends EntityData
 ##
 ## Comfortably faster than anything walks, or the magnet would read as the scrap
 ## politely following you rather than being yanked in.
-@export var magnet_speed: float = 520.0
+@export var magnet_speed: float = 1040.0
 
 @export_group("Presentation")
 ## Placeholder colour, until there is art. Authored per tier so the three sizes

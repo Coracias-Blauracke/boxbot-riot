@@ -27,8 +27,8 @@ func _draw() -> void:
 		WorldTypes.MapShape.CIRCLE:
 			var radius := minf(extents.x, extents.y)
 			draw_circle(Vector2.ZERO, radius, floor_color)
-			draw_arc(Vector2.ZERO, radius, 0.0, TAU, 96, wall_color, 3.0)
+			draw_arc(Vector2.ZERO, radius, 0.0, TAU, 96, wall_color, 6.0)
 		_:
 			var rect := Rect2(-extents, extents * 2.0)
 			draw_rect(rect, floor_color)
-			draw_rect(rect, wall_color, false, 3.0)
+			draw_rect(rect, wall_color, false, 6.0)

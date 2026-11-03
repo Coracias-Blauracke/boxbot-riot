@@ -18,7 +18,7 @@ value = 22
 script = ExtResource("2_mod")
 stat = 11
 modifier_type = 0
-value = 340
+value = 680.0
 
 [sub_resource type="Resource" id="mod_9"]
 script = ExtResource("2_mod")
@@ -47,7 +47,7 @@ script = ExtResource("1_weapon")
 display_key = "WEAPON_SLAG_MORTAR_II"
 tier = 2
 base_price = 66
-collider_radius = 7.0
+collider_radius = 14.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("mod_6"), SubResource("mod_11"), SubResource("mod_9"), SubResource("mod_26")])
 tags = Array[StringName]([&"gun"])
 upgrades_into = ExtResource("7_next")

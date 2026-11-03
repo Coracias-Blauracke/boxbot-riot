@@ -13,10 +13,10 @@ extends MovementBehavior
 
 ## Where it wants to stand. Its weapon's range should comfortably exceed this,
 ## or it spends the fight walking in to shoot and out again.
-@export var preferred_distance: float = 220.0
+@export var preferred_distance: float = 440.0
 
 ## Half-width of the band it is content in. Inside it the enemy only circles.
-@export var tolerance: float = 40.0
+@export var tolerance: float = 80.0
 
 ## How hard it circles while in the band, relative to closing. 0 makes it stand
 ## still at range, which reads as a turret rather than a skirmisher.

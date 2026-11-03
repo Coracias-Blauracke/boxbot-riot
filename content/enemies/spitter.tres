@@ -19,7 +19,7 @@ value = 22.0
 script = ExtResource("2_mod")
 stat = 14
 modifier_type = 0
-value = 105.0
+value = 210.0
 
 [sub_resource type="Resource" id="melee"]
 script = ExtResource("2_mod")
@@ -35,8 +35,8 @@ value = 1.0
 
 [sub_resource type="Resource" id="orbit"]
 script = ExtResource("3_orbit")
-preferred_distance = 210.0
-tolerance = 40.0
+preferred_distance = 420.0
+tolerance = 80.0
 strafe_weight = 1.0
 clockwise = false
 retreat_speed_share = 0.55
@@ -51,7 +51,8 @@ trigger = 0
 script = ExtResource("1_enemy")
 innate_effects = Array[ExtResource("90_effectbase")]([SubResource("drop")])
 display_key = "ENEMY_SPITTER"
-collider_radius = 10.0
+collider_radius = 24.0
+visual_radius = 32.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("hp"), SubResource("speed"), SubResource("melee"), SubResource("attack_speed")])
 movement = SubResource("orbit")
 separation_radius_scale = 3.0

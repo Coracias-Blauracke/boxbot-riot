@@ -17,7 +17,7 @@ value = 20.0
 script = ExtResource("2_mod")
 stat = 14
 modifier_type = 0
-value = 185.0
+value = 370.0
 
 [sub_resource type="Resource" id="melee"]
 script = ExtResource("2_mod")
@@ -38,7 +38,8 @@ trigger = 0
 [resource]
 script = ExtResource("1_enemy")
 display_key = "ENEMY_LURKER"
-collider_radius = 10.0
+collider_radius = 24.0
+visual_radius = 32.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("hp"), SubResource("speed"), SubResource("melee")])
 innate_effects = Array[ExtResource("5_base")]([SubResource("drop")])
 movement = SubResource("chase")

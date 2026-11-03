@@ -37,7 +37,8 @@ trigger = 0
 [resource]
 script = ExtResource("1_enemy")
 display_key = "ENEMY_HIVE"
-collider_radius = 18.0
+collider_radius = 24.0
+visual_radius = 32.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("hp"), SubResource("melee")])
 innate_effects = Array[ExtResource("4_base")]([SubResource("brood"), SubResource("drop")])
 separation_radius_scale = 1.6

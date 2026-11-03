@@ -6,6 +6,6 @@ extends EntityData
 ## case wired through its own system.
 
 ## Half-extents at MAP_SIZE == 1.0, in world units.
-@export var base_extents: Vector2 = Vector2(480.0, 270.0)
+@export var base_extents: Vector2 = Vector2(1024.0, 768.0)
 
 @export var default_shape: WorldTypes.MapShape = WorldTypes.MapShape.RECTANGLE

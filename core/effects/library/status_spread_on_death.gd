@@ -10,7 +10,7 @@ extends StatusDamageOverTime
 
 ## World units. Scaled by the applier's stat when one is named on the SPREAD
 ## axis, so "+25% fire spread radius" is an ordinary item.
-@export var spread_radius: float = 90.0
+@export var spread_radius: float = 180.0
 
 ## How many neighbours catch it. 0 is unlimited, which with a big radius is how
 ## a wipe turns into a chain reaction.

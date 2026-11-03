@@ -20,9 +20,9 @@ var wielder: Actor
 var time_scale: float = 1.0
 
 ## How fast an attack may still be aimed DURING its windup, before it commits.
-## Deliberately high: the telegraph is the aiming phase, so tracking there is
+## Deliberately high: the windup is the aiming phase, so tracking there is
 ## nearly free regardless of what the swing allows once the blade is live.
-const WINDUP_TRACKING_RATE := 720.0
+const WINDUP_TRACKING_RATE := 1440.0
 
 var _target: Actor
 
@@ -44,7 +44,9 @@ var _reported_bad_delivery: bool = false
 var _swing: SwingPattern
 var _swing_snapshot: ShotSnapshot
 var _swing_time: float = 0.0
-var _swing_duration: float = 0.0
+## Seconds of windup, strike and return, fixed when the swing starts so an
+## attack-speed change mid-swing cannot make the clock jump.
+var _swing_phases: Vector3 = Vector3.ZERO
 var _swing_mirrored: bool = false
 var _swing_hits: Array[EntityModel] = []
 
@@ -81,8 +83,8 @@ func _physics_process(delta: float) -> void:
 			# The windup is still aiming; the blow commits only once the blade
 			# goes live. Freezing the aim at the decision instead of at the
 			# strike made every attack lead a target that had since moved.
-			var live := _swing.is_active(_swing_time / _swing_duration)
-			var rate := _swing.tracking_degrees_per_second if live else WINDUP_TRACKING_RATE
+			var winding := _swing.phase_of(_swing_clock()) == SwingPattern.Phase.WINDUP
+			var rate := WINDUP_TRACKING_RATE if winding else _swing.tracking_degrees_per_second
 			if rate > 0.0:
 				rotation = rotate_toward(rotation, desired, deg_to_rad(rate) * delta)
 
@@ -148,12 +150,19 @@ func melee_reach() -> float:
 	var furthest := 0.0
 	for swing in data.melee_combo:
 		if swing != null:
-			furthest = maxf(furthest, swing.reach * reach_scale + swing.hitbox_radius)
+			furthest = maxf(furthest, swing.forward_reach() * reach_scale + swing.hitbox_radius)
 	return furthest
 
-## For melee, RANGE acts as a multiplier on the authored reach, neutral at 100.
+## For melee, RANGE acts as a multiplier on the authored reach, neutral at
+## MELEE_RANGE_NEUTRAL. That number is 200 rather than 100 because RANGE is a
+## DISTANCE for every gun and every flat bonus, and all distances were doubled
+## when the game moved to Brotato's units: a melee weapon's own RANGE doubled with
+## them, so the neutral had to as well or every blade would have reached twice as
+## far AND been authored twice as long.
+const MELEE_RANGE_NEUTRAL := 200.0
+
 func _reach_scale() -> float:
-	return maxf(0.1, model.combined_stat(StatTypes.Stat.RANGE) / 100.0)
+	return maxf(0.1, model.combined_stat(StatTypes.Stat.RANGE) / MELEE_RANGE_NEUTRAL)
 
 # --- firing ----------------------------------------------------------------
 
@@ -221,12 +230,17 @@ func _fire_projectiles(shot: ShotSnapshot, directions: PackedVector2Array) -> vo
 
 # --- melee -----------------------------------------------------------------
 
-## Diagnostic: "-" idle, "w" winding up, "!" live blade.
+## Diagnostic: "-" idle, "w" winding up, "!" live blade, "r" returning.
 func debug_swing_state() -> String:
 	if _swing == null:
 		return "-"
-	var t := _swing_time / _swing_duration
-	return "!" if _swing.is_active(t) else "w"
+	var s := _swing_clock()
+	if _swing.is_active(s):
+		return "!"
+	return "w" if _swing.phase_of(s) == SwingPattern.Phase.WINDUP else "r"
+
+func _swing_clock() -> float:
+	return _swing.clock_at(_swing_time, _swing_phases)
 
 func _start_swing(shot: ShotSnapshot) -> void:
 	var combo := data.melee_combo
@@ -241,7 +255,7 @@ func _start_swing(shot: ShotSnapshot) -> void:
 	_swing_mirrored = data.alternate_swing_sides and (attack_index % 2 == 1)
 	_swing_snapshot = shot
 	_swing_time = 0.0
-	_swing_duration = _swing.duration / maxf(0.05, model.combined_stat(StatTypes.Stat.ATTACK_SPEED))
+	_swing_phases = _swing.phase_durations(model.combined_stat(StatTypes.Stat.ATTACK_SPEED))
 	_swing_hits.clear()
 
 	model.counters.add(CounterTypes.Counter.MELEE_SWINGS)
@@ -249,19 +263,20 @@ func _start_swing(shot: ShotSnapshot) -> void:
 		wielder.model.counters.add(CounterTypes.Counter.MELEE_SWINGS)
 
 func _advance_swing(delta: float) -> void:
-	var previous := _swing_time / _swing_duration
+	var previous := _swing_time
 	_swing_time += delta
-	var current := _swing_time / _swing_duration
 
 	# Sub-frame sampling. A fast swing moves the hitbox tens of pixels between
-	# frames and a thin enemy would fall straight through the gap.
+	# frames and a thin enemy would fall straight through the gap. Sampled in
+	# SECONDS and converted, because the phase clock is not linear in time
+	# across a phase boundary.
 	var samples := _swing.sweep_samples
 	for i in samples:
-		var t := lerpf(previous, current, float(i + 1) / float(samples))
-		if _swing.is_active(t):
-			_check_swing_overlap(t)
+		var s := _swing.clock_at(lerpf(previous, _swing_time, float(i + 1) / float(samples)), _swing_phases)
+		if _swing.is_active(s):
+			_check_swing_overlap(s)
 
-	if current >= 1.0:
+	if _swing.is_finished(_swing_clock()):
 		_cancel_swing()
 
 ## Drops a swing wherever it is. Used both when one finishes and when the
@@ -272,11 +287,11 @@ func _cancel_swing() -> void:
 	_swing_snapshot = null
 	_swing_hits.clear()
 
-func _check_swing_overlap(t: float) -> void:
+func _check_swing_overlap(s: float) -> void:
 	if _swing.max_targets > 0 and _swing_hits.size() >= _swing.max_targets:
 		return
 
-	var centre := global_position + _swing.offset_at(t, _swing_mirrored).rotated(rotation) * _reach_scale()
+	var centre := global_position + _swing.offset_at(s, _swing_mirrored).rotated(rotation) * _reach_scale()
 	var radius := _swing.hitbox_radius
 
 	for node in get_tree().get_nodes_in_group(wielder.hostile_group):
@@ -309,7 +324,7 @@ func _land_swing_hit(enemy: Actor, from: Vector2) -> void:
 ## Placeholder blade of FIXED length that moves and rotates, rather than a line
 ## stretching from the grip - the rubber-band look was an artefact of the
 ## drawing, not of the swing.
-const BLADE_LENGTH := 24.0
+const BLADE_LENGTH := 48.0
 
 func _draw() -> void:
 	var heat := model.heat_ratio() if model != null else 0.0
@@ -317,15 +332,20 @@ func _draw() -> void:
 
 	if _swing == null:
 		if data != null and data.delivery == WeaponData.DeliveryKind.MELEE_SWEEP:
-			_draw_blade(Vector2.RIGHT * 10.0, 0.0, color)
+			# Where the swing starts and ends, so the blade does not jump on
+			# either side of an attack.
+			var rest := 20.0
+			if not data.melee_combo.is_empty() and data.melee_combo[0] != null:
+				rest = data.melee_combo[0].rest_distance * _reach_scale()
+			_draw_blade(Vector2.RIGHT * rest, 0.0, color)
 		else:
-			draw_line(Vector2.ZERO, Vector2.RIGHT * 14.0, color, 3.0)
+			draw_line(Vector2.ZERO, Vector2.RIGHT * 28.0, color, 6.0)
 		return
 
-	var t := clampf(_swing_time / _swing_duration, 0.0, 1.0)
-	var pivot := _swing.offset_at(t, _swing_mirrored) * _reach_scale()
-	var tilt := _swing.tilt_at(t, _swing_mirrored)
-	var live := _swing.is_active(t)
+	var s := _swing_clock()
+	var pivot := _swing.offset_at(s, _swing_mirrored) * _reach_scale()
+	var tilt := _swing.tilt_at(s, _swing_mirrored)
+	var live := _swing.is_active(s)
 
 	_draw_blade(pivot, tilt, Color(1.0, 0.95, 0.7) if live else color.darkened(0.25))
 	if live:
@@ -335,5 +355,5 @@ func _draw_blade(centre: Vector2, tilt: float, color: Color) -> void:
 	var along := Vector2.RIGHT.rotated(tilt)
 	var grip := centre - along * BLADE_LENGTH * 0.3
 	var tip := centre + along * BLADE_LENGTH * 0.7
-	draw_line(grip, tip, color, 3.0)
-	draw_line(Vector2.ZERO, grip, color.darkened(0.55), 1.5)
+	draw_line(grip, tip, color, 6.0)
+	draw_line(Vector2.ZERO, grip, color.darkened(0.55), 3.0)

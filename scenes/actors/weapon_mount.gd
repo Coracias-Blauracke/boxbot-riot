@@ -13,7 +13,7 @@ extends Node2D
 ## the model where both can ask it; two places answering separately is how they
 ## come to disagree.
 
-@export var radius: float = 18.0
+@export var radius: float = 36.0
 
 ## DEBUG. Passed to every weapon mounted here - see Weapon.time_scale.
 @export var weapon_time_scale: float = 1.0

@@ -39,7 +39,7 @@ func _ready() -> void:
 	# shoots at, its attack layers and its model's side - see Actor._join_faction.
 	_join_faction(WorldTypes.Faction.ENEMIES)
 
-	var radius: float = data.collider_radius if data != null else 8.0
+	var radius: float = data.collider_radius if data != null else 16.0
 	var enemy_data := data as EnemyData
 	if enemy_data != null:
 		behavior = enemy_data.movement

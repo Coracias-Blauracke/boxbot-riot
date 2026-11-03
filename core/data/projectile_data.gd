@@ -9,7 +9,7 @@ extends EntityData
 ## lingering areas, chaining - hangs off ON_IMPACT as a normal DynamicEffect in
 ## `innate_effects`, inherited from EntityData.
 
-@export var speed: float = 420.0
+@export var speed: float = 840.0
 @export var lifetime: float = 2.0
 
 ## Multiplies the wielder's PROJECTILE_SPEED, so a slow heavy shell and a fast

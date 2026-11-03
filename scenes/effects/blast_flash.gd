@@ -22,7 +22,7 @@ const DURATION := 0.3
 ## going off.
 const START_SHARE := 0.45
 
-var radius: float = 90.0
+var radius: float = 180.0
 var color: Color = Color(1.0, 0.72, 0.3)
 
 var _elapsed: float = 0.0
@@ -58,4 +58,4 @@ func _draw() -> void:
 
 	var rim := color
 	rim.a = 0.9 * (1.0 - t)
-	draw_arc(Vector2.ZERO, drawn, 0.0, TAU, 32, rim, 2.0)
+	draw_arc(Vector2.ZERO, drawn, 0.0, TAU, 32, rim, 4.0)

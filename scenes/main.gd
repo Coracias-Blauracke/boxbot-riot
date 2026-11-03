@@ -366,7 +366,7 @@ func _spawn_player(index: int) -> Character:
 	node.position = (
 		Vector2.ZERO
 		if player_count == 1
-		else Vector2.RIGHT.rotated(TAU * float(index) / float(player_count)) * 60.0
+		else Vector2.RIGHT.rotated(TAU * float(index) / float(player_count)) * 120.0
 	)
 	_actors.add_child(node)
 

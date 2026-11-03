@@ -215,7 +215,7 @@ func _draw() -> void:
 	if data == null:
 		return
 
-	var radius := data.collider_radius
+	var radius := data.drawn_radius()
 
 	# Downed: flattened, drained of colour, no health bar. It has to read as
 	# "still there, but out" from across a 1920-wide screen, because in co-op
@@ -223,13 +223,13 @@ func _draw() -> void:
 	if model != null and not model.is_alive:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.4))
 		draw_circle(Vector2.ZERO, radius, placeholder_color.darkened(0.7))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, placeholder_color.darkened(0.4), 2.0)
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, placeholder_color.darkened(0.4), 4.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 
 	var body := tint.apply(placeholder_color)
 	draw_circle(Vector2.ZERO, radius, body)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, body.darkened(0.5), 2.0)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, body.darkened(0.5), 4.0)
 
 	if model == null:
 		return
@@ -239,10 +239,10 @@ func _draw() -> void:
 		return
 
 	var bar_width := radius * 2.0
-	var bar_top := -radius - 8.0
+	var bar_top := -radius - 16.0
 	var ratio := clampf(model.current_hp / maximum, 0.0, 1.0)
-	draw_rect(Rect2(Vector2(-radius, bar_top), Vector2(bar_width, 3.0)), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(Vector2(-radius, bar_top), Vector2(bar_width, 6.0)), Color(0, 0, 0, 0.6))
 	draw_rect(
-		Rect2(Vector2(-radius, bar_top), Vector2(bar_width * ratio, 3.0)),
+		Rect2(Vector2(-radius, bar_top), Vector2(bar_width * ratio, 6.0)),
 		Color(0.3, 0.9, 0.4) if ratio > 0.3 else Color(0.9, 0.4, 0.3)
 	)

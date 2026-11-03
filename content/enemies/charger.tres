@@ -17,7 +17,7 @@ value = 26.0
 script = ExtResource("2_mod")
 stat = 14
 modifier_type = 0
-value = 420.0
+value = 840.0
 
 [sub_resource type="Resource" id="melee"]
 script = ExtResource("2_mod")
@@ -27,7 +27,7 @@ value = 9.0
 
 [sub_resource type="Resource" id="charge"]
 script = ExtResource("3_charge")
-trigger_distance = 240.0
+trigger_distance = 480.0
 approach_speed_share = 0.4
 windup_time = 0.7
 dash_time = 0.7
@@ -43,7 +43,8 @@ trigger = 0
 [resource]
 script = ExtResource("1_enemy")
 display_key = "ENEMY_CHARGER"
-collider_radius = 11.0
+collider_radius = 24.0
+visual_radius = 32.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("hp"), SubResource("speed"), SubResource("melee")])
 innate_effects = Array[ExtResource("5_base")]([SubResource("drop")])
 movement = SubResource("charge")

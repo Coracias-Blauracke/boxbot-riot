@@ -29,7 +29,7 @@ func _ready() -> void:
 
 	# The hurtbox is what enemy hitboxes look for; it mirrors the body radius.
 	var circle := CircleShape2D.new()
-	circle.radius = data.collider_radius if data != null else 8.0
+	circle.radius = data.collider_radius if data != null else 16.0
 	($Hurtbox/CollisionShape2D as CollisionShape2D).shape = circle
 
 	# The rack follows the model from here on, so a weapon bought in the shop

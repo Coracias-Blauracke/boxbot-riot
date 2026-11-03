@@ -17,7 +17,7 @@ value = 6.0
 script = ExtResource("2_mod")
 stat = 11
 modifier_type = 0
-value = 320.0
+value = 640.0
 
 [sub_resource type="Resource" id="mod_spread"]
 script = ExtResource("2_mod")
@@ -40,7 +40,7 @@ script = ExtResource("1_weapon")
 display_key = "WEAPON_ACID_SPIT"
 tier = 1
 base_price = 0
-collider_radius = 5.0
+collider_radius = 10.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("mod_ranged"), SubResource("mod_range"), SubResource("mod_spread")])
 tags = Array[StringName]([])
 firing = SubResource("fire")

@@ -39,6 +39,6 @@ refresh_mode = 0
 damage_per_stack = 1.0
 damage_type = 5
 damage_counter = 15
-spread_radius = 90.0
+spread_radius = 180.0
 max_targets = 3
 scaling = Array[ExtResource("2_scale")]([SubResource("s_chance"), SubResource("s_damage"), SubResource("s_rate"), SubResource("s_spread"), SubResource("s_stacks")])

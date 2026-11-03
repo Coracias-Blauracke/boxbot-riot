@@ -18,7 +18,7 @@ value = 30
 script = ExtResource("2_mod")
 stat = 11
 modifier_type = 0
-value = 60
+value = 120.0
 
 [sub_resource type="Resource" id="mod_9"]
 script = ExtResource("2_mod")
@@ -43,19 +43,20 @@ coefficient = 0.6
 
 [sub_resource type="Resource" id="swing"]
 script = ExtResource("7_swing")
-motion = 0
-arc_degrees = 70
-reach = 40
-hitbox_radius = 12
-duration = 0.18
-windup_ratio = 0.3
+motion = 1
+reach = 80.0
+hitbox_radius = 24.0
+recoil = 16.0
+windup_time = 0.05
+strike_time = 0.13
+return_time = 0.1
 
 [resource]
 script = ExtResource("1_weapon")
 display_key = "WEAPON_SERVO_FISTS_IV"
 tier = 4
 base_price = 106
-collider_radius = 7.0
+collider_radius = 14.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("mod_5"), SubResource("mod_11"), SubResource("mod_9")])
 tags = Array[StringName]([&"rapid", &"blade"])
 damage_scaling = Array[ExtResource("6_scaling")]([SubResource("scale_0")])

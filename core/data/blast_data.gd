@@ -34,7 +34,7 @@ enum Reach {
 
 ## World units at AREA_SIZE 1.0. The character is 12 units across, so 90 is a
 ## little over seven bodies wide.
-@export var radius: float = 90.0
+@export var radius: float = 180.0
 
 ## Share of the damage still dealt at the very edge, interpolated linearly from
 ## the full amount at the centre. 1.0 is a flat blast that ignores distance.

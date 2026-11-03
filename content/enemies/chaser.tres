@@ -17,7 +17,7 @@ value = 30.0
 script = ExtResource("2_mod")
 stat = 14
 modifier_type = 0
-value = 95.0
+value = 250.0
 
 [sub_resource type="Resource" id="Resource_damage"]
 script = ExtResource("2_mod")
@@ -39,7 +39,8 @@ trigger = 0
 script = ExtResource("1_enemy")
 innate_effects = Array[ExtResource("90_effectbase")]([SubResource("drop")])
 display_key = "ENEMY_CHASER"
-collider_radius = 9.0
+collider_radius = 24.0
+visual_radius = 32.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("Resource_hp"), SubResource("Resource_speed"), SubResource("Resource_damage")])
 movement = SubResource("Resource_chase")
 separation_radius_scale = 2.6

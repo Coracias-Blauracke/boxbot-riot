@@ -18,7 +18,7 @@ var world: WorldModel
 var hostile_group: StringName = &"enemies"
 
 var direction: Vector2 = Vector2.RIGHT
-var speed: float = 420.0
+var speed: float = 840.0
 
 var pierce_left: int = 0
 var bounce_left: int = 0
@@ -60,7 +60,7 @@ func launch(
 
 func _ready() -> void:
 	var circle := CircleShape2D.new()
-	circle.radius = data.collider_radius if data != null else 4.0
+	circle.radius = data.collider_radius if data != null else 8.0
 	_shape.shape = circle
 	area_entered.connect(_on_area_entered)
 	rotation = direction.angle()
@@ -164,5 +164,5 @@ func _run_projectile_effects(impact: ImpactEvent) -> void:
 		effect.execute(shooter, EffectInstance.new(effect, data), impact)
 
 func _draw() -> void:
-	var radius := data.collider_radius if data != null else 4.0
+	var radius := data.collider_radius if data != null else 8.0
 	draw_circle(Vector2.ZERO, radius, Color(1.0, 0.9, 0.5))

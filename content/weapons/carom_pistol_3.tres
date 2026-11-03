@@ -18,7 +18,7 @@ value = 24
 script = ExtResource("2_mod")
 stat = 11
 modifier_type = 0
-value = 400
+value = 800.0
 
 [sub_resource type="Resource" id="mod_9"]
 script = ExtResource("2_mod")
@@ -53,7 +53,7 @@ script = ExtResource("1_weapon")
 display_key = "WEAPON_CAROM_PISTOL_III"
 tier = 3
 base_price = 77
-collider_radius = 6.0
+collider_radius = 12.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("mod_6"), SubResource("mod_11"), SubResource("mod_9"), SubResource("mod_26"), SubResource("mod_13")])
 tags = Array[StringName]([&"bouncy"])
 upgrades_into = ExtResource("6_next")

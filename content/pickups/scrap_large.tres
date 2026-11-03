@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1_pickup")
 display_key = "PICKUP_SCRAP_LARGE"
-collider_radius = 9.0
+collider_radius = 18.0
 value = 20
-base_magnet = 130.0
-magnet_speed = 520.0
+base_magnet = 260.0
+magnet_speed = 1040.0
 color = Color(0.78, 0.6, 1, 1)

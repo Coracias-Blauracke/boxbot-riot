@@ -19,7 +19,7 @@ value = 5
 script = ExtResource("2_mod")
 stat = 11
 modifier_type = 0
-value = 340
+value = 680.0
 
 [sub_resource type="Resource" id="mod_9"]
 script = ExtResource("2_mod")
@@ -66,7 +66,7 @@ script = ExtResource("1_weapon")
 display_key = "WEAPON_NEEDLE_ARRAY_II"
 tier = 2
 base_price = 57
-collider_radius = 6.0
+collider_radius = 12.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("mod_6"), SubResource("mod_11"), SubResource("mod_9"), SubResource("mod_26"), SubResource("mod_28"), SubResource("mod_29")])
 tags = Array[StringName]([&"gun", &"rapid"])
 upgrades_into = ExtResource("6_next")

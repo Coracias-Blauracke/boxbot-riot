@@ -19,7 +19,7 @@ value = 14.0
 script = ExtResource("2_mod")
 stat = 14
 modifier_type = 0
-value = 140.0
+value = 280.0
 
 [sub_resource type="Resource" id="melee"]
 script = ExtResource("2_mod")
@@ -33,12 +33,12 @@ stop_distance = 0.0
 
 [sub_resource type="Resource" id="burst"]
 script = ExtResource("4_blast")
-radius = 85.0
+radius = 170.0
 edge_damage_share = 0.45
 max_targets = 0
 base_damage = 12.0
 damage_type = 2
-reach = 0
+reach = 0.0
 flash_color = Color(1, 0.72, 0.3, 1)
 
 [sub_resource type="Resource" id="on_death"]
@@ -57,7 +57,8 @@ trigger = 0
 [resource]
 script = ExtResource("1_enemy")
 display_key = "ENEMY_POPPER"
-collider_radius = 9.0
+collider_radius = 24.0
+visual_radius = 32.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("hp"), SubResource("speed"), SubResource("melee")])
 innate_effects = Array[ExtResource("6_base")]([SubResource("on_death"), SubResource("drop")])
 movement = SubResource("chase")

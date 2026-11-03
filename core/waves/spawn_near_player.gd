@@ -10,11 +10,11 @@ extends SpawnPattern
 ## Landing just inside the view is the point; landing in their lap is not.
 
 ## Distance band from the chosen player. The floor is what keeps this fair.
-@export var min_distance: float = 190.0
-@export var max_distance: float = 310.0
+@export var min_distance: float = 380.0
+@export var max_distance: float = 620.0
 
 ## Radius the group is scattered over once its anchor is chosen.
-@export var cluster_radius: float = 40.0
+@export var cluster_radius: float = 80.0
 
 func positions(context: SpawnContext, count: int, rng: RunRandom) -> PackedVector2Array:
 	# No living player to ambush - fall back to the middle of the view rather

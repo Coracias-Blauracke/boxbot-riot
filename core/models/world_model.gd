@@ -15,7 +15,7 @@ signal bounds_changed
 ## fraction outside, which would make the spawner fight the bounds check.
 const BOUNDS_EPSILON := 0.001
 
-var base_extents: Vector2 = Vector2(480.0, 270.0)
+var base_extents: Vector2 = Vector2(1024.0, 768.0)
 var shape: WorldTypes.MapShape = WorldTypes.MapShape.RECTANGLE
 
 func _init(data: WorldData = null) -> void:

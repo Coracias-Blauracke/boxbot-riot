@@ -15,7 +15,7 @@ extends SpawnPattern
 @export var view_margin: float = 1.12
 
 ## Radius the group is scattered over once its angle is chosen.
-@export var cluster_radius: float = 46.0
+@export var cluster_radius: float = 92.0
 
 func positions(context: SpawnContext, count: int, rng: RunRandom) -> PackedVector2Array:
 	return _scatter(_anchor(context, rng), count, cluster_radius, context, rng)

@@ -206,10 +206,24 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 				var swing: SwingPattern = weapon.melee_combo[i]
 				if swing == null:
 					_errors.append("%s : melee_combo[%d] is null" % [path, i])
-				elif swing.duration <= 0.0:
-					_errors.append("%s : melee_combo[%d] has non-positive duration" % [path, i])
+				elif swing.strike_time <= 0.0:
+					_errors.append("%s : melee_combo[%d] has no strike time, it is never live" % [path, i])
+				elif swing.windup_time < 0.0 or swing.return_time < 0.0:
+					_errors.append("%s : melee_combo[%d] has a negative phase time" % [path, i])
 				elif swing.reach <= 0.0:
 					_errors.append("%s : melee_combo[%d] has no reach, it can never connect" % [path, i])
+				elif weapon.firing != null:
+					# A swing still running when the next attack is due makes the
+					# weapon skip that attack, so it fires at HALF the authored rate
+					# and nothing says so. Checked at neutral attack speed: above it
+					# the swing shrinks at least as fast as the interval does.
+					var phases := swing.phase_durations(1.0)
+					var total := phases.x + phases.y + phases.z
+					if total > weapon.firing.base_interval:
+						_warnings.append(
+							"%s : melee_combo[%d] lasts %.2fs, longer than the %.2fs firing interval - every other attack is skipped"
+							% [path, i, total, weapon.firing.base_interval]
+						)
 		_:
 			# BEAM and SUMMON are enum values with no code behind them. Caught
 			# HERE rather than left to the runtime guard, because the runtime

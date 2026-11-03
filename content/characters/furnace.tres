@@ -17,7 +17,7 @@ value = 115.0
 script = ExtResource("2_mod")
 stat = 14
 modifier_type = 0
-value = 195.0
+value = 390.0
 
 [sub_resource type="Resource" id="burn_chance"]
 script = ExtResource("2_mod")
@@ -41,7 +41,8 @@ bonus = 0.2
 script = ExtResource("1_char")
 display_key = "CHAR_FURNACE"
 description_key = "CHAR_FURNACE_DESC"
-collider_radius = 13.0
+collider_radius = 24.0
+visual_radius = 32.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("hp"), SubResource("speed"), SubResource("burn_chance"), SubResource("attack_speed")])
 innate_effects = Array[ExtResource("5_base")]([SubResource("e_vs_burn")])
 weapon_slots = 6

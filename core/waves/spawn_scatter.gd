@@ -14,7 +14,7 @@ extends SpawnPattern
 ##
 ## The first member always sits exactly on the anchor - see SpawnPattern._scatter
 ## - so a request for one lands precisely where it was asked for.
-@export var radius: float = 34.0
+@export var radius: float = 68.0
 
 ## DELIBERATELY NOT pushed clear of players, unlike the patterns that arrive from
 ## off screen.

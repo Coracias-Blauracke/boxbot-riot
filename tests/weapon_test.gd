@@ -28,13 +28,13 @@ func _initialize() -> void:
 	_test_crit_is_rolled_once_per_shot()
 	_test_pipeline_can_force_a_crit()
 	_test_falloff()
-	_test_swing_arc_sweeps()
+	_test_swing_phase_clock()
+	_test_swing_only_the_strike_is_live()
+	_test_swing_thrust_snaps_out()
+	_test_swing_sweep_cuts_across_the_front()
 	_test_swing_mirroring()
-	_test_swing_thrust_goes_out_and_back()
-	_test_swing_windup_is_not_live()
-	_test_swing_curve_override()
-	_test_blade_points_outward()
-	_test_blade_tilt_offset()
+	_test_swing_forward_reach()
+	_test_swing_attack_speed_favours_the_return()
 	_test_the_wielder_stats_now_reach_the_weapon()
 	_test_a_multiplier_multiplies_rather_than_adding()
 	_test_inheritance_can_withhold_part_of_a_stat()
@@ -366,109 +366,145 @@ func _test_falloff() -> void:
 func _make_swing(motion: SwingPattern.Motion) -> SwingPattern:
 	var swing := SwingPattern.new()
 	swing.motion = motion
-	swing.arc_degrees = 160.0
-	swing.reach = 50.0
-	swing.duration = 0.3
-	swing.windup_ratio = 0.4
+	swing.reach = 80.0
+	swing.rest_distance = 10.0
+	swing.recoil = 12.0
+	swing.windup_time = 0.1
+	swing.strike_time = 0.2
+	swing.return_time = 0.2
 	return swing
 
-func _test_swing_arc_sweeps() -> void:
-	var swing := _make_swing(SwingPattern.Motion.ARC)
-	var half := deg_to_rad(160.0) * 0.5
-	var overshoot := deg_to_rad(swing.windup_overshoot_degrees)
+## Seconds become a phase clock whose integer part is the phase. The phases
+## have different lengths, so a single 0..1 could not say where a swing is.
+func _test_swing_phase_clock() -> void:
+	var swing := _make_swing(SwingPattern.Motion.THRUST)
+	var phases := swing.phase_durations(1.0)
 
-	# Anticipation: the weapon travels BEYOND the start of the arc during the
-	# windup, then releases through the whole sweep. Without this the swing is
-	# a bare rotation and reads as sterile.
-	_check("swing begins at the arc edge", swing.angle_at(0.0, false), -half)
-	_check_bool("windup winds back past the start", swing.angle_at(swing.windup_ratio * 0.99, false) < -half, true)
-	_check("release starts from the wound-back angle", swing.angle_at(swing.windup_ratio, false), -half - overshoot)
-	_check("arc finishes at the far edge", swing.angle_at(1.0, false), half)
+	_check("clock starts at zero", swing.clock_at(0.0, phases), 0.0)
+	_check("halfway through the windup", swing.clock_at(0.05, phases), 0.5)
+	_check("strike begins after the windup", swing.clock_at(0.1, phases), 1.0)
+	_check("halfway through the strike", swing.clock_at(0.2, phases), 1.5)
+	_check("return halfway", swing.clock_at(0.4, phases), 2.5)
+	_check("clock stops at three", swing.clock_at(9.0, phases), 3.0)
+	_check_bool("finished at the end", swing.is_finished(swing.clock_at(0.5, phases)), true)
+	_check_bool("not finished one frame earlier", swing.is_finished(swing.clock_at(0.49, phases)), false)
 
-	# Monotonic through the live window - a swing must not wobble backwards.
+	# A windup of zero is allowed - the strike then starts on the first frame.
+	swing.windup_time = 0.0
+	_check("zero windup skips straight to the strike", swing.clock_at(0.0, swing.phase_durations(1.0)), 1.0)
+
+## The windup and the return are not live. The return used to be: a thrust was
+## one sine curve, so it did damage all the way home.
+func _test_swing_only_the_strike_is_live() -> void:
+	var swing := _make_swing(SwingPattern.Motion.THRUST)
+
+	_check_bool("no damage while drawing back", swing.is_active(0.5), false)
+	_check_bool("live from the first instant of the strike", swing.is_active(1.0), true)
+	_check_bool("live at the end of the strike", swing.is_active(1.99), true)
+	_check_bool("no damage on the way home", swing.is_active(2.5), false)
+
+	swing.damage_on_return = true
+	_check_bool("unless the weapon says so", swing.is_active(2.5), true)
+	_check_bool("and never once it is over", swing.is_active(3.0), false)
+
+## A stab is a SNAP: most of the distance in the first moment of the strike,
+## then braking. The old sine crept out as slowly as it came back.
+func _test_swing_thrust_snaps_out() -> void:
+	var swing := _make_swing(SwingPattern.Motion.THRUST)
+
+	_check("starts at rest", swing.offset_at(0.0, false).x, 10.0)
+	_check_bool(
+		"draws BACK first",
+		swing.offset_at(0.99, false).x < swing.offset_at(0.0, false).x,
+		true
+	)
+	_check("the strike starts from the drawn-back pose", swing.offset_at(1.0, false).x, -2.0)
+	_check_bool(
+		"over 80% of the way out a quarter into the strike",
+		swing.offset_at(1.25, false).x > -2.0 + 0.8 * 82.0,
+		true
+	)
+	_check_bool("full reach at the end of the strike", absf(swing.offset_at(1.9999, false).x - 80.0) < 0.2, true)
+	_check("home again at the end", swing.offset_at(3.0, false).x, 10.0)
+	_check("a thrust never leaves the aim line", swing.offset_at(1.5, false).y, 0.0)
+	_check("nor turns the blade", swing.tilt_at(1.5, false), 0.0)
+
+## A sweep cuts from one side, through a point straight ahead, to the other
+## side, with the blade spinning through the front - not a rotation about the
+## wielder at a fixed radius, which read as a slide.
+func _test_swing_sweep_cuts_across_the_front() -> void:
+	var swing := _make_swing(SwingPattern.Motion.SWEEP)
+	var turn := deg_to_rad(swing.sweep_degrees)
+
+	var start := swing.offset_at(1.0, false)
+	_check("cut starts drawn back", start.x, -2.0)
+	_check("cut starts to one side", start.y, -40.0)
+	_check("blade starts turned nearly backwards", swing.tilt_at(1.0, false), -turn)
+
+	var point := swing.offset_at(1.5, false)
+	_check("the point of the cut is straight ahead", point.y, 0.0)
+	_check("at three quarters of reach", point.x, 60.0)
+	_check("blade points forward there", swing.tilt_at(1.5, false), 0.0)
+
+	_check_bool("cut ends on the other side", absf(swing.offset_at(1.9999, false).y - 40.0) < 0.1, true)
+
+	# Linear through the live phase: a quarter of the way is exactly halfway to
+	# the point. An eased cut visibly hesitates where it should be fastest.
+	_check("linear on the way in", swing.offset_at(1.25, false).x, lerpf(-2.0, 60.0, 0.5))
+
 	var previous := -INF
 	var monotonic := true
 	for i in 20:
-		var t := lerpf(swing.windup_ratio, 1.0, float(i) / 19.0)
-		var angle := swing.angle_at(t, false)
-		if angle < previous - 0.0001:
+		var tilt := swing.tilt_at(1.0 + float(i) / 20.0, false)
+		if tilt < previous - 0.0001:
 			monotonic = false
-		previous = angle
-	_check_bool("arc sweeps one way only", monotonic, true)
+		previous = tilt
+	_check_bool("the blade turns one way through the cut", monotonic, true)
+
+	_check("home again at the end", swing.offset_at(3.0, false).y, 0.0)
 
 func _test_swing_mirroring() -> void:
-	var swing := _make_swing(SwingPattern.Motion.ARC)
-	# Alternating sides is just a sign flip, so a repeated swing does not read
-	# as a loop.
-	_check("mirrored swing is the exact opposite", swing.angle_at(1.0, true), -swing.angle_at(1.0, false))
-	_check("mirroring does not change reach", swing.reach_at(0.8), swing.reach_at(0.8))
+	var swing := _make_swing(SwingPattern.Motion.SWEEP)
+	# Alternating sides is a sign flip, so a repeated swing does not read as a
+	# loop, and the reach does not change.
+	_check("mirrored cut starts on the other side", swing.offset_at(1.0, true).y, -swing.offset_at(1.0, false).y)
+	_check("mirrored blade turns the other way", swing.tilt_at(1.0, true), -swing.tilt_at(1.0, false))
+	_check("mirroring does not change reach", swing.offset_at(1.5, true).x, swing.offset_at(1.5, false).x)
 
-func _test_swing_thrust_goes_out_and_back() -> void:
+## Targeting must not commit at a distance the blade cannot reach. A sweep's
+## furthest point is the point of its cut, not its reach.
+func _test_swing_forward_reach() -> void:
+	var thrust := _make_swing(SwingPattern.Motion.THRUST)
+	var sweep := _make_swing(SwingPattern.Motion.SWEEP)
+	_check("a thrust reaches its full reach", thrust.forward_reach(), 80.0)
+	_check("a sweep reaches the point of its cut", sweep.forward_reach(), 60.0)
+
+	var furthest := 0.0
+	for i in 61:
+		furthest = maxf(furthest, sweep.offset_at(float(i) / 20.0, false).x)
+	_check("no sweep pose goes beyond it", furthest, 60.0)
+
+## Bonus attack speed goes mostly into RECOVERING. Playing the whole swing at
+## double speed reads as fast-forward; getting back into position quickly reads
+## as a fast weapon.
+func _test_swing_attack_speed_favours_the_return() -> void:
 	var swing := _make_swing(SwingPattern.Motion.THRUST)
 
-	_check("thrust does not rotate", swing.angle_at(0.7, false), 0.0)
-	# Fully extended halfway through the live window, retracted at both ends.
-	var midpoint := lerpf(swing.windup_ratio, 1.0, 0.5)
-	_check("thrust extends fully at the midpoint", swing.reach_at(midpoint), 50.0)
-	_check("thrust is retracted at the end", swing.reach_at(1.0), 0.0)
+	var neutral := swing.phase_durations(1.0)
+	_check("neutral windup is authored", neutral.x, 0.1)
+	_check("neutral strike is authored", neutral.y, 0.2)
+	_check("neutral return is authored", neutral.z, 0.2)
 
-func _test_swing_windup_is_not_live() -> void:
-	var swing := _make_swing(SwingPattern.Motion.ARC)
+	var doubled := swing.phase_durations(2.0)
+	_check("double speed halves the windup", doubled.x, 0.05)
+	_check("double speed halves the strike", doubled.y, 0.1)
+	_check("double speed QUARTERS the return", doubled.z, 0.05)
 
-	# The telegraph deals no damage - it is what makes a heavy weapon read as
-	# heavy rather than merely slow.
-	_check_bool("no damage during the windup", swing.is_active(0.2), false)
-	_check_bool("live once the windup ends", swing.is_active(0.5), true)
-	_check_bool("live at the last instant", swing.is_active(1.0), true)
-
-	# And the weapon draws in before it goes out.
-	_check_bool("weapon pulls back first", swing.reach_at(0.35) < swing.reach_at(0.05), true)
-
-func _test_swing_curve_override() -> void:
-	var swing := _make_swing(SwingPattern.Motion.ARC)
-
-	# A Curve replaces the built-in easing, which is how the feel gets tuned in
-	# the Inspector without touching code.
-	var curve := Curve.new()
-	curve.add_point(Vector2(0.0, 1.0))
-	curve.add_point(Vector2(1.0, 1.0))
-	swing.angle_curve = curve
-
-	# A curve that sits at 1.0 puts the blade at the end of the arc from the
-	# instant the release begins.
-	var half := deg_to_rad(160.0) * 0.5
-	_check("curve overrides the default easing", swing.angle_at(swing.windup_ratio, false), half)
-
-## The blade points AWAY from the wielder in every motion - a weapon seen from
-## above reads that way whether it sweeps or stabs. Rotating arcs by 90 made the
-## sword look like it was being swept flat, sideways-on.
-func _test_blade_points_outward() -> void:
-	for motion in [SwingPattern.Motion.ARC, SwingPattern.Motion.THRUST]:
-		var swing := _make_swing(motion)
-		var midpoint := lerpf(swing.windup_ratio, 1.0, 0.5)
-		_check(
-			"blade lies along its own radius (motion %d)" % motion,
-			swing.tilt_at(midpoint, false),
-			swing.angle_at(midpoint, false)
-		)
-
-## An offset is still available for weapons that want to be off-axis, and it
-## eases in and out rather than sitting at a fixed skew.
-func _test_blade_tilt_offset() -> void:
-	var swing := _make_swing(SwingPattern.Motion.ARC)
-	swing.blade_tilt_offset_degrees = 40.0
-	var midpoint := lerpf(swing.windup_ratio, 1.0, 0.5)
-
-	_check_bool(
-		"offset skews the blade",
-		absf(swing.tilt_at(midpoint, false) - swing.angle_at(midpoint, false)) > 0.1,
-		true
-	)
-	_check_bool(
-		"mirrored swing skews the other way",
-		swing.tilt_at(midpoint, true) < -swing.angle_at(midpoint, false),
-		true
-	)
+	# Below neutral every phase slows alike, or a slowed weapon would recover
+	# faster than it strikes.
+	var halved := swing.phase_durations(0.5)
+	_check("half speed doubles the strike", halved.y, 0.4)
+	_check("half speed doubles the return alike", halved.z, 0.4)
 
 # --- test-only effect ------------------------------------------------------
 

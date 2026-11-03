@@ -17,7 +17,7 @@ value = 52
 script = ExtResource("2_mod")
 stat = 11
 modifier_type = 0
-value = 95
+value = 190.0
 
 [sub_resource type="Resource" id="mod_9"]
 script = ExtResource("2_mod")
@@ -38,18 +38,19 @@ script = ExtResource("5_nearest")
 [sub_resource type="Resource" id="swing"]
 script = ExtResource("6_swing")
 motion = 0
-arc_degrees = 150
-reach = 60
-hitbox_radius = 16
-duration = 0.26
-windup_ratio = 0.3
+reach = 160.0
+hitbox_radius = 32.0
+recoil = 24.0
+windup_time = 0.1
+strike_time = 0.26
+return_time = 0.18
 
 [resource]
 script = ExtResource("1_weapon")
 display_key = "WEAPON_CIRCULAR_SAW_IV"
 tier = 4
 base_price = 128
-collider_radius = 7.0
+collider_radius = 14.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("mod_5"), SubResource("mod_11"), SubResource("mod_9")])
 tags = Array[StringName]([&"blade"])
 firing = SubResource("fire")

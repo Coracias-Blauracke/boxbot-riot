@@ -18,7 +18,7 @@ is the half that also breaks fonts and encodings.
 Godot lives at `C:\Godot\Godot_v4.7.1-stable_win64_console.exe`.
 
 ```bash
-# tests — 912 assertions across three suites, no editor, no game window
+# tests — 940 assertions across three suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -175,7 +175,7 @@ scripted walk pins the player in a corner and dies at about wave second 16.
 `--capture-zoom=N` and `--capture-margin=N` override `ArenaCamera` so framing
 can be A/B'd with one variable changed. Note `group_margin` caps how far
 `default_zoom` can actually go: a solo player cannot exceed
-`viewport_height / (group_margin * 2)`, which is ~2.08 at the authored 260.
+`viewport_height / (group_margin * 2)`, which is ~1.04 at the authored 520.
 
 `--capture-downed` turns at 0.55 rad/s rather than 1.6 on purpose: speed divided
 by turn rate is the radius, and at 1.6 the survivors trace a ~137-unit circle,
@@ -911,6 +911,30 @@ warns about under readiness - **a test that follows the correct path cannot
 catch a caller that never walks it at all.** The guard is the capture line, so
 the number is in front of a person on every run.
 
+**A MELEE ATTACK IS THREE PHASES ON THREE CLOCKS: windup, strike, return.**
+Only the strike is live. `SwingPattern` used to be one smooth curve over a
+normalised 0..1 - a thrust was `reach * sin(PI * t)` - so the blade crept out as
+slowly as it came back and did damage all the way home, and it read as a weapon
+being waved. The motion now follows a Brotato-like reference that was judged by
+eye to feel right:
+
+- a THRUST snaps out to full reach with an exponential ease-out and recovers
+  unhurried; a SWEEP cuts LINEARLY from one side, through a point straight
+  ahead at 0.75 of reach, to the other side at 0.5, the blade turning ~162 deg
+  either way so it spins through the front. A rotation about the wielder at a
+  fixed radius read as a slide.
+- Bonus ATTACK_SPEED goes mostly into the RETURN (`return_speed_weight`, 3 by
+  default), because a whole swing at double speed reads as fast-forward. That is
+  why time is a phase clock `s` in [0, 3] rather than a 0..1: the phases scale
+  differently, so no single normalised time describes a swing at two speeds.
+- Tracking during the strike defaults to 900 deg/s - the blow follows its
+  target and almost never cuts air, which is most of why auto-aimed melee feels
+  good. 0 still commits, for a heavy weapon that should.
+
+The validator WARNS when a swing outlasts its weapon's firing interval:
+`_fire` skips an attack while a swing is running, so such a weapon silently
+attacks at half its authored rate.
+
 **Crit is rolled ONCE per shot** into a shared `ShotSnapshot`, so all shotgun
 pellets crit together and a piercing shot keeps critting through every enemy.
 
@@ -1175,6 +1199,36 @@ widens to hold all of them; scattering to opposite corners pulls the whole map
 into frame, which is intended. Enemies spawn just beyond the view, not at the
 arena rim.
 
+**THE GAME IS IN BROTATO'S UNITS: one world unit is one pixel at zoom 1.**
+The arena is Brotato's exactly - `test_arena` is `base_extents = (1024, 768)`,
+2048 x 1536, 4:3 - the camera's `default_zoom` is 1.0 as Brotato's is, and the
+player's body is Brotato's player: `collider_radius` 24, drawn at
+`visual_radius` 32 (its potato is about 64 px of picture round a 48 px collider).
+
+It got there in one deliberate step, asked for by the user: every SPATIAL number
+in `content/` and every spatial default in `core/` was doubled - speeds, RANGE,
+PICKUP_RANGE, reach, recoil, hitbox and cluster radii, spawn distances, blast
+radii, orbit and charge distances, projectile and magnet speeds - and the zoom
+halved, so the game plays and frames exactly as it did, in units that can be
+compared with Brotato number for number. Only BASE and FLAT modifiers moved;
+PERCENT and MULT are ratios. Draw widths in `scenes/` were doubled with them so
+lines keep their thickness on screen.
+
+**EVERY body is player-sized FOR NOW** - all eight characters and all eleven
+enemies, the Queen included, are 24 / 32. That is the user's starting point,
+not a design: the size spread between a swarmling and a boss is to be
+re-authored on top of it, so do not read "every enemy is 24" as a rule.
+
+`Weapon.MELEE_RANGE_NEUTRAL` is 200 because of the doubling: for melee, RANGE
+is a multiplier on the swing's own reach, and it doubled with every other
+distance (a gun's RANGE is a distance, and so is every flat bonus), so the
+neutral doubled too or every blade would have reached four times as far.
+
+Before this the arena was 515 x 385 extents at zoom 2.0, and before THAT
+1150 x 650 at 1.35 - 96 player-diameters across, room to run away from
+everything, not this genre. Numbers elsewhere in this file that predate the
+change (measurements, historical bugs) are in the old half-size units.
+
 ---
 
 ## Rules that break things when violated
@@ -1291,7 +1345,7 @@ per-player shop — rolling by tier weight, pipeline pricing, buying, selling,
 rerolling, stat payment and ready-up — and a status system whose four statuses
 differ only by authored numbers. Twenty-six items authored.
 
-ENEMIES CAN SHOOT BACK. `spitter` orbits at 210 units and spits acid, which is
+ENEMIES CAN SHOOT BACK. `spitter` orbits at 420 units and spits acid, which is
 the first enemy that attacks from outside contact range and therefore the first
 thing that gives the player's MOVEMENT_SPEED and RANGE something to do — until
 now every weapon in the game solved the same problem, something walking straight
@@ -1466,6 +1520,15 @@ that makes polishing now a mistake.
 **No debug settings are currently active.**
 
 **Working but temporary:**
+- **THE WAVES SPAWN ONE ENEMY: the chaser.** `default_waves.tres` lists only
+  `chaser` and has no boss (`boss_entries` empty, `boss_every = 0`), at the
+  user's request, to rebuild the feel from Brotato's basic enemy up. Its speed
+  is 250, Brotato's baby alien (which also has +/-50 per-spawn randomisation that
+  this game has no field for yet). The other ten enemies and the Queen are still
+  authored, validated and asserted against in the suites - they are simply in no
+  table. Putting one back is a `WaveEntry` in that file; their old entries are in
+  git history. Everything said under *Current state* about spitters, chargers,
+  hives and boss waves is true of the CONTENT and not of a run until then.
 - `RunModel.auto_intermission` is now **0**: the shop waits for every living
   player to declare ready and does not close itself. Capture runs set it back,
   because a scripted player never presses anything and would sit in the shop
@@ -1595,32 +1658,29 @@ makes that volume tractable.
 
 Sprites are authored for the LARGEST they will ever appear. `stretch/mode` is
 `canvas_items`, so a 4K monitor scales the whole 1920 canvas by 2×, and
-`ArenaCamera.default_zoom = 1.35` is the CLOSEST framing (`min_zoom = 0.5` only
+`ArenaCamera.default_zoom = 1.0` is the CLOSEST framing (`min_zoom = 0.25` only
 pulls further back). Maximum on-screen size is therefore
-`collider_radius × 2 × 1.35 × 2`:
+`drawn radius × 2 × 1.0 × 2`:
 
-| entity | `collider_radius` | largest on 1920 | largest on 4K |
+| entity | drawn radius | largest on 1920 | largest on 4K |
 |---|---|---|---|
-| brute | 15 | 41 px | 81 px |
-| character | 12 | 32 px | 65 px |
-| chaser | 9 | 24 px | 49 px |
-| weapons | 6–7 | 16–19 px | 32–38 px |
-| bullet | 4 | 11 px | 22 px |
+| every character and enemy (for now) | 32 | 64 px | 128 px |
+| weapons | 12–14 | 24–28 px | 48–56 px |
+| bullet | 8 | 16 px | 32 px |
 
-**128×128 covers everything on the arena with headroom.** Item icons are a
+**128×128 covers every body on the arena today.** A boss re-authored larger
+than the player will need more. Item icons are a
 separate case: they are HUD-space, not world-space, so their size follows
 whatever the shop grid ends up being rather than any of the above.
 
 Art swaps in without touching gameplay: `EntityData` keeps `icon` and `sprite`
 in a different group from `collider_radius`.
 
-**On-screen scale is a CAMERA setting, not a content one.** The actors are small
-— a 12-radius character is 32 px on a 1920-wide screen, about 60 player-widths
-across the view — and that reads as dots in capture screenshots. If everything
-should simply be bigger, that is `default_zoom` alone, one number, no content
-touched. Only the ratio of actor size to `base_extents` lives in content, and a
-ratio is what gets tuned by feel anyway. Do not "fix" apparent scale by
-rescaling `.tres` files.
+**On-screen scale is a CAMERA setting, not a content one.** If everything
+should look bigger or smaller, that is `default_zoom` alone. The one exception
+was the move to Brotato's units above, which rescaled content ON PURPOSE so the
+numbers could be compared with Brotato's; it changed nothing on screen. Do not
+rescale `.tres` files again to change apparent size.
 
 ---
 

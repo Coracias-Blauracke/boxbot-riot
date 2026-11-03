@@ -18,7 +18,7 @@ value = 34.0
 script = ExtResource("2_mod")
 stat = 14
 modifier_type = 0
-value = 118.0
+value = 236.0
 
 [sub_resource type="Resource" id="melee"]
 script = ExtResource("2_mod")
@@ -48,7 +48,8 @@ trigger = 0
 [resource]
 script = ExtResource("1_enemy")
 display_key = "ENEMY_SPLITTER"
-collider_radius = 12.0
+collider_radius = 24.0
+visual_radius = 32.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("hp"), SubResource("speed"), SubResource("melee")])
 innate_effects = Array[ExtResource("5_base")]([SubResource("on_death"), SubResource("drop")])
 movement = SubResource("chase")

@@ -21,7 +21,16 @@ extends ShopEntryData
 
 @export_group("Presentation")
 @export var sprite: Texture2D
-@export var collider_radius: float = 8.0
+@export var collider_radius: float = 16.0
+## How big the body is DRAWN, which in this genre is bigger than what it hits
+## with: a Brotato potato is about 64 px of picture around a 48 px collider, so a
+## graze reads as a near miss rather than a hit nobody saw land. 0 draws at the
+## collider, for anything whose picture and hitbox are meant to be the same.
+@export var visual_radius: float = 0.0
+
+## The radius to draw at - `visual_radius`, or the collider when none is given.
+func drawn_radius() -> float:
+	return visual_radius if visual_radius > 0.0 else collider_radius
 
 @export_group("Logic")
 @export var base_stats: Array[StatModifier] = []
