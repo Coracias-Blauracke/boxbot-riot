@@ -135,6 +135,21 @@ var tint := ActorTint.new()
 var impulse: Vector2 = Vector2.ZERO
 @export var impulse_decay: float = 6.0
 
+# --- drawn-parts body (see AppearanceData) -----------------------------------
+# View-only state: where in its walk cycle the figure is, how much it is walking,
+# and which way it faces. None of it is gameplay, so none of it is in the model.
+var _gait_phase: float = 0.0
+var _gait_motion: float = 0.0
+## +1 facing right, -1 facing left. Kept when standing still, so a figure that
+## stops keeps looking the way it was going.
+var _facing: float = 1.0
+## How quickly the walk fades in and out, per second. Without it a figure that
+## stops snaps both feet to the ground in one frame.
+const GAIT_EASE := 10.0
+## Horizontal speed below which the facing is left alone. Moving almost straight
+## up or down must not flicker the figure left and right.
+const FACING_DEADZONE := 20.0
+
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 
 func bind(p_model: EntityModel, p_data: EntityData, p_world: WorldModel) -> void:
@@ -178,10 +193,13 @@ func _physics_process(delta: float) -> void:
 	var direction := _get_move_direction(delta)
 	velocity = direction * model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED) + impulse
 	impulse = impulse.lerp(Vector2.ZERO, clampf(impulse_decay * delta, 0.0, 1.0))
+	var before := global_position
 	move_and_slide()
 
 	if world != null:
 		global_position = world.clamp_to_bounds(global_position)
+
+	_advance_gait(global_position - before, delta)
 
 	# Again, AFTER the move. The call at the top is what keeps a corpse honest;
 	# this one is what keeps a runner honest, and statuses tick below it - a
@@ -193,6 +211,22 @@ func _physics_process(delta: float) -> void:
 	model.tick_statuses(delta)
 
 	queue_redraw()
+
+## Measured from where the body actually went rather than from its velocity, so
+## walking into the arena wall does not keep the feet running on the spot.
+func _advance_gait(moved: Vector2, delta: float) -> void:
+	var look := data.appearance if data != null else null
+	if look == null:
+		return
+	var speed := model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)
+	var travelled := moved.length()
+	var wanted := 0.0
+	if delta > 0.0 and speed > 0.0:
+		wanted = clampf(travelled / delta / speed, 0.0, 1.0)
+	_gait_motion = lerpf(_gait_motion, wanted, clampf(GAIT_EASE * delta, 0.0, 1.0))
+	_gait_phase = look.advance_phase(_gait_phase, travelled)
+	if delta > 0.0 and absf(moved.x / delta) > FACING_DEADZONE:
+		_facing = signf(moved.x)
 
 ## Overridden by subclasses: input for players, a MovementBehavior for enemies.
 func _get_move_direction(_delta: float) -> Vector2:
@@ -215,6 +249,10 @@ func _draw() -> void:
 	if data == null:
 		return
 
+	if data.appearance != null and data.appearance.body != null:
+		_draw_parts(data.appearance)
+		return
+
 	var radius := data.drawn_radius()
 
 	# Downed: flattened, drained of colour, no health bar. It has to read as
@@ -234,15 +272,55 @@ func _draw() -> void:
 	if model == null:
 		return
 
+	_draw_health_bar(radius, -radius - 16.0)
+
+func _draw_health_bar(half_width: float, bar_top: float) -> void:
 	var maximum := model.get_max_hp()
 	if maximum <= 0.0:
 		return
 
+	var radius := half_width
 	var bar_width := radius * 2.0
-	var bar_top := -radius - 16.0
 	var ratio := clampf(model.current_hp / maximum, 0.0, 1.0)
 	draw_rect(Rect2(Vector2(-radius, bar_top), Vector2(bar_width, 6.0)), Color(0, 0, 0, 0.6))
 	draw_rect(
 		Rect2(Vector2(-radius, bar_top), Vector2(bar_width * ratio, 6.0)),
 		Color(0.3, 0.9, 0.4) if ratio > 0.3 else Color(0.9, 0.4, 0.3)
 	)
+
+## A torso, two feet that walk on their own underneath it and nothing joining
+## them. The hands belong to the weapons and are drawn by them, at each grip.
+##
+## Who is who in co-op is a coloured disc on the floor rather than a tinted body:
+## the body's colour belongs to the CHASSIS (AppearanceData.tint), and two
+## players on the same chassis must still be told apart.
+func _draw_parts(look: AppearanceData) -> void:
+	var floor_y := look.foot_y + look.foot_size().y * 0.35
+	draw_set_transform(Vector2(0.0, floor_y), 0.0, Vector2(1.0, 0.32))
+	draw_circle(Vector2.ZERO, data.drawn_radius(), Color(placeholder_color, 0.55))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	var body_size := look.body_size()
+
+	# Downed: the torso lies on its side, drained of colour, feet gone.
+	if model != null and not model.is_alive:
+		draw_set_transform(Vector2(0.0, floor_y - body_size.x * 0.5), PI * 0.5 * _facing, Vector2.ONE)
+		draw_texture_rect(look.body, Rect2(-body_size * 0.5, body_size), false, look.tint.darkened(0.6))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
+
+	var foot_size := look.foot_size()
+	for index in 2:
+		var at := look.foot_offset(index, _gait_phase, _gait_motion)
+		at.x *= _facing
+		draw_set_transform(at, 0.0, Vector2(_facing, 1.0))
+		draw_texture_rect(look.foot, Rect2(-foot_size * 0.5, foot_size), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	var centre := look.body_offset + Vector2(0.0, look.body_bob(_gait_phase, _gait_motion))
+	draw_set_transform(centre, 0.0, Vector2(_facing, 1.0))
+	draw_texture_rect(look.body, Rect2(-body_size * 0.5, body_size), false, tint.apply(look.tint))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	if model != null:
+		_draw_health_bar(data.drawn_radius(), look.top() - 14.0)

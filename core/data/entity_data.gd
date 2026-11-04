@@ -27,6 +27,10 @@ extends ShopEntryData
 ## graze reads as a near miss rather than a hit nobody saw land. 0 draws at the
 ## collider, for anything whose picture and hitbox are meant to be the same.
 @export var visual_radius: float = 0.0
+## A body made of drawn parts - torso, walking feet, hands at the weapons. Null
+## keeps the placeholder circle, which is what every enemy still uses. It is a
+## PICTURE only: the collider above is what anything hits.
+@export var appearance: AppearanceData
 
 ## The radius to draw at - `visual_radius`, or the collider when none is given.
 func drawn_radius() -> float:

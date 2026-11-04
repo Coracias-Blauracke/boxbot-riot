@@ -337,9 +337,10 @@ func _draw() -> void:
 			var rest := 20.0
 			if not data.melee_combo.is_empty() and data.melee_combo[0] != null:
 				rest = data.melee_combo[0].rest_distance * _reach_scale()
-			_draw_blade(Vector2.RIGHT * rest, 0.0, color)
+			_draw_hand(_draw_blade(Vector2.RIGHT * rest, 0.0, color), 0.0)
 		else:
 			draw_line(Vector2.ZERO, Vector2.RIGHT * 28.0, color, 6.0)
+			_draw_hand(Vector2.ZERO, 0.0)
 		return
 
 	var s := _swing_clock()
@@ -347,13 +348,51 @@ func _draw() -> void:
 	var tilt := _swing.tilt_at(s, _swing_mirrored)
 	var live := _swing.is_active(s)
 
-	_draw_blade(pivot, tilt, Color(1.0, 0.95, 0.7) if live else color.darkened(0.25))
+	var grip := _draw_blade(pivot, tilt, Color(1.0, 0.95, 0.7) if live else color.darkened(0.25))
 	if live:
 		draw_circle(pivot, _swing.hitbox_radius, Color(1.0, 0.95, 0.7, 0.18))
+	_draw_hand(grip, tilt)
 
-func _draw_blade(centre: Vector2, tilt: float, color: Color) -> void:
+## Draws the blade and returns where its GRIP is, which is where a hand goes.
+func _draw_blade(centre: Vector2, tilt: float, color: Color) -> Vector2:
 	var along := Vector2.RIGHT.rotated(tilt)
 	var grip := centre - along * BLADE_LENGTH * 0.3
 	var tip := centre + along * BLADE_LENGTH * 0.7
 	draw_line(grip, tip, color, 6.0)
-	draw_line(Vector2.ZERO, grip, color.darkened(0.55), 3.0)
+	# A wielder without hands gets a tether back to the mount, or the blade
+	# would read as flying on its own. With a hand it is simply held.
+	if _appearance() == null or _appearance().hand == null:
+		draw_line(Vector2.ZERO, grip, color.darkened(0.55), 3.0)
+	return grip
+
+# --- the hand ----------------------------------------------------------------
+#
+# THE GRIP IS WHERE THE HAND IS. A gun's grip is this node's origin, which is
+# the point WeaponMount places on its ring, so the barrel extends out of the
+# fist. A blade's grip travels with the swing, so the fist carries the blade
+# through the cut rather than the blade flying past a hand that stays put.
+#
+# When weapons get art, a weapon sprite will be placed so ITS grip lands on this
+# point - a per-weapon grip offset belongs on WeaponData at that moment, with the
+# sprite it describes, and not before.
+
+func _appearance() -> AppearanceData:
+	if wielder == null or wielder.data == null:
+		return null
+	return wielder.data.appearance
+
+## `along` is the direction the weapon points at the grip, in this node's frame.
+## A weapon aimed left is mirrored across its own axis, or the fist would hang
+## upside down on every left-facing gun.
+func _draw_hand(at: Vector2, along: float) -> void:
+	var look := _appearance()
+	if look == null or look.hand == null:
+		return
+	var size := look.hand_size()
+	var mirror := -1.0 if cos(global_rotation + along) < 0.0 else 1.0
+	var placed := Transform2D(along, at)
+	var flipped := Transform2D(Vector2(1.0, 0.0), Vector2(0.0, mirror), Vector2.ZERO)
+	var turned := Transform2D(deg_to_rad(look.hand_rotation_degrees), Vector2.ZERO)
+	draw_set_transform_matrix(placed * flipped * turned)
+	draw_texture_rect(look.hand, Rect2(-size * 0.5, size), false)
+	draw_set_transform_matrix(Transform2D.IDENTITY)

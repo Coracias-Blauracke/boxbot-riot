@@ -183,6 +183,12 @@ func _initialize() -> void:
 	_test_two_holders_of_one_spawn_effect_keep_separate_clocks()
 	_test_a_request_places_itself_around_whoever_asked()
 	_test_the_authored_splitter_and_hive_ask_for_swarmlings()
+	_test_standing_feet_are_planted()
+	_test_a_foot_in_the_air_moves_forward()
+	_test_the_two_feet_take_turns()
+	_test_steps_follow_distance_not_time()
+	_test_a_drawn_part_keeps_its_texture_shape()
+	_test_the_authored_robot_is_drawable()
 
 	print("\n=== RESULT: %d passed, %d failed ===" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -3724,3 +3730,83 @@ func _check_bool(label: String, actual: bool, expected: bool) -> void:
 	else:
 		_failed += 1
 		printerr("  FAIL  %s -> got %s, expected %s" % [label, actual, expected])
+
+# --- appearance: the walking robot ----------------------------------------
+
+func _make_gait() -> AppearanceData:
+	var look := AppearanceData.new()
+	look.foot_spacing = 24.0
+	look.foot_y = 28.0
+	look.stride = 8.0
+	look.lift = 7.0
+	look.step_length = 36.0
+	look.bob = 2.5
+	return look
+
+## Standing still, both feet are on the ground at their resting place WHATEVER
+## the phase - so stopping mid-step never leaves a foot hanging in the air.
+func _test_standing_feet_are_planted() -> void:
+	print("
+-- appearance: the gait --")
+	var look := _make_gait()
+	for phase in [0.0, 1.0, PI * 0.5, 4.0]:
+		_check("left foot at rest (phase %.1f)" % phase, look.foot_offset(0, phase, 0.0).x, -12.0)
+		_check("right foot at rest (phase %.1f)" % phase, look.foot_offset(1, phase, 0.0).x, 12.0)
+		_check("on the floor (phase %.1f)" % phase, look.foot_offset(0, phase, 0.0).y, 28.0)
+	_check("the body does not bob standing still", look.body_bob(PI * 0.5, 0.0), 0.0)
+
+## A foot moves FORWARD while it is lifted and BACK while it is planted. The
+## other way round reads as moonwalking.
+func _test_a_foot_in_the_air_moves_forward() -> void:
+	var look := _make_gait()
+	var lifting := look.foot_offset(0, 0.0, 1.0)
+	var landing := look.foot_offset(0, PI, 1.0)
+	_check_bool("it leaves the floor behind where it stood", lifting.x < -12.0, true)
+	_check_bool("and lands in front of it", landing.x > -12.0, true)
+	_check("highest halfway through the step", look.foot_offset(0, PI * 0.5, 1.0).y, 28.0 - 7.0)
+
+	var deepest := -INF
+	for i in 64:
+		deepest = maxf(deepest, look.foot_offset(0, TAU * float(i) / 64.0, 1.0).y)
+	_check("never below the floor", deepest, 28.0)
+
+## While one foot is up the other is down, which is what makes two separate
+## pieces read as a pair of legs.
+func _test_the_two_feet_take_turns() -> void:
+	var look := _make_gait()
+	var quarter := PI * 0.5
+	_check_bool("foot 0 is up a quarter in", look.foot_offset(0, quarter, 1.0).y < 28.0, true)
+	_check("while foot 1 is down", look.foot_offset(1, quarter, 1.0).y, 28.0)
+	_check_bool("and the other way round later", look.foot_offset(1, quarter * 3.0, 1.0).y < 28.0, true)
+	_check("the body rises mid-step", look.body_bob(quarter, 1.0), -2.5)
+
+## One step per step_length travelled, so a fast chassis takes quick steps rather
+## than gliding at the same cadence as a slow one.
+func _test_steps_follow_distance_not_time() -> void:
+	var look := _make_gait()
+	_check("one step is half a cycle", look.advance_phase(0.0, 36.0), PI)
+	_check("two steps come back round", look.advance_phase(0.0, 72.0), 0.0)
+	_check("standing still goes nowhere", look.advance_phase(1.0, 0.0), 1.0)
+
+## Sizes are world units and the width follows the texture, so art can be
+## re-exported at any resolution without a number here changing.
+func _test_a_drawn_part_keeps_its_texture_shape() -> void:
+	var look := AppearanceData.new()
+	look.body = PlaceholderTexture2D.new()
+	(look.body as PlaceholderTexture2D).size = Vector2(100.0, 200.0)
+	look.body_height = 70.0
+	_check("height is authored", look.body_size().y, 70.0)
+	_check("width follows the texture", look.body_size().x, 35.0)
+	look.body_offset = Vector2(0.0, -12.0)
+	_check("the top of the body is above the collider", look.top(), -47.0)
+
+func _test_the_authored_robot_is_drawable() -> void:
+	var look := load("res://content/appearances/robot_base.tres") as AppearanceData
+	_check_bool("the robot loads", look != null, true)
+	if look == null:
+		return
+	_check_bool("it has a body", look.body != null, true)
+	_check_bool("it has feet", look.foot != null, true)
+	_check_bool("it has hands", look.hand != null, true)
+	var standard := load("res://content/characters/standard_unit.tres") as CharacterData
+	_check_bool("and the standard unit wears it", standard.appearance == look, true)

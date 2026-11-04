@@ -18,7 +18,7 @@ is the half that also breaks fonts and encodings.
 Godot lives at `C:\Godot\Godot_v4.7.1-stable_win64_console.exe`.
 
 ```bash
-# tests — 940 assertions across three suites, no editor, no game window
+# tests — 972 assertions across three suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -197,7 +197,9 @@ stay inside the horde and die before the wave can end. Nothing is then observed.
 core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencies
   enums/     StatTypes, CounterTypes, Hooks, WorldTypes (shape, phase, FACTION),
              RunTypes (APPEND-ONLY)
-  data/      .tres schemas: BlastData (one area attack: how far, how hard,
+  data/      .tres schemas: AppearanceData (a body drawn as floating parts -
+             torso, two walking feet, a hand at each weapon - and the gait
+             math), BlastData (one area attack: how far, how hard,
              whose side), PickupData (what a corpse leaves on the floor),
              ShopEntryData (the base every purchasable shares),
              EntityData, CharacterData, CharacterSet (the roster a lobby offers),
@@ -227,7 +229,10 @@ scenes/      the view — nodes, physics, rendering
              thing that knows a blast happened
   pickups/   Pickup - scrap lying on the floor, magnetised by PICKUP_RANGE
   actors/    ActorTint - what "something is happening to this body" LOOKS like
-content/     authored .tres: characters/ (eight + the set that lists them,
+art/         game-ready textures, made from generated sources by
+             tools/prepare_art.gd (robots/base: body, foot, hand_back)
+content/     authored .tres: appearances/ (robot_base, worn by every
+             character), characters/ (eight + the set that lists them,
              plus test_character, which is main.tscn's own fallback),
              enemies (ten + the Queen), weapons/ (13 families x 4
              tiers, + classes/), items, projectiles, pickups/ (three tiers of
@@ -236,7 +241,8 @@ content/     authored .tres: characters/ (eight + the set that lists them,
              stats/ (StatMetadata + the StatSheet reading order),
              statuses/ (bleed, poison, burn, slow)
 tests/       headless suites
-tools/       validate_content.gd, debug_capture.gd
+tools/       validate_content.gd, debug_capture.gd, prepare_art.gd (trim,
+             de-haze and downscale a generated image into art/)
 docs/        weapon_list.md, character_list.md, enemy_list.md - the prose lists
              the .tres files were built from, and what each exposed as missing
 ```
@@ -943,6 +949,45 @@ The validator WARNS when a swing outlasts its weapon's firing interval:
 `_fire` skips an attack while a swing is running, so such a weapon silently
 attacks at half its authored rate.
 
+**A BODY IS DRAWN AS FLOATING PARTS, and the HAND BELONGS TO THE WEAPON.**
+`EntityData.appearance` points at an `AppearanceData`: a torso texture, a foot
+drawn twice underneath it and never joined to it, and a hand. Null keeps the
+placeholder circle, which every enemy still uses. One resource per LOOK, not per
+character - all eight chassis wear `robot_base.tres` - so a new robot is a copy
+of that file with another body texture or a `tint`, and the base art is light
+grey precisely so a tint recolours it cleanly.
+
+- Sizes are WORLD units and the width follows the texture's aspect, so art can
+  be re-exported at any resolution without a number changing. That is why
+  `tools/prepare_art.gd` trims every part to what is drawn: a margin in the PNG
+  would shrink the part inside its own rectangle and make every authored size
+  lie. The generated sources had an alpha haze that made the whole canvas
+  "used"; the tool clears it first.
+- The walk is MATH in `core/` (`foot_offset`, `body_bob`, `advance_phase`), for
+  SwingPattern's reasons: it scales with speed, needs no per-character
+  animation, and is testable headless. Steps follow DISTANCE travelled, so a
+  fast chassis steps quicker rather than gliding, and the view measures distance
+  from where the body actually went - walking into a wall stops the feet. A foot
+  moves forward in the air and back on the ground, never sinks below the floor,
+  and both are planted whatever the phase once the figure stands still.
+- Facing follows horizontal MOVEMENT and is kept when standing; feet and body
+  mirror with it. The weapons do not - they aim on their own, as in Brotato.
+- THE GRIP IS WHERE THE HAND IS. A gun's grip is the weapon node's origin, the
+  point `WeaponMount` puts on its ring; a blade's grip travels with the swing,
+  so the fist carries the blade through the cut. A hand on a weapon aimed left
+  is mirrored across the weapon's own axis, or it hangs upside down. A weapon
+  sprite will later be placed so ITS grip lands on that point; the per-weapon
+  grip offset that needs belongs on `WeaponData` together with the sprite, and
+  deliberately does not exist before it.
+- Who is who in co-op is a disc on the floor in the `PlayerPalette` colour, not
+  a tinted body: the body's colour belongs to the chassis, and two players on
+  the same chassis must still be told apart.
+
+The validator refuses an appearance with no body, a zero step length or a zero
+size, and WARNS when the feet overlap the torso - detached feet are the design,
+and a `foot_y` too small loads and draws perfectly well as something else.
+Verified by setting `foot_y` to 10 and watching it fire.
+
 **Crit is rolled ONCE per shot** into a shared `ShotSnapshot`, so all shotgun
 pellets crit together and a piercing shot keeps critting through every enemy.
 
@@ -1564,8 +1609,9 @@ validator refuses a weapon using one and `Weapon` reports it once by name, so
 the failure is loud instead of a weapon that loads, sells and never fires -
 no LINGERING areas (an explosion is an instant; a puddle that keeps hurting
 whatever stands in it is a duration and needs its own state), no save system, no
-item icons, no art (everything is drawn as placeholder circles, ellipses and
-lines), and no buffs authored — the status machinery is valence-neutral and
+item icons, art for the PLAYERS only (the robot base: body, feet, hands -
+enemies, weapons, pickups and the arena are still placeholder circles and
+lines), no rendering of bought items on the robot, and no buffs authored — the status machinery is valence-neutral and
 ready for them, but nothing positive exists yet.
 
 *(Explosions on `ON_IMPACT` were the head of this list and are done - see AREA
@@ -1677,7 +1723,8 @@ pulls further back). Maximum on-screen size is therefore
 
 | entity | drawn radius | largest on 1920 | largest on 4K |
 |---|---|---|---|
-| every character and enemy (for now) | 32 | 64 px | 128 px |
+| every enemy (for now) | 32 | 64 px | 128 px |
+| robot body (60 tall, ~40 wide) | - | 60 px tall | 120 px tall |
 | weapons | 12–14 | 24–28 px | 48–56 px |
 | bullet | 8 | 16 px | 32 px |
 

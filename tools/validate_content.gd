@@ -138,6 +138,8 @@ func _validate(path: String) -> void:
 		_validate_character_set(path, resource)
 	elif resource is PickupData:
 		_validate_pickup(path, resource)
+	elif resource is AppearanceData:
+		_validate_appearance(path, resource)
 	elif resource is CharacterData:
 		_validate_character(path, resource)
 	elif resource is EntityData:
@@ -754,6 +756,35 @@ func _validate_pickup(path: String, pickup: PickupData) -> void:
 			"%s : attracts from %.0f units but moves at %.0f, so it never arrives"
 			% [path, pickup.base_magnet, pickup.magnet_speed]
 		)
+
+## A body of floating parts. Everything here LOADS fine when wrong and simply
+## draws wrong, which no test of the gait can see: a missing body is an invisible
+## player, a step length of zero freezes the walk, and feet tucked up into the
+## torso are no longer the detached feet the design is built on.
+func _validate_appearance(path: String, look: AppearanceData) -> void:
+	if look.body == null:
+		_errors.append("%s : appearance has no body texture - the wearer would be invisible" % path)
+		return
+	if look.body_height <= 0.0:
+		_errors.append("%s : body_height must be positive" % path)
+	if look.step_length <= 0.0:
+		_errors.append("%s : step_length must be positive or the feet never move" % path)
+	if look.foot == null:
+		_warnings.append("%s : appearance has no foot texture - the body floats with nothing under it" % path)
+	elif look.foot_width <= 0.0:
+		_errors.append("%s : foot_width must be positive" % path)
+	else:
+		var body_bottom := look.body_offset.y + look.body_height * 0.5
+		var foot_top := look.foot_y - look.foot_size().y * 0.5
+		if foot_top < body_bottom:
+			_warnings.append(
+				"%s : feet overlap the body by %.1f - they are meant to float detached below it"
+				% [path, body_bottom - foot_top]
+			)
+	if look.hand == null:
+		_warnings.append("%s : appearance has no hand texture - weapons will float unheld" % path)
+	elif look.hand_height <= 0.0:
+		_errors.append("%s : hand_height must be positive" % path)
 
 func _validate_entity(path: String, entity: EntityData) -> void:
 	if entity.display_key.is_empty():
