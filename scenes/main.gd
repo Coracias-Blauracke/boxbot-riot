@@ -165,6 +165,7 @@ var _circle_rate: float = 1.6
 @onready var _pause_screen: PauseScreen = $PauseScreen
 
 func _ready() -> void:
+	DebugCapture.keep_windowed_when_capturing()
 	# Capture runs override the scene's player count, so a co-op state can be
 	# photographed without editing main.tscn for every run and remembering to
 	# put it back.

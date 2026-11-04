@@ -49,6 +49,14 @@ behind the floor.
 
 Create the output directory first or `save_png` fails with error 7.
 
+**The game starts FULLSCREEN; a capture run does not.** `window/size/mode=3` in
+`project.godot`, and `DebugCapture.keep_windowed_when_capturing()` - called from
+the `_ready` of both `lobby.gd` and `main.gd`, since either can be launched -
+puts any `--capture` run back in a 1280x720 window, so a measurement does not
+take over the screen and every PNG stays the same size. Leaving fullscreen does
+NOT restore the window override on its own (the shots came out 1210x681), which
+is why the size is set explicitly.
+
 **The game starts on `lobby.tscn` now, and `--capture` starts the run from
 there.** A scripted run has nobody to press SPACE, so without that every capture
 command in this file would sit in the lobby for ever. `--capture-players=N`
@@ -1630,6 +1638,11 @@ it or none of it - which is why the shop used to read "scales 50% with
 STAT_RANGED_DAMAGE". That does not break the layer rule: `tr()` is an `Object`
 method reading the engine's translation server, not a Node and not a project
 autoload.
+
+**The game launches fullscreen** (`window/size/mode=3`, borderless rather than
+exclusive). The 1280x720 window override stays, because it is what a windowed
+run and every capture uses. Run from the editor with the Game tab's "embed"
+option on, the game sits inside the editor instead and no setting here applies.
 
 **Settled: the base resolution is 1920×1080 and stays there.** `stretch/aspect`
 is `"keep"` (16:9 fills, 21:9 letterboxes). **Pixel art is ruled out** — the user

@@ -25,6 +25,28 @@ var state_provider: Callable
 func start() -> void:
 	_run()
 
+## The game starts FULLSCREEN, which a capture run must not: it would take over
+## the screen of whoever launched it for every one of the dozens of runs a
+## change gets measured with. Windowed, the shots come out at the window
+## override's 1280x720 as they always have.
+##
+## Called from the _ready of BOTH scenes that can start a run, because either
+## can be the one launched, and it has to happen before the first frame.
+static func keep_windowed_when_capturing() -> void:
+	if not OS.get_cmdline_user_args().has("--capture"):
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	# Leaving fullscreen does not restore the override size by itself - the
+	# window came back at 1210x681 - and shots of different sizes cannot be
+	# laid side by side, so the size is set explicitly.
+	var size := Vector2i(
+		ProjectSettings.get_setting("display/window/size/window_width_override"),
+		ProjectSettings.get_setting("display/window/size/window_height_override")
+	)
+	DisplayServer.window_set_size(size)
+	var screen := DisplayServer.screen_get_usable_rect()
+	DisplayServer.window_set_position(screen.position + (screen.size - size) / 2)
+
 func _run() -> void:
 	if start_delay > 0.0:
 		await get_tree().create_timer(start_delay).timeout

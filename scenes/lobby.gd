@@ -56,6 +56,7 @@ var _inputs: Array[PlayerInput] = []
 var _run: Node = null
 
 func _ready() -> void:
+	DebugCapture.keep_windowed_when_capturing()
 	_joiner = DeviceJoiner.new(roster)
 	# Before anybody can join, so the first player's default pick has something
 	# to be a pick OF.
