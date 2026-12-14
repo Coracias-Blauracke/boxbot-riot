@@ -29,9 +29,24 @@ extends Resource
 @export var tint: Color = Color.WHITE
 ## How far the body dips and rises with each step.
 @export var bob: float = 2.5
+## How much of its height the body loses at the deepest point of the squash
+## that follows each footfall. 0 turns the squash off.
+@export_range(0.0, 0.5) var squash: float = 0.08
+## How much of that lost height goes into WIDTH. At 1 the body keeps its area,
+## which reads as soft and rubbery; at 0 it only compresses, like a piston.
+@export_range(0.0, 1.0) var squash_width_share: float = 0.5
+## How much of each step the squash takes, measured from the footfall. The rest
+## of the step is the rebound.
+@export_range(0.05, 0.95) var squash_time_share: float = 0.35
+## How far the rebound overshoots into a STRETCH, as a share of the squash.
+@export_range(0.0, 1.0) var rebound: float = 0.4
 
 @export_group("Feet")
 @export var foot: Texture2D
+## Which way the toe points IN THE TEXTURE. The view mirrors the foot to the
+## direction of travel, and has to know where it starts from: the base foot was
+## drawn toe-left, and assuming toe-right walked every robot heel-first.
+@export var foot_art_faces_left: bool = false
 @export var foot_width: float = 22.0
 ## Distance between the two feet when standing.
 @export var foot_spacing: float = 22.0
@@ -44,7 +59,7 @@ extends Resource
 ## Distance travelled per STEP. One full cycle - both feet - is two of them.
 ## Tied to distance rather than to time, so a faster chassis takes quicker steps
 ## instead of sliding along the floor at the same cadence.
-@export var step_length: float = 36.0
+@export var step_length: float = 72.0
 
 @export_group("Hands")
 ## Drawn at every weapon's grip. Optional: an appearance without one simply
@@ -103,6 +118,42 @@ func foot_offset(index: int, phase: float, motion: float) -> Vector2:
 ## How far the body is raised this instant: highest mid-step, at rest between.
 func body_bob(phase: float, motion: float) -> float:
 	return -absf(sin(phase)) * bob * clampf(motion, 0.0, 1.0)
+
+# --- body motion ---------------------------------------------------------------
+#
+# Deliberately NOT Brotato's. Brotato loops a fixed squash/stretch animation at a
+# rate tied to speed, independent of anything the legs do. Here the legs are
+# separate pieces you can see landing, so the body answers THEM: it squashes on
+# each footfall and rebounds into a slight stretch. It is anchored at the BOTTOM
+# of the body, so the torso settles onto its base like a sprung chassis rather
+# than shrinking about its middle.
+#
+# A side-to-side rock onto the planted foot was built alongside it and removed
+# at the user's request - it did not look right.
+#
+# A footfall is every multiple of PI: foot 0 lands at PI, foot 1 at 0 and TAU.
+
+## 0 at a footfall, rising to 1 just before the next.
+func step_progress(phase: float) -> float:
+	return fposmod(phase, PI) / PI
+
+## Positive while squashed, negative while stretched, 0 at every footfall - so
+## the end of one step meets the start of the next with no jump. Peaks at
+## exactly 1 halfway through the squash and at -rebound halfway through the rest.
+func squash_amount(phase: float, motion: float) -> float:
+	var t := step_progress(phase)
+	var share := clampf(squash_time_share, 0.05, 0.95)
+	var curve := 0.0
+	if t < share:
+		curve = sin(PI * t / share)
+	else:
+		curve = -rebound * sin(PI * (t - share) / (1.0 - share))
+	return curve * clampf(motion, 0.0, 1.0)
+
+## The body's scale this instant, about its bottom edge.
+func body_scale(phase: float, motion: float) -> Vector2:
+	var amount := squash_amount(phase, motion) * squash
+	return Vector2(1.0 + amount * squash_width_share, 1.0 - amount)
 
 func _sized(texture: Texture2D, length: float, length_is_height: bool) -> Vector2:
 	if texture == null or texture.get_width() <= 0 or texture.get_height() <= 0:

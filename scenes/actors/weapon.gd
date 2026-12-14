@@ -26,6 +26,12 @@ const WINDUP_TRACKING_RATE := 1440.0
 
 var _target: Actor
 
+## The charged shot this weapon is still growing, if any. A weapon does not
+## start a second one on top of it - the same rule a swing has - so a charge
+## that outlasts the interval costs rate of fire rather than stacking orbs on
+## one muzzle. The validator warns about that case.
+var _charging: Projectile
+
 ## Set once an unimplemented delivery kind has been reported. BEAM and SUMMON
 ## exist in the enum and have no code behind them, so a weapon authored with one
 ## loads, prices, sells and sits in the hands doing NOTHING.
@@ -172,6 +178,8 @@ func _fire() -> void:
 	# would otherwise cancel itself mid-blow every time.
 	if data.delivery == WeaponData.DeliveryKind.MELEE_SWEEP and _swing != null:
 		return
+	if is_instance_valid(_charging) and _charging.is_charging():
+		return
 
 	# ONE snapshot per shot, shared by every projectile - that is what makes all
 	# eight pellets of a shotgun crit or not crit together.
@@ -216,6 +224,8 @@ func _fire_projectiles(shot: ShotSnapshot, directions: PackedVector2Array) -> vo
 	var pierce := roundi(model.combined_stat(StatTypes.Stat.PIERCING))
 	var bounce := roundi(model.combined_stat(StatTypes.Stat.BOUNCING))
 	var speed_multiplier := model.combined_stat(StatTypes.Stat.PROJECTILE_SPEED)
+	var charge := data.projectile.charge_duration(model.combined_stat(StatTypes.Stat.ATTACK_SPEED))
+	var aim := Vector2.RIGHT.rotated(rotation)
 
 	for direction in directions:
 		var projectile := scene.instantiate() as Projectile
@@ -223,10 +233,31 @@ func _fire_projectiles(shot: ShotSnapshot, directions: PackedVector2Array) -> vo
 			data.projectile, shot, direction, pierce, bounce, speed_multiplier,
 			wielder.world, wielder.hostile_group, wielder.attack_layer, wielder.attack_mask
 		)
+		if charge > 0.0:
+			# Each pellet keeps its angle off the aim, so a charged spread still
+			# fans out around wherever the aim is when it lets go.
+			projectile.hold(self, charge, aim.angle_to(direction))
+			_charging = projectile
+		# From THIS weapon's position, wherever it stands: on a player's ring, or
+		# on the point a creature's Armament authors - between the horns, at the
+		# mouth. There is no separate muzzle to ask for.
 		projectile.global_position = global_position
 		# Parented to the level, not the weapon: a bullet must not follow the
-		# barrel once it has left it.
+		# barrel once it has left it. A charging one follows the weapon by
+		# asking where it is every frame, and stops asking when it launches.
 		wielder.get_parent().add_child(projectile)
+
+## Which way a charged shot leaving `from` should fly: at the target as it is
+## NOW, or along the weapon's last aim when it has lost its target. Null while
+## the wielder cannot fire at all, which tells the shot to fizzle.
+func aim_from(from: Vector2) -> Variant:
+	if wielder == null or wielder.model == null or not wielder.model.is_alive:
+		return null
+	if _target != null and is_instance_valid(_target):
+		var towards := _target.global_position - from
+		if towards.length() > 0.001:
+			return towards.normalized()
+	return Vector2.RIGHT.rotated(rotation)
 
 # --- melee -----------------------------------------------------------------
 

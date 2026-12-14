@@ -20,7 +20,7 @@ extends Resource
 
 ## Whose side of the fight a blast reaches, relative to whoever set it off.
 ##
-## Authored rather than assumed, which is how "does a Popper hurt other bugs"
+## Authored rather than assumed, which is how "does a bursting bug hurt other bugs"
 ## became a field instead of an argument. It ships on HOSTILE - a horde that
 ## partly kills itself is a real design lever and an unmeasurable one, and
 ## turning it on later is this one line.

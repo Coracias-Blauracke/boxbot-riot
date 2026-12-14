@@ -26,7 +26,7 @@ var blast: BlastData = null
 var source: EntityModel = null
 
 ## The weapon that set it off, when one did. Null for an explosion that belongs
-## to the entity itself - a Popper, an item triggering on a kill.
+## to the entity itself - a bursting bug, an item triggering on a kill.
 var weapon: EntityModel = null
 
 var centre: Vector2 = Vector2.ZERO

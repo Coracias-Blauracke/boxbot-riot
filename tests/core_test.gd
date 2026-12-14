@@ -130,6 +130,8 @@ func _initialize() -> void:
 	_test_selling_takes_the_class_bonus_back()
 	_test_a_threshold_can_grant_a_behaviour_and_take_it_back()
 	_test_armor_halves_at_fifteen_and_never_reaches_all()
+	_test_a_blow_lands_in_whole_points_rounded_down()
+	_test_armor_is_taken_before_the_rounding()
 	_test_dodge_is_capped_and_only_answers_hits()
 	_test_armor_takes_a_share_of_what_is_left()
 	_test_the_riot_shield_finally_does_something()
@@ -154,7 +156,6 @@ func _initialize() -> void:
 	_test_a_cursor_wraps_inside_its_row_and_its_column()
 	_test_a_ragged_last_row_wraps_among_what_is_there()
 	_test_the_rack_scrolls_only_when_the_cursor_would_leave_it()
-	_test_an_orbiting_enemy_keeps_its_distance()
 	_test_an_armed_enemy_gets_a_rack_to_put_it_in()
 	_test_neutral_is_nobody_s_ally_and_nobody_s_enemy()
 	_test_a_blast_reaches_the_other_side_and_spares_its_own()
@@ -171,24 +172,28 @@ func _initialize() -> void:
 	_test_an_exploding_kill_goes_off_where_the_victim_was()
 	_test_a_second_copy_of_an_exploding_item_hits_harder()
 	_test_a_chain_does_not_spend_its_targets_on_corpses()
-	_test_the_authored_popper_bursts_on_death()
 	_test_the_authored_mortar_explodes_where_it_lands()
-	_test_a_behaviour_can_ask_for_less_than_full_speed()
-	_test_a_charge_stops_before_it_commits()
-	_test_a_dash_does_not_follow_you()
-	_test_two_chargers_keep_separate_clocks()
-	_test_the_authored_warden_halves_what_reaches_it()
 	_test_a_dying_thing_can_ask_for_more_of_them()
 	_test_a_timer_asks_once_per_interval_and_keeps_the_remainder()
 	_test_two_holders_of_one_spawn_effect_keep_separate_clocks()
 	_test_a_request_places_itself_around_whoever_asked()
-	_test_the_authored_splitter_and_hive_ask_for_swarmlings()
 	_test_standing_feet_are_planted()
 	_test_a_foot_in_the_air_moves_forward()
 	_test_the_two_feet_take_turns()
 	_test_steps_follow_distance_not_time()
 	_test_a_drawn_part_keeps_its_texture_shape()
+	_test_the_body_squashes_after_each_footfall()
 	_test_the_authored_robot_is_drawable()
+	_test_a_flipbook_steps_through_its_frames_by_distance()
+	_test_a_flipbook_frame_is_one_cell_of_the_sheet()
+	_test_the_authored_scuttleback_is_drawable()
+	_test_every_authored_enemy_is_the_same_base()
+	_test_the_horn_orb_hits_through_the_shared_damage_system()
+	_test_a_shooter_walks_in_holds_and_flees()
+	_test_a_shooter_chooses_its_circle_on_every_arrival()
+	_test_the_authored_lyrehorn_holds_within_reach()
+	_test_a_charged_shot_grows_then_holds()
+	_test_an_armament_point_mirrors_with_the_creature()
 
 	print("\n=== RESULT: %d passed, %d failed ===" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -1871,19 +1876,59 @@ func _test_armor_halves_at_fifteen_and_never_reaches_all() -> void:
 	_check("no armor takes it all", _hit(_armoured(0.0), 100.0), 100.0)
 	_check("five armor takes a quarter off", _hit(_armoured(5.0), 100.0), 75.0)
 	_check("fifteen halves it", _hit(_armoured(15.0), 100.0), 50.0)
-	_check("thirty leaves a third", _hit(_armoured(30.0), 100.0), 100.0 / 3.0)
+	# A third of 100 is 33.3; a blow lands in whole points, rounded down.
+	_check("thirty leaves a third, in whole points", _hit(_armoured(30.0), 100.0), 33.0)
 	_check("forty-five leaves a quarter", _hit(_armoured(45.0), 100.0), 25.0)
 
 	# The asymptote is the point. Something ALWAYS gets through, so effects that
 	# hang on taking damage cannot be switched off by stacking armor.
 	var mountain := _hit(_armoured(100000.0), 100.0)
 	_check_bool("absurd armor still lets something through", mountain > 0.0, true)
-	_check_bool("but almost nothing", mountain < 1.0, true)
+	_check("but only the minimum of one point", mountain, 1.0)
 
 	# Effective health rises LINEARLY: every point is worth 1/15 of max HP,
-	# which is why there is no level at which armor stops paying.
-	_check("fifteen armor doubles effective health", 100.0 / _hit(_armoured(15.0), 100.0) * 100.0, 200.0)
-	_check("thirty triples it", 100.0 / _hit(_armoured(30.0), 100.0) * 100.0, 300.0)
+	# which is why there is no level at which armor stops paying. Asserted on
+	# the CURVE, because a landed hit is rounded to whole points.
+	_check("fifteen armor doubles effective health", 1.0 / (1.0 - StatTypes.armor_reduction(15.0)), 2.0)
+	_check("thirty triples it", 1.0 / (1.0 - StatTypes.armor_reduction(30.0)), 3.0)
+
+## Damage lands in WHOLE points, rounded DOWN, at least 1 - the rule that keeps
+## the game's numbers small and its breakpoints readable. Asserted through
+## apply_damage, because that is the one door every blow comes through.
+func _test_a_blow_lands_in_whole_points_rounded_down() -> void:
+	print("\n-- whole points --")
+	_check("3.9 lands as 3", _hit(_living(), 3.9), 3.0)
+	_check("3.5 lands as 3", _hit(_living(), 3.5), 3.0)
+	_check("a whole number lands as itself", _hit(_living(), 4.0), 4.0)
+	_check("under one still lands the minimum of one", _hit(_living(), 0.3), 1.0)
+	_check("nothing stays nothing", _hit(_living(), 0.0), 0.0)
+	_check("below nothing stays nothing", _hit(_living(), -2.0), 0.0)
+	# Float arithmetic says 0.1 * 30 is 3.0000000000000004 and other sums land a
+	# hair UNDER a whole number - which must not cost a point.
+	_check("float noise under a whole number is not a lost point", _hit(_living(), 2.9999999999), 3.0)
+
+	var victim := _living(10.0)
+	_hit(victim, 2.5)
+	_check("the health bar loses exactly what was reported", victim.current_hp, 8.0)
+
+	# Listeners read final_amount(), and must see the number that came off the
+	# bar rather than the fraction that was swung.
+	var event := DamageEvent.new()
+	event.amount = 6.7
+	_living().apply_damage(event)
+	_check("the event reports the rounded figure", event.final_amount(), 6.0)
+
+	# Damage over time goes through the same door, so a tiny tick still counts.
+	var tick := DamageEvent.new()
+	tick.amount = 0.4
+	tick.damage_type = StatTypes.DamageType.BLEED
+	_check("a bleed tick under one still takes one", _living().apply_damage(tick), 1.0)
+
+## The rounding happens ONCE, on the finished blow: armor takes its share of the
+## fraction, and only what is left is floored.
+func _test_armor_is_taken_before_the_rounding() -> void:
+	_check("half of seven lands as three", _hit(_armoured(15.0), 7.0), 3.0)
+	_check("half of one is still the minimum of one", _hit(_armoured(15.0), 1.0), 1.0)
 
 func _test_dodge_is_capped_and_only_answers_hits() -> void:
 	print("\n-- dodge --")
@@ -1955,7 +2000,8 @@ func _test_the_riot_shield_finally_does_something() -> void:
 	# The exact figure follows from the curve and the item's authored ARMOR, so
 	# retuning either shows up here rather than in a play-test six weeks later.
 	var armor := guarded.stats.get_stat(StatTypes.Stat.ARMOR)
-	_check("by exactly what the curve says", with, 100.0 * (1.0 - StatTypes.armor_reduction(armor)))
+	_check("by exactly what the curve says, in whole points", with,
+		StatTypes.whole_damage(100.0 * (1.0 - StatTypes.armor_reduction(armor))))
 
 func _test_lifesteal_takes_a_share_of_what_landed() -> void:
 	print("\n-- lifesteal --")
@@ -2715,46 +2761,6 @@ func _test_the_rack_scrolls_only_when_the_cursor_would_leave_it() -> void:
 	_check_int("nor before the start", GridCursor.clamp_scroll(-3, 12, columns, 2), 0)
 	_check_int("and a rack that fits never scrolls", GridCursor.clamp_scroll(2, 6, columns, 2), 0)
 
-func _test_an_orbiting_enemy_keeps_its_distance() -> void:
-	print("\n-- orbiting --")
-	var orbit := OrbitBehavior.new()
-	orbit.preferred_distance = 200.0
-	orbit.tolerance = 40.0
-	orbit.strafe_weight = 1.0
-
-	var target := Vector2.ZERO
-
-	# Too far: close in, straight at the target.
-	var far := orbit.get_direction(null, Vector2(400.0, 0.0), target, 0.016, null)
-	_check("far away it walks in", far.x, -1.0)
-	_check("and does not veer", far.y, 0.0)
-
-	# Too near: back off. The retreat carries some of the circle, so a group of
-	# them does not collapse into a line reversing along one axis.
-	var near := orbit.get_direction(null, Vector2(80.0, 0.0), target, 0.016, null)
-	_check_bool("close in it backs away", near.x > 0.0, true)
-	_check_bool("while still curving", absf(near.y) > 0.0, true)
-
-	# THE BAND between them is what stops the enemy juddering in place at exactly
-	# the preferred distance, flipping between "too near" and "too far" every
-	# frame. Inside it there is no radial motion at all.
-	var banded := orbit.get_direction(null, Vector2(200.0, 0.0), target, 0.016, null)
-	_check("in the band it does not close", banded.x, 0.0)
-	_check_bool("it circles instead", absf(banded.y) > 0.9, true)
-
-	# Which way round is authored, so two of them do not smear into a cloud.
-	orbit.clockwise = true
-	var other_way := orbit.get_direction(null, Vector2(200.0, 0.0), target, 0.016, null)
-	_check("clockwise circles the other way", other_way.y, -banded.y)
-
-	# A turret rather than a skirmisher, with one authored number.
-	orbit.strafe_weight = 0.0
-	var still := orbit.get_direction(null, Vector2(200.0, 0.0), target, 0.016, null)
-	_check("no strafe weight stands still in the band", still.length(), 0.0)
-
-	# On top of the target there is no direction to be had, and no divide by zero.
-	_check("standing on it asks for nothing", orbit.get_direction(null, target, target, 0.016, null).length(), 0.0)
-
 func _test_an_armed_enemy_gets_a_rack_to_put_it_in() -> void:
 	print("\n-- an armed bug --")
 	var unarmed := EnemyData.new()
@@ -2767,16 +2773,18 @@ func _test_an_armed_enemy_gets_a_rack_to_put_it_in() -> void:
 	# authored gun - silently, since add_weapon returns false and nothing looks.
 	var armed := EnemyData.new()
 	armed.display_key = "ENEMY_TEST_ARMED"
-	armed.weapons = [_make_weapon("SPIT", 1, 0, 6.0)]
+	var spit := Armament.new()
+	spit.weapon = _make_weapon("SPIT", 1, 0, 6.0)
+	armed.armaments = [spit]
 
 	var model := EntityModel.new(armed)
 	_check("an armed bug gets exactly one slot", model.stats.get_stat(StatTypes.Stat.WEAPON_SLOTS), 1.0)
-	_check_bool("and the weapon fits", model.add_weapon(armed.weapons[0]), true)
+	_check_bool("and the weapon fits", model.add_weapon(spit.weapon), true)
 	_check_int("it is carrying it", model.weapons.size(), 1)
 
 	# Exactly what it was authored with, and no more: a bug never buys, sells or
 	# merges, so a spare slot would be capacity nobody can ever use.
-	_check_bool("with no room for a second", model.add_weapon(armed.weapons[0]), false)
+	_check_bool("with no room for a second", model.add_weapon(spit.weapon), false)
 
 # --- weapons as purchasables -----------------------------------------------
 
@@ -3056,7 +3064,7 @@ func _test_a_blast_reaches_the_other_side_and_spares_its_own() -> void:
 	_check("and the total says so", event.damage_dealt, 20.0)
 
 	# The same blast with the filter opened up, which is the ONE field that
-	# answers "does a Popper hurt other bugs" - no second code path.
+	# answers "does a bursting bug hurt other bugs" - no second code path.
 	var friendly_fire := _make_blast(20.0)
 	friendly_fire.reach = BlastData.Reach.EVERYTHING
 	bug.detonate(friendly_fire, bug.world_position)
@@ -3218,19 +3226,19 @@ func _test_a_blast_with_nowhere_to_look_hurts_nobody() -> void:
 
 func _test_a_bug_that_bursts_hurts_the_players_and_not_the_swarm() -> void:
 	print("\n-- exploding on death, on a kill and on impact --")
-	var popper := _sided(Vector2.ZERO, WorldTypes.Faction.ENEMIES, 10.0)
+	var burster := _sided(Vector2.ZERO, WorldTypes.Faction.ENEMIES, 10.0)
 	var player := _sided(Vector2(30.0, 0.0), WorldTypes.Faction.PLAYERS)
 	var swarm_mate := _sided(Vector2(30.0, 0.0), WorldTypes.Faction.ENEMIES)
-	var census := _census_of([popper, player, swarm_mate])
+	var census := _census_of([burster, player, swarm_mate])
 
 	var effect := EffectBlast.new()
 	effect.trigger = EffectBlast.Trigger.ON_DEATH
 	effect.blast = _make_blast(25.0)
-	popper.effects.register(EffectInstance.new(effect, &"popper"))
+	burster.effects.register(EffectInstance.new(effect, &"burster"))
 
-	_hit(popper, 50.0)
+	_hit(burster, 50.0)
 
-	_check_bool("the bug died", popper.is_alive, false)
+	_check_bool("the bug died", burster.is_alive, false)
 	_check("and took the player with part of it", player.current_hp, 75.0)
 	_check("the swarm is untouched", swarm_mate.current_hp, 100.0)
 	_check_int("one of the three is gone", census.count_alive(), 2)
@@ -3339,30 +3347,6 @@ func _test_a_chain_does_not_spend_its_targets_on_corpses() -> void:
 	census.invalidate()
 	_check_int("the census catches up on the next frame", census.count_alive(), 2)
 
-func _test_the_authored_popper_bursts_on_death() -> void:
-	print("\n-- the authored content --")
-	var data := load("res://content/enemies/popper.tres") as EnemyData
-	_check_bool("the popper loads", data != null, true)
-
-	var popper := EntityModel.new(data)
-	popper.faction = WorldTypes.Faction.ENEMIES
-	popper.world_position = Vector2.ZERO
-
-	var close := _sided(Vector2(40.0, 0.0), WorldTypes.Faction.PLAYERS)
-	var far := _sided(Vector2(400.0, 0.0), WorldTypes.Faction.PLAYERS)
-	var swarm_mate := _sided(Vector2(40.0, 0.0), WorldTypes.Faction.ENEMIES)
-	var census := _census_of([popper, close, far, swarm_mate])
-
-	_hit(popper, 500.0)
-
-	# Asserted against the AUTHORED file rather than against numbers invented
-	# here: 12 damage at the centre, tapering to 45% at the authored 170 radius,
-	# so 12 * (1 - 0.55 * 40/170) forty units out.
-	_check("the player next to it was hurt", close.current_hp, 100.0 - 10.4470588)
-	_check("the one across the arena was not", far.current_hp, 100.0)
-	_check("and the swarm is spared, as authored", swarm_mate.current_hp, 100.0)
-	_check_int("the popper is gone", census.count_alive(), 3)
-
 func _test_the_authored_mortar_explodes_where_it_lands() -> void:
 	var mortar := load("res://content/weapons/slag_mortar_1.tres") as WeaponData
 	var charge := load("res://content/projectiles/slag_charge.tres") as ProjectileData
@@ -3396,43 +3380,9 @@ func _test_the_authored_mortar_explodes_where_it_lands() -> void:
 
 	# 60% of the weapon's 14 ranged damage, at the centre of an 80 radius. The
 	# tier scaling comes free: the share reads the WEAPON's damage, so tier IV
-	# explodes for its own 52 with not one number authored twice.
-	_check("the explosion landed on the bug", bug.current_hp, 100.0 - 8.4)
+	# explodes for its own 52 with not one number authored twice. 8.4 lands as 8.
+	_check("the explosion landed on the bug", bug.current_hp, 100.0 - 8.0)
 	_check_int("nothing died", census.count_alive(), 2)
-
-func _test_a_behaviour_can_ask_for_less_than_full_speed() -> void:
-	print("
--- backing off --")
-	var orbit := OrbitBehavior.new()
-	orbit.preferred_distance = 200.0
-	orbit.tolerance = 20.0
-	orbit.strafe_weight = 1.0
-	orbit.retreat_speed_share = 0.5
-
-	var target := Vector2.ZERO
-	var closing := orbit.get_direction(null, Vector2(400.0, 0.0), target, 0.1, null)
-	var circling := orbit.get_direction(null, Vector2(200.0, 0.0), target, 0.1, null)
-	var backing := orbit.get_direction(null, Vector2(60.0, 0.0), target, 0.1, null)
-
-	# The LENGTH is the speed share - see MovementBehavior. Full speed to close,
-	# full speed to circle, and only the retreat gives ground.
-	_check("closes at full speed", closing.length(), 1.0)
-	_check("circles at full speed", circling.length(), 1.0)
-	_check("and backs off at half", backing.length(), 0.5)
-
-	# Direction is unchanged by the share: it still goes AWAY, it simply gives
-	# ground more slowly. The enemy stands at +60 and the target at the origin,
-	# so retreating is FURTHER along +x.
-	_check_bool("still retreating", backing.x > 0.0, true)
-
-	# 1.0 is what it did before this was expressible, so the old behaviour is
-	# still authorable rather than merely remembered.
-	orbit.retreat_speed_share = 1.0
-	_check(
-		"the old behaviour is one authored number",
-		orbit.get_direction(null, Vector2(60.0, 0.0), target, 0.1, null).length(),
-		1.0
-	)
 
 # --- spawn requests ---------------------------------------------------------
 #
@@ -3549,157 +3499,7 @@ func _test_a_request_places_itself_around_whoever_asked() -> void:
 		furthest = maxf(furthest, point.distance_to(context.anchor))
 	_check_bool("and the rest are inside the radius", furthest <= 40.0001, true)
 
-func _test_the_authored_splitter_and_hive_ask_for_swarmlings() -> void:
-	var splitter_data := load("res://content/enemies/splitter.tres") as EnemyData
-	var hive_data := load("res://content/enemies/hive.tres") as EnemyData
-	var swarmling := load("res://content/enemies/swarmling.tres") as EnemyData
-	_check_bool("all three load", splitter_data != null and hive_data != null, true)
-
-	var splitter := EntityModel.new(splitter_data)
-	splitter.world_position = Vector2(10.0, 10.0)
-	var split_seen := _collect_requests(splitter)
-	_hit(splitter, 500.0)
-
-	# TWO requests from one corpse, and they are different KINDS: the children it
-	# breaks into, and the scrap every enemy leaves. That is the whole argument
-	# for the channel carrying EntityData rather than enemies - one death, one
-	# mechanism, two payloads, and nothing in core/ knows the difference.
-	_check_int("the splitter asks twice", split_seen.size(), 2)
-
-	var children: SpawnRequest = null
-	var scrap: SpawnRequest = null
-	for request in split_seen:
-		if request.data is PickupData:
-			scrap = request
-		else:
-			children = request
-
-	_check_bool("one of them is swarmlings", children != null and children.data == swarmling, true)
-	_check_int("two of them, as authored", children.count if children != null else 0, 2)
-	_check_bool("the other is scrap", scrap != null, true)
-	_check_int("three pieces of it", scrap.count if scrap != null else 0, 3)
-	# Both come out of the same place, because both are things the corpse left.
-	_check("and both where it died", scrap.origin.x if scrap != null else 0.0, 10.0)
-
-	var hive := EntityModel.new(hive_data)
-	var hive_seen := _collect_requests(hive)
-	# The hive is authored at one brood every 5 seconds; nothing releases early.
-	_tick(hive, 4.9)
-	_check_int("nothing yet", hive_seen.size(), 0)
-	_tick(hive, 0.2)
-	_check_int("then a brood", hive_seen.size(), 1)
-	_check_bool("of swarmlings", hive_seen[0].data == swarmling, true)
-
-	# It never moves, and says so by carrying no movement behaviour at all
-	# rather than by a speed of zero - one statement of a fact, not two.
-	_check_bool("the hive has no movement resource", hive_data.movement == null, true)
-
-# --- charging ---------------------------------------------------------------
-
-func _make_charger() -> ChargeBehavior:
-	var charge := ChargeBehavior.new()
-	charge.trigger_distance = 200.0
-	charge.approach_speed_share = 0.4
-	charge.windup_time = 0.5
-	charge.dash_time = 0.4
-	charge.recover_time = 0.6
-	charge.dash_speed_share = 1.0
-	return charge
-
-func _test_a_charge_stops_before_it_commits() -> void:
-	print("
--- charging --")
-	var charge := _make_charger()
-	var state := MovementState.new()
-	var target := Vector2.ZERO
-
-	# Out of range: walks in, at a fraction of its speed, because MOVEMENT_SPEED
-	# is the DASH speed and the approach is the slow part.
-	var far := charge.get_direction(null, Vector2(400.0, 0.0), target, 0.1, state)
-	_check("ambles in", far.length(), 0.4)
-	_check("towards the target", far.x, -0.4)
-	_check("and telegraphs nothing", state.windup, 0.0)
-
-	# In range: stops DEAD. This is the mechanic, not the decoration - a thing
-	# that was moving and suddenly is not is readable with no art at all.
-	var near := Vector2(150.0, 0.0)
-	var committing := charge.get_direction(null, near, target, 0.1, state)
-	_check("stops the moment it commits", committing.length(), 0.0)
-
-	charge.get_direction(null, near, target, 0.25, state)
-	_check("and says how far through it is", state.windup, 0.5)
-
-	# The wind-up ends and it launches at full speed.
-	var launched := charge.get_direction(null, near, target, 0.3, state)
-	_check("then goes, flat out", launched.length(), 1.0)
-	_check("the telegraph is cleared with the phase", state.windup, 0.0)
-
-func _test_a_dash_does_not_follow_you() -> void:
-	var charge := _make_charger()
-	var state := MovementState.new()
-
-	# Wind-up, aimed at the origin.
-	charge.get_direction(null, Vector2(150.0, 0.0), Vector2.ZERO, 0.1, state)
-	var launched := charge.get_direction(null, Vector2(150.0, 0.0), Vector2.ZERO, 0.5, state)
-	_check("committed straight along -x", launched.x, -1.0)
-
-	# The player steps aside DURING the dash. It must not turn: a dash that
-	# tracks is a fast chase, and stepping aside would do nothing at all - which
-	# is the whole answer this enemy exists to ask for.
-	var mid := charge.get_direction(null, Vector2(100.0, 0.0), Vector2(0.0, 400.0), 0.1, state)
-	_check("still going the way it was pointed, x", mid.x, -1.0)
-	_check("and not turning towards them", mid.y, 0.0)
-
-	# Then it stands there, which is the punish window.
-	var recovering := charge.get_direction(null, Vector2(50.0, 0.0), Vector2(0.0, 400.0), 0.5, state)
-	_check("and stops afterwards", recovering.length(), 0.0)
-
-func _test_two_chargers_keep_separate_clocks() -> void:
-	# ONE resource, two holders, which is the trap MovementState exists for: a
-	# phase kept on the .tres would have every charger in the wave winding up
-	# together and dashing on the same frame.
-	var shared := _make_charger()
-	var first := MovementState.new()
-	var second := MovementState.new()
-	var target := Vector2.ZERO
-	var near := Vector2(150.0, 0.0)
-
-	shared.get_direction(null, near, target, 0.1, first)
-	shared.get_direction(null, near, target, 0.4, first)
-
-	shared.get_direction(null, near, target, 0.1, second)
-
-	_check("one is nearly committed", first.windup, 0.8)
-	_check("the other has only just started", second.windup, 0.0)
-
-	# And a behaviour handed no state at all still walks in rather than freezing,
-	# because an enemy standing still for ever reads as broken.
-	var stateless := shared.get_direction(null, Vector2(400.0, 0.0), target, 0.1, null)
-	_check("no state means it just walks", stateless.length(), 0.4)
-
 # --- the armoured enemy -----------------------------------------------------
-
-func _test_the_authored_warden_halves_what_reaches_it() -> void:
-	print("
--- the warden --")
-	var data := load("res://content/enemies/warden.tres") as EnemyData
-	_check_bool("the warden loads", data != null, true)
-
-	var warden := EntityModel.new(data)
-
-	# Authored at 15 ARMOR, and armor / (armor + 15) is exactly 0.5 there. The
-	# stat is a SHARE, so it takes the same half off every hit whatever the size.
-	_check("a heavy hit is halved", _hit(warden, 40.0), 20.0)
-	_check("and so is a light one", _hit(warden, 5.0), 2.5)
-
-	# Worth asserting rather than assuming, because it is the property that
-	# decides what the Warden is: it is tough against EVERYTHING equally, so it
-	# takes longer to kill and does not care what is shooting it.
-	var eight_small := 0.0
-	for i in 8:
-		eight_small += _hit(warden, 5.0)
-	_check("eight small hits are worth exactly one heavy one", eight_small, 20.0)
-	_check_bool("and it is still standing", warden.is_alive, true)
 
 func _test_neutral_is_nobody_s_ally_and_nobody_s_enemy() -> void:
 	var players := WorldTypes.Faction.PLAYERS
@@ -3799,6 +3599,268 @@ func _test_a_drawn_part_keeps_its_texture_shape() -> void:
 	_check("width follows the texture", look.body_size().x, 35.0)
 	look.body_offset = Vector2(0.0, -12.0)
 	_check("the top of the body is above the collider", look.top(), -47.0)
+
+## The squash answers the FEET: nothing at a footfall, deepest partway into the
+## step, then a smaller stretch - and nothing at all standing still.
+func _test_the_body_squashes_after_each_footfall() -> void:
+	print("
+-- appearance: body motion --")
+	var look := _make_gait()
+	look.squash = 0.1
+	look.squash_width_share = 0.5
+	look.squash_time_share = 0.4
+	look.rebound = 0.5
+	for landing in [0.0, PI, TAU]:
+		_check("untouched at a footfall (%.2f)" % landing, look.body_scale(landing, 1.0).y, 1.0)
+	var deepest := look.body_scale(PI * 0.2, 1.0)
+	_check("deepest halfway through the squash", deepest.y, 0.9)
+	_check("half the lost height goes into width", deepest.x, 1.05)
+	_check("both feet squash alike", look.body_scale(PI * 1.2, 1.0).y, 0.9)
+	_check("the rebound stretches", look.body_scale(PI * 0.7, 1.0).y, 1.05)
+	_check_bool("the end of a step meets the next footfall",
+		absf(look.body_scale(PI - 0.0001, 1.0).y - 1.0) < 0.001, true)
+	_check("standing still never squashes", look.body_scale(PI * 0.2, 0.0).y, 1.0)
+	look.squash = 0.0
+	_check("0 turns it off", look.body_scale(PI * 0.2, 1.0).y, 1.0)
+
+## Frames follow DISTANCE: one loop per cycle_length, each frame an equal share
+## of it, and a creature that has not moved shows the same frame.
+func _test_a_flipbook_steps_through_its_frames_by_distance() -> void:
+	print("
+-- flipbook --")
+	var book := FlipbookData.new()
+	book.frames = 4
+	book.cycle_length = 100.0
+	_check("first frame at the start", book.frame_at(0.0), 0.0)
+	_check("a quarter of the way is frame 1", book.frame_at(book.advance_phase(0.0, 25.0)), 1.0)
+	_check("three quarters is frame 3", book.frame_at(book.advance_phase(0.0, 80.0)), 3.0)
+	_check("a full loop comes back round", book.frame_at(book.advance_phase(0.0, 100.0)), 0.0)
+	_check("standing still holds the frame", book.advance_phase(2.0, 0.0), 2.0)
+	_check("never past the last frame", book.frame_at(TAU - 0.000001), 3.0)
+
+## One frame's share of the sheet, sized from that frame's aspect rather than
+## the whole sheet's - otherwise a four-frame creature is drawn four times wide.
+func _test_a_flipbook_frame_is_one_cell_of_the_sheet() -> void:
+	var book := FlipbookData.new()
+	book.sheet = PlaceholderTexture2D.new()
+	(book.sheet as PlaceholderTexture2D).size = Vector2(400.0, 50.0)
+	book.frames = 4
+	book.height = 25.0
+	_check("height is authored", book.frame_size().y, 25.0)
+	_check("width follows ONE frame", book.frame_size().x, 50.0)
+	_check("frame 2 starts two cells in", book.frame_region(2).position.x, 200.0)
+	_check("and is one cell wide", book.frame_region(2).size.x, 100.0)
+
+func _test_the_authored_scuttleback_is_drawable() -> void:
+	var bug := load("res://content/enemies/scuttleback.tres") as EnemyData
+	_check_bool("the scuttleback has a flipbook", bug.flipbook != null, true)
+	if bug.flipbook != null:
+		_check_bool("with a sheet", bug.flipbook.sheet != null, true)
+		_check("of sixteen frames", bug.flipbook.frames, 16.0)
+		_check_bool("its own sheet", bug.flipbook.sheet == load("res://art/enemies/scuttleback/walk.png"), true)
+
+## Every authored enemy is ONE enemy underneath, wearing different art: the same
+## health, speed and bite, the same chase and the same drop. Only the size and
+## the look may differ - and the roles listed in ARMED, which is where giving a
+## species a role is written down. A role that is not listed fails here, so this
+## is the place to say so.
+func _test_every_authored_enemy_is_the_same_base() -> void:
+	var dir := DirAccess.open("res://content/enemies")
+	var files := Array(dir.get_files()).filter(func(f: String) -> bool: return f.ends_with(".tres"))
+	_check_bool("there are enemies to compare", files.size() >= 2, true)
+	var base := load("res://content/enemies/scuttleback.tres") as EnemyData
+	for file in files:
+		var bug := load("res://content/enemies/" + file) as EnemyData
+		var label: String = file.get_basename()
+		var model := EntityModel.new(bug)
+		var reference := EntityModel.new(base)
+		for stat in [StatTypes.Stat.MAX_HP, StatTypes.Stat.MOVEMENT_SPEED, StatTypes.Stat.MELEE_DAMAGE, StatTypes.Stat.ARMOR]:
+			_check("%s: %s as the base" % [label, StatTypes.Stat.keys()[stat]], model.stats.get_stat(stat), reference.stats.get_stat(stat))
+		if label in KEEPS_DISTANCE:
+			_check_bool("%s keeps its distance" % label, bug.movement is KeepDistanceBehavior, true)
+		else:
+			_check_bool("%s chases" % label, bug.movement is ChaseBehavior, true)
+		_check_bool("%s has a look" % label, bug.flipbook != null, true)
+		var expected: Array = ARMED.get(label, [])
+		var carried := bug.carried_weapons()
+		_check_int("%s carries what ARMED says" % label, carried.size(), expected.size())
+		for i in mini(expected.size(), carried.size()):
+			_check_bool("%s carries %s" % [label, expected[i]], carried[i] == load(expected[i]), true)
+
+## The species that shoot, and with what. Everything else carries nothing.
+const ARMED := {
+	"lyrehorn": ["res://content/weapons/horn_orb.tres"],
+}
+
+## The species that hold off and shoot rather than walk into you.
+const KEEPS_DISTANCE := ["lyrehorn"]
+
+func _keeper() -> KeepDistanceBehavior:
+	var keep := KeepDistanceBehavior.new()
+	keep.hold_distance = 450.0
+	keep.hold_slack = 80.0
+	keep.retreat_distance = 280.0
+	keep.circle_speed_share = 0.5
+	keep.retreat_speed_share = 1.0
+	return keep
+
+## Three zones by distance - walk in, hold, flee - with the way OUT of holding
+## widened by the slack, so an enemy on the boundary does not flicker.
+func _test_a_shooter_walks_in_holds_and_flees() -> void:
+	print("\n-- keeping distance --")
+	var keep := _keeper()
+	var state := MovementState.new()
+	var target := Vector2.ZERO
+
+	var walk := keep.get_direction(null, state, Vector2(1000.0, 0.0), target, 0.016)
+	_check("far away it walks straight at the target", walk.x, -1.0)
+	_check("at full speed", walk.length(), 1.0)
+	_check_int("and says so", state.zone, KeepDistanceBehavior.Zone.APPROACH)
+
+	state.heading = Vector2(0.0, 1.0)
+	var hold := keep.get_direction(null, state, Vector2(450.0, 0.0), target, 0.016)
+	_check_int("at the hold distance it holds", state.zone, KeepDistanceBehavior.Zone.HOLD)
+	_check("circling at its share of speed", hold.length(), 0.5)
+	_check("round the target, not towards it", absf(hold.normalized().dot(Vector2.RIGHT)), 0.0)
+
+	keep.get_direction(null, state, Vector2(510.0, 0.0), target, 0.016)
+	_check_int("a small step back is inside the slack", state.zone, KeepDistanceBehavior.Zone.HOLD)
+	keep.get_direction(null, state, Vector2(540.0, 0.0), target, 0.016)
+	_check_int("past the slack it walks in again", state.zone, KeepDistanceBehavior.Zone.APPROACH)
+
+	var flee := keep.get_direction(null, state, Vector2(0.0, 200.0), target, 0.016)
+	_check_int("too close and it flees", state.zone, KeepDistanceBehavior.Zone.RETREAT)
+	_check("straight away along the line from the target", flee.normalized().dot(Vector2.DOWN), 1.0)
+	_check("at its retreat share", flee.length(), 1.0)
+
+	keep.circle_speed_share = 0.0
+	state = MovementState.new()
+	var stand := keep.get_direction(null, state, Vector2(400.0, 0.0), target, 0.016)
+	_check("with no circle share it stands", stand.length(), 0.0)
+
+## Which way round is chosen on ENTERING the hold, from the way the enemy was
+## already sliding - and chosen again the next time it walks in.
+func _test_a_shooter_chooses_its_circle_on_every_arrival() -> void:
+	var keep := _keeper()
+	var state := MovementState.new()
+	var target := Vector2.ZERO
+	var at := Vector2(450.0, 0.0)
+	var round_one_way := Vector2.RIGHT.orthogonal()
+
+	keep.get_direction(null, state, Vector2(900.0, 0.0), target, 0.016)
+	state.heading = round_one_way
+	keep.get_direction(null, state, at, target, 0.016)
+	_check("it keeps sliding the way it was going", state.turn, 1.0)
+
+	# Still holding: the heading changing does not flip it mid-circle.
+	state.heading = -round_one_way
+	keep.get_direction(null, state, at, target, 0.016)
+	_check("and does not turn back while it holds", state.turn, 1.0)
+
+	# The target steps away, the enemy walks in, and arrives sliding the other way.
+	keep.get_direction(null, state, Vector2(700.0, 0.0), target, 0.016)
+	state.heading = -round_one_way
+	keep.get_direction(null, state, at, target, 0.016)
+	_check("a new arrival chooses again", state.turn, -1.0)
+
+	# Heading straight in, it is a coin - but always one of the two.
+	var straight := MovementState.new()
+	keep.get_direction(null, straight, Vector2(900.0, 0.0), target, 0.016)
+	straight.heading = Vector2.LEFT
+	keep.get_direction(EntityModel.new(), straight, at, target, 0.016)
+	_check("walking straight in it still picks a side", absf(straight.turn), 1.0)
+
+## The authored Lyrehorn holds inside its own orb's reach.
+func _test_the_authored_lyrehorn_holds_within_reach() -> void:
+	var lyrehorn := load("res://content/enemies/lyrehorn.tres") as EnemyData
+	var keep := lyrehorn.movement as KeepDistanceBehavior
+	_check_bool("the lyrehorn keeps its distance", keep != null, true)
+	if keep == null:
+		return
+	var reach := WeaponModel.new(lyrehorn.carried_weapons()[0]).stats.get_stat(StatTypes.Stat.RANGE)
+	_check_bool("and holds where its orb reaches", keep.hold_distance < reach, true)
+	_check_bool("and flees only from closer than that", keep.retreat_distance < keep.hold_distance, true)
+
+## An enemy's shot is the PLAYER'S damage system pointed the other way: the same
+## WeaponModel builds it from the weapon's stats and the wielder's, and it lands
+## through the same apply_damage, so the player's armor answers it exactly as it
+## answers contact damage. Nothing about the orb knows which side it is on.
+func _test_the_horn_orb_hits_through_the_shared_damage_system() -> void:
+	print("\n-- the horn orb --")
+	var orb := load("res://content/weapons/horn_orb.tres") as WeaponData
+	var species := load("res://content/enemies/lyrehorn.tres") as EnemyData
+	var lyrehorn := EntityModel.new(species)
+	# What main.gd's spawner does with the armaments.
+	for armament in species.carried_weapons():
+		_check_bool("the lyrehorn has room for its orb", lyrehorn.add_weapon(armament), true)
+	_check_int("and is armed with it", lyrehorn.weapons.size(), 1)
+
+	var weapon := WeaponModel.new(orb)
+	weapon.set_wielder(lyrehorn)
+	weapon.rng = lyrehorn.rng
+	var shot := weapon.build_shot(orb)
+	_check_bool("it is a ranged shot", shot.damage_type == StatTypes.DamageType.RANGED, true)
+	_check("for the orb's own 8", shot.to_damage_event(0.0, 1.0).amount, 8.0)
+
+	var player := _sided(Vector2.ZERO, WorldTypes.Faction.PLAYERS)
+	player.stats.add_modifier(StatTypes.Stat.ARMOR, StatTypes.Modifier.FLAT, 15.0, &"test_armor")
+	shot.crit_chance = 0.0
+	player.apply_damage(shot.to_damage_event(0.0, 1.0))
+	# Armor 15 is exactly half by armor / (armor + 15), and 4 is a whole point.
+	_check("and the player's armor halves it", player.current_hp, 96.0)
+
+	var charged := orb.projectile
+	_check_bool("it charges", charged.charge_time > 0.0, true)
+	_check_bool("for less than its interval, so no attack is skipped",
+		charged.charge_time < orb.firing.base_interval, true)
+	_check_bool("and flies until it leaves the screen", charged.expires_off_screen, true)
+
+## A charge swells from its start size to full and stays there, and attack speed
+## shortens it exactly as it shortens the interval.
+func _test_a_charged_shot_grows_then_holds() -> void:
+	var shot := ProjectileData.new()
+	shot.charge_time = 1.0
+	shot.charge_start_scale = 0.2
+	_check("starts small", shot.charge_scale(0.0, 1.0), 0.2)
+	_check_bool("grows past halfway by half time", shot.charge_scale(0.5, 1.0) > 0.6, true)
+	_check("is full at the end", shot.charge_scale(1.0, 1.0), 1.0)
+	_check("and never overshoots", shot.charge_scale(5.0, 1.0), 1.0)
+	_check("double attack speed halves the charge", shot.charge_duration(2.0), 0.5)
+	shot.charge_time = 0.0
+	_check("no charge time means it flies at once", shot.charge_duration(1.0), 0.0)
+	_check("and is drawn at full size", shot.charge_scale(0.0, 0.0), 1.0)
+
+## A weapon's point is authored in the direction the creature's ART faces and
+## mirrors with the creature, exactly as the picture does - or a lyrehorn facing
+## the other way would grow its orb behind its own abdomen.
+func _test_an_armament_point_mirrors_with_the_creature() -> void:
+	var horns := Armament.new()
+	horns.position = Vector2(-27.0, -44.0)
+	_check("art faces left, facing left: as drawn", horns.placed(-1.0, true).x, -27.0)
+	_check("art faces left, facing right: swapped", horns.placed(1.0, true).x, 27.0)
+	_check("art faces right, facing right: as drawn", horns.placed(1.0, false).x, -27.0)
+	_check("art faces right, facing left: swapped", horns.placed(-1.0, false).x, 27.0)
+	_check("and never up or down", horns.placed(1.0, true).y, -44.0)
+
+	# Two weapons, two places: the order is what ties each to its own point.
+	var mouth := Armament.new()
+	mouth.weapon = _make_weapon("MOUTH", 1, 0, 1.0)
+	var tail := Armament.new()
+	tail.weapon = _make_weapon("TAIL", 1, 0, 1.0)
+	var beast := EnemyData.new()
+	beast.armaments = [mouth, tail]
+	var carried := beast.carried_weapons()
+	_check_int("both are carried", carried.size(), 2)
+	_check_bool("in authored order", carried[0] == mouth.weapon and carried[1] == tail.weapon, true)
+
+	var lyrehorn := load("res://content/enemies/lyrehorn.tres") as EnemyData
+	var point := lyrehorn.armaments[0].position
+	var look := lyrehorn.flipbook
+	# Between the horns means above the head, and the head is above the collider.
+	_check_bool("the lyrehorn's orb sits above its body", point.y < -lyrehorn.collider_radius, true)
+	_check_bool("and inside its picture",
+		absf(point.x) < look.frame_size().x * 0.5 and point.y > look.top(), true)
+
 
 func _test_the_authored_robot_is_drawable() -> void:
 	var look := load("res://content/appearances/robot_base.tres") as AppearanceData

@@ -40,6 +40,7 @@ func _initialize() -> void:
 	_test_inheritance_can_withhold_part_of_a_stat()
 	_test_damage_scales_off_whatever_stat_it_names()
 	_test_half_scaling_halves_the_bonus_not_the_weapon()
+	_test_a_half_scaling_weapon_needs_two_points_for_one()
 	_test_a_weapon_says_what_it_scales_with()
 	_test_a_weapon_may_scale_off_many_stats_in_both_directions()
 
@@ -642,6 +643,34 @@ func _test_half_scaling_halves_the_bonus_not_the_weapon() -> void:
 	plain.set_wielder(wielder)
 	plain.stats.add_modifier(StatTypes.Stat.RANGED_DAMAGE, StatTypes.Modifier.BASE, 12.0, &"weapon")
 	_check("an empty table still means all of it", plain.build_shot(empty).amount, 22.0)
+
+## The user's own example of why damage is rounded down ONCE, at the end: a
+## weapon taking half of the holder's bonus gains NOTHING from one +1 and a
+## whole point from two. That only holds because the shot carries the fraction
+## and the blow is floored where it lands - rounding the +0.5 on the way would
+## lose it every time and the weapon could never grow at all.
+func _test_a_half_scaling_weapon_needs_two_points_for_one() -> void:
+	print("\n-- whole points through a weapon --")
+	var data := WeaponData.new()
+	data.damage_scaling = [_scaling(StatTypes.Stat.RANGED_DAMAGE, 0.5)]
+
+	var landed := []
+	for bonus in [0.0, 1.0, 2.0]:
+		var wielder := EntityModel.new()
+		if bonus > 0.0:
+			wielder.stats.add_modifier(StatTypes.Stat.RANGED_DAMAGE, StatTypes.Modifier.BASE, bonus, &"item")
+		var weapon := _weapon_from(data)
+		weapon.set_wielder(wielder)
+		weapon.stats.add_modifier(StatTypes.Stat.RANGED_DAMAGE, StatTypes.Modifier.BASE, 3.0, &"weapon")
+		weapon.stats.add_modifier(StatTypes.Stat.CRIT_CHANCE, StatTypes.Modifier.PERCENT, -1.0, &"no_crit")
+
+		var target := EntityModel.new()
+		target.stats.add_modifier(StatTypes.Stat.MAX_HP, StatTypes.Modifier.BASE, 100.0, &"body")
+		landed.append(target.apply_damage(weapon.build_shot(data).to_damage_event()))
+
+	_check("bare, it hits for its own 3", landed[0], 3.0)
+	_check("+1 is half a point, which is nothing yet", landed[1], 3.0)
+	_check("+2 is a whole point", landed[2], 4.0)
 
 ## A mechanic the player cannot see reads as a bug: buy +50% ranged damage,
 ## watch half of it disappear, conclude the item is broken. The text is DERIVED

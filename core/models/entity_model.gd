@@ -147,7 +147,7 @@ func setup_from_data(data: EntityData) -> void:
 	# but it still has to EXIST, because add_weapon asks WEAPON_SLOTS like it
 	# does for everybody and would otherwise refuse a bug its own gun.
 	if data is EnemyData:
-		var armed := (data as EnemyData).weapons.size()
+		var armed := (data as EnemyData).carried_weapons().size()
 		if armed > 0:
 			stats.add_modifier(
 				StatTypes.Stat.WEAPON_SLOTS, StatTypes.Modifier.BASE, float(armed), data
@@ -516,7 +516,12 @@ func apply_damage(event: DamageEvent) -> float:
 	if remaining > 0.0 and event.armor > 0.0:
 		event.absorbed += remaining * StatTypes.armor_reduction(event.armor)
 
-	var final := event.final_amount()
+	# Whole points, rounded down, LAST - after every pipeline and armor, so the
+	# fractions they produce add up before anything is cut. Written back through
+	# `absorbed` so every listener reading final_amount() sees the same number
+	# that comes off the bar.
+	var final := StatTypes.whole_damage(event.final_amount())
+	event.absorbed = event.amount - final
 
 	if final >= current_hp and is_alive:
 		# Room for "survive one lethal hit per wave" style effects.

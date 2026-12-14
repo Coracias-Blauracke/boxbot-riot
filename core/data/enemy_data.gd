@@ -16,7 +16,7 @@ extends EntityData
 ##
 ## FALSE takes it out of enemy-to-enemy collision in BOTH directions: it neither
 ## blocks nor is blocked. That is for the big ones. A boss that can be stopped by
-## the swarmlings it arrived with spends the fight shouldering through its own
+## the small bugs it arrived with spends the fight shouldering through its own
 ## horde and does a fraction of what it was authored to do - and asymmetric
 ## collision, where it passes through them but they pile against it, is the
 ## version that produces "why is this thing stuck" bugs nobody can reproduce.
@@ -44,12 +44,14 @@ extends EntityData
 ##
 ## The same WeaponData a player carries, on the same WeaponModel, aimed by the
 ## same TargetSelector - the whole weapon stack was already side-agnostic, and
-## the one thing that was not is now Actor.hostile_group. A spitter is therefore
+## the one thing that was not is now Actor.hostile_group. A shooting bug is therefore
 ## an ordinary enemy with a weapon in the list, not a second attack system.
 ##
-## Named `weapons` rather than `starting_weapons`: a bug never buys, sells or
-## merges one, so there is no "starting" to distinguish from "later".
-@export var weapons: Array[WeaponData] = []
+## Each entry pairs a weapon with the point on the body it sits at - see
+## Armament. A bug never buys, sells or merges, so its rack is fixed and every
+## weapon can have a fixed place; a player's rack changes every wave, which is
+## why a player's weapons stand on a ring instead.
+@export var armaments: Array[Armament] = []
 
 ## Whether the armament is DRAWN, and where the shot leaves from.
 ##
@@ -60,9 +62,25 @@ extends EntityData
 ##
 ## Kept as a flag rather than as two kinds of enemy, because a turret, a mech
 ## and a boss with a visible cannon are all things this roster will want, and
-## they differ from a spitter in exactly this one respect. Whether an armament
+## they differ from a spitting bug in exactly this one respect. Whether an armament
 ## SHOWS is a property of the creature, not of the weapon.
 @export var weapons_visible: bool = false
+
+## The weapons on their own, in authored order - what the spawner hands the
+## model, and the order WeaponMount builds its nodes in, which is how each node
+## finds its own point: by index, because two copies of one weapon may sit in
+## two different places.
+func carried_weapons() -> Array[WeaponData]:
+	var carried: Array[WeaponData] = []
+	for armament in armaments:
+		if armament != null and armament.weapon != null:
+			carried.append(armament.weapon)
+	return carried
+
+## Which way the creature's picture faces, which decides how an armament's point
+## mirrors. Only a flipbook can face left; a robot of parts is drawn facing right.
+func art_faces_left() -> bool:
+	return appearance == null and flipbook != null and flipbook.art_faces_left
 
 # --- rewards ---------------------------------------------------------------
 #

@@ -10,7 +10,7 @@ extends Resource
 @export var entries: Array[WaveEntry] = []
 
 ## What a BOSS wave puts on the floor, gated by the same min_wave/max_wave the
-## ordinary entries use - so "the queen appears from wave 10" is authored rather
+## ordinary entries use - so "the boss appears from wave 10" is authored rather
 ## than coded, and a run can grow a second boss without anything learning about
 ## it.
 ##

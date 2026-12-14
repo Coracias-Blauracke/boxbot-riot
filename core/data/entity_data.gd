@@ -31,6 +31,9 @@ extends ShopEntryData
 ## keeps the placeholder circle, which is what every enemy still uses. It is a
 ## PICTURE only: the collider above is what anything hits.
 @export var appearance: AppearanceData
+## A body drawn as one animated picture - a creature with painted legs. Used
+## when there is no `appearance`; with neither, the placeholder circle.
+@export var flipbook: FlipbookData
 
 ## The radius to draw at - `visual_radius`, or the collider when none is given.
 func drawn_radius() -> float:

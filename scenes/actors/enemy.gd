@@ -6,10 +6,8 @@ extends Actor
 
 var behavior: MovementBehavior
 
-## THIS enemy's copy of whatever its behaviour needs to remember - a charger's
-## phase and its clock. Owned here rather than by the behaviour, because the
-## behaviour is a .tres shared by every enemy carrying it: a phase kept there
-## would have the whole wave winding up together. Same split as EffectInstance.
+## What this enemy's movement remembers - its zone, which way it circles. Per
+## enemy, because the behaviour itself is a .tres shared by the whole wave.
 var movement_state := MovementState.new()
 
 ## Chosen from the players group rather than assigned once, because in local
@@ -28,11 +26,18 @@ var _touching: Array[Actor] = []
 var _separation_radius: float = 0.0
 var _separation_weight: float = 0.0
 
+## The facing the weapons were last stood for. A point on the body mirrors with
+## the creature, so it is re-pinned whenever this changes.
+var _pinned_facing: float = 0.0
+
 @onready var _hitbox: Area2D = $ContactHitbox
 @onready var _separation: Area2D = $SeparationArea
 
 func _ready() -> void:
 	placeholder_color = Color(1.0, 0.42, 0.36)
+	# No bar over a bug, as in Brotato: a swarm of bars is noise over exactly the
+	# bodies the player is trying to read.
+	shows_health_bar = false
 	super()
 
 	# The group weapons find targets through, the group a bug that carries one
@@ -64,13 +69,13 @@ func _ready() -> void:
 	_hitbox.area_entered.connect(_on_hitbox_area_entered)
 	_hitbox.area_exited.connect(_on_hitbox_area_exited)
 
-	# A bug spits out of itself: no visible weapon, and the mount collapsed onto
-	# the body so the shot leaves the creature rather than a barrel beside it.
-	# The weapon still fires - hiding a node does not stop it processing, which
-	# is the same thing character.gd relies on for a downed player.
+	# A bug spits out of itself: no visible weapon, standing at the point its
+	# Armament authors on the body, so the shot leaves the creature - between
+	# the horns, out of the mouth - rather than a barrel beside it. The weapon
+	# still fires: hiding a node does not stop it processing, which is the same
+	# thing character.gd relies on for a downed player.
 	var mount := $WeaponMount as WeaponMount
 	if enemy_data != null and not enemy_data.weapons_visible:
-		mount.radius = 0.0
 		mount.visible = false
 
 	# The same view-of-the-model the players use. An armed bug gets its weapons
@@ -100,6 +105,21 @@ func _apply_body_solidity(solid: bool) -> void:
 
 func _on_weapons_changed() -> void:
 	($WeaponMount as WeaponMount).sync(self)
+	_pin_weapons()
+
+## Stands each weapon on its armament's point for the way the creature faces now.
+## By INDEX, matching the order the spawner added them in - the rack of a bug
+## never changes, and two copies of one weapon may sit in two places.
+func _pin_weapons() -> void:
+	var enemy_data := data as EnemyData
+	if enemy_data == null or enemy_data.armaments.is_empty():
+		return
+	_pinned_facing = _facing
+	var points: Array[Vector2] = []
+	for armament in enemy_data.armaments:
+		if armament != null and armament.weapon != null:
+			points.append(armament.placed(_facing, enemy_data.art_faces_left()))
+	($WeaponMount as WeaponMount).pin(points)
 
 func get_weapons() -> Array[Weapon]:
 	return ($WeaponMount as WeaponMount).get_weapons()
@@ -114,10 +134,10 @@ func _get_move_direction(delta: float) -> Vector2:
 		return Vector2.ZERO
 
 	var steer := behavior.get_direction(
-		model, global_position, target.global_position, delta, movement_state
-	)
+		model, movement_state, global_position, target.global_position, delta)
 	var combined := steer + _separation_direction() * _separation_weight
 	if combined.length() <= 0.001:
+		movement_state.heading = Vector2.ZERO
 		return Vector2.ZERO
 
 	# The behaviour's LENGTH is how much of its speed it is asking for - see
@@ -131,7 +151,8 @@ func _get_move_direction(delta: float) -> Vector2:
 	# still could never be pushed out of a pile.
 	var steer_length := steer.length()
 	var share := 1.0 if steer_length <= 0.001 else minf(1.0, steer_length)
-	return combined.normalized() * share
+	movement_state.heading = combined.normalized() * share
+	return movement_state.heading
 
 ## Nearest LIVING player. A dead one must stop attracting the horde, or in co-op
 ## the swarm would pile onto a corpse while the survivors are ignored.
@@ -205,15 +226,8 @@ func _physics_process(delta: float) -> void:
 
 	_tick_effects(delta)
 
-	# ONE LINE, and it is the whole telegraph's picture: the behaviour says how
-	# far through committing it is, ActorTint says what that looks like. Any other
-	# enemy can drive the same tint from anything it knows - a boss phase, a
-	# status - without either side learning about the other.
-	#
-	# The MECHANIC is the enemy standing still, which ChargeBehavior does by
-	# returning nothing. That is what makes the attack readable with no art at
-	# all; this only makes it louder.
-	tint.sustain = movement_state.windup
+	if _facing != _pinned_facing:
+		_pin_weapons()
 
 	_contact_timer -= delta
 	if _contact_timer <= 0.0 and not _touching.is_empty():

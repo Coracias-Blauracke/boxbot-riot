@@ -31,6 +31,9 @@ var _elapsed: float = 0.0
 ## references to models, and a node that lives across frames must not keep those
 ## alive - the same rule that stops an effect caching a payload.
 func setup(event: BlastEvent) -> void:
+	# Over the bodies it caught, which are y-sorted on layer 1: an explosion is
+	# not a thing standing on the floor, so it must not sort behind a bug.
+	z_index = 2
 	radius = event.radius
 	if event.blast != null:
 		color = event.blast.flash_color

@@ -29,7 +29,7 @@ extends Resource
 ## HOW this enemy arrives. Null falls back to WaveTable.default_pattern.
 ##
 ## Lives here rather than on the wave because it is a property of the ENEMY: a
-## lurker should always ambush and a chaser should always walk in from off
+## bug that ambushes should always ambush and a walker should always walk in from off
 ## screen, whichever wave they turn up in.
 @export var pattern: SpawnPattern
 

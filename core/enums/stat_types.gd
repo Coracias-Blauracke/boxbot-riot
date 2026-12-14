@@ -182,6 +182,25 @@ const DEFAULT_CRIT_MULTIPLIER := 2.0
 
 const ARMOR_HALF_POINT := 15.0
 
+## Absorbs float noise so 0.1 * 30 does not floor to 2 when it means 3.
+const WHOLE_DAMAGE_EPSILON := 0.000001
+
+## What a blow actually takes off, in WHOLE points: rounded DOWN, at least 1.
+##
+## Down, because the game keeps its numbers small on purpose and a fraction must
+## not quietly cross a breakpoint - a weapon taking half of the holder's melee
+## damage gains nothing from one +1 and a full point from two. That only works
+## because this runs ONCE, on the finished hit: rounding each bonus on the way
+## would floor every +0.5 to nothing and a half-scaling weapon could never grow.
+##
+## At least 1, because a hit for 0 looks like a bug - you see the shot land and
+## nothing happens. Anything already at or below zero stays zero: a shot scaled
+## below nothing or soaked entirely by an effect really does nothing.
+static func whole_damage(amount: float) -> float:
+	if amount <= 0.0:
+		return 0.0
+	return maxf(1.0, floorf(amount + WHOLE_DAMAGE_EPSILON))
+
 static func armor_reduction(armor: float) -> float:
 	if armor <= 0.0:
 		return 0.0

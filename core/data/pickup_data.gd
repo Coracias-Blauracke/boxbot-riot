@@ -5,8 +5,8 @@ extends EntityData
 ##
 ## An EntityData like everything else, which is what lets it ride the spawn
 ## channel with no change to it at all: SpawnRequest carries EntityData, and the
-## view dispatches on the type. A corpse asking for scrap and a splitter asking
-## for two swarmlings are the same request with a different payload.
+## view dispatches on the type. A corpse asking for scrap and a bug that splits
+## asking for two smaller ones are the same request with a different payload.
 ##
 ## It inherits base_stats and innate_effects it does not use - the same trade an
 ## enemy makes carrying a `tier` and a `base_price`, and made for the same

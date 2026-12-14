@@ -1,0 +1,21 @@
+GIMP Palette
+Name: Boxbot Riot - Loess
+Columns: 4
+#
+# One palette per nest. Keep slot names and order for future nests.
+# Choose a dominant shell tone. No hue changes for HP variants.
+# Contour and joints stay dark. Bone is for tips, amber for eyes only.
+133 130 122   shell_stone
+170 148 113   shell_sand
+112  85  62   shell_earth
+ 24  22  20   outline
+ 70  63  55   joints
+195 175 139   shell_edge
+216 203 174   bone
+212 163  79   eye
+214 183 125   shell_light_sand
+177 124  66   shell_ochre
+153  99  68   shell_clay
+ 80  54  41   shell_wet_earth
+ 73  70  68   shell_basalt
+239 230 209   porcelain

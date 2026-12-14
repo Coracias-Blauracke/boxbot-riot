@@ -7,8 +7,7 @@ extends MovementBehavior
 @export var stop_distance: float = 0.0
 
 func get_direction(
-	_host: Variant, self_position: Vector2, target_position: Vector2, _delta: float,
-	_state: MovementState
+	_host: Variant, _state: MovementState, self_position: Vector2, target_position: Vector2, _delta: float
 ) -> Vector2:
 	var offset := target_position - self_position
 	if offset.length() <= stop_distance:

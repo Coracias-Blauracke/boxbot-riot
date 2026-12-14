@@ -125,11 +125,6 @@ func _join_faction(p_faction: WorldTypes.Faction) -> void:
 
 var placeholder_color: Color = Color.WHITE
 
-## How this body is being tinted right now, and by anything that has something to
-## show - see ActorTint. Every actor has one; an actor that never drives it draws
-## exactly as it always did.
-var tint := ActorTint.new()
-
 ## Knockback and recoil arrive here rather than in `velocity`, which is
 ## overwritten from the stats every frame. Decays on its own.
 var impulse: Vector2 = Vector2.ZERO
@@ -143,12 +138,31 @@ var _gait_motion: float = 0.0
 ## +1 facing right, -1 facing left. Kept when standing still, so a figure that
 ## stops keeps looking the way it was going.
 var _facing: float = 1.0
+## How many times this figure has turned round. Read by the capture state line:
+## a crowd whose pictures keep mirroring reads as jerky in a way no single
+## screenshot can show.
+var turns: int = 0
+## Frames in which the body was deflected by another body - move_and_slide
+## turning it along someone else's edge. Read by the capture state line.
+var deflections: int = 0
+## Of those, how many came straight back within FLICKER_WINDOW of the previous
+## turn - a picture mirroring back and forth, which is what reads as a jerk.
+var flickers: int = 0
+const FLICKER_WINDOW := 0.3
+var _since_turn: float = INF
 ## How quickly the walk fades in and out, per second. Without it a figure that
 ## stops snaps both feet to the ground in one frame.
 const GAIT_EASE := 10.0
 ## Horizontal speed below which the facing is left alone. Moving almost straight
 ## up or down must not flicker the figure left and right.
 const FACING_DEADZONE := 20.0
+## How long a new horizontal direction must HOLD before the figure turns to it.
+## In a crowd, separation and body collision shove a bug left and right for a
+## frame or two at a time, and turning on every shove mirrors the whole picture
+## back and forth - measured as up to ten flickers in half a second when the
+## horde bunched up. A real change of course lasts far longer than this.
+const FACING_HOLD := 0.15
+var _turn_pending: float = 0.0
 
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 
@@ -195,6 +209,9 @@ func _physics_process(delta: float) -> void:
 	impulse = impulse.lerp(Vector2.ZERO, clampf(impulse_decay * delta, 0.0, 1.0))
 	var before := global_position
 	move_and_slide()
+	# Turned more than ~20 degrees off where it was going by someone's body.
+	if get_slide_collision_count() > 0 and absf((global_position - before).angle_to(velocity)) > 0.35:
+		deflections += 1
 
 	if world != null:
 		global_position = world.clamp_to_bounds(global_position)
@@ -215,8 +232,7 @@ func _physics_process(delta: float) -> void:
 ## Measured from where the body actually went rather than from its velocity, so
 ## walking into the arena wall does not keep the feet running on the spot.
 func _advance_gait(moved: Vector2, delta: float) -> void:
-	var look := data.appearance if data != null else null
-	if look == null:
+	if data == null or (data.appearance == null and data.flipbook == null):
 		return
 	var speed := model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)
 	var travelled := moved.length()
@@ -224,9 +240,24 @@ func _advance_gait(moved: Vector2, delta: float) -> void:
 	if delta > 0.0 and speed > 0.0:
 		wanted = clampf(travelled / delta / speed, 0.0, 1.0)
 	_gait_motion = lerpf(_gait_motion, wanted, clampf(GAIT_EASE * delta, 0.0, 1.0))
-	_gait_phase = look.advance_phase(_gait_phase, travelled)
+	if data.appearance != null:
+		_gait_phase = data.appearance.advance_phase(_gait_phase, travelled)
+	else:
+		_gait_phase = data.flipbook.advance_phase(_gait_phase, travelled)
 	if delta > 0.0 and absf(moved.x / delta) > FACING_DEADZONE:
-		_facing = signf(moved.x)
+		var facing := signf(moved.x)
+		if facing == _facing:
+			_turn_pending = 0.0
+		else:
+			_turn_pending += delta
+			if _turn_pending >= FACING_HOLD:
+				_turn_pending = 0.0
+				turns += 1
+				if _since_turn < FLICKER_WINDOW:
+					flickers += 1
+				_since_turn = 0.0
+				_facing = facing
+	_since_turn += delta
 
 ## Overridden by subclasses: input for players, a MovementBehavior for enemies.
 func _get_move_direction(_delta: float) -> Vector2:
@@ -252,6 +283,9 @@ func _draw() -> void:
 	if data.appearance != null and data.appearance.body != null:
 		_draw_parts(data.appearance)
 		return
+	if data.flipbook != null and data.flipbook.sheet != null:
+		_draw_flipbook(data.flipbook)
+		return
 
 	var radius := data.drawn_radius()
 
@@ -265,7 +299,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 
-	var body := tint.apply(placeholder_color)
+	var body := placeholder_color
 	draw_circle(Vector2.ZERO, radius, body)
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, body.darkened(0.5), 4.0)
 
@@ -274,7 +308,12 @@ func _draw() -> void:
 
 	_draw_health_bar(radius, -radius - 16.0)
 
+## Whether a bar is drawn over this body. Enemy turns it off.
+var shows_health_bar: bool = true
+
 func _draw_health_bar(half_width: float, bar_top: float) -> void:
+	if not shows_health_bar:
+		return
 	var maximum := model.get_max_hp()
 	if maximum <= 0.0:
 		return
@@ -310,17 +349,41 @@ func _draw_parts(look: AppearanceData) -> void:
 		return
 
 	var foot_size := look.foot_size()
+	var toe := -_facing if look.foot_art_faces_left else _facing
 	for index in 2:
 		var at := look.foot_offset(index, _gait_phase, _gait_motion)
 		at.x *= _facing
-		draw_set_transform(at, 0.0, Vector2(_facing, 1.0))
+		draw_set_transform(at, 0.0, Vector2(toe, 1.0))
 		draw_texture_rect(look.foot, Rect2(-foot_size * 0.5, foot_size), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	var centre := look.body_offset + Vector2(0.0, look.body_bob(_gait_phase, _gait_motion))
-	draw_set_transform(centre, 0.0, Vector2(_facing, 1.0))
-	draw_texture_rect(look.body, Rect2(-body_size * 0.5, body_size), false, tint.apply(look.tint))
+	# Pivoted at the BOTTOM of the body, so a squash settles the torso onto its
+	# base instead of shrinking it about its middle.
+	var base := look.body_offset + Vector2(0.0, body_size.y * 0.5 + look.body_bob(_gait_phase, _gait_motion))
+	var squashed := look.body_scale(_gait_phase, _gait_motion)
+	draw_set_transform(base, 0.0, Vector2(_facing * squashed.x, squashed.y))
+	draw_texture_rect(look.body, Rect2(Vector2(-body_size.x * 0.5, -body_size.y), body_size), false, look.tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	if model != null:
 		_draw_health_bar(data.drawn_radius(), look.top() - 14.0)
+
+## One picture, the frame picked by distance travelled, mirrored to the
+## direction of travel, over a soft shadow so it reads as standing ON the floor.
+func _draw_flipbook(book: FlipbookData) -> void:
+	var size := book.frame_size()
+	var floor_y := book.offset.y + size.y * 0.42
+	draw_set_transform(Vector2(0.0, floor_y), 0.0, Vector2(1.0, 0.22))
+	draw_circle(Vector2.ZERO, size.x * 0.42, Color(0.0, 0.0, 0.0, 0.3))
+
+	var mirror := -_facing if book.art_faces_left else _facing
+	var colour := book.tint
+	if model != null and not model.is_alive:
+		colour = book.tint.darkened(0.6)
+	draw_set_transform(book.offset, 0.0, Vector2(mirror, 1.0))
+	draw_texture_rect_region(
+		book.sheet, Rect2(-size * 0.5, size), book.frame_region(book.frame_at(_gait_phase)), colour)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	if model != null and model.is_alive:
+		_draw_health_bar(data.drawn_radius(), book.top() - 14.0)

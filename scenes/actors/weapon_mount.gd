@@ -20,6 +20,12 @@ extends Node2D
 
 var _weapons: Array[Weapon] = []
 
+## Fixed points, one per weapon IN ORDER, relative to the wielder. A weapon with
+## a point stands there; one without stands on the ring. Set by a creature whose
+## armaments are authored on its body (Armament) - a player's rack changes every
+## wave and has none, so a player's weapons always use the ring.
+var _points: Array[Vector2] = []
+
 ## Rebuilds to match the model, REUSING the node of a weapon still carried.
 ##
 ## Deliberately a diff rather than "free everything and build it again". A
@@ -58,6 +64,12 @@ func sync(wielder: Actor) -> void:
 	_weapons = rebuilt
 	_reposition()
 
+## Stands the weapons on these points, in order. Called again whenever the
+## wielder turns, because a point on a body mirrors with it.
+func pin(points: Array[Vector2]) -> void:
+	_points = points
+	_reposition()
+
 func get_weapons() -> Array[Weapon]:
 	return _weapons.duplicate()
 
@@ -71,5 +83,8 @@ func _build(weapon_data: WeaponData, wielder: Actor) -> Weapon:
 func _reposition() -> void:
 	var total := _weapons.size()
 	for i in total:
+		if i < _points.size():
+			_weapons[i].position = _points[i]
+			continue
 		var angle := TAU * float(i) / float(total)
 		_weapons[i].position = Vector2.RIGHT.rotated(angle) * radius

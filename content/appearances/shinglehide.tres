@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FlipbookData" format=3]
+
+[ext_resource type="Script" path="res://core/data/flipbook_data.gd" id="1_book"]
+[ext_resource type="Texture2D" path="res://art/enemies/shinglehide/walk.png" id="2_sheet"]
+
+[resource]
+script = ExtResource("1_book")
+sheet = ExtResource("2_sheet")
+frames = 14
+art_faces_left = true
+height = 57.6
+offset = Vector2(0, 3.8)
+cycle_length = 80.0
