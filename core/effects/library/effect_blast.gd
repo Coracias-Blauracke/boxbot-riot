@@ -6,7 +6,7 @@ extends DynamicEffect
 ## The WHEN is authored and the WHAT is a separate resource, so one class covers
 ## three families that would otherwise have been three:
 ##
-##   ON_DEATH   a bug that bursts when it dies              (Popper)
+##   ON_DEATH   a bug that bursts when it dies
 ##   ON_KILL    everything you kill explodes                (an item)
 ##   ON_IMPACT  this projectile goes off where it lands     (a grenade)
 ##

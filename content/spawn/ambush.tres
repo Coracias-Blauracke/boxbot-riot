@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_ambush")
-min_distance = 190.0
-max_distance = 310.0
-cluster_radius = 40.0
+min_distance = 380.0
+max_distance = 620.0
+cluster_radius = 80.0

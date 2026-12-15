@@ -24,6 +24,14 @@ signal hp_changed(current: float, maximum: float)
 ## does - which is what keeps a headless test and a running game the same code.
 signal blast_resolved(event: BlastEvent)
 
+## A blast with a fuse that has been LIT and has not gone off - see BlastFuse.
+##
+## Unlike blast_resolved this one carries something that still has to happen:
+## the fuse goes off only when somebody advances it. The view does, every frame,
+## while it draws the warning; a scene that never connects this loses the
+## explosion itself, damage included, the way spawn_requested loses a drop.
+signal fuse_lit(fuse: BlastFuse)
+
 ## Entities this one is asking the world to create - see SpawnRequest.
 ##
 ## The counterpart of blast_resolved rather than a copy of it, and the difference
@@ -147,7 +155,7 @@ func setup_from_data(data: EntityData) -> void:
 	# but it still has to EXIST, because add_weapon asks WEAPON_SLOTS like it
 	# does for everybody and would otherwise refuse a bug its own gun.
 	if data is EnemyData:
-		var armed := (data as EnemyData).weapons.size()
+		var armed := (data as EnemyData).carried_weapons().size()
 		if armed > 0:
 			stats.add_modifier(
 				StatTypes.Stat.WEAPON_SLOTS, StatTypes.Modifier.BASE, float(armed), data
@@ -455,17 +463,37 @@ func listens_for(hook: Hooks.Hook) -> bool:
 ##
 ## Returns the event even when nothing was in range, because "it went off and
 ## caught nobody" is a real answer and the view still has a flash to draw.
+## Returns NULL for a blast with a fuse: it has been lit, not resolved, and the
+## event arrives through blast_resolved when the fuse burns down.
 func detonate(
 	blast: BlastData,
 	at: Vector2,
 	weapon: WeaponModel = null,
 	inherited: ShotSnapshot = null,
-	power: float = 1.0
+	power: float = 1.0,
+	aim: Vector2 = Vector2.RIGHT
+) -> BlastEvent:
+	if blast == null:
+		return null
+	if blast.fuse_time > 0.0:
+		fuse_lit.emit(BlastFuse.new(self, blast, at, weapon, inherited, power, aim))
+		return null
+	return detonate_now(blast, at, weapon, inherited, power, aim)
+
+## The explosion itself, fuse or no fuse. BlastFuse calls this when it burns
+## down; everything else goes through detonate().
+func detonate_now(
+	blast: BlastData,
+	at: Vector2,
+	weapon: WeaponModel = null,
+	inherited: ShotSnapshot = null,
+	power: float = 1.0,
+	aim: Vector2 = Vector2.RIGHT
 ) -> BlastEvent:
 	if blast == null:
 		return null
 
-	var event := blast.resolve(self, at, weapon, inherited, power)
+	var event := blast.resolve(self, at, weapon, inherited, power, aim)
 	blast_resolved.emit(event)
 	return event
 
@@ -516,7 +544,12 @@ func apply_damage(event: DamageEvent) -> float:
 	if remaining > 0.0 and event.armor > 0.0:
 		event.absorbed += remaining * StatTypes.armor_reduction(event.armor)
 
-	var final := event.final_amount()
+	# Whole points, rounded down, LAST - after every pipeline and armor, so the
+	# fractions they produce add up before anything is cut. Written back through
+	# `absorbed` so every listener reading final_amount() sees the same number
+	# that comes off the bar.
+	var final := StatTypes.whole_damage(event.final_amount())
+	event.absorbed = event.amount - final
 
 	if final >= current_hp and is_alive:
 		# Room for "survive one lethal hit per wave" style effects.

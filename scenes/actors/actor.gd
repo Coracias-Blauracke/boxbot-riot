@@ -125,15 +125,44 @@ func _join_faction(p_faction: WorldTypes.Faction) -> void:
 
 var placeholder_color: Color = Color.WHITE
 
-## How this body is being tinted right now, and by anything that has something to
-## show - see ActorTint. Every actor has one; an actor that never drives it draws
-## exactly as it always did.
-var tint := ActorTint.new()
-
 ## Knockback and recoil arrive here rather than in `velocity`, which is
 ## overwritten from the stats every frame. Decays on its own.
 var impulse: Vector2 = Vector2.ZERO
 @export var impulse_decay: float = 6.0
+
+# --- drawn-parts body (see AppearanceData) -----------------------------------
+# View-only state: where in its walk cycle the figure is, how much it is walking,
+# and which way it faces. None of it is gameplay, so none of it is in the model.
+var _gait_phase: float = 0.0
+var _gait_motion: float = 0.0
+## +1 facing right, -1 facing left. Kept when standing still, so a figure that
+## stops keeps looking the way it was going.
+var _facing: float = 1.0
+## How many times this figure has turned round. Read by the capture state line:
+## a crowd whose pictures keep mirroring reads as jerky in a way no single
+## screenshot can show.
+var turns: int = 0
+## Frames in which the body was deflected by another body - move_and_slide
+## turning it along someone else's edge. Read by the capture state line.
+var deflections: int = 0
+## Of those, how many came straight back within FLICKER_WINDOW of the previous
+## turn - a picture mirroring back and forth, which is what reads as a jerk.
+var flickers: int = 0
+const FLICKER_WINDOW := 0.3
+var _since_turn: float = INF
+## How quickly the walk fades in and out, per second. Without it a figure that
+## stops snaps both feet to the ground in one frame.
+const GAIT_EASE := 10.0
+## Horizontal speed below which the facing is left alone. Moving almost straight
+## up or down must not flicker the figure left and right.
+const FACING_DEADZONE := 20.0
+## How long a new horizontal direction must HOLD before the figure turns to it.
+## In a crowd, separation and the crowd push shove a bug left and right for a
+## frame or two at a time, and turning on every shove mirrors the whole picture
+## back and forth - measured as up to ten flickers in half a second when the
+## horde bunched up. A real change of course lasts far longer than this.
+const FACING_HOLD := 0.15
+var _turn_pending: float = 0.0
 
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 
@@ -176,12 +205,18 @@ func _physics_process(delta: float) -> void:
 	# Speed is read from the model every frame rather than cached, so a slow
 	# status or a speed item takes effect immediately with no wiring.
 	var direction := _get_move_direction(delta)
-	velocity = direction * model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED) + impulse
+	velocity = direction * model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED) + impulse + _crowd_push()
 	impulse = impulse.lerp(Vector2.ZERO, clampf(impulse_decay * delta, 0.0, 1.0))
+	var before := global_position
 	move_and_slide()
+	# Turned more than ~20 degrees off where it was going by someone's body.
+	if get_slide_collision_count() > 0 and absf((global_position - before).angle_to(velocity)) > 0.35:
+		deflections += 1
 
 	if world != null:
 		global_position = world.clamp_to_bounds(global_position)
+
+	_advance_gait(global_position - before, delta)
 
 	# Again, AFTER the move. The call at the top is what keeps a corpse honest;
 	# this one is what keeps a runner honest, and statuses tick below it - a
@@ -193,6 +228,41 @@ func _physics_process(delta: float) -> void:
 	model.tick_statuses(delta)
 
 	queue_redraw()
+
+## Measured from where the body actually went rather than from its velocity, so
+## walking into the arena wall does not keep the feet running on the spot.
+func _advance_gait(moved: Vector2, delta: float) -> void:
+	if data == null or (data.appearance == null and data.flipbook == null):
+		return
+	var speed := model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)
+	var travelled := moved.length()
+	var wanted := 0.0
+	if delta > 0.0 and speed > 0.0:
+		wanted = clampf(travelled / delta / speed, 0.0, 1.0)
+	_gait_motion = lerpf(_gait_motion, wanted, clampf(GAIT_EASE * delta, 0.0, 1.0))
+	if data.appearance != null:
+		_gait_phase = data.appearance.advance_phase(_gait_phase, travelled)
+	else:
+		_gait_phase = data.flipbook.advance_phase(_gait_phase, travelled)
+	if delta > 0.0 and absf(moved.x / delta) > FACING_DEADZONE:
+		var facing := signf(moved.x)
+		if facing == _facing:
+			_turn_pending = 0.0
+		else:
+			_turn_pending += delta
+			if _turn_pending >= FACING_HOLD:
+				_turn_pending = 0.0
+				turns += 1
+				if _since_turn < FLICKER_WINDOW:
+					flickers += 1
+				_since_turn = 0.0
+				_facing = facing
+	_since_turn += delta
+
+## A push from whatever this body overlaps, as a velocity. Players overlap
+## nothing they are pushed by; enemies shove each other - see Enemy.
+func _crowd_push() -> Vector2:
+	return Vector2.ZERO
 
 ## Overridden by subclasses: input for players, a MovementBehavior for enemies.
 func _get_move_direction(_delta: float) -> Vector2:
@@ -215,7 +285,14 @@ func _draw() -> void:
 	if data == null:
 		return
 
-	var radius := data.collider_radius
+	if data.appearance != null and data.appearance.body != null:
+		_draw_parts(data.appearance)
+		return
+	if data.flipbook != null and data.flipbook.sheet != null:
+		_draw_flipbook(data.flipbook)
+		return
+
+	var radius := data.drawn_radius()
 
 	# Downed: flattened, drained of colour, no health bar. It has to read as
 	# "still there, but out" from across a 1920-wide screen, because in co-op
@@ -223,26 +300,121 @@ func _draw() -> void:
 	if model != null and not model.is_alive:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.4))
 		draw_circle(Vector2.ZERO, radius, placeholder_color.darkened(0.7))
-		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, placeholder_color.darkened(0.4), 2.0)
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, placeholder_color.darkened(0.4), 4.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 
-	var body := tint.apply(placeholder_color)
+	var body := placeholder_color
 	draw_circle(Vector2.ZERO, radius, body)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, body.darkened(0.5), 2.0)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 32, body.darkened(0.5), 4.0)
 
 	if model == null:
 		return
 
+	_draw_health_bar(radius, -radius - 16.0)
+
+## Whether a bar is drawn over this body. Enemy turns it off.
+var shows_health_bar: bool = true
+
+func _draw_health_bar(half_width: float, bar_top: float) -> void:
+	if not shows_health_bar:
+		return
 	var maximum := model.get_max_hp()
 	if maximum <= 0.0:
 		return
 
+	var radius := half_width
 	var bar_width := radius * 2.0
-	var bar_top := -radius - 8.0
 	var ratio := clampf(model.current_hp / maximum, 0.0, 1.0)
-	draw_rect(Rect2(Vector2(-radius, bar_top), Vector2(bar_width, 3.0)), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(Vector2(-radius, bar_top), Vector2(bar_width, 6.0)), Color(0, 0, 0, 0.6))
 	draw_rect(
-		Rect2(Vector2(-radius, bar_top), Vector2(bar_width * ratio, 3.0)),
+		Rect2(Vector2(-radius, bar_top), Vector2(bar_width * ratio, 6.0)),
 		Color(0.3, 0.9, 0.4) if ratio > 0.3 else Color(0.9, 0.4, 0.3)
 	)
+
+## A torso, two feet that walk on their own underneath it and nothing joining
+## them. The hands belong to the weapons and are drawn by them, at each grip.
+##
+## Who is who in co-op is a coloured disc on the floor rather than a tinted body:
+## the body's colour belongs to the CHASSIS (AppearanceData.tint), and two
+## players on the same chassis must still be told apart.
+func _draw_parts(look: AppearanceData) -> void:
+	var floor_y := look.foot_y + look.foot_size().y * 0.35
+	draw_set_transform(Vector2(0.0, floor_y), 0.0, Vector2(1.0, 0.32))
+	draw_circle(Vector2.ZERO, data.drawn_radius(), Color(placeholder_color, 0.55))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	var body_size := look.body_size()
+
+	# Downed: the torso lies on its side, drained of colour, feet gone.
+	if model != null and not model.is_alive:
+		draw_set_transform(Vector2(0.0, floor_y - body_size.x * 0.5), PI * 0.5 * _facing, Vector2.ONE)
+		draw_texture_rect(look.body, Rect2(-body_size * 0.5, body_size), false, look.tint.darkened(0.6))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
+
+	var foot_size := look.foot_size()
+	var toe := -_facing if look.foot_art_faces_left else _facing
+	for index in 2:
+		var at := look.foot_offset(index, _gait_phase, _gait_motion)
+		at.x *= _facing
+		draw_set_transform(at, 0.0, Vector2(toe, 1.0))
+		draw_texture_rect(look.foot, Rect2(-foot_size * 0.5, foot_size), false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	# Pivoted at the BOTTOM of the body, so a squash settles the torso onto its
+	# base instead of shrinking it about its middle.
+	var base := look.body_offset + Vector2(0.0, body_size.y * 0.5 + look.body_bob(_gait_phase, _gait_motion))
+	var squashed := look.body_scale(_gait_phase, _gait_motion)
+	draw_set_transform(base, 0.0, Vector2(_facing * squashed.x, squashed.y))
+	draw_texture_rect(look.body, Rect2(Vector2(-body_size.x * 0.5, -body_size.y), body_size), false, look.tint)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	if model != null:
+		_draw_health_bar(data.drawn_radius(), look.top() - 14.0)
+
+## What the figure looks like at this instant, for something that has to keep
+## drawing it after this node is gone - a corpse swelling before it bursts.
+## Empty for a body that is not one picture: robots and placeholder circles.
+func picture_now() -> Dictionary:
+	if data == null or data.flipbook == null or data.flipbook.sheet == null:
+		return {}
+	var book := data.flipbook
+	return {
+		"texture": book.sheet,
+		"region": book.frame_region(book.frame_at(_gait_phase)),
+		"size": book.frame_size(),
+		"offset": book.offset,
+		"mirror": -_facing if book.art_faces_left else _facing,
+		"tint": book.tint,
+	}
+
+## How the picture is stretched this frame, about its feet. ONE for anything
+## that does not react to its own attacks - Enemy overrides it.
+func _body_scale() -> Vector2:
+	return Vector2.ONE
+
+## One picture, the frame picked by distance travelled, mirrored to the
+## direction of travel, over a soft shadow so it reads as standing ON the floor.
+func _draw_flipbook(book: FlipbookData) -> void:
+	var size := book.frame_size()
+	var floor_y := book.offset.y + size.y * 0.42
+	draw_set_transform(Vector2(0.0, floor_y), 0.0, Vector2(1.0, 0.22))
+	draw_circle(Vector2.ZERO, size.x * 0.42, Color(0.0, 0.0, 0.0, 0.3))
+
+	var mirror := -_facing if book.art_faces_left else _facing
+	var colour := book.tint
+	if model != null and not model.is_alive:
+		colour = book.tint.darkened(0.6)
+	# Scaled about the FEET, so a body reacting to its own attack crouches and
+	# rises off the floor it stands on rather than about its middle.
+	var squash := _body_scale()
+	var feet := Vector2(book.offset.x, floor_y)
+	draw_set_transform(feet, 0.0, Vector2(mirror * squash.x, squash.y))
+	draw_texture_rect_region(
+		book.sheet, Rect2(Vector2(-size.x * 0.5, book.offset.y - size.y * 0.5 - floor_y), size),
+		book.frame_region(book.frame_at(_gait_phase)), colour)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	if model != null and model.is_alive:
+		_draw_health_bar(data.drawn_radius(), book.top() - 14.0)

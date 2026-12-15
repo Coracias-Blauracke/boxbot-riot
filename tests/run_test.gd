@@ -332,7 +332,7 @@ func _test_a_boss_wave_actually_puts_a_boss_on_the_floor() -> void:
 				later += 1
 	_check_int("and never again for the rest of the wave", later, 0)
 
-	# Gated by the same min_wave the ordinary entries use, so "the queen appears
+	# Gated by the same min_wave the ordinary entries use, so "the boss appears
 	# from wave 10" is authored rather than coded.
 	table.boss_entries = [_make_entry(boss, 9, 0.0, 1)]
 	director.begin(3, 1, true)

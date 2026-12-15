@@ -124,6 +124,7 @@ var _capture_start_wave: int = 1
 ## and how many things they caught between them.
 var _blasts: int = 0
 var _blast_victims: int = 0
+var _fuses_lit: int = 0
 
 ## And how many spawn REQUESTS were drained, against how many entities they put
 ## down. A hive is otherwise indistinguishable from an ordinary wave arrival:
@@ -165,6 +166,7 @@ var _circle_rate: float = 1.6
 @onready var _pause_screen: PauseScreen = $PauseScreen
 
 func _ready() -> void:
+	DebugCapture.keep_windowed_when_capturing()
 	# Capture runs override the scene's player count, so a co-op state can be
 	# photographed without editing main.tscn for every run and remembering to
 	# put it back.
@@ -366,7 +368,7 @@ func _spawn_player(index: int) -> Character:
 	node.position = (
 		Vector2.ZERO
 		if player_count == 1
-		else Vector2.RIGHT.rotated(TAU * float(index) / float(player_count)) * 60.0
+		else Vector2.RIGHT.rotated(TAU * float(index) / float(player_count)) * 120.0
 	)
 	_actors.add_child(node)
 
@@ -461,9 +463,8 @@ func _spawn_enemy(enemy_data: EnemyData, at: Vector2) -> Enemy:
 	node.bind(model, enemy_data, run.world)
 	# Through the model, exactly as a character's loadout is, so the rack in the
 	# mandibles follows the same path the rack in the hands does.
-	for weapon_data in enemy_data.weapons:
-		if weapon_data != null:
-			model.add_weapon(weapon_data)
+	for weapon_data in enemy_data.carried_weapons():
+		model.add_weapon(weapon_data)
 	node.position = at
 	_actors.add_child(node)
 	return node
@@ -497,6 +498,7 @@ func _spawn_enemy(enemy_data: EnemyData, at: Vector2) -> Enemy:
 ## census twice and lets one explosion hit them twice.
 func _watch(model: EntityModel) -> void:
 	model.blast_resolved.connect(_on_blast_resolved)
+	model.fuse_lit.connect(_on_fuse_lit)
 	model.spawn_requested.connect(_on_spawn_requested)
 
 ## Parented to the actor layer rather than to whoever set it off: a flash must
@@ -514,6 +516,25 @@ func _on_blast_resolved(event: BlastEvent) -> void:
 	var flash := BlastFlash.new()
 	flash.setup(event)
 	_actors.add_child(flash)
+
+## A blast with a fuse: the warning, which also burns the fuse down. Without
+## this node the explosion never happens at all - see the table in CLAUDE.md.
+##
+## The picture is taken from the source's own actor while it still exists: the
+## usual source is a bug dying THIS frame, whose node is freed at the end of it.
+func _on_fuse_lit(fuse: BlastFuse) -> void:
+	_fuses_lit += 1
+	var picture := {}
+	# Only a CORPSE swells. A living source - a creature laying a strike under
+	# its prey - stays where it is, and its fuse draws the mark alone.
+	for child in _actors.get_children() if not fuse.source.is_alive else []:
+		var actor := child as Actor
+		if actor != null and actor.model == fuse.source:
+			picture = actor.picture_now()
+			break
+	var warning := FuseWarning.new()
+	warning.setup(fuse, picture)
+	_actors.add_child(warning)
 
 ## Where a request stops being data and becomes nodes.
 ##
@@ -594,22 +615,141 @@ func _on_pickup_collected(value: int) -> void:
 	_collected += 1
 	run.credit_pickup(value)
 
-## How many enemies are mid-telegraph right now.
-##
-## A wind-up is under a second and a screenshot between two of them looks exactly
-## like an enemy that never telegraphs at all - the same reason blasts= exists.
-## It is also the only proof the phase machine runs in the GAME rather than only
-## in the suite, since MovementState is created by the view.
-func _count_winding_up() -> int:
+func _count_pickups() -> int:
+	return get_tree().get_nodes_in_group(Pickup.GROUP).size()
+
+## Every enemy turn so far, summed. The state line prints it per enemy per
+## second over the last interval.
+func _total_enemy_turns() -> int:
 	var total := 0
 	for child in _actors.get_children():
 		var enemy := child as Enemy
-		if enemy != null and enemy.movement_state.windup > 0.0:
-			total += 1
+		if enemy != null:
+			total += enemy.turns
 	return total
 
-func _count_pickups() -> int:
-	return get_tree().get_nodes_in_group(Pickup.GROUP).size()
+func _total_enemy_deflections() -> int:
+	var total := 0
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy != null:
+			total += enemy.deflections
+	return total
+
+func _total_enemy_flickers() -> int:
+	var total := 0
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy != null:
+			total += enemy.flickers
+	return total
+
+## Fuses burning right now. A fuse lasts well under a second, so a screenshot
+## alone cannot say whether one caught a warning or a build that has none.
+func _count_burning_fuses() -> int:
+	var count := 0
+	for child in _actors.get_children():
+		if child is FuseWarning:
+			count += 1
+	return count
+
+## Wanderers on the field and their average distance to the player, as "N/D".
+## A chaser's distance shrinks to nothing; a wanderer's should not, and that
+## difference is the whole behaviour - invisible in any single screenshot.
+func _wanderers() -> String:
+	var count := 0
+	var total := 0.0
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy == null or not (enemy.behavior is WanderBehavior) or enemy.target == null:
+			continue
+		count += 1
+		total += enemy.global_position.distance_to(enemy.target.global_position)
+	return "%d/%d" % [count, roundi(total / count) if count > 0 else 0]
+
+## Chargers on the field, those standing in their wind-up and those mid-dash,
+## as "N/W/D". Both
+## phases last under a second, so only a number taken on the same frame as the
+## picture can say which one a screenshot caught.
+func _charge_phases() -> String:
+	var chargers := 0
+	var winding := 0
+	var dashing := 0
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy == null or not (enemy.behavior is ChargeBehavior):
+			continue
+		chargers += 1
+		if enemy.movement_state.zone == ChargeBehavior.Phase.WINDUP:
+			winding += 1
+		elif enemy.movement_state.zone == ChargeBehavior.Phase.DASH:
+			dashing += 1
+	return "%d/%d/%d" % [chargers, winding, dashing]
+
+## Enemy pairs sitting more than halfway inside each other - their centres
+## closer than half the sum of their radii. gap= says how bad the WORST pair is;
+## this says how many pairs are that bad, which is what tells a crowd from a blob.
+func _count_deep_overlaps() -> int:
+	var enemies: Array[Enemy] = []
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy != null and enemy.data != null:
+			enemies.append(enemy)
+	var deep := 0
+	for i in enemies.size():
+		for j in range(i + 1, enemies.size()):
+			var reach := (enemies[i].data.collider_radius + enemies[j].data.collider_radius) * 0.5
+			if enemies[i].global_position.distance_to(enemies[j].global_position) < reach:
+				deep += 1
+	return deep
+
+## Overlapping enemy pictures drawn in the WRONG depth order: the one further
+## down the screen - nearer the viewer - drawn underneath one further up. Each
+## such pair is a bug that looks as if it walks over the top of another.
+func _count_misdrawn_pairs() -> int:
+	var enemies: Array[Enemy] = []
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy != null and enemy.data != null:
+			enemies.append(enemy)
+	var wrong := 0
+	for i in enemies.size():
+		for j in range(i + 1, enemies.size()):
+			var a := enemies[i]
+			var b := enemies[j]
+			var reach := a.data.drawn_radius() + b.data.drawn_radius()
+			if a.global_position.distance_to(b.global_position) > reach:
+				continue
+			if _draws_after(a, b) == (a.global_position.y < b.global_position.y):
+				wrong += 1
+	return wrong
+
+## Whether `a` is drawn on top of `b`, the way the renderer decides it.
+func _draws_after(a: Node2D, b: Node2D) -> bool:
+	if a.z_index != b.z_index:
+		return a.z_index > b.z_index
+	if a.get_parent() == b.get_parent() and a.get_parent() is Node2D \
+			and (a.get_parent() as Node2D).y_sort_enabled and a.global_position.y != b.global_position.y:
+		return a.global_position.y > b.global_position.y
+	return a.get_index() > b.get_index()
+
+var _turns_at_last_shot: int = 0
+var _turns_clock: float = 0.0
+
+## Turns per enemy per second since the previous state line. A figure that has
+## to turn round now and then reads near 0; one flickering in a crowd, near the
+## frame rate.
+func _turns_per_enemy_second() -> float:
+	var now := Time.get_ticks_msec() / 1000.0
+	var total := _total_enemy_turns()
+	var turned := total - _turns_at_last_shot
+	var span := now - _turns_clock
+	_turns_at_last_shot = total
+	_turns_clock = now
+	var enemies := _count_enemies()
+	if enemies == 0 or span <= 0.0 or turned < 0:
+		return 0.0
+	return float(turned) / float(enemies) / span
 
 func _count_enemies() -> int:
 	var total := 0
@@ -754,8 +894,8 @@ func _drive_chasers() -> void:
 
 ## `prefer_armed` goes for whatever is SHOOTING, falling back to the nearest
 ## thing when nothing is. That is what a player harassed by a skirmisher actually
-## does, and a mode that simply walks at the closest swarmling would measure the
-## swarmling instead - which is not the enemy anybody is complaining about.
+## does, and a mode that simply walks at the closest small bug would measure that
+## bug instead - which is not the enemy anybody is complaining about.
 func _nearest_enemy_node(from: Vector2, prefer_armed: bool = false) -> Node2D:
 	var best: Node2D = null
 	var best_distance := INF
@@ -812,6 +952,17 @@ func _count_incoming_projectiles() -> int:
 			total += 1
 	return total
 
+## How many incoming shots are still GROWING at a muzzle. A charge lasts a
+## second and a screenshot between two of them shows an empty horn gap exactly
+## like a build where nothing charges, so only the number can tell them apart.
+func _count_charging_projectiles() -> int:
+	var total := 0
+	for child in _actors.get_children():
+		var shot := child as Projectile
+		if shot != null and shot.hostile_group == &"players" and shot.is_charging():
+			total += 1
+	return total
+
 ## How many of the things on screen are ranged, because a ranged enemy is the
 ## only kind whose COUNT decides whether the screen fills up.
 func _count_armed_enemies() -> int:
@@ -857,8 +1008,8 @@ func _describe_state() -> String:
 		]
 
 	return (
-		"w%d %s t-%.0fs alive=%d/%d enemies=%d/%d gun=%.0f drift=%.0f blasts=%d/%d"
-		+ " gap=%.0f windup=%d spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d"
+		"w%d %s t-%.0fs alive=%d/%d enemies=%d/%d gun=%.0f drift=%.0f blasts=%d/%d fuses=%d/%d"
+		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s"
 		+ " zoom=%.2f%s"
 	) % [
 		run.wave_number,
@@ -872,10 +1023,11 @@ func _describe_state() -> String:
 		_max_position_drift(),
 		_blasts,
 		_blast_victims,
-		# The smallest distance between any two enemies. Without body collision a
+		_fuses_lit,
+		_count_burning_fuses(),
+		# The smallest distance between any two enemies. Without the crowd push a
 		# crowd converges until this reads 0 and a swarm draws as one dark blob.
 		_min_enemy_gap(),
-		_count_winding_up(),
 		_spawn_requests,
 		_spawned,
 		_count_pickups(),
@@ -886,6 +1038,14 @@ func _describe_state() -> String:
 		run.census.count_with_status(&"burn"),
 		_count_projectiles(),
 		_count_incoming_projectiles(),
+		_count_charging_projectiles(),
+		_turns_per_enemy_second(),
+		_total_enemy_flickers(),
+		_count_misdrawn_pairs(),
+		_total_enemy_deflections(),
+		_count_deep_overlaps(),
+		_charge_phases(),
+		_wanderers(),
 		_camera.zoom.x,
 		per_player,
 	]

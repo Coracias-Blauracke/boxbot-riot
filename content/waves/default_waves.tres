@@ -2,139 +2,114 @@
 
 [ext_resource type="Script" path="res://core/waves/wave_table.gd" id="1_table"]
 [ext_resource type="Script" path="res://core/waves/wave_entry.gd" id="2_entry"]
-[ext_resource type="Resource" path="res://content/enemies/chaser.tres" id="3_chaser"]
-[ext_resource type="Resource" path="res://content/enemies/brute.tres" id="4_brute"]
-[ext_resource type="Resource" path="res://content/enemies/spitter.tres" id="9_spitter"]
-[ext_resource type="Resource" path="res://content/enemies/swarmling.tres" id="10_swarm"]
-[ext_resource type="Resource" path="res://content/enemies/queen.tres" id="11_queen"]
-[ext_resource type="Resource" path="res://content/enemies/popper.tres" id="12_popper"]
-[ext_resource type="Resource" path="res://content/enemies/splitter.tres" id="13_splitter"]
-[ext_resource type="Resource" path="res://content/enemies/hive.tres" id="14_hive"]
-[ext_resource type="Resource" path="res://content/enemies/charger.tres" id="16_charger"]
-[ext_resource type="Resource" path="res://content/enemies/lurker.tres" id="17_lurker"]
-[ext_resource type="Resource" path="res://content/enemies/warden.tres" id="18_warden"]
-[ext_resource type="Resource" path="res://content/spawn/edge.tres" id="19_edge"]
-[ext_resource type="Resource" path="res://content/spawn/in_view.tres" id="15_in_view"]
-[ext_resource type="Resource" path="res://content/spawn/ring.tres" id="5_ring"]
-[ext_resource type="Resource" path="res://content/spawn/ambush.tres" id="6_ambush"]
-[ext_resource type="Script" path="res://core/waves/wave_modifier.gd" id="7_modifier"]
-[ext_resource type="Resource" path="res://content/waves/horde.tres" id="8_horde"]
+[ext_resource type="Resource" path="res://content/spawn/ring.tres" id="3_ring"]
+[ext_resource type="Script" path="res://core/waves/wave_modifier.gd" id="4_modifier"]
+[ext_resource type="Resource" path="res://content/waves/horde.tres" id="5_horde"]
+[ext_resource type="Resource" path="res://content/enemies/scuttleback.tres" id="10_scuttleback"]
+[ext_resource type="Resource" path="res://content/enemies/archback.tres" id="11_archback"]
+[ext_resource type="Resource" path="res://content/enemies/shinglehide.tres" id="12_shinglehide"]
+[ext_resource type="Resource" path="res://content/enemies/vaultshell.tres" id="13_vaultshell"]
+[ext_resource type="Resource" path="res://content/enemies/sicklewing.tres" id="14_sicklewing"]
+[ext_resource type="Resource" path="res://content/enemies/shieldbrow.tres" id="15_shieldbrow"]
+[ext_resource type="Resource" path="res://content/enemies/lyrehorn.tres" id="16_lyrehorn"]
+[ext_resource type="Resource" path="res://content/enemies/burstback.tres" id="17_burstback"]
+[ext_resource type="Resource" path="res://content/enemies/reaperclaw.tres" id="18_reaperclaw"]
 
-[sub_resource type="Resource" id="Resource_chasers"]
+[sub_resource type="Resource" id="Resource_scuttleback"]
 script = ExtResource("2_entry")
-enemy = ExtResource("3_chaser")
+enemy = ExtResource("10_scuttleback")
 min_wave = 1
 max_wave = 0
 weight = 3.0
 cost = 1.0
 group_size = 3
-pattern = ExtResource("5_ring")
+pattern = ExtResource("3_ring")
 
-[sub_resource type="Resource" id="Resource_brutes"]
+[sub_resource type="Resource" id="Resource_archback"]
 script = ExtResource("2_entry")
-enemy = ExtResource("4_brute")
-min_wave = 2
+enemy = ExtResource("11_archback")
+min_wave = 1
 max_wave = 0
-weight = 1.0
-cost = 4.0
-group_size = 1
-pattern = ExtResource("6_ambush")
+weight = 3.0
+cost = 1.0
+group_size = 3
+pattern = ExtResource("3_ring")
 
-[sub_resource type="Resource" id="Resource_spitters"]
+[sub_resource type="Resource" id="Resource_shinglehide"]
 script = ExtResource("2_entry")
-enemy = ExtResource("9_spitter")
+enemy = ExtResource("12_shinglehide")
+min_wave = 1
+max_wave = 0
+weight = 3.0
+cost = 1.0
+group_size = 3
+pattern = ExtResource("3_ring")
+
+[sub_resource type="Resource" id="Resource_vaultshell"]
+script = ExtResource("2_entry")
+enemy = ExtResource("13_vaultshell")
+min_wave = 1
+max_wave = 0
+weight = 3.0
+cost = 1.0
+group_size = 3
+pattern = ExtResource("3_ring")
+
+[sub_resource type="Resource" id="Resource_sicklewing"]
+script = ExtResource("2_entry")
+enemy = ExtResource("14_sicklewing")
+min_wave = 1
+max_wave = 0
+weight = 3.0
+cost = 1.0
+group_size = 3
+pattern = ExtResource("3_ring")
+
+[sub_resource type="Resource" id="Resource_shieldbrow"]
+script = ExtResource("2_entry")
+enemy = ExtResource("15_shieldbrow")
+min_wave = 1
+max_wave = 0
+weight = 3.0
+cost = 1.0
+group_size = 3
+pattern = ExtResource("3_ring")
+
+[sub_resource type="Resource" id="Resource_lyrehorn"]
+script = ExtResource("2_entry")
+enemy = ExtResource("16_lyrehorn")
+min_wave = 1
+max_wave = 0
+weight = 3.0
+cost = 1.0
+group_size = 3
+pattern = ExtResource("3_ring")
+
+[sub_resource type="Resource" id="Resource_burstback"]
+script = ExtResource("2_entry")
+enemy = ExtResource("17_burstback")
 min_wave = 1
 max_wave = 0
 weight = 2.0
-cost = 4.5
-group_size = 2
-pattern = ExtResource("5_ring")
+cost = 1.0
+group_size = 3
+pattern = ExtResource("3_ring")
 
-[sub_resource type="Resource" id="Resource_swarm"]
+[sub_resource type="Resource" id="Resource_reaperclaw"]
 script = ExtResource("2_entry")
-enemy = ExtResource("10_swarm")
+enemy = ExtResource("18_reaperclaw")
 min_wave = 1
 max_wave = 0
-weight = 2.5
-cost = 0.6
-group_size = 8
-pattern = ExtResource("5_ring")
-
-[sub_resource type="Resource" id="Resource_poppers"]
-script = ExtResource("2_entry")
-enemy = ExtResource("12_popper")
-min_wave = 4
-max_wave = 0
-weight = 1.5
-cost = 2.0
-group_size = 4
-pattern = ExtResource("6_ambush")
-
-[sub_resource type="Resource" id="Resource_splitters"]
-script = ExtResource("2_entry")
-enemy = ExtResource("13_splitter")
-min_wave = 8
-max_wave = 0
-weight = 1.5
-cost = 3.5
-group_size = 2
-pattern = ExtResource("5_ring")
-
-[sub_resource type="Resource" id="Resource_hives"]
-script = ExtResource("2_entry")
-enemy = ExtResource("14_hive")
-min_wave = 10
-max_wave = 0
-weight = 0.8
-cost = 6.0
-group_size = 1
-pattern = ExtResource("15_in_view")
-
-[sub_resource type="Resource" id="Resource_chargers"]
-script = ExtResource("2_entry")
-enemy = ExtResource("16_charger")
-min_wave = 5
-max_wave = 0
-weight = 1.5
-cost = 3.0
-group_size = 2
-pattern = ExtResource("5_ring")
-
-[sub_resource type="Resource" id="Resource_lurkers"]
-script = ExtResource("2_entry")
-enemy = ExtResource("17_lurker")
-min_wave = 6
-max_wave = 0
-weight = 1.5
-cost = 3.0
-group_size = 3
-pattern = ExtResource("6_ambush")
-
-[sub_resource type="Resource" id="Resource_wardens"]
-script = ExtResource("2_entry")
-enemy = ExtResource("18_warden")
-min_wave = 12
-max_wave = 0
 weight = 1.0
-cost = 7.0
+cost = 1.0
 group_size = 1
-pattern = ExtResource("19_edge")
-
-[sub_resource type="Resource" id="Resource_queen"]
-script = ExtResource("2_entry")
-enemy = ExtResource("11_queen")
-min_wave = 5
-max_wave = 0
-weight = 1.0
-cost = 0.0
-group_size = 1
-pattern = ExtResource("5_ring")
+pattern = ExtResource("3_ring")
 
 [resource]
 script = ExtResource("1_table")
-entries = Array[ExtResource("2_entry")]([SubResource("Resource_chasers"), SubResource("Resource_brutes"), SubResource("Resource_spitters"), SubResource("Resource_swarm"), SubResource("Resource_poppers"), SubResource("Resource_splitters"), SubResource("Resource_hives"), SubResource("Resource_chargers"), SubResource("Resource_lurkers"), SubResource("Resource_wardens")])
-boss_entries = Array[ExtResource("2_entry")]([SubResource("Resource_queen")])
-boss_every = 5
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_scuttleback"), SubResource("Resource_archback"), SubResource("Resource_shinglehide"), SubResource("Resource_vaultshell"), SubResource("Resource_sicklewing"), SubResource("Resource_shieldbrow"), SubResource("Resource_lyrehorn"), SubResource("Resource_burstback"), SubResource("Resource_reaperclaw")])
+boss_entries = Array[ExtResource("2_entry")]([])
+boss_every = 0
 total_waves = 20
 base_duration = 20.0
 duration_per_wave = 1.5
@@ -145,5 +120,5 @@ budget_growth = 1.05
 spawn_events = 12
 budget_per_extra_player = 1.0
 events_per_extra_player = 1.0
-modifiers = Array[ExtResource("7_modifier")]([ExtResource("8_horde")])
-default_pattern = ExtResource("5_ring")
+modifiers = Array[ExtResource("4_modifier")]([ExtResource("5_horde")])
+default_pattern = ExtResource("3_ring")

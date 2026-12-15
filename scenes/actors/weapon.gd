@@ -20,11 +20,19 @@ var wielder: Actor
 var time_scale: float = 1.0
 
 ## How fast an attack may still be aimed DURING its windup, before it commits.
-## Deliberately high: the telegraph is the aiming phase, so tracking there is
+## Deliberately high: the windup is the aiming phase, so tracking there is
 ## nearly free regardless of what the swing allows once the blade is live.
-const WINDUP_TRACKING_RATE := 720.0
+const WINDUP_TRACKING_RATE := 1440.0
 
 var _target: Actor
+## Seconds since this weapon last attacked; INF until it has.
+var _since_attack: float = INF
+
+## The charged shot this weapon is still growing, if any. A weapon does not
+## start a second one on top of it - the same rule a swing has - so a charge
+## that outlasts the interval costs rate of fire rather than stacking orbs on
+## one muzzle. The validator warns about that case.
+var _charging: Projectile
 
 ## Set once an unimplemented delivery kind has been reported. BEAM and SUMMON
 ## exist in the enum and have no code behind them, so a weapon authored with one
@@ -44,7 +52,9 @@ var _reported_bad_delivery: bool = false
 var _swing: SwingPattern
 var _swing_snapshot: ShotSnapshot
 var _swing_time: float = 0.0
-var _swing_duration: float = 0.0
+## Seconds of windup, strike and return, fixed when the swing starts so an
+## attack-speed change mid-swing cannot make the clock jump.
+var _swing_phases: Vector3 = Vector3.ZERO
 var _swing_mirrored: bool = false
 var _swing_hits: Array[EntityModel] = []
 
@@ -58,6 +68,7 @@ func bind(p_data: WeaponData, p_wielder: Actor) -> void:
 func _physics_process(delta: float) -> void:
 	if model == null or data == null or wielder == null:
 		return
+	_since_attack += delta
 
 	# A downed wielder's weapons stop dead, mid-swing included. They are fully
 	# automatic and acquire their own targets, so without this a corpse keeps
@@ -81,8 +92,8 @@ func _physics_process(delta: float) -> void:
 			# The windup is still aiming; the blow commits only once the blade
 			# goes live. Freezing the aim at the decision instead of at the
 			# strike made every attack lead a target that had since moved.
-			var live := _swing.is_active(_swing_time / _swing_duration)
-			var rate := _swing.tracking_degrees_per_second if live else WINDUP_TRACKING_RATE
+			var winding := _swing.phase_of(_swing_clock()) == SwingPattern.Phase.WINDUP
+			var rate := WINDUP_TRACKING_RATE if winding else _swing.tracking_degrees_per_second
 			if rate > 0.0:
 				rotation = rotate_toward(rotation, desired, deg_to_rad(rate) * delta)
 
@@ -92,6 +103,7 @@ func _physics_process(delta: float) -> void:
 	var shots := data.firing.advance(model, delta, _target != null)
 	for i in shots:
 		_fire()
+		_since_attack = 0.0
 
 	queue_redraw()
 
@@ -148,12 +160,19 @@ func melee_reach() -> float:
 	var furthest := 0.0
 	for swing in data.melee_combo:
 		if swing != null:
-			furthest = maxf(furthest, swing.reach * reach_scale + swing.hitbox_radius)
+			furthest = maxf(furthest, swing.forward_reach() * reach_scale + swing.hitbox_radius)
 	return furthest
 
-## For melee, RANGE acts as a multiplier on the authored reach, neutral at 100.
+## For melee, RANGE acts as a multiplier on the authored reach, neutral at
+## MELEE_RANGE_NEUTRAL. That number is 200 rather than 100 because RANGE is a
+## DISTANCE for every gun and every flat bonus, and all distances were doubled
+## when the game moved to Brotato's units: a melee weapon's own RANGE doubled with
+## them, so the neutral had to as well or every blade would have reached twice as
+## far AND been authored twice as long.
+const MELEE_RANGE_NEUTRAL := 200.0
+
 func _reach_scale() -> float:
-	return maxf(0.1, model.combined_stat(StatTypes.Stat.RANGE) / 100.0)
+	return maxf(0.1, model.combined_stat(StatTypes.Stat.RANGE) / MELEE_RANGE_NEUTRAL)
 
 # --- firing ----------------------------------------------------------------
 
@@ -162,6 +181,8 @@ func _fire() -> void:
 	# this from happening, but a weapon whose swing outlasts its own interval
 	# would otherwise cancel itself mid-blow every time.
 	if data.delivery == WeaponData.DeliveryKind.MELEE_SWEEP and _swing != null:
+		return
+	if is_instance_valid(_charging) and _charging.is_charging():
 		return
 
 	# ONE snapshot per shot, shared by every projectile - that is what makes all
@@ -182,6 +203,8 @@ func _fire() -> void:
 			_fire_projectiles(shot, directions)
 		WeaponData.DeliveryKind.MELEE_SWEEP:
 			_start_swing(shot)
+		WeaponData.DeliveryKind.GROUND_STRIKE:
+			_strike(aim)
 		_:
 			_report_unimplemented_delivery()
 
@@ -207,6 +230,8 @@ func _fire_projectiles(shot: ShotSnapshot, directions: PackedVector2Array) -> vo
 	var pierce := roundi(model.combined_stat(StatTypes.Stat.PIERCING))
 	var bounce := roundi(model.combined_stat(StatTypes.Stat.BOUNCING))
 	var speed_multiplier := model.combined_stat(StatTypes.Stat.PROJECTILE_SPEED)
+	var charge := data.projectile.charge_duration(model.combined_stat(StatTypes.Stat.ATTACK_SPEED))
+	var aim := Vector2.RIGHT.rotated(rotation)
 
 	for direction in directions:
 		var projectile := scene.instantiate() as Projectile
@@ -214,19 +239,86 @@ func _fire_projectiles(shot: ShotSnapshot, directions: PackedVector2Array) -> vo
 			data.projectile, shot, direction, pierce, bounce, speed_multiplier,
 			wielder.world, wielder.hostile_group, wielder.attack_layer, wielder.attack_mask
 		)
+		if charge > 0.0:
+			# Each pellet keeps its angle off the aim, so a charged spread still
+			# fans out around wherever the aim is when it lets go.
+			projectile.hold(self, charge, aim.angle_to(direction))
+			_charging = projectile
+		# From THIS weapon's position, wherever it stands: on a player's ring, or
+		# on the point a creature's Armament authors - between the horns, at the
+		# mouth. There is no separate muzzle to ask for.
 		projectile.global_position = global_position
 		# Parented to the level, not the weapon: a bullet must not follow the
-		# barrel once it has left it.
+		# barrel once it has left it. A charging one follows the weapon by
+		# asking where it is every frame, and stops asking when it launches.
 		wielder.get_parent().add_child(projectile)
+
+## Lays the next strike in the cycle on the floor at the target, a random
+## distance off it up to strike_scatter, turned to face away from the wielder -
+## so a slash mark always runs the way the creature is facing its prey.
+##
+## No ShotSnapshot is passed on: the blast builds its own from this weapon, as
+## any blast with a weapon does, and rolls its own crit when it lands.
+## Seconds from this weapon's attack, for a body that reacts to it: positive
+## for as long as the last one is recent, otherwise minus the time to the next
+## while it has a target and is about to fire, and INF when neither - the
+## view's question, so it reads the model's cooldown rather than changing it.
+func attack_clock(recent: float, ahead: float) -> float:
+	if _since_attack < recent:
+		return _since_attack
+	if _target != null and model != null and model.cooldown > 0.0 and model.cooldown <= ahead:
+		return -model.cooldown
+	return INF
+
+func _strike(aim: Vector2) -> void:
+	if data.strikes.is_empty() or wielder == null or wielder.model == null:
+		return
+	var blast := data.strikes[model.strike_index % data.strikes.size()]
+	model.strike_index += 1
+	if blast == null:
+		return
+
+	var at := global_position + aim * model.combined_stat(StatTypes.Stat.RANGE)
+	if _target != null and is_instance_valid(_target):
+		at = _target.global_position
+	# The mark is turned along the line from the wielder to its TARGET, taken
+	# before the scatter: turned towards the scattered spot instead, it came out
+	# up to ~25 degrees off the line the player can see between the two.
+	var facing := at - wielder.global_position
+	facing = facing.normalized() if facing.length() > 0.001 else aim
+	if data.strike_scatter > 0.0:
+		# Square root of a uniform share, so the landing spots fill the disc
+		# evenly instead of crowding its middle.
+		var off := sqrt(model.rng.randf_in(RunRandom.Stream.COMBAT, 0.0, 1.0)) * data.strike_scatter
+		at += Vector2.RIGHT.rotated(model.rng.randf_in(RunRandom.Stream.COMBAT, 0.0, TAU)) * off
+
+	wielder.model.detonate(blast, at, model, null, 1.0, facing)
+
+## Which way a charged shot leaving `from` should fly: at the target as it is
+## NOW, or along the weapon's last aim when it has lost its target. Null while
+## the wielder cannot fire at all, which tells the shot to fizzle.
+func aim_from(from: Vector2) -> Variant:
+	if wielder == null or wielder.model == null or not wielder.model.is_alive:
+		return null
+	if _target != null and is_instance_valid(_target):
+		var towards := _target.global_position - from
+		if towards.length() > 0.001:
+			return towards.normalized()
+	return Vector2.RIGHT.rotated(rotation)
 
 # --- melee -----------------------------------------------------------------
 
-## Diagnostic: "-" idle, "w" winding up, "!" live blade.
+## Diagnostic: "-" idle, "w" winding up, "!" live blade, "r" returning.
 func debug_swing_state() -> String:
 	if _swing == null:
 		return "-"
-	var t := _swing_time / _swing_duration
-	return "!" if _swing.is_active(t) else "w"
+	var s := _swing_clock()
+	if _swing.is_active(s):
+		return "!"
+	return "w" if _swing.phase_of(s) == SwingPattern.Phase.WINDUP else "r"
+
+func _swing_clock() -> float:
+	return _swing.clock_at(_swing_time, _swing_phases)
 
 func _start_swing(shot: ShotSnapshot) -> void:
 	var combo := data.melee_combo
@@ -241,7 +333,7 @@ func _start_swing(shot: ShotSnapshot) -> void:
 	_swing_mirrored = data.alternate_swing_sides and (attack_index % 2 == 1)
 	_swing_snapshot = shot
 	_swing_time = 0.0
-	_swing_duration = _swing.duration / maxf(0.05, model.combined_stat(StatTypes.Stat.ATTACK_SPEED))
+	_swing_phases = _swing.phase_durations(model.combined_stat(StatTypes.Stat.ATTACK_SPEED))
 	_swing_hits.clear()
 
 	model.counters.add(CounterTypes.Counter.MELEE_SWINGS)
@@ -249,19 +341,20 @@ func _start_swing(shot: ShotSnapshot) -> void:
 		wielder.model.counters.add(CounterTypes.Counter.MELEE_SWINGS)
 
 func _advance_swing(delta: float) -> void:
-	var previous := _swing_time / _swing_duration
+	var previous := _swing_time
 	_swing_time += delta
-	var current := _swing_time / _swing_duration
 
 	# Sub-frame sampling. A fast swing moves the hitbox tens of pixels between
-	# frames and a thin enemy would fall straight through the gap.
+	# frames and a thin enemy would fall straight through the gap. Sampled in
+	# SECONDS and converted, because the phase clock is not linear in time
+	# across a phase boundary.
 	var samples := _swing.sweep_samples
 	for i in samples:
-		var t := lerpf(previous, current, float(i + 1) / float(samples))
-		if _swing.is_active(t):
-			_check_swing_overlap(t)
+		var s := _swing.clock_at(lerpf(previous, _swing_time, float(i + 1) / float(samples)), _swing_phases)
+		if _swing.is_active(s):
+			_check_swing_overlap(s)
 
-	if current >= 1.0:
+	if _swing.is_finished(_swing_clock()):
 		_cancel_swing()
 
 ## Drops a swing wherever it is. Used both when one finishes and when the
@@ -272,11 +365,11 @@ func _cancel_swing() -> void:
 	_swing_snapshot = null
 	_swing_hits.clear()
 
-func _check_swing_overlap(t: float) -> void:
+func _check_swing_overlap(s: float) -> void:
 	if _swing.max_targets > 0 and _swing_hits.size() >= _swing.max_targets:
 		return
 
-	var centre := global_position + _swing.offset_at(t, _swing_mirrored).rotated(rotation) * _reach_scale()
+	var centre := global_position + _swing.offset_at(s, _swing_mirrored).rotated(rotation) * _reach_scale()
 	var radius := _swing.hitbox_radius
 
 	for node in get_tree().get_nodes_in_group(wielder.hostile_group):
@@ -309,7 +402,7 @@ func _land_swing_hit(enemy: Actor, from: Vector2) -> void:
 ## Placeholder blade of FIXED length that moves and rotates, rather than a line
 ## stretching from the grip - the rubber-band look was an artefact of the
 ## drawing, not of the swing.
-const BLADE_LENGTH := 24.0
+const BLADE_LENGTH := 48.0
 
 func _draw() -> void:
 	var heat := model.heat_ratio() if model != null else 0.0
@@ -317,23 +410,67 @@ func _draw() -> void:
 
 	if _swing == null:
 		if data != null and data.delivery == WeaponData.DeliveryKind.MELEE_SWEEP:
-			_draw_blade(Vector2.RIGHT * 10.0, 0.0, color)
+			# Where the swing starts and ends, so the blade does not jump on
+			# either side of an attack.
+			var rest := 20.0
+			if not data.melee_combo.is_empty() and data.melee_combo[0] != null:
+				rest = data.melee_combo[0].rest_distance * _reach_scale()
+			_draw_hand(_draw_blade(Vector2.RIGHT * rest, 0.0, color), 0.0)
 		else:
-			draw_line(Vector2.ZERO, Vector2.RIGHT * 14.0, color, 3.0)
+			draw_line(Vector2.ZERO, Vector2.RIGHT * 28.0, color, 6.0)
+			_draw_hand(Vector2.ZERO, 0.0)
 		return
 
-	var t := clampf(_swing_time / _swing_duration, 0.0, 1.0)
-	var pivot := _swing.offset_at(t, _swing_mirrored) * _reach_scale()
-	var tilt := _swing.tilt_at(t, _swing_mirrored)
-	var live := _swing.is_active(t)
+	var s := _swing_clock()
+	var pivot := _swing.offset_at(s, _swing_mirrored) * _reach_scale()
+	var tilt := _swing.tilt_at(s, _swing_mirrored)
+	var live := _swing.is_active(s)
 
-	_draw_blade(pivot, tilt, Color(1.0, 0.95, 0.7) if live else color.darkened(0.25))
+	var grip := _draw_blade(pivot, tilt, Color(1.0, 0.95, 0.7) if live else color.darkened(0.25))
 	if live:
 		draw_circle(pivot, _swing.hitbox_radius, Color(1.0, 0.95, 0.7, 0.18))
+	_draw_hand(grip, tilt)
 
-func _draw_blade(centre: Vector2, tilt: float, color: Color) -> void:
+## Draws the blade and returns where its GRIP is, which is where a hand goes.
+func _draw_blade(centre: Vector2, tilt: float, color: Color) -> Vector2:
 	var along := Vector2.RIGHT.rotated(tilt)
 	var grip := centre - along * BLADE_LENGTH * 0.3
 	var tip := centre + along * BLADE_LENGTH * 0.7
-	draw_line(grip, tip, color, 3.0)
-	draw_line(Vector2.ZERO, grip, color.darkened(0.55), 1.5)
+	draw_line(grip, tip, color, 6.0)
+	# A wielder without hands gets a tether back to the mount, or the blade
+	# would read as flying on its own. With a hand it is simply held.
+	if _appearance() == null or _appearance().hand == null:
+		draw_line(Vector2.ZERO, grip, color.darkened(0.55), 3.0)
+	return grip
+
+# --- the hand ----------------------------------------------------------------
+#
+# THE GRIP IS WHERE THE HAND IS. A gun's grip is this node's origin, which is
+# the point WeaponMount places on its ring, so the barrel extends out of the
+# fist. A blade's grip travels with the swing, so the fist carries the blade
+# through the cut rather than the blade flying past a hand that stays put.
+#
+# When weapons get art, a weapon sprite will be placed so ITS grip lands on this
+# point - a per-weapon grip offset belongs on WeaponData at that moment, with the
+# sprite it describes, and not before.
+
+func _appearance() -> AppearanceData:
+	if wielder == null or wielder.data == null:
+		return null
+	return wielder.data.appearance
+
+## `along` is the direction the weapon points at the grip, in this node's frame.
+## A weapon aimed left is mirrored across its own axis, or the fist would hang
+## upside down on every left-facing gun.
+func _draw_hand(at: Vector2, along: float) -> void:
+	var look := _appearance()
+	if look == null or look.hand == null:
+		return
+	var size := look.hand_size()
+	var mirror := -1.0 if cos(global_rotation + along) < 0.0 else 1.0
+	var placed := Transform2D(along, at)
+	var flipped := Transform2D(Vector2(1.0, 0.0), Vector2(0.0, mirror), Vector2.ZERO)
+	var turned := Transform2D(deg_to_rad(look.hand_rotation_degrees), Vector2.ZERO)
+	draw_set_transform_matrix(placed * flipped * turned)
+	draw_texture_rect(look.hand, Rect2(-size * 0.5, size), false)
+	draw_set_transform_matrix(Transform2D.IDENTITY)

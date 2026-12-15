@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://vbwt0rxmam2r" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scenes/levels/arena.gd" id="2_arena"]
 [ext_resource type="Resource" path="res://content/worlds/test_arena.tres" id="3_world"]
-[ext_resource type="Resource" path="res://content/characters/test_character.tres" id="4_char"]
-[ext_resource type="Resource" path="res://content/waves/default_waves.tres" id="5_waves"]
+[ext_resource type="Resource" path="res://content/characters/standard_unit.tres" id="4_char"]
+[ext_resource type="Resource" path="res://content/waves/debug_waves.tres" id="5_waves"]
 [ext_resource type="Script" path="res://scenes/levels/arena_camera.gd" id="10_camera"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="11_hud"]
 [ext_resource type="Resource" path="res://content/shop/default_shop.tres" id="12_shop"]
@@ -27,6 +27,7 @@ player_count = 1
 script = ExtResource("2_arena")
 
 [node name="Actors" type="Node2D" parent="."]
+y_sort_enabled = true
 
 [node name="Camera2D" type="Camera2D" parent="."]
 script = ExtResource("10_camera")

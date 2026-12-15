@@ -22,7 +22,7 @@ value = 4
 script = ExtResource("2_mod")
 stat = 11
 modifier_type = 0
-value = 280
+value = 560.0
 
 [sub_resource type="Resource" id="mod_9"]
 script = ExtResource("2_mod")
@@ -65,7 +65,7 @@ script = ExtResource("1_weapon")
 display_key = "WEAPON_SANGUINE_SPRAYER_I"
 tier = 1
 base_price = 46
-collider_radius = 6.0
+collider_radius = 12.0
 base_stats = Array[ExtResource("2_mod")]([SubResource("mod_6"), SubResource("mod_11"), SubResource("mod_9"), SubResource("mod_26")])
 tags = Array[StringName]([&"bloody"])
 upgrades_into = ExtResource("6_next")

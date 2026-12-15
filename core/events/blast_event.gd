@@ -26,10 +26,17 @@ var blast: BlastData = null
 var source: EntityModel = null
 
 ## The weapon that set it off, when one did. Null for an explosion that belongs
-## to the entity itself - a Popper, an item triggering on a kill.
+## to the entity itself - a bursting bug, an item triggering on a kill.
 var weapon: EntityModel = null
 
 var centre: Vector2 = Vector2.ZERO
+
+## Which way a stroked blast was laid - see BlastData.strokes. Meaningless for a
+## disc, which looks the same whichever way it faces.
+var aim: Vector2 = Vector2.RIGHT
+
+## AREA_SIZE as the blast felt it, so the view draws strokes at the size that hurt.
+var area_scale: float = 1.0
 
 ## AFTER AREA_SIZE, so this is what actually happened rather than what was
 ## authored. The view draws this one.

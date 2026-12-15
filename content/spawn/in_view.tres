@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_in_view")
-clear_radius = 230.0
-view_inset = 40.0
-cluster_radius = 40.0
+clear_radius = 460.0
+view_inset = 80.0
+cluster_radius = 80.0

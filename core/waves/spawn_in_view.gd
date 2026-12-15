@@ -11,13 +11,13 @@ extends SpawnPattern
 ## every player rather than the nearest one.
 
 ## Nothing lands within this of ANY living player.
-@export var clear_radius: float = 230.0
+@export var clear_radius: float = 460.0
 
 ## Keeps the anchor off the very edge of the frame, where a group would be half
 ## cut off at the instant it appears.
-@export var view_inset: float = 40.0
+@export var view_inset: float = 80.0
 
-@export var cluster_radius: float = 40.0
+@export var cluster_radius: float = 80.0
 
 func positions(context: SpawnContext, count: int, rng: RunRandom) -> PackedVector2Array:
 	return _push_clear_of_players(

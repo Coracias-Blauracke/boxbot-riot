@@ -5,4 +5,4 @@
 [resource]
 script = ExtResource("1_ring")
 view_margin = 1.12
-cluster_radius = 46.0
+cluster_radius = 92.0

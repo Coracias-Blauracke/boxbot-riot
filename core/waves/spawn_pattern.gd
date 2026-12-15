@@ -12,7 +12,7 @@ extends Resource
 ##
 ## Deliberately the same shape as SpreadPattern in core/weapons/: takes plain
 ## data, returns plain data, knows nothing about nodes. A pistol differs from a
-## shotgun by one swapped resource, and a lurker should differ from a chaser the
+## shotgun by one swapped resource, and an ambusher should differ from a walker the
 ## same way.
 
 ## One position per enemy in the group. Never fewer than one, even for count 0.

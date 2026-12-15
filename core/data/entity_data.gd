@@ -21,7 +21,23 @@ extends ShopEntryData
 
 @export_group("Presentation")
 @export var sprite: Texture2D
-@export var collider_radius: float = 8.0
+@export var collider_radius: float = 16.0
+## How big the body is DRAWN, which in this genre is bigger than what it hits
+## with: a Brotato potato is about 64 px of picture around a 48 px collider, so a
+## graze reads as a near miss rather than a hit nobody saw land. 0 draws at the
+## collider, for anything whose picture and hitbox are meant to be the same.
+@export var visual_radius: float = 0.0
+## A body made of drawn parts - torso, walking feet, hands at the weapons. Null
+## keeps the placeholder circle, which is what every enemy still uses. It is a
+## PICTURE only: the collider above is what anything hits.
+@export var appearance: AppearanceData
+## A body drawn as one animated picture - a creature with painted legs. Used
+## when there is no `appearance`; with neither, the placeholder circle.
+@export var flipbook: FlipbookData
+
+## The radius to draw at - `visual_radius`, or the collider when none is given.
+func drawn_radius() -> float:
+	return visual_radius if visual_radius > 0.0 else collider_radius
 
 @export_group("Logic")
 @export var base_stats: Array[StatModifier] = []

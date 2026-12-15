@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="3_instant"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="4_single"]
+[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="5_nearest"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="6_blast"]
+
+[sub_resource type="Resource" id="mod_range"]
+script = ExtResource("2_mod")
+stat = 11
+modifier_type = 0
+value = 550.0
+
+[sub_resource type="Resource" id="fire"]
+script = ExtResource("3_instant")
+base_interval = 2.5
+
+[sub_resource type="Resource" id="spread"]
+script = ExtResource("4_single")
+
+[sub_resource type="Resource" id="target"]
+script = ExtResource("5_nearest")
+
+[sub_resource type="Resource" id="cross"]
+script = ExtResource("6_blast")
+radius = 1.0
+strokes = Array[PackedVector2Array]([PackedVector2Array(-131.2, -38.4, -111.9, -37.6, -93.5, -35.7, -75.8, -32.6, -59, -28.3, -43.1, -23, -27.9, -16.5, -13.5, -8.8, -0, 0, 12.7, 9.9, 24.6, 21, 35.7, 33.3, 46, 46.7, 55.4, 61.2, 64, 76.8, 71.8, 93.7, 78.8, 111.6), PackedVector2Array(-131.2, 38.4, -111.9, 37.6, -93.5, 35.7, -75.8, 32.6, -59, 28.3, -43.1, 23, -27.9, 16.5, -13.5, 8.8, -0, -0, 12.7, -9.9, 24.6, -21, 35.7, -33.3, 46, -46.7, 55.4, -61.2, 64, -76.8, 71.8, -93.7, 78.8, -111.6)])
+stroke_width = 40.0
+stroke_taper = 1.0
+base_damage = 10.0
+damage_type = 1
+reach = 0
+fuse_time = 0.7
+flash_color = Color(0.937255, 0.192157, 0.211765, 1)
+
+[sub_resource type="Resource" id="wave"]
+script = ExtResource("6_blast")
+radius = 1.0
+strokes = Array[PackedVector2Array]([PackedVector2Array(-127, -25.6, -117, -17.9, -107, -7.6, -97, 3.9, -87, 14.7, -77, 23.5, -67, 28.8, -57, 29.9, -47, 26.6, -37, 19.4, -27, 9.4, -17, -1.9, -7, -13, 3, -22.2, 13, -28.2, 23, -30, 33, -27.4, 43, -20.9, 53, -11.3, 63, 0, 73, 11.3, 83, 20.9, 93, 27.4, 103, 30, 113, 28.2, 123, 22.2, 133, 13, 143, 1.9, 153, -9.4, 163, -19.4, 173, -26.6, 183, -29.9, 193, -28.8, 203, -23.5, 213, -14.7, 223, -3.9, 233, 7.6, 243, 17.9, 253, 25.6)])
+stroke_width = 36.0
+stroke_taper = 1.0
+base_damage = 10.0
+damage_type = 1
+reach = 0
+fuse_time = 0.7
+flash_color = Color(0.937255, 0.192157, 0.211765, 1)
+
+[resource]
+script = ExtResource("1_weapon")
+display_key = "WEAPON_SCYTHE_MARKS"
+tier = 1
+base_price = 0
+collider_radius = 14.0
+base_stats = Array[ExtResource("2_mod")]([SubResource("mod_range")])
+tags = Array[StringName]([])
+firing = SubResource("fire")
+spread = SubResource("spread")
+targeting = SubResource("target")
+delivery = 4
+strikes = Array[ExtResource("6_blast")]([SubResource("cross"), SubResource("wave")])
+strike_scatter = 70.0
+heat_per_shot = 0
+falloff_multiplier = 1.0

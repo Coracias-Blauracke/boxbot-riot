@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://content/items/serrated_rounds.tres" id="5_serrated"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="6_weapon"]
 [ext_resource type="Resource" path="res://content/weapons/bolt_driver_1.tres" id="7_pistol"]
+[ext_resource type="Resource" path="res://content/appearances/robot_base.tres" id="90_look"]
 
 [sub_resource type="Resource" id="Resource_hp"]
 script = ExtResource("2_mod")
@@ -18,12 +19,14 @@ value = 100.0
 script = ExtResource("2_mod")
 stat = 14
 modifier_type = 0
-value = 220.0
+value = 440.0
 
 [resource]
 script = ExtResource("1_char")
 display_key = "CHAR_TEST"
-collider_radius = 12.0
+collider_radius = 24.0
+visual_radius = 32.0
+appearance = ExtResource("90_look")
 base_stats = Array[ExtResource("2_mod")]([SubResource("Resource_hp"), SubResource("Resource_speed")])
 weapon_slots = 6
 starting_weapons = Array[ExtResource("6_weapon")]([ExtResource("7_pistol")])

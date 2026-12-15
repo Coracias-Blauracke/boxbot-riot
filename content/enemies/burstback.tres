@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/effects/library/effect_blast.gd" id="90_blastfx"]
+[ext_resource type="Script" path="res://core/effects/library/effect_spawn.gd" id="91_spawnfx"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="92_effectbase"]
+[ext_resource type="Resource" path="res://content/pickups/scrap_small.tres" id="93_drop"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/behaviors/chase_behavior.gd" id="3_chase"]
+[ext_resource type="Resource" path="res://content/appearances/burstback.tres" id="4_look"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="5_blast"]
+[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/vent.png" id="60_vent"]
+[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/leg.png" id="61_leg"]
+[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/antenna.png" id="62_antenna"]
+[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/vein.png" id="63_vein"]
+[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/fang.png" id="64_fang"]
+[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/eye_plate.png" id="65_eye_plate"]
+[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/collar.png" id="66_collar"]
+[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/bladder.png" id="67_bladder"]
+[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/foot.png" id="68_foot"]
+[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/hide.png" id="69_hide"]
+
+[sub_resource type="Resource" id="Resource_hp"]
+script = ExtResource("2_mod")
+stat = 0
+modifier_type = 0
+value = 30.0
+
+[sub_resource type="Resource" id="Resource_speed"]
+script = ExtResource("2_mod")
+stat = 14
+modifier_type = 0
+value = 300.0
+
+[sub_resource type="Resource" id="Resource_damage"]
+script = ExtResource("2_mod")
+stat = 5
+modifier_type = 0
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_chase"]
+script = ExtResource("3_chase")
+stop_distance = 0.0
+
+[sub_resource type="Resource" id="drop"]
+script = ExtResource("91_spawnfx")
+data = ExtResource("93_drop")
+count = 1
+trigger = 0
+
+[sub_resource type="Resource" id="blast_data"]
+script = ExtResource("5_blast")
+radius = 120.0
+edge_damage_share = 0.5
+base_damage = 12.0
+damage_type = 2
+reach = 0
+fuse_time = 0.6
+flash_color = Color(0.82, 0.45, 0.19, 1)
+fragments = Array[Texture2D]([ExtResource("60_vent"), ExtResource("61_leg"), ExtResource("62_antenna"), ExtResource("63_vein"), ExtResource("64_fang"), ExtResource("65_eye_plate"), ExtResource("66_collar"), ExtResource("67_bladder"), ExtResource("68_foot"), ExtResource("69_hide")])
+fragment_size = 32.0
+shows_flash = false
+
+[sub_resource type="Resource" id="burst"]
+script = ExtResource("90_blastfx")
+blast = SubResource("blast_data")
+trigger = 0
+
+[resource]
+script = ExtResource("1_enemy")
+innate_effects = Array[ExtResource("92_effectbase")]([SubResource("drop"), SubResource("burst")])
+display_key = "ENEMY_BURSTBACK"
+collider_radius = 30.0
+visual_radius = 40.0
+flipbook = ExtResource("4_look")
+base_stats = Array[ExtResource("2_mod")]([SubResource("Resource_hp"), SubResource("Resource_speed"), SubResource("Resource_damage")])
+movement = SubResource("Resource_chase")
+separation_radius_scale = 2.6
+separation_weight = 0.9
+contact_damage_interval = 0.6

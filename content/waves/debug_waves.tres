@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="WaveTable" format=3]
+
+[ext_resource type="Script" path="res://core/waves/wave_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://core/waves/wave_entry.gd" id="2_entry"]
+[ext_resource type="Resource" path="res://content/spawn/ring.tres" id="3_ring"]
+[ext_resource type="Script" path="res://core/waves/wave_modifier.gd" id="4_modifier"]
+[ext_resource type="Resource" path="res://content/waves/horde.tres" id="5_horde"]
+[ext_resource type="Resource" path="res://content/enemies/reaperclaw.tres" id="18_reaperclaw"]
+
+[sub_resource type="Resource" id="Resource_reaperclaw"]
+script = ExtResource("2_entry")
+enemy = ExtResource("18_reaperclaw")
+min_wave = 1
+max_wave = 0
+weight = 2.0
+cost = 1.0
+group_size = 3
+pattern = ExtResource("3_ring")
+
+[resource]
+script = ExtResource("1_table")
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_reaperclaw")])
+boss_entries = Array[ExtResource("2_entry")]([])
+boss_every = 0
+total_waves = 20
+base_duration = 20.0
+duration_per_wave = 1.5
+max_duration = 60.0
+base_budget = 24.0
+budget_per_wave = 8.0
+budget_growth = 1.05
+spawn_events = 12
+budget_per_extra_player = 1.0
+events_per_extra_player = 1.0
+modifiers = Array[ExtResource("4_modifier")]([ExtResource("5_horde")])
+default_pattern = ExtResource("3_ring")

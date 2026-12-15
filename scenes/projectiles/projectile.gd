@@ -18,13 +18,26 @@ var world: WorldModel
 var hostile_group: StringName = &"enemies"
 
 var direction: Vector2 = Vector2.RIGHT
-var speed: float = 420.0
+var speed: float = 840.0
 
 var pierce_left: int = 0
 var bounce_left: int = 0
 
 var _distance: float = 0.0
 var _lifetime: float = 2.0
+var _seen_on_screen: bool = false
+
+# --- charging ----------------------------------------------------------------
+## The weapon a charging shot belongs to. While set, the shot sits on the weapon,
+## grows, and can hit nothing; cleared at launch. A WeakRef because the weapon
+## can be sold, or its wielder freed, mid-charge.
+var _holder: WeakRef
+var _charge_elapsed: float = 0.0
+var _charge_duration: float = 0.0
+## This shot's angle off the weapon's aim, kept so a charged spread still fans.
+var _charge_spread: float = 0.0
+## Drawn size as a share of full; 1 except while charging.
+var _scale: float = 1.0
 ## One projectile must not hit the same enemy twice on the way through.
 var _already_hit: Array[EntityModel] = []
 
@@ -58,27 +71,85 @@ func launch(
 	collision_layer = p_layer
 	collision_mask = p_mask
 
+## Makes this a CHARGED shot: it waits on `weapon` for `duration`
+## seconds, growing, and only then flies. Called before it enters the tree.
+func hold(weapon: Weapon, duration: float, spread_angle: float) -> void:
+	_holder = weakref(weapon)
+	_charge_duration = duration
+	_charge_spread = spread_angle
+	_scale = data.charge_scale(0.0, duration) if data != null else 1.0
+	# Nothing to hit while it grows: an orb that touches a player standing at
+	# the creature's head would be contact damage wearing a projectile's face.
+	monitoring = false
+	monitorable = false
+
+func is_charging() -> bool:
+	return _holder != null
+
 func _ready() -> void:
 	var circle := CircleShape2D.new()
-	circle.radius = data.collider_radius if data != null else 4.0
+	circle.radius = data.collider_radius if data != null else 8.0
 	_shape.shape = circle
 	area_entered.connect(_on_area_entered)
 	rotation = direction.angle()
 
 func _physics_process(delta: float) -> void:
+	if _holder != null:
+		_charge(delta)
+		return
+
 	var step := direction * speed * delta
 	position += step
 	_distance += step.length()
 
-	_lifetime -= delta
-	if _lifetime <= 0.0:
-		queue_free()
-		return
+	if data == null or data.lifetime > 0.0:
+		_lifetime -= delta
+		if _lifetime <= 0.0:
+			queue_free()
+			return
 
 	# Enemies are clamped inside the arena, so a projectile past the wall can
 	# never hit anything again - and drawing it outside the floor looks wrong.
 	if world != null and not world.is_inside(global_position):
 		queue_free()
+		return
+
+	if data != null and data.expires_off_screen:
+		var on_screen := _visible_area().grow(data.collider_radius).has_point(global_position)
+		if on_screen:
+			_seen_on_screen = true
+		elif _seen_on_screen:
+			queue_free()
+
+## The part of the world the camera shows, in world coordinates.
+func _visible_area() -> Rect2:
+	return get_canvas_transform().affine_inverse() * get_viewport_rect()
+
+func _charge(delta: float) -> void:
+	var weapon := _holder.get_ref() as Weapon
+	if weapon == null:
+		queue_free()
+		return
+
+	global_position = weapon.global_position
+	_charge_elapsed += delta
+	_scale = data.charge_scale(_charge_elapsed, _charge_duration)
+	queue_redraw()
+	if _charge_elapsed < _charge_duration:
+		return
+
+	# Aimed NOW, not when the charge began: the growing shot is the warning, and
+	# where the player stands when it lets go is what it was warning about.
+	var aim: Variant = weapon.aim_from(global_position)
+	if aim == null:
+		queue_free()
+		return
+	direction = (aim as Vector2).rotated(_charge_spread)
+	rotation = direction.angle()
+	_holder = null
+	_scale = 1.0
+	set_deferred(&"monitoring", true)
+	set_deferred(&"monitorable", true)
 
 func _on_area_entered(area: Area2D) -> void:
 	var actor := area.get_parent() as Actor
@@ -164,5 +235,8 @@ func _run_projectile_effects(impact: ImpactEvent) -> void:
 		effect.execute(shooter, EffectInstance.new(effect, data), impact)
 
 func _draw() -> void:
-	var radius := data.collider_radius if data != null else 4.0
-	draw_circle(Vector2.ZERO, radius, Color(1.0, 0.9, 0.5))
+	var radius := (data.collider_radius if data != null else 8.0) * _scale
+	var colour := data.tint if data != null else Color(1.0, 0.9, 0.5)
+	draw_circle(Vector2.ZERO, radius, colour)
+	# A dark rim, so a bright shot still has an edge over a bright floor.
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, colour.darkened(0.55), 2.0)

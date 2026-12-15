@@ -1,67 +1,81 @@
 class_name SwingPattern
 extends Resource
 
-## The shape of ONE melee attack, described as motion over normalised time.
+## The shape of ONE melee attack: three phases, each a straight move between
+## two poses.
 ##
-## Procedural rather than keyframed for two reasons: at a hundred-odd weapons,
-## hand-authoring AnimationPlayer tracks is hundreds of hours, and a keyframed
-## swing cannot scale with ATTACK_SPEED or with a reach item. This does both for
-## free.
+## WINDUP pulls the weapon back, STRIKE is the only live phase, RETURN brings it
+## home. That split is the whole feel. An earlier version blended all three into
+## one smooth curve (`reach * sin(PI * t)` for a thrust), so the blade crept out
+## as slowly as it came back, did damage on the way home, and read as a weapon
+## being waved rather than driven. A stab is a SNAP outwards and an unhurried
+## recovery, and the only way to say that is to give the two different clocks.
 ##
-## A slash and a thrust are the SAME system with different motion: in an arc the
-## angle sweeps and the reach holds; in a thrust the angle holds and the reach
-## shoots out and back. Optional Curve resources override either, and Curve is
-## editable by hand in the Inspector - so tuning the feel needs no code.
+## Procedural rather than keyframed for the same reasons as before: at a
+## hundred-odd weapons hand-authored tracks are hundreds of hours, and a
+## keyframed swing cannot scale with ATTACK_SPEED or a reach item.
+##
+## Time is passed around as a PHASE CLOCK `s` in [0, 3]: the integer part names
+## the phase, the fraction is progress through it. Phases scale differently with
+## attack speed (see `phase_durations`), so a single normalised 0..1 could not
+## describe a swing at more than one speed.
 
 enum Motion {
-	ARC,     ## sweeps through an angle - swords, axes
-	THRUST,  ## stabs straight out and back - spears, rapiers
+	## Cuts from one side, through the front, to the other side - swords, saws.
+	## Value 0 is serialised in content, so it stays first.
+	SWEEP,
+	## Stabs straight out to full reach and back - spears, drills, fists.
+	THRUST,
 }
 
-@export var motion: Motion = Motion.ARC
+enum Phase { WINDUP, STRIKE, RETURN, DONE }
+
+@export var motion: Motion = Motion.SWEEP
 
 @export_group("Shape")
-@export var arc_degrees: float = 150.0
-## Distance from the mount at full extension. Multiplied by the RANGE stat.
-@export var reach: float = 46.0
-@export var hitbox_radius: float = 14.0
+## Furthest the attack goes, before the RANGE stat. A thrust's tip reaches
+## exactly this; a sweep's chord is sized from it by the two shares below.
+@export var reach: float = 120.0
+@export var hitbox_radius: float = 28.0
+## Where the weapon sits, along the aim, when it is not attacking.
+@export var rest_distance: float = 20.0
+## How far the weapon is drawn BACK during the windup. Small on purpose: this is
+## a flinch before the blow, not a telegraph - an enemy needs a telegraph, a
+## player's own weapon only needs to look like it was thrown.
+@export var recoil: float = 24.0
+
+@export_group("Sweep")
+## How far the blade itself turns either side of the aim at the two ends of the
+## cut. Near 180 means it starts almost pointing backwards and spins through the
+## front, which is what makes the cut read as a cut rather than a slide.
+@export_range(0.0, 180.0) var sweep_degrees: float = 162.0
+## The point of the cut, straight ahead, as a share of reach.
+@export_range(0.0, 1.0) var sweep_forward_share: float = 0.75
+## How far to either side the cut starts and ends, as a share of reach.
+@export_range(0.0, 1.0) var sweep_side_share: float = 0.5
 
 @export_group("Timing")
-## Seconds at ATTACK_SPEED 1.0. Scaled by the stat like everything else.
-@export var duration: float = 0.28
-## Telegraph before the blow lands. Deals no damage - it is what makes a heavy
-## weapon read as heavy rather than just slow.
-@export_range(0.0, 0.9) var windup_ratio: float = 0.35
+## Seconds at ATTACK_SPEED 1.0.
+@export var windup_time: float = 0.08
+## The live phase. A sweep spends half of it on each side of the cut.
+@export var strike_time: float = 0.2
+@export var return_time: float = 0.15
+## How much harder attack speed shortens the RETURN than the rest. At 3.0, +100%
+## attack speed halves the windup and strike but quarters the return - a fast
+## weapon gets back into position quickly rather than playing the whole swing
+## at double speed like a film on fast-forward.
+@export var return_speed_weight: float = 3.0
+## Keeps the blade live on the way home too. Off by default: a weapon that hurts
+## coming back is a different weapon, and should say so.
+@export var damage_on_return: bool = false
 
-## ANTICIPATION. During the windup the weapon travels BEYOND the start of the
-## arc, then sweeps through the whole thing. Without it a swing is a bare
-## rotation and reads as sterile no matter how the timing is tuned; with it the
-## eye sees the wind-up and the release as one motion.
-@export var windup_overshoot_degrees: float = 40.0
-
-## EXTRA rotation on top of the blade's natural orientation.
+## How fast the attack keeps turning towards its target once it has begun, in
+## degrees per second.
 ##
-## Natural is RADIAL for every motion: the blade points away from the wielder,
-## which is how a weapon held from above actually reads whether it is sweeping
-## or stabbing. An earlier version rotated arcs by 90 so the edge would lead,
-## which made the sword look like it was being swept flat, sideways-on.
-##
-## Set this only when a weapon wants something deliberately off-axis.
-@export var blade_tilt_offset_degrees: float = 0.0
-@export var tilt_curve: Curve
-
-@export_group("Curves (optional)")
-## Override the built-in easing. Null keeps the defaults, which already work.
-@export var angle_curve: Curve
-@export var reach_curve: Curve
-
-## How fast the attack may keep turning towards its target once it has begun,
-## in degrees per second. 0 commits the blow to the direction it started in.
-##
-## Fully committing looks decisive but whiffs constantly on a moving target,
-## which is most of them. High values track like a turret and feel weightless.
-## Heavy attacks want a low number, quick precise ones a high one.
-@export var tracking_degrees_per_second: float = 150.0
+## High by default, so the blow follows the target and nearly never cuts air -
+## that, more than any curve, is what makes auto-aimed melee feel good. Lower it
+## for a heavy weapon that should commit; 0 commits fully.
+@export var tracking_degrees_per_second: float = 900.0
 
 @export_group("Hit rules")
 ## 0 means a swing may hit everything it touches.
@@ -71,86 +85,116 @@ enum Motion {
 @export_range(0.0, 2.0) var cleave_retained: float = 1.0
 @export var knockback: float = 0.0
 
-## Sub-steps checked per frame. A 0.15s swing moves the hitbox tens of pixels
+## Sub-steps checked per frame. A fast strike moves the hitbox tens of units
 ## between frames, and a thin enemy falls straight through the gap - this is a
 ## correctness setting, not a quality one.
 @export_range(1, 16) var sweep_samples: int = 4
 
-## True once the windup is over and the blow is live.
-func is_active(t: float) -> bool:
-	return t >= windup_ratio and t <= 1.0
+# --- time --------------------------------------------------------------------
 
-## Position of the hitbox centre relative to the mount, at normalised time `t`.
-func offset_at(t: float, mirrored: bool) -> Vector2:
-	return Vector2.RIGHT.rotated(angle_at(t, mirrored)) * reach_at(t)
+## Seconds spent in windup, strike and return at a given ATTACK_SPEED.
+##
+## Windup and strike divide by the speed. The return divides by
+## `1 + weight * (speed - 1)` once the speed is above neutral, so bonus speed
+## goes mostly into recovering. Below neutral everything slows alike, or a
+## slowed weapon would get a FASTER return than strike.
+func phase_durations(attack_speed: float) -> Vector3:
+	var speed := maxf(0.05, attack_speed)
+	var return_divisor := speed
+	if speed > 1.0:
+		return_divisor = 1.0 + return_speed_weight * (speed - 1.0)
+	return Vector3(
+		maxf(0.0, windup_time) / speed,
+		maxf(0.001, strike_time) / speed,
+		maxf(0.0, return_time) / return_divisor
+	)
 
-func angle_at(t: float, mirrored: bool) -> float:
+## Converts seconds since the attack began into the phase clock.
+func clock_at(elapsed: float, durations: Vector3) -> float:
+	var remaining := maxf(0.0, elapsed)
+	for i in 3:
+		var length: float = durations[i]
+		# The epsilon is for the subtraction below: 0.5 - 0.1 - 0.2 is a hair
+		# under 0.2, which would hold a finished swing open for one more frame.
+		if remaining < length - 0.000001:
+			return float(i) + remaining / length
+		remaining -= length
+	return 3.0
+
+func phase_of(s: float) -> Phase:
+	return clampi(int(floor(s)), 0, 3) as Phase
+
+func is_finished(s: float) -> bool:
+	return s >= 3.0
+
+## True while the blade can hurt something.
+func is_active(s: float) -> bool:
+	if s >= 1.0 and s < 2.0:
+		return true
+	return damage_on_return and s >= 2.0 and s < 3.0
+
+# --- poses ---------------------------------------------------------------------
+
+## Where the blade is, relative to the mount, in the AIM frame (+x is the aim).
+## Mirroring flips the side a sweep starts from.
+func offset_at(s: float, mirrored: bool) -> Vector2:
+	var pose := _pose_at(s)
+	return Vector2(pose.x, -pose.y if mirrored else pose.y)
+
+## Which way the blade itself points, in the aim frame.
+func tilt_at(s: float, mirrored: bool) -> float:
+	var tilt := _pose_at(s).z
+	return -tilt if mirrored else tilt
+
+## How far ahead of the mount the blade can actually connect, before RANGE and
+## before the hitbox radius. A sweep's furthest point is its tip, not its reach.
+func forward_reach() -> float:
 	if motion == Motion.THRUST:
-		return 0.0
+		return reach
+	return reach * sweep_forward_share
 
-	var half := deg_to_rad(arc_degrees) * 0.5
-	var overshoot := deg_to_rad(windup_overshoot_degrees)
-	var angle: float
+## The pose as (x, y, tilt). Each phase is a move from one key pose to the next.
+func _pose_at(s: float) -> Vector3:
+	var rest := Vector3(rest_distance, 0.0, 0.0)
+	var drawn := Vector3(rest_distance - recoil, 0.0, 0.0)
+	var progress := clampf(s - floor(s), 0.0, 1.0)
 
-	if t < windup_ratio:
-		# Winding back past the start of the arc.
-		var wind := t / maxf(0.001, windup_ratio)
-		angle = lerpf(-half, -half - overshoot, _smoothstep(wind))
-	else:
-		# Releasing: from the wound-back position through the entire arc.
-		var progress := _active_progress(t)
-		var eased := (
-			angle_curve.sample_baked(progress)
-			if angle_curve != null
-			else _smoothstep(progress)
-		)
-		angle = lerpf(-half - overshoot, half, eased)
+	if motion == Motion.THRUST:
+		var tip := Vector3(reach, 0.0, 0.0)
+		match phase_of(s):
+			Phase.WINDUP:
+				return rest.lerp(drawn, _expo_out(progress))
+			Phase.STRIKE:
+				# The snap. Exponential ease-out covers most of the distance in
+				# the first quarter of the phase and spends the rest braking.
+				return drawn.lerp(tip, _expo_out(progress))
+			Phase.RETURN:
+				return tip.lerp(rest, _expo_out(progress))
+		return rest
 
-	return -angle if mirrored else angle
+	# SWEEP: side -> straight ahead -> other side, the blade spinning through the
+	# front as it goes. Linear in the live phase, because a cut that eases into
+	# its own midpoint visibly hesitates exactly where it should be fastest.
+	var side := reach * sweep_side_share
+	var turn := deg_to_rad(sweep_degrees)
+	var start := Vector3(rest_distance - recoil, -side, -turn)
+	var point := Vector3(reach * sweep_forward_share, 0.0, 0.0)
+	var finish := Vector3(rest_distance - recoil, side, turn)
 
-## Rotation of the blade itself. Separate from where the blade IS, so the edge
-## can lead the sweep rather than the whole thing sliding around rigidly.
-func tilt_at(t: float, mirrored: bool) -> float:
-	var progress := _active_progress(t)
+	match phase_of(s):
+		Phase.WINDUP:
+			return rest.lerp(start, _expo_out(progress))
+		Phase.STRIKE:
+			if progress < 0.5:
+				return start.lerp(point, progress * 2.0)
+			return point.lerp(finish, (progress - 0.5) * 2.0)
+		Phase.RETURN:
+			return finish.lerp(rest, _expo_out(progress))
+	return rest
 
-	# Radial by default: the blade lies along the line from the wielder outwards.
-	var lead := deg_to_rad(blade_tilt_offset_degrees)
-
-	if tilt_curve != null:
-		lead *= tilt_curve.sample_baked(progress)
-	elif motion == Motion.ARC and not is_zero_approx(lead):
-		# Any offset that IS asked for eases in and out across the sweep, so the
-		# blade rolls over rather than sitting at a fixed skew.
-		lead *= 0.6 + 0.4 * sin(PI * progress)
-
-	return angle_at(t, mirrored) + (-lead if mirrored else lead)
-
-func reach_at(t: float) -> float:
-	var progress := _active_progress(t)
-
-	if reach_curve != null:
-		return reach * reach_curve.sample_baked(progress)
-
-	if t < windup_ratio:
-		# Pulling back: the weapon draws in before it goes out.
-		var wind := t / maxf(0.001, windup_ratio)
-		return reach * lerpf(0.55, 0.35, wind)
-
-	match motion:
-		Motion.THRUST:
-			# Out and back within the active window.
-			return reach * sin(PI * progress)
-		_:
-			# An arc keeps its extension, bulging slightly at the midpoint.
-			return reach * (0.8 + 0.2 * sin(PI * progress))
-
-## 0 during the windup, then 0..1 across the live part of the swing.
-func _active_progress(t: float) -> float:
-	if t <= windup_ratio:
-		return 0.0
-	return clampf((t - windup_ratio) / maxf(0.001, 1.0 - windup_ratio), 0.0, 1.0)
-
-## Slow at the ends, fast through the middle - reads as a swing rather than a
-## constant sweep.
-func _smoothstep(x: float) -> float:
-	return x * x * (3.0 - 2.0 * x)
+## Very fast start, long brake. Reaches exactly 1 at 1, so a phase always ends
+## on its key pose.
+func _expo_out(x: float) -> float:
+	if x >= 1.0:
+		return 1.0
+	return 1.0 - pow(2.0, -10.0 * x)

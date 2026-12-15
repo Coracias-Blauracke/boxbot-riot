@@ -13,12 +13,18 @@ extends Node2D
 ## the model where both can ask it; two places answering separately is how they
 ## come to disagree.
 
-@export var radius: float = 18.0
+@export var radius: float = 36.0
 
 ## DEBUG. Passed to every weapon mounted here - see Weapon.time_scale.
 @export var weapon_time_scale: float = 1.0
 
 var _weapons: Array[Weapon] = []
+
+## Fixed points, one per weapon IN ORDER, relative to the wielder. A weapon with
+## a point stands there; one without stands on the ring. Set by a creature whose
+## armaments are authored on its body (Armament) - a player's rack changes every
+## wave and has none, so a player's weapons always use the ring.
+var _points: Array[Vector2] = []
 
 ## Rebuilds to match the model, REUSING the node of a weapon still carried.
 ##
@@ -58,6 +64,12 @@ func sync(wielder: Actor) -> void:
 	_weapons = rebuilt
 	_reposition()
 
+## Stands the weapons on these points, in order. Called again whenever the
+## wielder turns, because a point on a body mirrors with it.
+func pin(points: Array[Vector2]) -> void:
+	_points = points
+	_reposition()
+
 func get_weapons() -> Array[Weapon]:
 	return _weapons.duplicate()
 
@@ -71,5 +83,8 @@ func _build(weapon_data: WeaponData, wielder: Actor) -> Weapon:
 func _reposition() -> void:
 	var total := _weapons.size()
 	for i in total:
+		if i < _points.size():
+			_weapons[i].position = _points[i]
+			continue
 		var angle := TAU * float(i) / float(total)
 		_weapons[i].position = Vector2.RIGHT.rotated(angle) * radius

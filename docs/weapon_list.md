@@ -113,7 +113,7 @@ Damage and price shown for tier I. Firing intervals are seconds.
 |---|---|---|---|---|---|---|---|---|
 | 4 | **Rivet Repeater** | INSTANT 0.18 | projectile | single | nearest | gun, rapid | 50% RANGED | 5 / 14 |
 | 5 | **Needle Array** | INSTANT 0.10 | projectile | single | by_health LOWEST | gun, rapid | 35% RANGED | 3 / 26 |
-| 6 | **Servo Fists** | INSTANT 0.30 | melee ARC 70 | - | nearest | rapid, blade | 60% MELEE | 8 / 10 |
+| 6 | **Servo Fists** | INSTANT 0.30 | melee THRUST | - | nearest | rapid, blade | 60% MELEE | 8 / 10 |
 
 - **Rivet Repeater** fires five times a second. Its 50% scaling is the entire
   reason `damage_scaling` exists.
@@ -128,7 +128,7 @@ Damage and price shown for tier I. Firing intervals are seconds.
 
 | # | family | firing | delivery | spread | target | tags | scaling | dmg / price |
 |---|---|---|---|---|---|---|---|---|
-| 7 | **Circular Saw** | INSTANT 0.60 | melee ARC 150 | - | nearest | blade | default | 14 / 12 |
+| 7 | **Circular Saw** | INSTANT 0.60 | melee SWEEP | - | nearest | blade | default | 14 / 12 |
 | 8 | **Hydraulic Shears** | INSTANT 0.80 | melee THRUST | - | nearest | blade | default | 20 / 24 |
 
 - **Circular Saw** replaces the sword. Wide sweep, no frills, tier I is cheap.
@@ -210,7 +210,7 @@ What could not be written, and why:
    `multishot` class bonus would have nothing to raise.
 3. **No knockback stat**, which is the real reason `crush` is not a class.
 4. **Only two swing motions**, ARC and THRUST.
-5. **Heat has no authored content.** Needle Array is the first, on purpose.
+4. **Only two swing motions**, SWEEP and THRUST. (ARC was renamed SWEEP when it became a cut across the front rather than a rotation about the wielder; Servo Fists moved to THRUST, which is what a punch is.)
 
 ## Open questions
 

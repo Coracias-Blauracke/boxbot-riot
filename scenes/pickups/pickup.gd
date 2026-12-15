@@ -106,4 +106,4 @@ func _draw() -> void:
 
 	var radius := data.collider_radius
 	draw_circle(Vector2.ZERO, radius, data.color)
-	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 16, data.color.darkened(0.45), 1.5)
+	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 16, data.color.darkened(0.45), 3.0)

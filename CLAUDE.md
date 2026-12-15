@@ -11,6 +11,18 @@ non-ASCII character in `core/`, `scenes/`, `tools/` or `tests/`. That guard is
 half of the rule - it catches accented words and misses unaccented ones - but it
 is the half that also breaks fonts and encodings.
 
+**Documents, content and art sources are English too** - `CLAUDE.md`,
+`AGENTS.md`, `docs/`, `content/` and `output/`. These may use typographic
+characters (an em dash, a multiplication sign), so the validator does not demand
+ASCII there; it fails on the letters only Polish has. `AGENTS.md` and
+`docs/ENEMY_ART_GUIDE.md` were written in Polish, and so was the robot slot map
+in `output/robot_base/`, before this existed.
+
+**Every file and folder name under `art/`, `content/` and `output/` is
+snake_case**, and the validator fails anything else. Generators had started
+writing `walk-side-wave.png` beside `hand_back.png`, and a name is the one part
+of an asset every reference repeats.
+
 ---
 
 ## How to run things
@@ -18,7 +30,7 @@ is the half that also breaks fonts and encodings.
 Godot lives at `C:\Godot\Godot_v4.7.1-stable_win64_console.exe`.
 
 ```bash
-# tests — 912 assertions across three suites, no editor, no game window
+# tests — 1162 assertions across three suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -48,6 +60,19 @@ behind the floor.
 ```
 
 Create the output directory first or `save_png` fails with error 7.
+
+**Never pipe a capture into `Select-Object -First N` in PowerShell.** Once it has
+its N lines it stops the pipeline, which KILLS the game mid-run: the process exits
+with 255 and every shot after that line is simply missing, with no error saying
+why. Collect the output whole (`| Out-String`) and filter afterwards.
+
+**The game starts FULLSCREEN; a capture run does not.** `window/size/mode=3` in
+`project.godot`, and `DebugCapture.keep_windowed_when_capturing()` - called from
+the `_ready` of both `lobby.gd` and `main.gd`, since either can be launched -
+puts any `--capture` run back in a 1280x720 window, so a measurement does not
+take over the screen and every PNG stays the same size. Leaving fullscreen does
+NOT restore the window override on its own (the shots came out 1210x681), which
+is why the size is set explicitly.
 
 **The game starts on `lobby.tscn` now, and `--capture` starts the run from
 there.** A scripted run has nobody to press SPACE, so without that every capture
@@ -130,17 +155,16 @@ chase feel fair".
 
 The state line carries several measurements that exist because a screenshot
 cannot show any of them. `enemies=T/A` splits the total from the ARMED, and
-`shots=T/I` splits every projectile from the INCOMING ones - one number for both
-was useless the first time somebody said the screen was full of acid, because a
-player circling a horde puts up dozens of its own. `scrap=N/M` is how many pickups are lying about against how many have been walked
+`shots=T/I/C` splits every projectile from the INCOMING ones, and those from the
+ones still CHARGING at a muzzle - one number for both was useless the first time
+somebody said the screen was full of acid, because a player circling a horde
+puts up dozens of its own, and a charge lasts a second, so a frame between two
+of them shows the same empty horn gap as a build where nothing charges. `scrap=N/M` is how many pickups are lying about against how many have been walked
 over - the number that says whether the loop works, because scrap nobody collects
 is currency the run silently never paid out. `spawns=N/M` is how many spawn
 requests were drained and how many entities they
 put down - a hive is otherwise indistinguishable from an ordinary wave arrival,
-because both simply make the enemy count climb. `windup=` is how many enemies
-are mid-telegraph, which a frame taken between two wind-ups cannot show and which
-is the only proof the phase machine runs in the GAME rather than only in the
-suite - MovementState is created by the view. `gap=` is the smallest distance
+because both simply make the enemy count climb. `gap=` is the smallest distance
 between any two enemies, which is the one number
 that says whether a crowd is a crowd or a blob. `gun=` is the distance to the
 nearest thing that shoots, which is a different question from the nearest thing
@@ -150,6 +174,24 @@ model says it is — see `world_position`, which nothing wrote for five branches
 `blasts=N/M` is how many explosions have gone off and how many things they
 caught between them: an explosion lasts a third of a second, so a frame taken
 between two of them is indistinguishable from a build where nothing explodes.
+`fuses=L/B` is how many blast fuses have been lit and how many are burning in
+that frame - a warning that lasts 0.6 s is as easy to miss as the blast.
+`turns=R/F` is how often enemy pictures mirror - R turns per enemy per second
+since the last line, F the running count of FLICKERS, a turn straight back
+within 0.3 s - and `misdrawn=` is how many overlapping enemy pairs are drawn in
+the wrong depth order. A single PNG can show neither: a flicker happens between
+two shots, and a wrong order looks like a perfectly ordinary overlap.
+`defl=` is the running count of frames in which an enemy was turned more than
+~20 degrees aside by another body - the slide of one bug round another, which
+likewise never lands in a screenshot. It reads 0 since enemies stopped
+colliding physically, and anything raising it again is a body that has started
+to. `deep=` is how many enemy pairs sit more than halfway inside each other,
+which says how MANY pairs are as bad as the one `gap=` reports. `charge=N/W/D`
+is how many chargers are on the field, how many are standing in their wind-up
+and how many are mid-dash - both phases last under a second, so only a number
+from the same frame can say which a screenshot caught. `wander=N/D` is how many
+wanderers are on the field and their average distance to their player - a
+chaser's closes to nothing, a wanderer's should not.
 
 `--capture-pause=N` asks for the pause menu N seconds in, and `--capture-restart=N`
 restarts the run at N seconds. Both close that same hole for the pause screen.
@@ -175,7 +217,7 @@ scripted walk pins the player in a corner and dies at about wave second 16.
 `--capture-zoom=N` and `--capture-margin=N` override `ArenaCamera` so framing
 can be A/B'd with one variable changed. Note `group_margin` caps how far
 `default_zoom` can actually go: a solo player cannot exceed
-`viewport_height / (group_margin * 2)`, which is ~2.08 at the authored 260.
+`viewport_height / (group_margin * 2)`, which is ~1.04 at the authored 520.
 
 `--capture-downed` turns at 0.55 rad/s rather than 1.6 on purpose: speed divided
 by turn rate is the radius, and at 1.6 the survivors trace a ~137-unit circle,
@@ -183,13 +225,52 @@ stay inside the horde and die before the wave can end. Nothing is then observed.
 
 ---
 
+### Previewing a look BEFORE it goes into the game
+
+When the user wants to judge how something LOOKS - an attack's warning, a
+colour, a thickness, two shapes side by side - it is shown to them first and
+put into the game only after they pick. The cycle:
+
+1. The user says what they want to see.
+2. The variants are written into a PREVIEW SCRIPT, not into `content/` or
+   `scenes/`. The script lives OUTSIDE the project, in the session scratchpad,
+   so the repo is untouched and `git status` stays clean.
+3. It runs with the project as its data source and the game's own drawing
+   code: `Godot --path . --script <abs path to script>`, a `SceneTree` script
+   that loads the real `.tres` files and calls the same view helpers the game
+   does (e.g. `FuseWarning.draw_flat_mark()` for a stroked mark). A
+   preview that redraws things its own way previews nothing.
+4. Either a still - save `root.get_texture().get_image()` after
+   `RenderingServer.frame_post_draw`, cropped to what was drawn, because the
+   window comes up at 1920x1080 whatever `root.size` says - or a WINDOW
+   looping the animation (fuse filling, then the cut) with the variants side
+   by side and labelled, for the user to watch. There is no GIF tool on this
+   machine's shell and Godot does not write GIFs, so motion is shown live.
+5. Only the variant the user picks is moved into the game, then tests,
+   validator and a real capture run, as for any change.
+
+If they like none of it, nothing in the game has changed; the script stays in
+the scratchpad or is deleted. A variant needing something the game cannot draw
+yet (a texture instead of strokes, a glow, particles) may be shown in the
+preview at once, but putting it into the game is real work and is asked about
+first. A preview script moves into `tools/` only if the user wants to keep it.
+
+The first one drew the Reaperclaw beside both of its marks, half-filled and
+full, at true scale - `reaperclaw_marks.png`, made for the user to redesign the
+marks from.
+
 ## Architecture
 
 ```
 core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencies
   enums/     StatTypes, CounterTypes, Hooks, WorldTypes (shape, phase, FACTION),
              RunTypes (APPEND-ONLY)
-  data/      .tres schemas: BlastData (one area attack: how far, how hard,
+  data/      .tres schemas: AppearanceData (a body drawn as floating parts -
+             torso, two walking feet, a hand at each weapon - and the gait
+             math), FlipbookData (a body drawn as ONE picture cycling through
+             frames by distance - a creature with painted legs), Armament (one
+             weapon a creature carries and the point on its body it sits
+             at), BlastData (one area attack: how far, how hard,
              whose side), PickupData (what a corpse leaves on the floor),
              ShopEntryData (the base every purchasable shares),
              EntityData, CharacterData, CharacterSet (the roster a lobby offers),
@@ -203,12 +284,16 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
              ItemsManager, WaveDirector, RunRandom, WorldOverrides,
              ShopManager (+ ShopOffer), WorldCensus
   models/    EntityModel, WorldModel, WeaponModel, RunModel, PlayerRoster,
-             GridCursor (where a nudge lands in an M x N rack)
+             GridCursor (where a nudge lands in an M x N rack),
+             BlastFuse (a blast lit and not yet gone off)
   weapons/   FiringPattern*, SpreadPattern*, TargetSelector*, SwingPattern
   waves/     WaveTable, WaveEntry, WaveModifier, SpawnPattern* + SpawnGroup,
              SpawnRequest (core/ asking the world for entities it cannot build)
-  behaviors/ MovementBehavior, ChaseBehavior, OrbitBehavior, ChargeBehavior,
-             MovementState (a behaviour's per-holder phase and clock)
+  behaviors/ MovementBehavior, ChaseBehavior, KeepDistanceBehavior (walk in,
+             hold or circle, flee), ChargeBehavior (stop, then dash),
+             WanderBehavior (ignore the player, cross the arena),
+             InterceptBehavior (a spot beside the player, run ahead),
+             MovementState (what ONE enemy's movement remembers)
 scenes/      the view — nodes, physics, rendering
   lobby.gd   the scene the game STARTS on; owns the roster and builds the run
   ui/        Hud, PlayerPanel, PlayerPalette, ShopScreen, ShopPanel, ShopLayout,
@@ -216,19 +301,39 @@ scenes/      the view — nodes, physics, rendering
   input/     PlayerInput (device binding, movement + menus),
              DeviceJoiner (watches devices that have NOT joined)
   effects/   BlastFlash - what an explosion is DRAWN as, and the only view-side
-             thing that knows a blast happened
+             thing that knows a blast happened; FuseWarning - a lit fuse's
+             swelling body, and the clock that burns it down
   pickups/   Pickup - scrap lying on the floor, magnetised by PICKUP_RANGE
-  actors/    ActorTint - what "something is happening to this body" LOOKS like
-content/     authored .tres: characters/ (eight + the set that lists them,
+art/         game-ready textures, made from generated sources by
+             tools/prepare_art.gd (robots/base: body, foot, hand_back;
+             enemies/scuttleback: one sixteen-frame walk sheet,
+             enemies/archback: one 24-frame crawl,
+             enemies/shinglehide: one 14-frame walk,
+             enemies/vaultshell: one 16-frame walk,
+             enemies/sicklewing: one 16-frame flight loop,
+             enemies/shieldbrow: one 16-frame walk,
+             enemies/lyrehorn: one 16-frame walk,
+             enemies/burstback: one 16-frame walk, all eight
+             rendered there directly by output/enemies/<species>/draw.cjs)
+output/      art SOURCES and previews: generators, full drawings, GIFs,
+             palettes. Holds a .gdignore, so Godot never imports it and it
+             never ships. docs/ENEMY_ART_GUIDE.md says how a species is made.
+             enemies/lineup.cjs draws every species beside the robot into
+             enemies/lineup.png, and all of them walking, three to a row,
+             into enemies/lineup.gif (the one to send to people), reading
+             every number from content/.
+content/     authored .tres: appearances/ (robot_base, worn by every
+             character), characters/ (eight + the set that lists them,
              plus test_character, which is main.tscn's own fallback),
-             enemies (ten + the Queen), weapons/ (13 families x 4
+             enemies/ (nine species, one shared base), weapons/ (13 families x 4
              tiers, + classes/), items, projectiles, pickups/ (three tiers of
              scrap), waves, worlds, spawn/ (patterns), shop/ (pool and rules),
              locale/en.po (every authored key, loaded by project.godot),
              stats/ (StatMetadata + the StatSheet reading order),
              statuses/ (bleed, poison, burn, slow)
 tests/       headless suites
-tools/       validate_content.gd, debug_capture.gd
+tools/       validate_content.gd, debug_capture.gd, prepare_art.gd (trim,
+             de-haze and downscale a generated image into art/)
 docs/        weapon_list.md, character_list.md, enemy_list.md - the prose lists
              the .tres files were built from, and what each exposed as missing
 ```
@@ -767,7 +872,7 @@ possible — it hands the camera rectangle and the player positions over as bare
 `Vector2`, at which point they stop being scene facts and become numbers.
 
 The pattern lives on `WaveEntry`, not on the wave, because it is a property of
-the ENEMY: a lurker should ambush and a chaser should walk in from off screen,
+the ENEMY: an ambusher should ambush and a walker should walk in from off screen,
 whichever wave they turn up in. FIVE exist: `SpawnRing` (walked in from off
 screen), `SpawnInView` (already here), `SpawnNearPlayer` (ambush), `SpawnEdge`
 (from the arena wall, a long slow approach) and `SpawnScatter` (around whoever
@@ -866,6 +971,11 @@ bugs. `Actor.hostile_group` answers it now: a `Character` shoots `enemies`, an
 `Enemy` shoots `players`, and everything below the actor stayed as it was.
 `EntityModel` and `WeaponModel` were already side-agnostic.
 
+ENEMY WEAPONS OUTLIVED EVERY ENEMY THAT USED THEM. When the old roster was
+deleted (see *Current state*), so were orbiting, the charge and its tint, but
+this stayed: it is the player's own weapon system with one hook into
+`EnemyData`, and the Lyrehorn the user designed is meant to shoot.
+
 The question has to be answered TWICE, in two vocabularies, and both answers
 live on `Actor` so they cannot drift: a projectile is an `Area2D` and finds what
 it hits through physics LAYERS, not groups, so `attack_layer` and `attack_mask`
@@ -877,7 +987,7 @@ as a character's do.** The rack in the mandibles is a `WeaponMount` syncing off
 `EntityModel.weapons`, which is the same view the hands use. One trap was real
 enough to earn a test: `add_weapon` asks `WEAPON_SLOTS` for a bug as much as for
 a player, so an enemy is seeded with a capacity equal to what it was authored
-with — without it a spitter would be refused its own gun, silently, because
+with — without it a shooting bug would be refused its own gun, silently, because
 `add_weapon` returns false and nothing looks. Exactly what it carries and no
 more: a bug never buys, sells or merges, so a spare slot is capacity nobody can
 ever use.
@@ -889,8 +999,64 @@ different game. Off, the mount is invisible and collapsed onto the body, so the
 shot leaves the creature rather than a rifle floating beside it — hiding a node
 does not stop it processing, which is the same thing `character.gd` relies on
 for a downed player. A flag rather than two kinds of enemy, because a turret, a
-mech and a boss with a visible cannon all differ from a spitter in exactly this
+mech and a boss with a visible cannon all differ from a spitting bug in exactly this
 one respect.
+
+**A CREATURE'S WEAPON SITS ON A POINT OF ITS BODY, and the point is the
+CREATURE'S.** `EnemyData.armaments` is a list of `Armament` - a weapon plus a
+position - and `WeaponMount.pin()` stands each weapon node exactly there,
+mirrored with the creature's facing as the picture is. The weapon then fires
+from its own position like every other weapon in the game, so there is no
+"muzzle" to look up anywhere: a shot leaves the weapon, whoever holds it.
+
+- **The point is not on `WeaponData`.** One horn orb carried by two species
+  with their heads in different places, or bought by a player and held in a
+  hand, has no single right position. The body's art knows where the horns
+  are; the weapon does not.
+- **One point PER WEAPON, not per creature.** A creature with a mouth and a
+  tail lists two armaments and each fires from its own place. This replaced a
+  single `FlipbookData.muzzle` the day after it was written, while one file used
+  it, because every shooting species authored the old way would have been a
+  migration later.
+- **Matched to weapon nodes by INDEX**, in authored order, which is the order
+  the spawner adds them to the model. That is sound only because a creature's
+  rack never changes - it never buys, sells or merges - and it is what lets two
+  copies of one weapon sit in two places. A player's rack changes every wave,
+  which is why players keep the ring.
+- **Authored in the direction the ART faces**, so a point is read straight off
+  the drawing; `docs/enemy_list.md` says how to measure one. The validator warns
+  about a point outside the creature's picture, because a hand-measured
+  coordinate that is off by a sign fires from thin air beside the bug and loads
+  without complaint. Verified by moving the Lyrehorn's orb to x = -200.
+
+Where on a WEAPON its shot leaves - the tip of a barrel - is a different
+question for the weapon's own art and belongs on `WeaponData` once weapons have
+sprites. Nothing answers it yet: a player's shot leaves the hand.
+
+**A SHOT CAN CHARGE, and the charge is a property of the PROJECTILE.**
+`ProjectileData.charge_time` holds the shot on the weapon, growing from
+`charge_start_scale` to full, before it flies. It is not a `FiringPattern`:
+the firing axis says WHEN a weapon attacks, and a pistol and a horn orb both
+attack once per interval - what differs is what the shot does before it leaves,
+which belongs with everything else the shot does. So a charged spread, a
+charged burst or a player's charge cannon are authored, not coded.
+
+- It is AIMED WHEN IT LETS GO, at where the target is then. The growing orb is
+  the warning; aiming at the start would make it a shot at where the player
+  used to be, and moving during the warning would be pointless.
+- It hits NOTHING while it grows - an orb touching a player who stands at the
+  creature's head would be contact damage wearing a projectile's face.
+- A wielder that dies mid-charge takes the shot with it, which is the
+  counterplay and costs nothing.
+- The weapon starts no second charge on top of a running one, as a swing does,
+  and attack speed shortens the charge exactly as it shortens the interval. The
+  validator warns when a charge is not shorter than the interval, because then
+  attacks are silently skipped.
+
+`expires_off_screen` removes a shot once it has been ON screen and leaves it,
+rather than on a timer that would make it vanish mid-dodge. "Has been on
+screen" is the load-bearing half: enemies stand just beyond the view, so a shot
+fired from there starts off screen and would be removed on launch.
 
 **`EntityModel.world_position` is written by the view, read by core.** A bare
 `Vector2` handed down once per frame from `Actor`, which is what lets `core/`
@@ -911,6 +1077,145 @@ warns about under readiness - **a test that follows the correct path cannot
 catch a caller that never walks it at all.** The guard is the capture line, so
 the number is in front of a person on every run.
 
+**A MELEE ATTACK IS THREE PHASES ON THREE CLOCKS: windup, strike, return.**
+Only the strike is live. `SwingPattern` used to be one smooth curve over a
+normalised 0..1 - a thrust was `reach * sin(PI * t)` - so the blade crept out as
+slowly as it came back and did damage all the way home, and it read as a weapon
+being waved. The motion now follows a Brotato-like reference that was judged by
+eye to feel right:
+
+- a THRUST snaps out to full reach with an exponential ease-out and recovers
+  unhurried; a SWEEP cuts LINEARLY from one side, through a point straight
+  ahead at 0.75 of reach, to the other side at 0.5, the blade turning ~162 deg
+  either way so it spins through the front. A rotation about the wielder at a
+  fixed radius read as a slide.
+- Bonus ATTACK_SPEED goes mostly into the RETURN (`return_speed_weight`, 3 by
+  default), because a whole swing at double speed reads as fast-forward. That is
+  why time is a phase clock `s` in [0, 3] rather than a 0..1: the phases scale
+  differently, so no single normalised time describes a swing at two speeds.
+- Tracking during the strike defaults to 900 deg/s - the blow follows its
+  target and almost never cuts air, which is most of why auto-aimed melee feels
+  good. 0 still commits, for a heavy weapon that should.
+
+The validator WARNS when a swing outlasts its weapon's firing interval:
+`_fire` skips an attack while a swing is running, so such a weapon silently
+attacks at half its authored rate.
+
+**A BODY IS DRAWN AS FLOATING PARTS, and the HAND BELONGS TO THE WEAPON.**
+`EntityData.appearance` points at an `AppearanceData`: a torso texture, a foot
+drawn twice underneath it and never joined to it, and a hand. Null keeps the
+placeholder circle, which every enemy still uses. One resource per LOOK, not per
+character - all eight chassis wear `robot_base.tres` - so a new robot is a copy
+of that file with another body texture or a `tint`, and the base art is light
+grey precisely so a tint recolours it cleanly.
+
+- Sizes are WORLD units and the width follows the texture's aspect, so art can
+  be re-exported at any resolution without a number changing. That is why
+  `tools/prepare_art.gd` trims every part to what is drawn: a margin in the PNG
+  would shrink the part inside its own rectangle and make every authored size
+  lie. The generated sources had an alpha haze that made the whole canvas
+  "used"; the tool clears it first.
+- The walk is MATH in `core/` (`foot_offset`, `body_bob`, `advance_phase`), for
+  SwingPattern's reasons: it scales with speed, needs no per-character
+  animation, and is testable headless. Steps follow DISTANCE travelled, so a
+  fast chassis steps quicker rather than gliding, and the view measures distance
+  from where the body actually went - walking into a wall stops the feet. A foot
+  moves forward in the air and back on the ground, never sinks below the floor,
+  and both are planted whatever the phase once the figure stands still.
+- The BODY ANSWERS THE FEET, and that is deliberately not Brotato. Brotato
+  loops a fixed squash/stretch animation at a speed-scaled rate, unrelated to
+  any leg. Here every footfall squashes the torso (`squash`, part of it into
+  width), it rebounds into a smaller stretch (`rebound`), pivoted at the BOTTOM
+  of the body, so it settles onto its base like a sprung chassis instead of
+  shrinking about its middle. It is 0 at a footfall and 0 standing still, so
+  neither a step boundary nor stopping can make the body jump. A sideways rock
+  onto the planted foot was built with it and removed: the user did not like it.
+- Facing follows horizontal MOVEMENT and is kept when standing; feet and body
+  mirror with it. The weapons do not - they aim on their own, as in Brotato.
+- THE GRIP IS WHERE THE HAND IS. A gun's grip is the weapon node's origin, the
+  point `WeaponMount` puts on its ring; a blade's grip travels with the swing,
+  so the fist carries the blade through the cut. A hand on a weapon aimed left
+  is mirrored across the weapon's own axis, or it hangs upside down. A weapon
+  sprite will later be placed so ITS grip lands on that point; the per-weapon
+  grip offset that needs belongs on `WeaponData` together with the sprite, and
+  deliberately does not exist before it.
+- Who is who in co-op is a disc on the floor in the `PlayerPalette` colour, not
+  a tinted body: the body's colour belongs to the chassis, and two players on
+  the same chassis must still be told apart.
+
+The validator refuses an appearance with no body, a zero step length or a zero
+size, and WARNS when the feet overlap the torso - detached feet are the design,
+and a `foot_y` too small loads and draws perfectly well as something else.
+Verified by setting `foot_y` to 10 and watching it fire.
+
+**A flipbook is checked on its WEARER, for pace.** It advances by distance, so
+it plays at `speed x frames / cycle_length` frames a second, and above 60 the
+game skips frames and the loop strobes. The validator warns about any entity
+over that.
+
+**EVERY ENEMY MOVES AT 300, and each cycle_length was scaled with it** (the
+user's call: one shared speed, 20% above the old chaser's 250). A creature's
+TEMPO - loops a second - is what the user judged by eye, so it was kept rather
+than the planted foot: scuttleback 144, archback 247.5 (was 66),
+shinglehide 80 (was 22.4, which planted its feet exactly). At 300 they play 33,
+29 and 52.5 frames a second, all under the limit, and the feet slide in exchange.
+A planted foot at 300 would need archback 49.5 and shinglehide 22.4 - 145 and
+187 frames a second, which the game cannot show.
+
+A species ENLARGED later takes its stride with it, because a bigger body takes
+longer steps: the Shinglehide grew by half (collider 28 -> 42, height 57.6 ->
+86.4) and its `cycle_length` went 80 -> 120, so it now plays 35 frames a second;
+the Shieldbrow's story is under its charge.
+
+**A CREATURE IS ONE PICTURE THAT CYCLES; A ROBOT IS PARTS.** `FlipbookData`
+is the second way to draw a body: one sheet of equal frames side by side, as an
+image generator hands them over, the frame picked by DISTANCE travelled for the
+same reason the robot's steps are. A bug's painted legs cannot be
+assembled from floating pieces, and that difference in construction is also a
+silhouette difference: you can tell bug from robot before you can tell colour.
+`tools/prepare_art.gd` cuts a sheet with an edge written `256/4`, trimming every
+frame by ONE shared rectangle - per-frame trims would make the creature jitter
+inside its own picture as frames swap. `EntityData.appearance` wins over
+`flipbook` when both are set; with neither, the placeholder circle.
+
+The smallest species is the SCUTTLEBACK, a six-legged roach with a rocking
+shell and flexible antennae, in sixteen frames: `scuttleback.tres` over
+`art/enemies/scuttleback/walk.png`. Three generated crawlers came before it - a
+legged chitin crawler, a slithering chitin worm and a centipede - and none
+survived; their art and content are deleted.
+
+Like every species here, the scuttleback's sheet is not cut by
+`prepare_art.gd`: `output/enemies/scuttleback/draw.cjs` draws the frames as
+vector paths and renders them straight into `art/`, already packed, so
+re-running it is the way to change the art. `prepare_art.gd` still cuts grids (`256/5x2`)
+for sheets that arrive that way. The picture is 96 x 45 around a round 24
+collider, so in a crowd the long bodies overlap each other where the colliders
+do not - a known cost of a long creature on a round hitbox. Judged by eye, it
+was not the overlap that bothered but bugs SLIDING over each other inside it,
+which is why enemies now shove apart rather than collide (see below).
+
+**ENEMIES ARE DEPTH-SORTED, and the layers above them are z_index.** `Actors`
+has `y_sort_enabled`, so a bug further down the screen - nearer the viewer -
+draws over one further up. Before it the order was SPAWN order, and in a crowd
+a bug walking below another was drawn under it: it looked as if it slid over
+the top of its neighbour. Measured with --capture-circle at wave 4: 4-13 such
+pairs on screen at any moment, 0 after. The kinds keep their layers through
+`z_index` rather than through child order, which y-sort would now scramble:
+pickups 0, enemies 1, blast flashes 2, projectiles 5, players 10.
+
+**A FIGURE TURNS ONLY WHEN THE NEW DIRECTION HOLDS** (`Actor.FACING_HOLD`,
+0.15 s). In a crowd separation and the crowd push shove a bug left and right a
+frame or two at a time, and turning on every shove mirrored the whole picture
+back and forth - 19 flickers in eight seconds of the same run, 0 after, with
+the ordinary turns unchanged. A real change of course lasts longer than that.
+
+**A flipbook does NOT bounce.** It once had a Brotato-style stretch and squash
+on top of the frames (`FlipbookData.stretch`); the user removed it once the
+creature sheets animated their own carapaces rocking, because a painted motion
+already says "this is walking" and a scale pulse on top only blurs it. Any
+movement a creature needs belongs in its frames, so the field is gone rather
+than left at 0 - do not bring it back as a per-creature option.
+
 **Crit is rolled ONCE per shot** into a shared `ShotSnapshot`, so all shotgun
 pellets crit together and a piercing shot keeps critting through every enemy.
 
@@ -923,7 +1228,7 @@ CRIT_MULTIPLIER, found the neutral 1.0, and crit for nothing. The neutral cannot
 simply BE 2.0 - `combined_stat` shares only a holder's deviation from neutral,
 so that would compound to x4 on every weapon.
 
-**A PLAYER'S BODY COLLIDES WITH NOTHING; ENEMY BODIES COLLIDE WITH EACH OTHER.**
+**A PLAYER'S BODY COLLIDES WITH NOTHING; ENEMIES SHOVE EACH OTHER APART.**
 Touching an enemy hurts, and that is an Area2D question - `ContactHitbox`
 against `Hurtbox` - rather than a physics one. Solid bodies on both sides would
 let a horde pin a player against the arena wall with no move that helps, which
@@ -931,14 +1236,28 @@ is the same unfairness `SpawnPattern`'s clearance rule exists to prevent,
 arriving through a different door.
 
 Between enemies it is the opposite: crowd separation is STEERING and keeps them
-spread out at a distance, and body collision is the hard floor underneath it for
-when steering is not enough. Without it a swarm converges until it draws as one
-dark blob - measured at 45-66 enemies, the closest pair sat 5 units apart with a
-radius of 6 each, which is two bodies overlapping by more than half. With it the
-same run reads 12, exactly two radii, touching and never inside each other.
+spread out at a distance, and a SOFT PUSH is the floor underneath it for when
+steering is not enough - two enemies that overlap are moved straight apart at
+`overlap x EnemyData.crowd_stiffness` units a second (10 by default), added to
+their velocity by `Enemy._crowd_push`. Without any floor a swarm converges until
+it draws as one dark blob - measured at 45-66 enemies, the closest pair sat 5
+units apart with a radius of 6 each, which is two bodies overlapping by more
+than half.
 
-`EnemyData.collides_with_enemies` turns it off for the big ones, in BOTH
-directions - the layer moves, not just the mask. A boss that its own swarmlings
+The floor USED TO BE PHYSICS - enemy bodies on a shared layer, resolved by
+`move_and_slide` - and it was replaced because of how physics resolves a block:
+it turns the blocked body ALONG the other's edge. Every species' picture is
+about twice the width of its collider, so that slide happened entirely under the
+drawn bodies and read as one bug slipping over the top of another, smoothly or
+in jerks as steering and collision fought. A polygon does not help - it slides
+along a flat edge instead and snaps at the corners. A push straight apart has no
+edge to slide on. Measured over two runs each, --capture-circle at wave 4:
+`defl=` 920 and 1049 with physics, 912/734 with an octagon, 530/632 with a
+hexagon, 0 and 0 with the push; the closest pair 49 with physics, 26-39 with
+nothing at all, 40-48 with the push, and `deep=` 0 throughout.
+
+`EnemyData.collides_with_enemies` takes one out of the shoving for the big
+ones, in BOTH directions - it neither pushes nor is pushed. A boss that its own small bugs
 can stop spends the fight shouldering through them; and the asymmetric version,
 where it passes through them while they pile against it, is what produces
 "why is this thing stuck" bugs nobody can reproduce.
@@ -947,8 +1266,8 @@ NONE OF THIS WAS A DECISION until somebody watched a play-test and saw a player
 standing inside the boss. Both bodies masked `Environment` and nothing else, and
 Environment has no geometry in it at all: `Arena` is a `Node2D` that only draws,
 and the walls are `world.clamp_to_bounds()` in code. No body in the game
-collided with any other, and the only reason it showed on the Queen is that her
-collider is 26 against a chaser's 9.
+collided with any other, and the only reason it showed on the boss of the time
+is that its collider was 26 against an ordinary bug's 9.
 
 **AN ENEMY DOES NOT PAY YOU; IT DROPS.** `EnemyData.currency_reward` is gone and
 `Enemy` no longer overrides death at all. A corpse leaves scrap through an
@@ -1014,75 +1333,152 @@ statuses - alive for as long as the request lives.
 
 **ON_TICK NOW FIRES ON ENEMIES TOO, and only where something listens.**
 `RunModel.advance_wave` raises it on every player once a frame; nothing did the
-same for the horde, so an enemy effect on a schedule had no heartbeat and a hive
-was unauthorable. It lives on `Enemy` rather than `Actor` because players
+same for the horde, so an enemy effect on a schedule - a nest releasing young
+every few seconds - had no heartbeat at all. It lives on `Enemy` rather than `Actor` because players
 already get theirs from the run, and doing it twice would double every player's
 regeneration. The `has_listeners` guard is not about the dispatch but about the
 PAYLOAD: seventy enemies would otherwise allocate a TickEvent every frame to
 hand it to nothing.
 
-**A CHARGE IS DODGED, NOT OUT-WALKED, AND THE WIND-UP IS WHAT MAKES IT ONE.**
-Every other enemy is answered by moving AWAY - it walks at you, keeps its
-distance or stands still. A charge is answered by moving ASIDE, and only if you
-saw it coming, which makes the telegraph the mechanic rather than its decoration.
-Without it something crosses 300 units in half a second with no warning and
-there was never a decision to make.
-
-THE STOP IS THE TELEGRAPH, and it needs no art: a thing that was moving and is
-suddenly not is the loudest signal a top-down game has. `ChargeBehavior` does it
-by returning nothing during the wind-up, which the speed-share rule above already
-made expressible. Everything the view adds only makes it louder.
-
-The dash is deliberately NOT re-aimed. A dash that tracks is a fast chase, and
-stepping aside would do nothing - which is the entire question this enemy asks.
-The aim is committed at the END of the wind-up, so it is what the player had the
-whole telegraph to read. `recover_time` is the punish window: a charge that can
-be repeated instantly is one you can only run from.
-
-MOVEMENT_SPEED is the DASH speed and the approach is a fraction of it, because a
-speed share is capped at 1 - a behaviour may never ask for more than its
-holder's stat. Authoring it the other way round would need a cap that lets a
-behaviour exceed its own speed, and a slow status would stop meaning what it says.
-
-**`MovementState` is to a behaviour what `EffectInstance` is to an effect.** A
-`MovementBehavior` is a `.tres` and Godot caches those globally, so a phase kept
-on the resource would have every charger in the wave winding up on one clock. The
-state is owned by the ENEMY, handed in per call, so a behaviour that keeps
-nothing costs nothing to give one to.
-
-**`ActorTint` is the one mechanism for "you should be able to see this".** The
-DRIVER sets `sustain` from whatever fact it has - a wind-up today, a boss phase
-or a status later - and the tint decides only what that looks like. The fact
-stays where it can be tested without a screen and the picture stays where it can
-be changed without touching the fact. It survives the art pass unchanged: the
-same number that lerps a drawn colour becomes a `modulate` on a sprite.
-
-There is no one-shot flash on it yet. "Flash white when hit" is the obvious next
-member and has no caller, and this repo has been bitten by machinery invented
-ahead of the content that needs it.
-
-**A TELEGRAPH MUST CONTRAST WITH THE BODY, NOT WITH THE BACKGROUND.** The accent
-started red, because red is what "about to hurt you" obviously means - and it was
-invisible, because the enemy placeholder is ALREADY red. The state line read
-`windup=2` and the screenshot showed nothing at all. Near-white now. That is the
-whole argument for reading the PNGs as well as the numbers, in one bug.
-
 **A MOVEMENT BEHAVIOUR STEERS *AND* THROTTLES.** The length of what
 `get_direction` returns is a speed share, capped at 1. It used to be documented
 as normalised and the view enforced that by normalising whatever came back, so a
-behaviour could only ever point - which meant a skirmisher retreated exactly as
-fast as it advanced, and no amount of authoring could say otherwise. That was not
-a tuning choice; it was the only expressible thing.
+behaviour could only ever point - a skirmisher retreated exactly as fast as it
+advanced, and no amount of authoring could say otherwise. A behaviour returning
+ZERO still gets moved by crowd separation at full speed, or an enemy that decides
+to stand still could never be pushed out of a pile.
 
-`OrbitBehavior.retreat_speed_share` is what that unlocks, and the Charger's
-wind-up in `docs/enemy_list.md` needs the same knob. A behaviour returning ZERO
-still gets moved by crowd separation at full speed, or an enemy that decides to
-stand still could never be pushed out of a pile.
+**`KeepDistanceBehavior` is a shooter's footwork**, and the Lyrehorn's. Three
+zones by distance to the target: further than `hold_distance + hold_slack` it
+walks in, inside that it stands or circles (`circle_speed_share`, 0 stands),
+and closer than `retreat_distance` it flees straight away along the line from
+the target. It never decides whether to shoot - the weapon fires on its own
+clock in every zone.
 
-**Lowering MOVEMENT_SPEED would NOT have been the same fix.** That stat is read
-for closing, circling and retreating alike, so a spitter slow enough to catch is
-also a spitter too slow to skirmish - it stops being the enemy it was authored
-as. The complaint was about one of the three, so the knob belongs on the one.
+- **The slack is a hysteresis.** It enters the hold at `hold_distance` but
+  leaves it only past the slack, or an enemy on the boundary flips zone every
+  frame and re-chooses its direction with it.
+- **Which way it circles is chosen on ENTERING the hold, and again on every new
+  entry** - the user's spec: a player stepping back far enough to make it walk
+  in again resets it. It continues the way it was already drifting round the
+  target (`MovementState.heading`, written by the view, separation included),
+  so a bug nudged sideways by the crowd keeps going rather than turning back
+  through it; a bug walking straight in flips a coin on the COMBAT stream.
+- **It circles BENT towards `hold_distance`**: a pure tangent spirals outwards
+  and would walk itself out of the hold.
+- **Two circling into each other is not its business.** Separation steering and
+  the crowd push move them past one another.
+- **The validator warns when it holds beyond its weapon's RANGE** - it would
+  stand in the open never firing - and refuses a flee radius not below the hold
+  radius, which flees and never holds. Verified by setting the hold to 800.
+
+`MovementState` is back for it: the zone and the circling direction live PER
+ENEMY, handed into every call, because the behaviour is a `.tres` the whole
+wave shares. Every Lyrehorn turning the same way on the same frame is what
+keeping them on the resource would look like.
+
+**`ChargeBehavior` is the Shieldbrow's**: it chases at `approach_speed_share`
+of its speed, and once within `trigger_distance` it STOPS for `windup_time`,
+then dashes straight for `charge_length` units at full speed, then chases again
+AT ONCE - no recovery, the user's spec, so a target still near is simply the
+next wind-up. Its phase, clock and committed aim live in `MovementState`.
+
+- **A committed behaviour is not steered by the crowd.** `MovementState.committed`
+  makes `Enemy` take the behaviour's direction as given: separation steering
+  would drift the stop and bend the dash, and both are the telegraph. The soft
+  crowd push still applies - it keeps bodies out of each other, it does not
+  steer.
+- **The dash length is a DISTANCE, turned into a clock when the dash starts**
+  from the speed at that moment, so a slow landing mid-dash shortens it rather
+  than stretching it.
+- **The Shieldbrow's MOVEMENT_SPEED is 900** - the dash - and it walks at a
+  third of it, 300, like everybody else. A faster or slower dash is that stat
+  and the share moved together. `_test_every_authored_enemy_is_the_same_base`
+  compares the WALK for a charger, so it still asserts one shared pace.
+- **Its picture grew by a third and then a quarter** (height 80 -> 133,
+  collider 38 -> 63.2, visual 45 -> 74.8) and `cycle_length` grew with it to
+  256, because a longer body takes longer strides and a faster dash needs them:
+  its legs play 19 frames a second walking and 56 dashing, under the 60 the
+  validator allows. At the original stride a 900 dash would have played 100. Its sheet is 256 px a frame and
+  the picture is now 213 units wide, so on a 4K screen it is drawn upscaled -
+  re-render it larger if that shows.
+
+Measured at --capture-circle, wave 4, at the first numbers (0.5 s, 500 units):
+`charge=` reads 3/0/0 as three Shieldbrows walk in, 3/3/0 for the stop, 3/0/3
+for the dash - during which the kiting player went 60 -> 20 - and 3/1/2 as one
+goes straight into its next wind-up after the dash. At the current 0.8 s and
+750 units the stop reads for 0.7-0.8 s of shots and the dash for 1.2 s.
+
+**`InterceptBehavior` is the Reaperclaw's**: it walks to a SPOT beside the
+player - `side_distance` (140) off them, on the side it arrived from turned by
+up to `side_spread` (1 rad) so a crowd fans out - and the spot runs AHEAD of a
+moving player by `lead_time` (0.8 s) of their measured velocity, capped at
+`max_lead` (360). Standing, the player has a mantis parked beside them;
+running, it cuts across their path instead of trailing it, which reads as
+following and heading off at once. Two attempts came first and the user turned
+both down: a plain stop at 320 (lifeless) and circling clockwise at a fixed
+radius (it paced round a player who stood still).
+
+- **The player's velocity is MEASURED in core/**, from the target positions
+  handed in frame to frame and smoothed, so nothing in the view had to learn
+  about it. A jump faster than 2000 a second is a teleport, not speed.
+- **It slows over the last `slow_radius`** so it arrives rather than
+  overshooting and jittering about the spot.
+- **The validator warns when the spot is within touching distance**, the two
+  colliders - parked ON a standing player it would deal contact damage at rest.
+  Verified by setting `side_distance` to 50.
+
+Measured with a standing player (--capture-still): the nearest Reaperclaw
+settles 130-144 from them and stays; kiting (--capture-circle), it keeps
+170-320 off and turns up ahead of the player rather than behind.
+
+**`WanderBehavior` is the Sicklewing's**: it ignores the player and crosses the
+arena in straight legs - at a random point and on THROUGH it, until it comes
+within a margin of the edge it is flying at. The margin is rolled per leg
+between 0 and `max_edge_margin` (10%) of the arena's size on that axis, so a
+crowd of them does not turn on one line. A horde that follows is something to
+walk away from; this is something to walk AROUND.
+
+- **The next point is drawn from the arena shrunk by the LARGEST margin**, so a
+  new leg always heads away from the edge that ended the last one. Otherwise it
+  could turn back into that edge and end its leg again every frame.
+- **Only edges it is flying TOWARDS end a leg.** One behind it never does.
+- **The arena reaches it as numbers**: `Enemy` writes `MovementState.arena`
+  from `WorldModel` once, the `world_position` trick again. An empty arena
+  means no edge ever ends a leg, and the wanderer flies into the wall and slides
+  along it - so a new scene hosting a run must bind the world before an enemy is
+  added, exactly as `main.gd` does. A rectangle only: a round arena would need
+  its own edge test.
+
+Measured at --capture-circle, wave 4: `wander=` - Sicklewings on the field and
+their average distance to the player - reads 600-1000 throughout, while the
+chasers close to nothing; zoomed out, they are scattered across the arena on
+legs of their own.
+
+Orbiting at a fixed radius was built, measured and deleted with the old roster
+(see *Current state*), and so was a first charge; what they taught is why the
+charge above is shaped the way it is:
+
+- **A charge is dodged, not out-walked, and THE STOP IS THE TELEGRAPH.** A thing
+  that was moving and suddenly is not is the loudest signal a top-down game
+  has, and it needs no art. The dash was NOT re-aimed - one that tracks is a
+  fast chase, and stepping aside would do nothing - and the aim was committed
+  at the END of the wind-up, so it was what the player had the whole telegraph
+  to read. A recovery after it was the punish window.
+- **MOVEMENT_SPEED was the DASH speed** and the approach a share of it, because
+  a share is capped at 1. The other way round needs a behaviour allowed to
+  exceed its own stat, and a slow status stops meaning what it says.
+- **A behaviour's phase and clock live PER ENEMY**, never on its `.tres`, which
+  Godot caches globally: on the resource, every charger in the wave wound up on
+  one clock. The same split `EffectInstance` exists for.
+- **A TELEGRAPH MUST CONTRAST WITH THE BODY, NOT WITH THE BACKGROUND.** The
+  first accent was red, on an enemy placeholder that was already red: the state
+  line read `windup=2` and the screenshot showed nothing. That is the whole
+  argument for reading the PNGs as well as the numbers, in one bug.
+- **Lowering MOVEMENT_SPEED is not the same as a slower retreat.** The stat is
+  read for closing, circling and retreating alike, so a skirmisher slow enough
+  to catch was also too slow to skirmish. A knob belongs on the one phase it is
+  about.
 
 **AREA DAMAGE IS A SHAPE PLUS AN OCCASION, and neither knows about the other.**
 `BlastData` says how far, how hard and whose side; `EffectBlast` says when. They
@@ -1120,7 +1516,7 @@ comrades, they are simply not in the fight. Without that, every future explosion
 levels the scenery by default.
 
 **Friendly fire is a FIELD, not a decision.** `BlastData.reach` is HOSTILE,
-ALLIED or EVERYTHING, so "does a Popper hurt other bugs" is one line in a `.tres`
+ALLIED or EVERYTHING, so "does a bursting bug hurt other bugs" is one line in a `.tres`
 rather than an argument. It ships on HOSTILE - a horde that partly kills itself
 is a real design lever and an unmeasurable one, and turning it on later costs
 nothing.
@@ -1161,6 +1557,10 @@ Revived players stand up when the SHOP OPENS, not when the next wave starts —
 a player who cannot spend the currency they died holding falls further behind
 every wave, which is the spiral the forgiving rule exists to prevent.
 
+**No health bar over an enemy**, as in Brotato - `Actor.shows_health_bar`, which
+`Enemy` turns off. A swarm of bars is noise drawn over exactly the bodies the
+player is trying to read. Players keep theirs.
+
 **HUD layout is driven by player count.** One panel per player, one corner each
 (P1 top-left, P2 top-right, P3 bottom-left, P4 bottom-right), right-hand panels
 mirrored so their contents hug the edge they are anchored to. Deliberately not a
@@ -1174,6 +1574,35 @@ panel whose colour does not match its character is worse than no colour at all.
 widens to hold all of them; scattering to opposite corners pulls the whole map
 into frame, which is intended. Enemies spawn just beyond the view, not at the
 arena rim.
+
+**THE GAME IS IN BROTATO'S UNITS: one world unit is one pixel at zoom 1.**
+The arena is Brotato's exactly - `test_arena` is `base_extents = (1024, 768)`,
+2048 x 1536, 4:3 - the camera's `default_zoom` is 1.0 as Brotato's is, and the
+player's body is Brotato's player: `collider_radius` 24, drawn at
+`visual_radius` 32 (its potato is about 64 px of picture round a 48 px collider).
+
+It got there in one deliberate step, asked for by the user: every SPATIAL number
+in `content/` and every spatial default in `core/` was doubled - speeds, RANGE,
+PICKUP_RANGE, reach, recoil, hitbox and cluster radii, spawn distances, blast
+radii, orbit and charge distances, projectile and magnet speeds - and the zoom
+halved, so the game plays and frames exactly as it did, in units that can be
+compared with Brotato number for number. Only BASE and FLAT modifiers moved;
+PERCENT and MULT are ratios. Draw widths in `scenes/` were doubled with them so
+lines keep their thickness on screen.
+
+**EVERY character is player-sized**: all eight are 24 / 32, the player's body
+in Brotato. Enemies are NOT - each species has its own collider and drawn size
+(24 to 64), and kinds are not meant to share one.
+
+`Weapon.MELEE_RANGE_NEUTRAL` is 200 because of the doubling: for melee, RANGE
+is a multiplier on the swing's own reach, and it doubled with every other
+distance (a gun's RANGE is a distance, and so is every flat bonus), so the
+neutral doubled too or every blade would have reached four times as far.
+
+Before this the arena was 515 x 385 extents at zoom 2.0, and before THAT
+1150 x 650 at 1.35 - 96 player-diameters across, room to run away from
+everything, not this genre. Numbers elsewhere in this file that predate the
+change (measurements, historical bugs) are in the old half-size units.
 
 ---
 
@@ -1228,6 +1657,7 @@ must not hold a reference to a scene. Three ride that channel today:
 |---|---|
 | `spawn_requested` | every drop and every hatched enemy - **the run's whole income** |
 | `blast_resolved` | the explosion's picture, though its damage still lands |
+| `fuse_lit` | **every explosion with a fuse, damage included** - the view's `FuseWarning` is what burns it down |
 
 `main.gd._watch(model)` is the ONE door that connects them, called from the
 player spawner and the enemy spawner. The realistic failure is not somebody
@@ -1291,18 +1721,203 @@ per-player shop — rolling by tier weight, pipeline pricing, buying, selling,
 rerolling, stat payment and ready-up — and a status system whose four statuses
 differ only by authored numbers. Twenty-six items authored.
 
-ENEMIES CAN SHOOT BACK. `spitter` orbits at 210 units and spits acid, which is
-the first enemy that attacks from outside contact range and therefore the first
-thing that gives the player's MOVEMENT_SPEED and RANGE something to do — until
-now every weapon in the game solved the same problem, something walking straight
-at you. It needed no new attack system: an enemy carries `WeaponData` on the
-same `WeaponModel`, aimed by the same `TargetSelector`.
+ONE ENEMY, NINE SPECIES. Every enemy in the game has the same NUMBERS - 30 HP,
+walking at 300, 8 contact damage, one small scrap on death - as one of nine
+species: Scuttleback, Sicklewing, Shinglehide, Lyrehorn, Vaultshell, Archback,
+Shieldbrow, Burstback and Reaperclaw. All nine have walk sheets and
+core_test requires a flipbook for every species. Three of them now MOVE differently (the
+Lyrehorn, the Shieldbrow and the Sicklewing, below); the rest chase. That is
+the user's call: behaviours first, then every species' numbers set together
+with the damage scale. `_test_every_authored_enemy_is_the_same_base` asserts it, so giving a
+species a role is a deliberate edit to that test as well. Verified to fail by
+giving one species 31 HP.
 
-**ALL TEN ordinary enemies are authored, and one of the two bosses.** Only
-Colossus is left, and after the Charger it is content rather than code. Stated
-in two numbers rather than one because the list numbers its bosses 11 and 12, so
-"of the twelve" has meant both "including the bosses" and "not counting them" in
-this file already.
+THE REAPERCLAW CUTS THE FLOOR UNDER YOU, the first AREA ATTACK an enemy makes:
+a mantis with scythe arms - drawn 204 tall, collider 64, the user's call after
+seeing it at half that - that HEADS THE PLAYER OFF (`InterceptBehavior`,
+below). Its strikes reach 550, so it starts cutting while still walking in,
+and every
+2.5 s lays a slash mark under the player - 70 units off them at most, so
+side-stepping in small steps can walk INTO it - turned to run away from
+itself. The mark is red and FLAT - variant B of `docs/reaperclaw_marks.md`,
+picked by the user from a side-by-side preview: its whole boundary is on the
+floor at once and the fill grows from the centreline out to it over 0.7 s,
+then it cuts for 10. It alternates two shapes from the user's
+sketch: two crossed crescents, and one long wave, each tapering from a wide heel to a
+point. Rarer in the waves than
+anything else (weight 1, alone rather than in threes).
+
+- **A blast can be STROKES rather than a disc.** `BlastData.strokes` is a list
+  of polylines, `stroke_width` thick, authored with +x along the blast's AIM;
+  whatever has its centre on a stroke is hit at full damage. The aim rides from
+  `detonate()` through `BlastFuse` to `resolve()` and onto `BlastEvent`, so the
+  warning and the cut draw the exact shape that hurts. Generic on purpose: a
+  claw rake or a crack in the floor is the same field with other points.
+- **A stroke can TAPER to a point** (`BlastData.stroke_taper`, 0 to 1): it is
+  authored from the HEEL to the TIP and narrows by distance along it, so a
+  scythe's cut is wide where the blade bites and runs out to a point - the
+  user's call. The hurt follows the drawn width exactly (`widths_along()`,
+  read by `covers()` and by both views). A stroke bending tighter than half
+  its width folds over itself, so the validator warns about it - verified by
+  widening the wave to 120.
+- **A mark is drawn FLAT, by one recipe for warning and cut alike**
+  (`FuseWarning.draw_flat_mark()`): a dark closed outline, a darkened
+  background, the charge growing from the centreline, a light rim, and at
+  impact only a bone-coloured core - every alpha times a fade. The pigment is
+  the strike's own `flash_color` pulled a quarter of the way to grey
+  (`pigment_of()`), and each strike of a weapon is its own sub-resource, so its
+  colour and its `fuse_time` change alone. The cut (`BlastFlash._draw_cut`)
+  fades as `(1 - t)^3` over the FLASH's own 0.4 s, independent of the fuse. No
+  glow, glints or particles - variant A had them and the user chose against.
+- **The fills are TRIANGLE STRIPS** (`FuseWarning.ribbon()`, through
+  `RenderingServer.canvas_item_add_triangle_array`), not triangulated polygons:
+  a long, narrow, concave blade is exactly what the triangulator fails on. Both
+  sides are kept to the tip, because dropping the sub-pixel ones put a stray
+  triangle across the WAVE while it charged. The geometry is placed once per
+  mark and the strip indices are cached by vertex count.
+- Verified with captures at 0.05 s steps, the authored 0.7 s and temporarily
+  0.2 s, and with the wave temporarily blue: the core appears on the frame the
+  hit lands, the wave's tip stays whole, and the cross stayed red.
+- **The body CROUCHES AND STRETCHES as it attacks** (`EnemyData.cast_squash`,
+  0.1 on the Reaperclaw, 0 on everything else): 0.18 s lower and wider before
+  the attack, then tall and thin as it leaves, settling with a damped wobble
+  over 0.9 s, pivoted at the feet. The user picked 0.1 from a GIF preview of
+  0, 0.1 and 0.18. It ties a mark laid under the player back to the creature
+  that laid it. It is a ONE-OFF reaction to an attack and is not the gait
+  bounce removed from flipbooks - that rule stands. The curve is
+  `EnemyData.cast_scale()` in core/; the clock is `Weapon.attack_clock()`,
+  which reads the cooldown and never changes it, so timing is untouched. A
+  weapon's first attack comes the moment it finds a target, so the first cast
+  has no crouch, only the stretch. Measured with a temporary log: y 0.97 ->
+  1.13 at the attack -> 0.95 -> 1.02 -> 1.0. The validator warns about a
+  squash on a creature with no weapon, which would never move.
+- **`GROUND_STRIKE` is a fifth delivery kind** (appended to the enum). The
+  weapon lays `WeaponData.strikes` in turn - the cycle index lives on
+  `WeaponModel.strike_index` - at its target plus up to `strike_scatter`, and
+  the fuse on each strike IS the telegraph. The validator refuses a strike
+  weapon with no strikes and warns about a strike with no fuse.
+- **A mark is turned along the WIELDER-TO-TARGET line, taken before the
+  scatter**, and its shape is authored CENTRED on the strike point - the
+  crossed blades cross there, and the wave's weight sits there rather than at
+  its wide heel. Both were wrong first: turned towards the scattered spot it
+  came out up to ~25 degrees off the line the player sees between mantis and
+  robot, and with the heels left where they were drawn the whole mark sat
+  behind the player, towards the mantis.
+- **The cross is SYMMETRIC about the aim**: two mirrored blades, each from a
+  heel behind the strike on one side to a tip ahead on the other, crossing at
+  their middles on the mantis-to-player line. The first cross was one blade
+  across the aim and one along it, which turned with the aim but never looked
+  as if it came FROM anywhere.
+- **Only a CORPSE swells.** `main.gd` copies the source's picture into the fuse
+  warning only when the source is dead; a living Reaperclaw's fuse draws the
+  mark alone. A strike already laid still cuts if its Reaperclaw dies - it was
+  on the floor for the player to read.
+- Measured, --capture-circle against Reaperclaws only: `fuses=` jumps by one per
+  Reaperclaw every 2.5 s, `blasts=` follows 0.7 s later, and the screenshots
+  show the crossed crescents and the waves around the kiting player. Every
+  Reaperclaw strikes on its own clock from the moment it is in range; the
+  debug waves put three down together, so their first marks land in step,
+  which real waves (one at a time) do not.
+
+THE BURSTBACK BURSTS ON DEATH. A single swollen sac of moving liquid marks the danger.
+Its innate EffectBlast deals 12 elemental damage at the centre, tapering to
+6 at a radius of 120. It chases and drops scrap like the other chasers.
+
+IT BURSTS ON A FUSE, not at the instant it dies (`BlastData.fuse_time`, 0.6 s).
+The player's weapons aim themselves, so they do not choose when it dies, and an
+instant burst beside them in a horde was damage with no move that helps - the
+user's objection, and the same unfairness the spawn clearance rule exists for.
+While the fuse burns, the corpse stays drawn, swelling from its feet and
+flashing white faster and faster. A ring at the hurt radius, filling as time
+ran out, was drawn with it and REMOVED: the user did not like it, and it hid the
+explosion that followed. The swelling is the whole warning.
+
+- **The clock is in core/, the picture in the view.** `detonate()` with a fuse
+  emits `fuse_lit` and returns null; a `BlastFuse` carries the blast, its
+  centre and its source, and resolves through `detonate_now()` when ADVANCED -
+  so the damage lands through the one door every explosion uses and
+  `blast_resolved` still announces it. `FuseWarning` advances it once a frame,
+  so pausing the tree pauses the fuse. A fuse is generic: a grenade can have one.
+- **It holds its source STRONGLY**, which is safe because the source never holds
+  its fuses, and necessary because the usual source is a corpse whose node has
+  gone. It drops every reference the moment it goes off.
+- **The corpse's picture is copied while its node still exists**:
+  `Actor.picture_now()` hands over the flipbook frame, and `ON_DEATH` fires
+  before the node is freed. A body that is not one picture shows nothing while its fuse burns.
+- **Its blast still reaches only players** (`reach` HOSTILE). Letting it hurt
+  the horde too was proposed with the fuse and not yet taken up.
+
+THE EXPLOSION ITSELF IS DRAWN, still without art: `BlastFlash` adds a white-hot
+core and pieces flung outwards from the disc, which ends exactly at the hurt
+radius. A pale shockwave ring past the edge was tried and removed.
+
+THE PIECES ARE THE BUG'S OWN BODY when its blast lists `BlastData.fragments`:
+the Burstback throws its ten drawn parts (vent, leg, antenna, eye plate and the
+rest, `art/enemies/burstback/fragments/`), each once, at `fragment_size` 32,
+hopping outwards, spinning and fading over 0.7 s - longer than the 0.4 s flash,
+because a piece has to be SEEN to say whose body it was. A blast with no
+fragments, such as an item's or a grenade's, throws small square shell chips
+for the flash's length instead. The pieces belong to the BLAST rather than to
+the species, because an ON_KILL item's blast has the killer as its source, and
+the killer's body parts are the wrong ones to throw.
+
+THE BURSTBACK'S BLAST DRAWS ONLY ITS PIECES (`BlastData.shows_flash` false):
+no disc, no core - swelling, white flashing and the thrown body parts are the
+whole of it, the user's call once the swelling had said where and when. Every
+other blast keeps the flash, and the validator warns about one that shows
+neither a flash nor pieces of its own. The validator refuses a
+fragment that failed to load and fragments drawn at size 0. 0.4 s in all -
+long enough to read, short enough not to look like a puddle. Every blast in the
+game gets it, the player's Slag Mortar and Chain Detonator included.
+
+Measured with two players, --capture-downed: `fuses=` reads 1/1 for five or six
+shots 0.1 s apart, then `blasts=` rises by one on the frame the warning goes;
+the screenshots show the swollen, lightened corpse, then the
+core, disc and chips at the same place.
+
+THE LYREHORN SHOOTS, the first role given. An orb grows between its horns for a
+second, then flies straight at where the player is when it lets go - 8 ranged
+damage every 3 seconds, through the same damage path as everything else, so a
+player's armor halves it. Measured at
+`--capture-wave=4 --capture-circle`: `shots=` reads 3/3/3 as three Lyrehorns
+charge, the orbs launch, the kiting player goes 100 -> 92 -> 84, and orbs that
+miss leave the count once off screen.
+
+THE SICKLEWING WANDERS (`WanderBehavior`, above): it never follows anybody,
+crossing the arena in straight legs and turning near the edges.
+
+EVERY SPECIES' ROLE IS DECIDED, and written down in `docs/enemy_list.md` under
+*The roster as decided*: Scuttleback, Archback and Vaultshell stay ordinary
+chasers, set to die to a basic weapon in 1, 2 and 3 hits; Shinglehide is the
+armoured one, at 50% (ARMOR 15) with a little more HP. Those are NUMBERS, and
+wait for the user to set them with the damage scale - every behaviour is now in.
+
+THE SHIELDBROW CHARGES, the second role (`ChargeBehavior`, above): it walks in,
+stops for 0.8 s 350 units out, and dashes 750 units straight at where the
+player was when the stop ended. It is two thirds larger than it was.
+
+IT KEEPS ITS DISTANCE (`KeepDistanceBehavior`, above): walks in, holds and
+circles between 280 and 530 units, flees straight away when the player comes
+closer, and shoots in every one of those. Measured, same seed and run, the
+player kiting at --capture-wave=4 --capture-circle: `gun=` - the distance to the
+nearest Lyrehorn - bottomed out at 87-98 while they chased, and holds at 280-550
+with the new behaviour until the player, faster at 440 against 300, runs into
+them. The flee itself is asserted headless rather than photographed: a capture
+player walking at a Lyrehorn (--capture-chase) dies to the rest of the wave
+before reaching one, on the unarmed debug character.
+
+THE OLD ROSTER IS GONE. Eleven enemies were authored as concept tests on
+placeholder circles - spitter, brute, swarmling, lurker, warden, charger,
+splitter, hive, popper and the Queen boss on top of the chaser - and the user
+deleted all of them, with the acid-spitting weapon and projectile and with the
+mechanics nothing else used: `OrbitBehavior`, `ChargeBehavior`, `MovementState`
+and `ActorTint`. What those mechanics taught is kept under *Load-bearing
+decisions*; git history has the files. `MovementState` came back for the
+Lyrehorn and `ChargeBehavior` was written anew for the Shieldbrow, to the
+user's own spec rather than restored. Kept on purpose, because they are shared
+with the player side or with waves: enemy WEAPONS (the Lyrehorn is meant to
+shoot), blasts, spawns, spawn patterns and boss waves. `docs/enemy_list.md` was
+rewritten around the eight species and lists what a new role costs.
 
 BOSS WAVES HAPPEN. `spawn_boss` used to be rolled, stored, emitted and printed
 with nothing reading it, so a boss wave was announced and then played out
@@ -1313,7 +1928,8 @@ a boss unreachable in a real run whatever the director did. The run seeds the
 cadence BEFORE `CALCULATE_WAVE`, so an effect can still only ever add a boss to
 a wave that was not going to have one. The boss arrives on the FIRST frame of
 its wave and costs no budget: a boss wave should be harder than the wave it
-replaces, and charging the budget for it would quietly empty the rest.
+replaces, and charging the budget for it would quietly empty the rest. No boss
+is authored at the moment, so the machinery waits on `boss_entries`.
 
 A run can be PAUSED and RESTARTED: any device opens one shared menu with resume,
 restart and quit, and the same menu opens itself when the run ends, so a wipe no
@@ -1356,36 +1972,6 @@ blade, rapid, bouncy, bloody - with deliberately different threshold shapes:
 `rapid` grants something at every count from one to six, `bouncy` nothing until
 three. Not one of the twelve needed a new effect class.
 
-THE ORDINARY ROSTER IS COMPLETE. **Lurker** materialises beside you in threes
-and takes a 20-damage bite before you have turned round - the one enemy answered
-by watching your own back, and what `SpawnNearPlayer` was written for. **Warden**
-walks in from the arena wall alone and slowly, and is the first enemy that a
-particular KIND of weapon struggles with rather than simply taking longer.
-
-**THE WARDEN IS TOUGH, NOT SELECTIVE, AND THAT IS THE DECISION.** It carries 15
-`ARMOR`, which is exactly half by `armor / (armor + 15)`, so everything that
-reaches it is worth half - a 5-damage hit and a 40-damage hit alike.
-
-Worth writing down because the design note in `docs/enemy_list.md` describes it
-as "a wall a fast weak weapon cannot chew", and ARMOR cannot express that: it is
-a SHARE, so eight small hits are worth exactly one heavy hit of the same total.
-Making a weapon KIND struggle needs a flat absorb per hit, which is a different
-mechanic. It was built, measured and then deliberately dropped - the Warden is a
-thing that takes twice as long to kill, and nothing about which gun you brought.
-
-`apply_damage` still takes armor as a share of what REMAINS after absorption, so
-the door for a flat absorber stays open if that enemy is ever wanted.
-
-SOMETHING HAS TO BE DODGED NOW. **Charger** closes, stops dead for 0.7s, and
-throws itself in a straight line it commits to before it starts - the ninth
-authored enemy and the first that is answered by stepping aside rather than by
-walking away. `ChargeBehavior` is the third movement resource and the first with
-STATE, which is what `MovementState` exists for.
-
-Measured at `--capture-wave=6 --capture-still`: `windup=` goes 0 -> 1 -> 2 -> 0
-as two of them commit and launch, and the pale bodies are visible in the frame
-against ordinary red ones.
-
 MONEY LIES ON THE FLOOR NOW. Killing something no longer pays anybody: it drops
 scrap through the spawn channel, and somebody has to walk out and collect it
 before the wave ends or it is gone. Three tiers are authored, PICKUP_RANGE is
@@ -1396,32 +1982,23 @@ Measured, two players kiting, same seed: without a base magnet, 8 of 48 pieces
 collected and $4 each; with the authored magnet, 26 of 48 and $13 each, 22 left
 behind.
 
-THE HORDE CAN MAKE MORE OF ITSELF. `EffectSpawn` (on death, or on a clock) plus
-`SpawnRequest` is the channel `core/` uses to ask for entities it cannot build,
-and it closed the third gap in `docs/enemy_list.md`. **Splitter** bursts into two
-swarmlings when killed and **Hive** releases two every five seconds while
-standing perfectly still. The Queen's
-other half, which the list has always described as "ranged spit AND spawns
-swarmlings", is now one authored effect away.
+THE HORDE CAN MAKE MORE OF ITSELF - in principle. `EffectSpawn` (on death, or on
+a clock) plus `SpawnRequest` is the channel `core/` uses to ask for entities it
+cannot build. A bug that splits and a nest that releases young were authored on
+it and deleted with the old roster; today every scrap drop rides it, which is
+why `spawns=N/M` still reads non-zero.
 
-Measured, same seed, --capture-circle: at wave 3, before either is in the table,
-`spawns=0/0` throughout; at wave 12, `spawns=2/4` climbing to `5/10`, two
-entities per request exactly as authored.
-
-AREA DAMAGE IS IN, and it is the first thing authored on both sides of the game
-at once. `BlastData` (how far, how hard, whose side) plus `EffectBlast` (on
-death, on a kill, on impact) covers every family either prose list asked for:
-**Popper** bursts when it dies, **Chain
-Detonator** detonates whatever you kill, **Shaped Charge** is +30% AREA_SIZE and
-+4 elemental damage with no code at all, and the **Slag Mortar** is the
-thirteenth weapon family - a lobbed charge whose explosion is 60% of the gun's
-own damage, so all four tiers scale with one authored number.
+AREA DAMAGE IS IN. `BlastData` (how far, how hard, whose side) plus
+`EffectBlast` (on death, on a kill, on impact) covers every family either prose
+list asked for: **Chain Detonator** detonates whatever you kill, **Shaped
+Charge** is +30% AREA_SIZE and +4 elemental damage with no code at all, and the
+**Slag Mortar** is the thirteenth weapon family - a lobbed charge whose
+explosion is 60% of the gun's own damage, so all four tiers scale with one
+authored number. A bug that bursts on death is one more `.tres` away.
 
 Measured in a capture run, same seed, one player, --capture-circle: without the
 detonator `blasts=0/0` and the wave goes 13 -> 4 enemies in six seconds; with it
-`blasts=18/57` and the field is empty at four. Poppers photographed at
-`--capture-wave=4`: four explosions, the standing player 100 -> 87 -> 55 -> 41 ->
-9 -> DOWN.
+`blasts=18/57` and the field is empty at four.
 
 WEAPONS MERGE. Two carried copies of the same tier combine into one of the next
 through a MERGE / SELL / CLOSE menu on the owned tile, which is also where
@@ -1463,9 +2040,36 @@ authored item has more than two stat lines - though a weapon scaling off many
 stats now can, which is the first content that will force the issue — which is exactly the sample size
 that makes polishing now a mistake.
 
-**No debug settings are currently active.**
+**DEBUG SETTINGS ARE ACTIVE, for the user to judge new enemy art.** Undo all
+of them together once that is done:
+
+- `project.godot` starts on `res://scenes/main.tscn` instead of
+  `lobby.tscn` - no join, no character select. Capture runs therefore start in
+  `main.tscn` too, which ignores `--capture-players` and the lobby flags; pass
+  `res://scenes/lobby.tscn` explicitly to reach them.
+- `main.tscn`'s `character_data` is `content/characters/standard_unit.tres`
+  (armed, so Burstbacks can be killed and their fuse judged) instead of
+  `test_character.tres`. It was `unarmed.tres` - Standard Unit with no weapons -
+  for judging art; that file stays, for going back to. The validator therefore
+  warns that test_character AND unarmed are unreachable. Both warnings are
+  expected until reverted.
+- `main.tscn`'s `wave_table` is `content/waves/debug_waves.tres` - a copy of
+  `default_waves.tres` holding only the species being judged, the Reaperclaw
+  now (it was the Burstback) - instead of `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
+  started from there too. Delete the file when reverting.
+
+The archback is drawn 1.5x the scuttleback (height 72, collider 36) - enemy
+kinds are not meant to share one size - and its `cycle_length` is 66, TWICE what
+keeps its feet planted at that size (49.5) - the user found the arching too fast
+- scaled with the speed rise to 247.5, so it still arches just over once a
+second.
 
 **Working but temporary:**
+- **The default waves include all nine species from wave one**, in groups of three with
+  lower weights for Burstback and Reaperclaw and no boss (`boss_entries` empty, `boss_every = 0`). Every
+  enemy moves at 300, 20% above Brotato's baby alien at 250 (which also has
+  +/-50 per-spawn randomisation that this game has no field for yet). Pacing
+  by wave waits on the species getting roles.
 - `RunModel.auto_intermission` is now **0**: the shop waits for every living
   player to declare ready and does not close itself. Capture runs set it back,
   because a scripted player never presses anything and would sit in the shop
@@ -1493,8 +2097,10 @@ validator refuses a weapon using one and `Weapon` reports it once by name, so
 the failure is loud instead of a weapon that loads, sells and never fires -
 no LINGERING areas (an explosion is an instant; a puddle that keeps hurting
 whatever stands in it is a duration and needs its own state), no save system, no
-item icons, no art (everything is drawn as placeholder circles, ellipses and
-lines), and no buffs authored — the status machinery is valence-neutral and
+item icons, art for the players and all nine enemy species only (weapons,
+pickups and the arena are still placeholder circles and lines), every enemy
+still on the same base NUMBERS, no rendering of bought items on the robot,
+and no buffs authored — the status machinery is valence-neutral and
 ready for them, but nothing positive exists yet.
 
 *(Explosions on `ON_IMPACT` were the head of this list and are done - see AREA
@@ -1534,11 +2140,6 @@ beside `ITEM_WHETSTONE` makes a playtest into a lookup exercise.
 line. The 45 stat descriptions and the 8 character descriptions are hand-written
 and are the only authored player-facing prose in the game.
 
-**The validator refuses a charge that cannot be seen coming.** A `windup_time`
-of 0 loads, runs, and turns the one enemy that is answered by stepping aside
-into a cheap shot - and nothing at runtime would ever say so. Verified by
-setting it to 0 and watching it fail.
-
 **The validator refuses a pickup that pays nothing** and warns about one that
 attracts from further than it can travel. Both load fine and both are invisible
 at runtime: a value of 0 is a node that costs frames and credits nobody, and a
@@ -1568,6 +2169,11 @@ STAT_RANGED_DAMAGE". That does not break the layer rule: `tr()` is an `Object`
 method reading the engine's translation server, not a Node and not a project
 autoload.
 
+**The game launches fullscreen** (`window/size/mode=3`, borderless rather than
+exclusive). The 1280x720 window override stays, because it is what a windowed
+run and every capture uses. Run from the editor with the Game tab's "embed"
+option on, the game sits inside the editor instead and no setting here applies.
+
 **Settled: the base resolution is 1920×1080 and stays there.** `stretch/aspect`
 is `"keep"` (16:9 fills, 21:9 letterboxes). **Pixel art is ruled out** — the user
 does not want it, so the low base with integer scaling that pixel art would have
@@ -1595,32 +2201,31 @@ makes that volume tractable.
 
 Sprites are authored for the LARGEST they will ever appear. `stretch/mode` is
 `canvas_items`, so a 4K monitor scales the whole 1920 canvas by 2×, and
-`ArenaCamera.default_zoom = 1.35` is the CLOSEST framing (`min_zoom = 0.5` only
+`ArenaCamera.default_zoom = 1.0` is the CLOSEST framing (`min_zoom = 0.25` only
 pulls further back). Maximum on-screen size is therefore
-`collider_radius × 2 × 1.35 × 2`:
+`drawn radius × 2 × 1.0 × 2`:
 
-| entity | `collider_radius` | largest on 1920 | largest on 4K |
+| entity | drawn radius | largest on 1920 | largest on 4K |
 |---|---|---|---|
-| brute | 15 | 41 px | 81 px |
-| character | 12 | 32 px | 65 px |
-| chaser | 9 | 24 px | 49 px |
-| weapons | 6–7 | 16–19 px | 32–38 px |
-| bullet | 4 | 11 px | 22 px |
+| every enemy (for now) | 32 | 64 px | 128 px |
+| scuttleback (96 x 45) | - | 96 px long | 192 px long |
+| robot body (60 tall, ~40 wide) | - | 60 px tall | 120 px tall |
+| weapons | 12–14 | 24–28 px | 48–56 px |
+| bullet | 8 | 16 px | 32 px |
 
-**128×128 covers everything on the arena with headroom.** Item icons are a
+**128×128 covers every body on the arena today.** A boss re-authored larger
+than the player will need more. Item icons are a
 separate case: they are HUD-space, not world-space, so their size follows
 whatever the shop grid ends up being rather than any of the above.
 
 Art swaps in without touching gameplay: `EntityData` keeps `icon` and `sprite`
 in a different group from `collider_radius`.
 
-**On-screen scale is a CAMERA setting, not a content one.** The actors are small
-— a 12-radius character is 32 px on a 1920-wide screen, about 60 player-widths
-across the view — and that reads as dots in capture screenshots. If everything
-should simply be bigger, that is `default_zoom` alone, one number, no content
-touched. Only the ratio of actor size to `base_extents` lives in content, and a
-ratio is what gets tuned by feel anyway. Do not "fix" apparent scale by
-rescaling `.tres` files.
+**On-screen scale is a CAMERA setting, not a content one.** If everything
+should look bigger or smaller, that is `default_zoom` alone. The one exception
+was the move to Brotato's units above, which rescaled content ON PURPOSE so the
+numbers could be compared with Brotato's; it changed nothing on screen. Do not
+rescale `.tres` files again to change apparent size.
 
 ---
 
@@ -1639,7 +2244,7 @@ and extend it rather than starting a new one:
 |---|---|
 | `docs/weapon_list.md` | 12 families x 4 tiers, all authored |
 | `docs/character_list.md` | 8 chassis, all authored |
-| `docs/enemy_list.md` | 10 ordinary + 2 bosses designed, **ALL TEN and 1 authored** - only Colossus left |
+| `docs/enemy_list.md` | 9 species, every role decided; five have a mechanic |
 
 Each ends with a section naming what it could NOT express, and those sections
 are the real backlog - every one of them has turned into a commit. The enemy
@@ -1776,6 +2381,32 @@ diminishing returns is a SINGLE decision. Wiring them piecemeal produces five
 ad-hoc formulas that do not compose. LIFESTEAL and HP_REGEN have the same
 problem through `CALCULATE_HEAL`. The plan is to settle them together once the
 item list shows what the stats are actually for.
+
+**DAMAGE LANDS IN WHOLE POINTS, ROUNDED DOWN, AT LEAST 1.** `StatTypes.whole_damage`,
+called ONCE in `EntityModel.apply_damage` after every pipeline and after armor,
+so it covers shots, swings, blasts and status ticks alike. The user's call, and
+the reason is the size of the numbers: the game is meant to run on SMALL ones
+(100 is a lot), with early enemies a few HP apart so that a weak fast gun kills
+one in a hit and needs two for its tougher cousin - a BREAKPOINT the player then
+breaks by investing. A fraction must not cross a breakpoint invisibly, and a
+percent on a small weapon must not creep it up by tenths.
+
+- Floored ONCE, on the finished blow, never per bonus. A weapon scaling 50% off
+  a stat gains nothing from one +1 and a whole point from two - asserted in
+  `weapon_test`. Rounding each +0.5 on the way would lose it every time and a
+  half-scaling weapon could never grow at all.
+- At least 1, because a shot that visibly lands for 0 reads as a bug. Anything
+  already at or below zero stays zero (a shot scaled below nothing, a blow an
+  effect soaked entirely).
+- Written back through `DamageEvent.absorbed`, so every listener reading
+  `final_amount()` sees what came off the bar. That makes `absorbed` slightly
+  NEGATIVE when a hit under 1 is raised to the minimum.
+- An epsilon keeps float noise (2.9999999) from costing a point.
+
+Player-facing text never showed a computed per-hit figure - the shop lists
+modifiers, which are authored whole numbers - so nothing on screen had to change.
+The weapon and enemy NUMBERS themselves have not been rescaled to the small range
+yet; that is the next decision, and the user's.
 
 **ARMOR and DODGE are done, and were settled together as that rule demands.**
 Dodge is rolled first, armor takes a share of what is left:

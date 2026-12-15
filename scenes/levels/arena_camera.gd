@@ -15,7 +15,7 @@ extends Camera2D
 ## everyone to nothing or drop somebody off the edge.
 
 ## Framing when the players are together. Higher means closer in.
-@export var default_zoom: float = 1.35
+@export var default_zoom: float = 1.0
 
 ## Furthest the view will pull back when players scatter.
 ##
@@ -23,10 +23,10 @@ extends Camera2D
 ## which is the intended co-op moment: spreading out trades a close view for
 ## seeing everything at once. It is a floor rather than a target - the camera
 ## only goes this far if the players actually make it.
-@export var min_zoom: float = 0.5
+@export var min_zoom: float = 0.25
 
 ## World units kept clear around the players when the frame widens.
-@export var group_margin: float = 260.0
+@export var group_margin: float = 520.0
 
 @export var position_smoothing: float = 6.0
 @export var zoom_smoothing: float = 3.0

@@ -24,6 +24,8 @@ func _initialize() -> void:
 	_validate_characters_are_reachable()
 	_validate_keys_are_translated()
 	_validate_source_is_english()
+	_validate_prose_is_english()
+	_validate_asset_names()
 
 	for warning in _warnings:
 		print("  WARN   %s" % warning)
@@ -60,6 +62,70 @@ func _validate_source_is_english() -> void:
 						% [path, char(code)]
 					)
 					break
+
+## The same rule for everything that is not code: documents, authored content
+## and the art generators. Those may legitimately use typographic characters
+## (an em dash, a multiplication sign), so this does not demand ASCII - it looks
+## for the letters only Polish has. Two documents were written in Polish before
+## this existed and nothing noticed.
+const PROSE_ROOTS: PackedStringArray = ["res://docs", "res://content", "res://output"]
+const PROSE_FILES: PackedStringArray = ["res://CLAUDE.md", "res://AGENTS.md"]
+const PROSE_EXTENSIONS: PackedStringArray = ["md", "tres", "po", "cjs", "js", "gpl", "svg"]
+
+## Written as code points, because this file is held to ASCII itself.
+const POLISH_LETTERS: PackedInt32Array = [
+	0x0105, 0x0107, 0x0119, 0x0142, 0x0144, 0x00F3, 0x015B, 0x017A, 0x017C,
+	0x0104, 0x0106, 0x0118, 0x0141, 0x0143, 0x00D3, 0x015A, 0x0179, 0x017B,
+]
+
+func _validate_prose_is_english() -> void:
+	var paths := PackedStringArray(PROSE_FILES)
+	for root in PROSE_ROOTS:
+		paths.append_array(_collect_files(root, PROSE_EXTENSIONS))
+	for path in paths:
+		if not FileAccess.file_exists(path):
+			continue
+		var text := FileAccess.get_file_as_string(path)
+		for index in text.length():
+			if POLISH_LETTERS.has(text.unicode_at(index)):
+				_errors.append("%s : Polish letter '%s' - the repository is English"
+					% [path, char(text.unicode_at(index))])
+				break
+
+## Every file and folder name under these roots is snake_case: lower case,
+## digits and underscores, dots only before extensions. Generators had started
+## writing `walk-side-wave.png` beside `hand_back.png`, and a name is the one
+## part of an asset that every reference repeats, so drift there multiplies.
+const ASSET_ROOTS: PackedStringArray = ["res://art", "res://content", "res://output"]
+
+func _validate_asset_names() -> void:
+	# A leading dot is allowed for engine markers such as .gdignore.
+	var pattern := RegEx.create_from_string("^\\.?[a-z0-9_]+(\\.[a-z0-9_]+)*$")
+	for root in ASSET_ROOTS:
+		for path in _collect_files(root, PackedStringArray(), true):
+			if pattern.search(path.get_file()) == null:
+				_errors.append("%s : not snake_case - asset names are lower_case_with_underscores" % path)
+
+## Every file under dir_path whose extension is listed (all files when the list
+## is empty), plus the folders themselves when with_dirs is set.
+func _collect_files(dir_path: String, extensions: PackedStringArray, with_dirs: bool = false) -> PackedStringArray:
+	var found := PackedStringArray()
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return found
+	dir.list_dir_begin()
+	var entry := dir.get_next()
+	while entry != "":
+		var full := dir_path.path_join(entry)
+		if dir.current_is_dir():
+			if with_dirs:
+				found.append(full)
+			found.append_array(_collect_files(full, extensions, with_dirs))
+		elif extensions.is_empty() or extensions.has(entry.get_extension()):
+			found.append(full)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	return found
 
 func _collect_scripts(dir_path: String) -> PackedStringArray:
 	var found := PackedStringArray()
@@ -138,6 +204,10 @@ func _validate(path: String) -> void:
 		_validate_character_set(path, resource)
 	elif resource is PickupData:
 		_validate_pickup(path, resource)
+	elif resource is AppearanceData:
+		_validate_appearance(path, resource)
+	elif resource is FlipbookData:
+		_validate_flipbook(path, resource)
 	elif resource is CharacterData:
 		_validate_character(path, resource)
 	elif resource is EntityData:
@@ -199,6 +269,16 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 				_errors.append("%s : PROJECTILE delivery with no projectile data" % path)
 			if not weapon.melee_combo.is_empty():
 				_warnings.append("%s : melee_combo set on a projectile weapon, it is ignored" % path)
+			# A charged shot blocks the next one until it lets go, so a charge
+			# longer than the interval quietly lowers the rate of fire - the
+			# same trap as a swing that outlasts it. Attack speed shortens both
+			# alike, so neutral speed is the case to check.
+			if weapon.projectile != null and weapon.firing != null \
+					and weapon.projectile.charge_time >= weapon.firing.base_interval:
+				_warnings.append(
+					"%s : its shot charges for %.2fs, not shorter than the %.2fs firing interval - attacks are skipped"
+					% [path, weapon.projectile.charge_time, weapon.firing.base_interval]
+				)
 		WeaponData.DeliveryKind.MELEE_SWEEP:
 			if weapon.melee_combo.is_empty():
 				_errors.append("%s : MELEE_SWEEP delivery with an empty melee_combo" % path)
@@ -206,10 +286,36 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 				var swing: SwingPattern = weapon.melee_combo[i]
 				if swing == null:
 					_errors.append("%s : melee_combo[%d] is null" % [path, i])
-				elif swing.duration <= 0.0:
-					_errors.append("%s : melee_combo[%d] has non-positive duration" % [path, i])
+				elif swing.strike_time <= 0.0:
+					_errors.append("%s : melee_combo[%d] has no strike time, it is never live" % [path, i])
+				elif swing.windup_time < 0.0 or swing.return_time < 0.0:
+					_errors.append("%s : melee_combo[%d] has a negative phase time" % [path, i])
 				elif swing.reach <= 0.0:
 					_errors.append("%s : melee_combo[%d] has no reach, it can never connect" % [path, i])
+				elif weapon.firing != null:
+					# A swing still running when the next attack is due makes the
+					# weapon skip that attack, so it fires at HALF the authored rate
+					# and nothing says so. Checked at neutral attack speed: above it
+					# the swing shrinks at least as fast as the interval does.
+					var phases := swing.phase_durations(1.0)
+					var total := phases.x + phases.y + phases.z
+					if total > weapon.firing.base_interval:
+						_warnings.append(
+							"%s : melee_combo[%d] lasts %.2fs, longer than the %.2fs firing interval - every other attack is skipped"
+							% [path, i, total, weapon.firing.base_interval]
+						)
+		WeaponData.DeliveryKind.GROUND_STRIKE:
+			if weapon.strikes.is_empty():
+				_errors.append("%s : GROUND_STRIKE delivery with no strikes, it never lays one" % path)
+			if weapon.strike_scatter < 0.0:
+				_errors.append("%s : strike_scatter is negative" % path)
+			for i in weapon.strikes.size():
+				var strike: BlastData = weapon.strikes[i]
+				_validate_blast(path, "strikes[%d]" % i, strike)
+				# A strike with no fuse hurts the frame it is laid, under the
+				# player's feet, with nothing on the floor to read first.
+				if strike != null and strike.fuse_time <= 0.0:
+					_warnings.append("%s : strikes[%d] has no fuse, so it lands with no warning" % [path, i])
 		_:
 			# BEAM and SUMMON are enum values with no code behind them. Caught
 			# HERE rather than left to the runtime guard, because the runtime
@@ -685,37 +791,6 @@ func _validate_character(path: String, character: CharacterData) -> void:
 		if character.starting_items[i] == null:
 			_errors.append("%s : starting_items[%d] is null (deleted item?)" % [path, i])
 
-## A charge that cannot be seen coming, or that never arrives.
-##
-## Both load, both run, and both are silent. The wind-up is not a flourish on
-## this enemy - it is the entire reason it is fair, because a charge is answered
-## by stepping ASIDE and you cannot step aside from something you were not shown.
-## At 0 it is a cheap shot rather than a hard enemy, and nothing at runtime would
-## ever say so.
-func _validate_movement(path: String, movement: MovementBehavior) -> void:
-	var charge := movement as ChargeBehavior
-	if charge == null:
-		return
-
-	if charge.windup_time <= 0.0:
-		_errors.append(
-			"%s : charges with a wind-up of %.2fs, so it cannot be seen coming"
-			% [path, charge.windup_time]
-		)
-
-	if charge.trigger_distance <= 0.0:
-		_errors.append(
-			"%s : commits at %.0f units, so it never charges at all"
-			% [path, charge.trigger_distance]
-		)
-
-	if charge.recover_time <= 0.0:
-		_warnings.append(
-			"%s : recovers instantly, so a charge can be repeated with no window"
-			% path
-			+ " to punish it - the player can only ever run"
-		)
-
 ## Something on the floor that pays nothing, or that cannot reach anybody.
 ##
 ## Both load fine and both are invisible at runtime: a pickup worth 0 is a node
@@ -741,6 +816,57 @@ func _validate_pickup(path: String, pickup: PickupData) -> void:
 			% [path, pickup.base_magnet, pickup.magnet_speed]
 		)
 
+## A body of floating parts. Everything here LOADS fine when wrong and simply
+## draws wrong, which no test of the gait can see: a missing body is an invisible
+## player, a step length of zero freezes the walk, and feet tucked up into the
+## torso are no longer the detached feet the design is built on.
+## A sheet whose width does not divide by its frame count draws every frame
+## shifted a little further than the last, which reads as the creature sliding
+## inside its own picture - nothing errors, it just looks wrong.
+func _validate_flipbook(path: String, book: FlipbookData) -> void:
+	if book.sheet == null:
+		_errors.append("%s : flipbook has no sheet - the wearer would be invisible" % path)
+		return
+	if book.frames <= 0:
+		_errors.append("%s : frames must be at least 1" % path)
+		return
+	if book.sheet.get_width() % book.frames != 0:
+		_warnings.append("%s : sheet width %d does not divide into %d frames - frames will drift"
+			% [path, book.sheet.get_width(), book.frames])
+	if book.height <= 0.0:
+		_errors.append("%s : height must be positive" % path)
+	if book.cycle_length <= 0.0:
+		_errors.append("%s : cycle_length must be positive or the frames never change" % path)
+
+func _validate_appearance(path: String, look: AppearanceData) -> void:
+	if look.body == null:
+		_errors.append("%s : appearance has no body texture - the wearer would be invisible" % path)
+		return
+	if look.body_height <= 0.0:
+		_errors.append("%s : body_height must be positive" % path)
+	if look.step_length <= 0.0:
+		_errors.append("%s : step_length must be positive or the feet never move" % path)
+	if look.squash < 0.0 or look.squash >= 1.0:
+		_errors.append("%s : squash must be in [0, 1) - at 1 the body flattens to nothing" % path)
+	if look.squash_time_share <= 0.0 or look.squash_time_share >= 1.0:
+		_errors.append("%s : squash_time_share must be inside (0, 1)" % path)
+	if look.foot == null:
+		_warnings.append("%s : appearance has no foot texture - the body floats with nothing under it" % path)
+	elif look.foot_width <= 0.0:
+		_errors.append("%s : foot_width must be positive" % path)
+	else:
+		var body_bottom := look.body_offset.y + look.body_height * 0.5
+		var foot_top := look.foot_y - look.foot_size().y * 0.5
+		if foot_top < body_bottom:
+			_warnings.append(
+				"%s : feet overlap the body by %.1f - they are meant to float detached below it"
+				% [path, body_bottom - foot_top]
+			)
+	if look.hand == null:
+		_warnings.append("%s : appearance has no hand texture - weapons will float unheld" % path)
+	elif look.hand_height <= 0.0:
+		_errors.append("%s : hand_height must be positive" % path)
+
 func _validate_entity(path: String, entity: EntityData) -> void:
 	if entity.display_key.is_empty():
 		_errors.append("%s : empty display_key (translation key)" % path)
@@ -752,9 +878,48 @@ func _validate_entity(path: String, entity: EntityData) -> void:
 
 	if entity is ProjectileData:
 		_validate_projectile_effects(path, entity as ProjectileData)
+		var shot := entity as ProjectileData
+		# No lifetime and no off-screen rule leaves only the arena wall to
+		# remove it - legal, but a stray shot then crosses the whole map.
+		if shot.lifetime <= 0.0 and not shot.expires_off_screen:
+			_warnings.append("%s : has no lifetime and does not expire off screen - only the arena wall removes it" % path)
+		if shot.charge_time < 0.0:
+			_errors.append("%s : negative charge_time" % path)
 
 	if entity is EnemyData:
-		_validate_movement(path, (entity as EnemyData).movement)
+		_validate_armaments(path, entity as EnemyData)
+		_validate_movement(path, entity as EnemyData)
+		var creature := entity as EnemyData
+		if creature.cast_squash > 0.0 and creature.carried_weapons().is_empty():
+			_warnings.append("%s : cast_squash reacts to the creature's attacks, but it carries no weapon - it never moves" % path)
+
+	if entity.flipbook != null and entity.appearance == null:
+		_validate_flipbook_pace(path, entity)
+
+## The game draws at most this many frames a second, so a flipbook asked to
+## advance faster skips frames and its loop strobes instead of walking.
+const MAX_FLIPBOOK_FPS := 60.0
+
+## A flipbook advances by DISTANCE, so how fast it plays depends on who wears
+## it: speed x frames / cycle_length. A cycle short enough to keep a crawler's
+## feet planted can be perfectly right on a slow bug and unwatchable on a fast
+## one, which is why this is checked on the WEARER rather than on the sheet.
+## Nothing at runtime would ever say so - every frame is valid, most are skipped.
+func _validate_flipbook_pace(path: String, entity: EntityData) -> void:
+	var book := entity.flipbook
+	if book.cycle_length <= 0.0:
+		return
+	var speed := 0.0
+	for modifier in entity.base_stats:
+		if modifier != null and modifier.stat == StatTypes.Stat.MOVEMENT_SPEED \
+				and modifier.modifier_type in [StatTypes.Modifier.BASE, StatTypes.Modifier.FLAT]:
+			speed += modifier.value
+	var fps := speed * book.frames / book.cycle_length
+	if fps > MAX_FLIPBOOK_FPS:
+		_warnings.append(
+			"%s : its flipbook would play at %.0f frames a second at speed %.0f - above %.0f frames are skipped; lengthen cycle_length or slow the wearer"
+			% [path, fps, speed, MAX_FLIPBOOK_FPS]
+		)
 
 
 ## A projectile runs its innate effects on IMPACT and only on impact.
@@ -783,7 +948,7 @@ func _validate_projectile_effects(path: String, projectile: ProjectileData) -> v
 ## EffectSpawn.data looking for a cycle - and the walk can never fire. Godot
 ## refuses to LOAD a .tres that references itself, directly or through an
 ## intermediate, so authored content cannot express the loop at all; the attempt
-## was verified by building splitter -> swarmling -> splitter, which came back as
+## was verified by building a splitter whose child spawned the splitter, which came back as
 ## four "cannot be loaded" errors before any of this ran.
 ##
 ## A check that cannot fire is worse than no check, because it reads like cover.
@@ -846,9 +1011,46 @@ func _validate_blast(path: String, label: String, blast: BlastData) -> void:
 		_errors.append("%s : %s explodes with no BlastData at all" % [path, label])
 		return
 
-	if blast.radius <= 0.0:
+	if blast.strokes.is_empty() and blast.radius <= 0.0:
 		_errors.append("%s : %s has a blast radius of %.1f, which reaches nobody"
 			% [path, label, blast.radius])
+
+	if not blast.strokes.is_empty():
+		if blast.stroke_width <= 0.0:
+			_errors.append("%s : %s has strokes but a stroke_width of %.1f, which reaches nobody"
+				% [path, label, blast.stroke_width])
+		for stroke in blast.strokes:
+			if stroke.size() < 2:
+				_errors.append("%s : %s has a stroke of %d point(s) - a stroke needs two"
+					% [path, label, stroke.size()])
+				continue
+			# A stroke bending tighter than half its own width folds its outline
+			# over itself: the mark draws, but as a pinched, overlapping blade.
+			var widths := blast.widths_along(stroke, 1.0)
+			for i in range(1, stroke.size() - 1):
+				var bend := _turn_radius(stroke[i - 1], stroke[i], stroke[i + 1])
+				if bend < widths[i] * 0.5:
+					_warnings.append("%s : %s bends at point %d tighter (%.0f) than half its width (%.0f) - the mark folds over itself"
+						% [path, label, i, bend, widths[i] * 0.5])
+					break
+		if blast.stroke_taper < 0.0 or blast.stroke_taper > 1.0:
+			_errors.append("%s : %s has a stroke_taper of %.2f - it must be in [0, 1]"
+				% [path, label, blast.stroke_taper])
+
+	for texture in blast.fragments:
+		if texture == null:
+			_errors.append("%s : %s lists a fragment that is missing - a broken path loads as null"
+				% [path, label])
+	if not blast.shows_flash and blast.fragments.is_empty():
+		_warnings.append("%s : %s shows no flash and throws no fragments, so only square chips mark it"
+			% [path, label])
+	if not blast.fragments.is_empty() and blast.fragment_size <= 0.0:
+		_errors.append("%s : %s has fragments but a fragment_size of %.1f, so none is ever seen"
+			% [path, label, blast.fragment_size])
+
+	if blast.fuse_time < 0.0:
+		_errors.append("%s : %s has a negative fuse_time - 0 is an instant blast"
+			% [path, label])
 
 	# An empty scaling table means "all of my own damage type", which is a real
 	# number for a player carrying elemental items and exactly zero for every
@@ -867,3 +1069,101 @@ func _validate_blast(path: String, label: String, blast: BlastData) -> void:
 		elif not StatTypes.Stat.values().has(scaling.stat):
 			_errors.append("%s : %s scales off a stat outside the enum (%d)"
 				% [path, label, scaling.stat])
+
+## A creature's weapons and where they sit.
+##
+## A null entry, or an entry with no weapon, is dropped by carried_weapons() in
+## silence - a shooting bug that quietly stops shooting. A point outside the
+## creature's own picture loads and fires perfectly well, from thin air beside
+## it, which is the kind of mistake a measured-by-hand coordinate invites.
+func _validate_armaments(path: String, creature: EnemyData) -> void:
+	for i in creature.armaments.size():
+		var armament: Armament = creature.armaments[i]
+		if armament == null:
+			_errors.append("%s : armaments[%d] is null (deleted resource?)" % [path, i])
+			continue
+		if armament.weapon == null:
+			_errors.append("%s : armaments[%d] has no weapon, it never fires" % [path, i])
+		var book := creature.flipbook
+		if creature.appearance == null and book != null and book.sheet != null:
+			var half := book.frame_size() * 0.5
+			var picture := Rect2(book.offset - half, half * 2.0)
+			if not picture.has_point(armament.position):
+				_warnings.append(
+					"%s : armaments[%d] sits at %s, outside the creature's picture - its shots appear from thin air"
+					% [path, i, armament.position]
+				)
+
+## A movement behaviour whose numbers contradict each other, or its creature.
+##
+## Each of these loads and runs without a word. A shooter that holds beyond its
+## weapon's reach stands in the open never firing; one whose flee radius is
+## wider than its hold radius never holds at all, it only runs; and one that
+## keeps its distance with nothing to shoot is a bug that simply avoids you.
+func _validate_movement(path: String, creature: EnemyData) -> void:
+	var charge := creature.movement as ChargeBehavior
+	if charge != null:
+		_validate_charge(path, charge)
+		return
+	var wander := creature.movement as WanderBehavior
+	if wander != null:
+		if wander.speed_share <= 0.0:
+			_errors.append("%s : speed_share must be above 0 - it never moves" % path)
+		if wander.max_edge_margin < 0.0 or wander.max_edge_margin >= 0.5:
+			_errors.append("%s : max_edge_margin must be in [0, 0.5) - at half the arena there is nowhere left to fly to" % path)
+		return
+	var cut := creature.movement as InterceptBehavior
+	if cut != null:
+		if cut.side_distance < 0.0 or cut.lead_time < 0.0 or cut.max_lead < 0.0:
+			_errors.append("%s : side_distance, lead_time and max_lead may not be negative" % path)
+		# Beside the player must not mean touching them: inside the two
+		# colliders a standing player takes contact damage from a bug at rest.
+		if cut.side_distance <= creature.collider_radius + 24.0:
+			_warnings.append(
+				"%s : side_distance %.0f is within touching distance (%.0f + a player's 24) - it parks ON the player"
+				% [path, cut.side_distance, creature.collider_radius])
+		return
+	var keep := creature.movement as KeepDistanceBehavior
+	if keep == null:
+		return
+	if keep.retreat_distance >= keep.hold_distance:
+		_errors.append(
+			"%s : retreat_distance %.0f is not below hold_distance %.0f - it flees and never holds"
+			% [path, keep.retreat_distance, keep.hold_distance]
+		)
+	if keep.hold_slack < 0.0:
+		_errors.append("%s : negative hold_slack" % path)
+	var carried := creature.carried_weapons()
+	if carried.is_empty():
+		_warnings.append("%s : keeps its distance but carries no weapon - it only avoids you" % path)
+	for weapon in carried:
+		var reach := WeaponModel.new(weapon).stats.get_stat(StatTypes.Stat.RANGE)
+		if keep.hold_distance > reach:
+			_warnings.append(
+				"%s : holds at %.0f but %s reaches only %.0f - it stands where it cannot shoot"
+				% [path, keep.hold_distance, weapon.display_key, reach]
+			)
+
+
+## A charge that cannot happen, or that cannot be seen coming. Each loads and
+## runs without a word: no trigger distance never stops, no length dashes
+## nowhere, and a share of 0 stands in place for ever.
+func _validate_charge(path: String, charge: ChargeBehavior) -> void:
+	if charge.trigger_distance <= 0.0:
+		_errors.append("%s : trigger_distance must be above 0 - it would never charge" % path)
+	if charge.charge_length <= 0.0:
+		_errors.append("%s : charge_length must be above 0 - the dash goes nowhere" % path)
+	if charge.approach_speed_share <= 0.0:
+		_errors.append("%s : approach_speed_share must be above 0 - it never walks in" % path)
+	if charge.windup_time < 0.0:
+		_errors.append("%s : negative windup_time" % path)
+	elif charge.windup_time <= 0.0:
+		_warnings.append("%s : no wind-up - the stop is the only warning a charge gives" % path)
+
+## The radius of the circle through three points - how tightly a polyline turns
+## at the middle one. Straight is INF.
+func _turn_radius(a: Vector2, b: Vector2, c: Vector2) -> float:
+	var cross := (b - a).cross(c - b)
+	if absf(cross) < 0.0001:
+		return INF
+	return a.distance_to(b) * b.distance_to(c) * c.distance_to(a) / (2.0 * absf(cross))

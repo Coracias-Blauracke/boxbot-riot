@@ -23,7 +23,9 @@ var damage_type: StatTypes.DamageType = StatTypes.DamageType.MELEE
 var is_crit: bool = false
 
 ## Reduction computed in phase 2, kept separate so the UI can show
-## "blocked X" rather than just the final number.
+## "blocked X" rather than just the final number. After apply_damage it also
+## carries the rounding to whole points (StatTypes.whole_damage), which makes it
+## slightly NEGATIVE when a hit under 1 is raised to the minimum of 1.
 var absorbed: float = 0.0
 
 ## The target's defences, SEEDED from their stats before TAKE_DAMAGE runs and
