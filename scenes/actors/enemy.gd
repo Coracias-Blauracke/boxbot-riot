@@ -125,6 +125,19 @@ func _pin_weapons() -> void:
 			points.append(armament.placed(_facing, enemy_data.art_faces_left()))
 	($WeaponMount as WeaponMount).pin(points)
 
+## The crouch and stretch round an attack, from whichever weapon is nearest
+## to one. Nothing at all for a creature whose cast_squash is 0.
+func _body_scale() -> Vector2:
+	var enemy_data := data as EnemyData
+	if enemy_data == null or enemy_data.cast_squash <= 0.0 or model == null or not model.is_alive:
+		return Vector2.ONE
+	var clock := INF
+	for weapon in get_weapons():
+		var at := weapon.attack_clock(EnemyData.CAST_SETTLE, EnemyData.CAST_WINDUP)
+		if absf(at) < absf(clock):
+			clock = at
+	return enemy_data.cast_scale(clock)
+
 func get_weapons() -> Array[Weapon]:
 	return ($WeaponMount as WeaponMount).get_weapons()
 

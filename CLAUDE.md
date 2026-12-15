@@ -30,7 +30,7 @@ of an asset every reference repeats.
 Godot lives at `C:\Godot\Godot_v4.7.1-stable_win64_console.exe`.
 
 ```bash
-# tests — 1107 assertions across three suites, no editor, no game window
+# tests — 1162 assertions across three suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -225,6 +225,40 @@ stay inside the horde and die before the wave can end. Nothing is then observed.
 
 ---
 
+### Previewing a look BEFORE it goes into the game
+
+When the user wants to judge how something LOOKS - an attack's warning, a
+colour, a thickness, two shapes side by side - it is shown to them first and
+put into the game only after they pick. The cycle:
+
+1. The user says what they want to see.
+2. The variants are written into a PREVIEW SCRIPT, not into `content/` or
+   `scenes/`. The script lives OUTSIDE the project, in the session scratchpad,
+   so the repo is untouched and `git status` stays clean.
+3. It runs with the project as its data source and the game's own drawing
+   code: `Godot --path . --script <abs path to script>`, a `SceneTree` script
+   that loads the real `.tres` files and calls the same view helpers the game
+   does (e.g. `FuseWarning.draw_flat_mark()` for a stroked mark). A
+   preview that redraws things its own way previews nothing.
+4. Either a still - save `root.get_texture().get_image()` after
+   `RenderingServer.frame_post_draw`, cropped to what was drawn, because the
+   window comes up at 1920x1080 whatever `root.size` says - or a WINDOW
+   looping the animation (fuse filling, then the cut) with the variants side
+   by side and labelled, for the user to watch. There is no GIF tool on this
+   machine's shell and Godot does not write GIFs, so motion is shown live.
+5. Only the variant the user picks is moved into the game, then tests,
+   validator and a real capture run, as for any change.
+
+If they like none of it, nothing in the game has changed; the script stays in
+the scratchpad or is deleted. A variant needing something the game cannot draw
+yet (a texture instead of strokes, a glow, particles) may be shown in the
+preview at once, but putting it into the game is real work and is asked about
+first. A preview script moves into `tools/` only if the user wants to keep it.
+
+The first one drew the Reaperclaw beside both of its marks, half-filled and
+full, at true scale - `reaperclaw_marks.png`, made for the user to redesign the
+marks from.
+
 ## Architecture
 
 ```
@@ -258,6 +292,7 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
   behaviors/ MovementBehavior, ChaseBehavior, KeepDistanceBehavior (walk in,
              hold or circle, flee), ChargeBehavior (stop, then dash),
              WanderBehavior (ignore the player, cross the arena),
+             InterceptBehavior (a spot beside the player, run ahead),
              MovementState (what ONE enemy's movement remembers)
 scenes/      the view — nodes, physics, rendering
   lobby.gd   the scene the game STARTS on; owns the roster and builds the run
@@ -290,7 +325,7 @@ output/      art SOURCES and previews: generators, full drawings, GIFs,
 content/     authored .tres: appearances/ (robot_base, worn by every
              character), characters/ (eight + the set that lists them,
              plus test_character, which is main.tscn's own fallback),
-             enemies/ (eight species, one shared base), weapons/ (13 families x 4
+             enemies/ (nine species, one shared base), weapons/ (13 families x 4
              tiers, + classes/), items, projectiles, pickups/ (three tiers of
              scrap), waves, worlds, spawn/ (patterns), shop/ (pool and rules),
              locale/en.po (every authored key, loaded by project.godot),
@@ -1374,6 +1409,29 @@ for the dash - during which the kiting player went 60 -> 20 - and 3/1/2 as one
 goes straight into its next wind-up after the dash. At the current 0.8 s and
 750 units the stop reads for 0.7-0.8 s of shots and the dash for 1.2 s.
 
+**`InterceptBehavior` is the Reaperclaw's**: it walks to a SPOT beside the
+player - `side_distance` (140) off them, on the side it arrived from turned by
+up to `side_spread` (1 rad) so a crowd fans out - and the spot runs AHEAD of a
+moving player by `lead_time` (0.8 s) of their measured velocity, capped at
+`max_lead` (360). Standing, the player has a mantis parked beside them;
+running, it cuts across their path instead of trailing it, which reads as
+following and heading off at once. Two attempts came first and the user turned
+both down: a plain stop at 320 (lifeless) and circling clockwise at a fixed
+radius (it paced round a player who stood still).
+
+- **The player's velocity is MEASURED in core/**, from the target positions
+  handed in frame to frame and smoothed, so nothing in the view had to learn
+  about it. A jump faster than 2000 a second is a teleport, not speed.
+- **It slows over the last `slow_radius`** so it arrives rather than
+  overshooting and jittering about the spot.
+- **The validator warns when the spot is within touching distance**, the two
+  colliders - parked ON a standing player it would deal contact damage at rest.
+  Verified by setting `side_distance` to 50.
+
+Measured with a standing player (--capture-still): the nearest Reaperclaw
+settles 130-144 from them and stays; kiting (--capture-circle), it keeps
+170-320 off and turns up ahead of the player rather than behind.
+
 **`WanderBehavior` is the Sicklewing's**: it ignores the player and crosses the
 arena in straight legs - at a random point and on THROUGH it, until it comes
 within a margin of the edge it is flying at. The margin is rolled per leg
@@ -1534,7 +1592,7 @@ lines keep their thickness on screen.
 
 **EVERY character is player-sized**: all eight are 24 / 32, the player's body
 in Brotato. Enemies are NOT - each species has its own collider and drawn size
-(24 to 63), and kinds are not meant to share one.
+(24 to 64), and kinds are not meant to share one.
 
 `Weapon.MELEE_RANGE_NEUTRAL` is 200 because of the doubling: for melee, RANGE
 is a multiplier on the swing's own reach, and it doubled with every other
@@ -1663,15 +1721,103 @@ per-player shop — rolling by tier weight, pipeline pricing, buying, selling,
 rerolling, stat payment and ready-up — and a status system whose four statuses
 differ only by authored numbers. Twenty-six items authored.
 
-ONE ENEMY, EIGHT LOOKS. Every enemy in the game has the same NUMBERS - 30 HP,
-walking at 300, 8 contact damage, one small scrap on death - wearing one of
-eight painted species: Scuttleback, Sicklewing, Shinglehide, Lyrehorn,
-Vaultshell, Archback, Shieldbrow and Burstback. Three of them now MOVE differently (the
+ONE ENEMY, NINE SPECIES. Every enemy in the game has the same NUMBERS - 30 HP,
+walking at 300, 8 contact damage, one small scrap on death - as one of nine
+species: Scuttleback, Sicklewing, Shinglehide, Lyrehorn, Vaultshell, Archback,
+Shieldbrow, Burstback and Reaperclaw. All nine have walk sheets and
+core_test requires a flipbook for every species. Three of them now MOVE differently (the
 Lyrehorn, the Shieldbrow and the Sicklewing, below); the rest chase. That is
 the user's call: behaviours first, then every species' numbers set together
 with the damage scale. `_test_every_authored_enemy_is_the_same_base` asserts it, so giving a
 species a role is a deliberate edit to that test as well. Verified to fail by
 giving one species 31 HP.
+
+THE REAPERCLAW CUTS THE FLOOR UNDER YOU, the first AREA ATTACK an enemy makes:
+a mantis with scythe arms - drawn 204 tall, collider 64, the user's call after
+seeing it at half that - that HEADS THE PLAYER OFF (`InterceptBehavior`,
+below). Its strikes reach 550, so it starts cutting while still walking in,
+and every
+2.5 s lays a slash mark under the player - 70 units off them at most, so
+side-stepping in small steps can walk INTO it - turned to run away from
+itself. The mark is red and FLAT - variant B of `docs/reaperclaw_marks.md`,
+picked by the user from a side-by-side preview: its whole boundary is on the
+floor at once and the fill grows from the centreline out to it over 0.7 s,
+then it cuts for 10. It alternates two shapes from the user's
+sketch: two crossed crescents, and one long wave, each tapering from a wide heel to a
+point. Rarer in the waves than
+anything else (weight 1, alone rather than in threes).
+
+- **A blast can be STROKES rather than a disc.** `BlastData.strokes` is a list
+  of polylines, `stroke_width` thick, authored with +x along the blast's AIM;
+  whatever has its centre on a stroke is hit at full damage. The aim rides from
+  `detonate()` through `BlastFuse` to `resolve()` and onto `BlastEvent`, so the
+  warning and the cut draw the exact shape that hurts. Generic on purpose: a
+  claw rake or a crack in the floor is the same field with other points.
+- **A stroke can TAPER to a point** (`BlastData.stroke_taper`, 0 to 1): it is
+  authored from the HEEL to the TIP and narrows by distance along it, so a
+  scythe's cut is wide where the blade bites and runs out to a point - the
+  user's call. The hurt follows the drawn width exactly (`widths_along()`,
+  read by `covers()` and by both views). A stroke bending tighter than half
+  its width folds over itself, so the validator warns about it - verified by
+  widening the wave to 120.
+- **A mark is drawn FLAT, by one recipe for warning and cut alike**
+  (`FuseWarning.draw_flat_mark()`): a dark closed outline, a darkened
+  background, the charge growing from the centreline, a light rim, and at
+  impact only a bone-coloured core - every alpha times a fade. The pigment is
+  the strike's own `flash_color` pulled a quarter of the way to grey
+  (`pigment_of()`), and each strike of a weapon is its own sub-resource, so its
+  colour and its `fuse_time` change alone. The cut (`BlastFlash._draw_cut`)
+  fades as `(1 - t)^3` over the FLASH's own 0.4 s, independent of the fuse. No
+  glow, glints or particles - variant A had them and the user chose against.
+- **The fills are TRIANGLE STRIPS** (`FuseWarning.ribbon()`, through
+  `RenderingServer.canvas_item_add_triangle_array`), not triangulated polygons:
+  a long, narrow, concave blade is exactly what the triangulator fails on. Both
+  sides are kept to the tip, because dropping the sub-pixel ones put a stray
+  triangle across the WAVE while it charged. The geometry is placed once per
+  mark and the strip indices are cached by vertex count.
+- Verified with captures at 0.05 s steps, the authored 0.7 s and temporarily
+  0.2 s, and with the wave temporarily blue: the core appears on the frame the
+  hit lands, the wave's tip stays whole, and the cross stayed red.
+- **The body CROUCHES AND STRETCHES as it attacks** (`EnemyData.cast_squash`,
+  0.1 on the Reaperclaw, 0 on everything else): 0.18 s lower and wider before
+  the attack, then tall and thin as it leaves, settling with a damped wobble
+  over 0.9 s, pivoted at the feet. The user picked 0.1 from a GIF preview of
+  0, 0.1 and 0.18. It ties a mark laid under the player back to the creature
+  that laid it. It is a ONE-OFF reaction to an attack and is not the gait
+  bounce removed from flipbooks - that rule stands. The curve is
+  `EnemyData.cast_scale()` in core/; the clock is `Weapon.attack_clock()`,
+  which reads the cooldown and never changes it, so timing is untouched. A
+  weapon's first attack comes the moment it finds a target, so the first cast
+  has no crouch, only the stretch. Measured with a temporary log: y 0.97 ->
+  1.13 at the attack -> 0.95 -> 1.02 -> 1.0. The validator warns about a
+  squash on a creature with no weapon, which would never move.
+- **`GROUND_STRIKE` is a fifth delivery kind** (appended to the enum). The
+  weapon lays `WeaponData.strikes` in turn - the cycle index lives on
+  `WeaponModel.strike_index` - at its target plus up to `strike_scatter`, and
+  the fuse on each strike IS the telegraph. The validator refuses a strike
+  weapon with no strikes and warns about a strike with no fuse.
+- **A mark is turned along the WIELDER-TO-TARGET line, taken before the
+  scatter**, and its shape is authored CENTRED on the strike point - the
+  crossed blades cross there, and the wave's weight sits there rather than at
+  its wide heel. Both were wrong first: turned towards the scattered spot it
+  came out up to ~25 degrees off the line the player sees between mantis and
+  robot, and with the heels left where they were drawn the whole mark sat
+  behind the player, towards the mantis.
+- **The cross is SYMMETRIC about the aim**: two mirrored blades, each from a
+  heel behind the strike on one side to a tip ahead on the other, crossing at
+  their middles on the mantis-to-player line. The first cross was one blade
+  across the aim and one along it, which turned with the aim but never looked
+  as if it came FROM anywhere.
+- **Only a CORPSE swells.** `main.gd` copies the source's picture into the fuse
+  warning only when the source is dead; a living Reaperclaw's fuse draws the
+  mark alone. A strike already laid still cuts if its Reaperclaw dies - it was
+  on the floor for the player to read.
+- Measured, --capture-circle against Reaperclaws only: `fuses=` jumps by one per
+  Reaperclaw every 2.5 s, `blasts=` follows 0.7 s later, and the screenshots
+  show the crossed crescents and the waves around the kiting player. Every
+  Reaperclaw strikes on its own clock from the moment it is in range; the
+  debug waves put three down together, so their first marks land in step,
+  which real waves (one at a time) do not.
 
 THE BURSTBACK BURSTS ON DEATH. A single swollen sac of moving liquid marks the danger.
 Its innate EffectBlast deals 12 elemental damage at the centre, tapering to
@@ -1907,9 +2053,9 @@ of them together once that is done:
   for judging art; that file stays, for going back to. The validator therefore
   warns that test_character AND unarmed are unreachable. Both warnings are
   expected until reverted.
-- `main.tscn`'s `wave_table` is `content/waves/burstback_only.tres` - a copy of
-  `default_waves.tres` with every entry but the Burstback removed - instead of
-  `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
+- `main.tscn`'s `wave_table` is `content/waves/debug_waves.tres` - a copy of
+  `default_waves.tres` holding only the species being judged, the Reaperclaw
+  now (it was the Burstback) - instead of `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
   started from there too. Delete the file when reverting.
 
 The archback is drawn 1.5x the scuttleback (height 72, collider 36) - enemy
@@ -1919,8 +2065,8 @@ keeps its feet planted at that size (49.5) - the user found the arching too fast
 second.
 
 **Working but temporary:**
-- **The waves are all eight species from wave one**, in groups of three with
-  a lower weight for Burstback and no boss (`boss_entries` empty, `boss_every = 0`). Every
+- **The default waves include all nine species from wave one**, in groups of three with
+  lower weights for Burstback and Reaperclaw and no boss (`boss_entries` empty, `boss_every = 0`). Every
   enemy moves at 300, 20% above Brotato's baby alien at 250 (which also has
   +/-50 per-spawn randomisation that this game has no field for yet). Pacing
   by wave waits on the species getting roles.
@@ -1951,7 +2097,7 @@ validator refuses a weapon using one and `Weapon` reports it once by name, so
 the failure is loud instead of a weapon that loads, sells and never fires -
 no LINGERING areas (an explosion is an instant; a puddle that keeps hurting
 whatever stands in it is a duration and needs its own state), no save system, no
-item icons, art for the players and the eight enemy species only (weapons,
+item icons, art for the players and all nine enemy species only (weapons,
 pickups and the arena are still placeholder circles and lines), every enemy
 still on the same base NUMBERS, no rendering of bought items on the robot,
 and no buffs authored — the status machinery is valence-neutral and
@@ -2098,7 +2244,7 @@ and extend it rather than starting a new one:
 |---|---|
 | `docs/weapon_list.md` | 12 families x 4 tiers, all authored |
 | `docs/character_list.md` | 8 chassis, all authored |
-| `docs/enemy_list.md` | 8 species, every role decided; four have a mechanic |
+| `docs/enemy_list.md` | 9 species, every role decided; five have a mechanic |
 
 Each ends with a section naming what it could NOT express, and those sections
 are the real backlog - every one of them has turned into a commit. The enemy

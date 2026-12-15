@@ -389,6 +389,11 @@ func picture_now() -> Dictionary:
 		"tint": book.tint,
 	}
 
+## How the picture is stretched this frame, about its feet. ONE for anything
+## that does not react to its own attacks - Enemy overrides it.
+func _body_scale() -> Vector2:
+	return Vector2.ONE
+
 ## One picture, the frame picked by distance travelled, mirrored to the
 ## direction of travel, over a soft shadow so it reads as standing ON the floor.
 func _draw_flipbook(book: FlipbookData) -> void:
@@ -401,9 +406,14 @@ func _draw_flipbook(book: FlipbookData) -> void:
 	var colour := book.tint
 	if model != null and not model.is_alive:
 		colour = book.tint.darkened(0.6)
-	draw_set_transform(book.offset, 0.0, Vector2(mirror, 1.0))
+	# Scaled about the FEET, so a body reacting to its own attack crouches and
+	# rises off the floor it stands on rather than about its middle.
+	var squash := _body_scale()
+	var feet := Vector2(book.offset.x, floor_y)
+	draw_set_transform(feet, 0.0, Vector2(mirror * squash.x, squash.y))
 	draw_texture_rect_region(
-		book.sheet, Rect2(-size * 0.5, size), book.frame_region(book.frame_at(_gait_phase)), colour)
+		book.sheet, Rect2(Vector2(-size.x * 0.5, book.offset.y - size.y * 0.5 - floor_y), size),
+		book.frame_region(book.frame_at(_gait_phase)), colour)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	if model != null and model.is_alive:

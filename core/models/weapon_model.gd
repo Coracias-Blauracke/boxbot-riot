@@ -26,6 +26,8 @@ var spin: float = 0.0
 var cooldown: float = 0.0
 var burst_remaining: int = 0
 var channel_remaining: float = 0.0
+## How many ground strikes it has laid, which picks the next from the cycle.
+var strike_index: int = 0
 
 ## Scales the next shot; charge weapons raise it, everything else leaves it at 1.
 var damage_scale: float = 1.0

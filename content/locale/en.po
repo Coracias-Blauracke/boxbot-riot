@@ -98,6 +98,9 @@ msgstr "Lyrehorn"
 msgid "ENEMY_BURSTBACK"
 msgstr "Burstback"
 
+msgid "ENEMY_REAPERCLAW"
+msgstr "Reaperclaw"
+
 msgid "ITEM_BARBED_EDGE"
 msgstr "Barbed Edge"
 
@@ -511,6 +514,9 @@ msgstr "Circular Saw IV"
 
 msgid "WEAPON_HORN_ORB"
 msgstr "Horn Orb"
+
+msgid "WEAPON_SCYTHE_MARKS"
+msgstr "Scythe Marks"
 
 msgid "WEAPON_HYDRAULIC_SHEARS_I"
 msgstr "Hydraulic Shears I"

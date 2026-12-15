@@ -22,6 +22,10 @@ var centre: Vector2 = Vector2.ZERO
 
 ## AFTER AREA_SIZE, read when it was lit - how far it will reach.
 var radius: float = 0.0
+## Which way a stroked blast will lie, and at what AREA_SIZE - what a warning
+## needs to draw the exact shape that is about to be hurt.
+var aim: Vector2 = Vector2.RIGHT
+var area_scale: float = 1.0
 var duration: float = 0.0
 var elapsed: float = 0.0
 var gone_off: bool = false
@@ -36,7 +40,8 @@ func _init(
 	at: Vector2,
 	weapon: WeaponModel = null,
 	inherited: ShotSnapshot = null,
-	power: float = 1.0
+	power: float = 1.0,
+	facing: Vector2 = Vector2.RIGHT
 ) -> void:
 	source = from
 	blast = what
@@ -46,6 +51,8 @@ func _init(
 	_power = power
 	duration = what.fuse_time if what != null else 0.0
 	radius = what.radius_for(from, weapon) if what != null else 0.0
+	area_scale = what.area_scale(from, weapon) if what != null else 1.0
+	aim = facing
 
 ## 0 when lit, 1 when it goes off.
 func progress() -> float:
@@ -62,7 +69,7 @@ func advance(delta: float) -> BlastEvent:
 	gone_off = true
 	var event: BlastEvent = null
 	if source != null:
-		event = source.detonate_now(blast, centre, _weapon, _inherited, _power)
+		event = source.detonate_now(blast, centre, _weapon, _inherited, _power, aim)
 	source = null
 	_weapon = null
 	_inherited = null

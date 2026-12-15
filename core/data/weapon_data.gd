@@ -19,6 +19,8 @@ enum DeliveryKind {
 	MELEE_SWEEP,
 	BEAM,
 	SUMMON,
+	## A blast laid on the floor at the target, a little off it - see `strikes`.
+	GROUND_STRIKE,
 }
 
 @export_group("Axes")
@@ -40,6 +42,16 @@ enum DeliveryKind {
 ## Alternate left and right between attacks. Cheap, and it stops a repeated
 ## swing looking like a loop.
 @export var alternate_swing_sides: bool = true
+
+## Used when delivery is GROUND_STRIKE: the blasts it lays, one per attack,
+## cycling through the list in order - so "a cross, then a long wave" is two
+## entries. Each lands on the target, turned to face away from the wielder, and
+## should carry a fuse: the fuse is the mark on the floor the player reads.
+@export var strikes: Array[BlastData] = []
+
+## How far off the target a strike may land, in world units. Not always dead
+## centre, so side-stepping in small steps can walk into it.
+@export var strike_scatter: float = 0.0
 
 @export_group("Heat")
 ## 0 disables heat entirely, which is how most weapons will be configured.

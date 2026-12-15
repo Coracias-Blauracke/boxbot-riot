@@ -10,7 +10,7 @@ are.
 
 ---
 
-## Today: one base, eight species
+## Today: one base, nine species
 
 Every enemy is the SAME enemy underneath - 30 HP, speed 300, 8 contact damage,
 `ChaseBehavior`, one small scrap on death - and differs only in its art and its
@@ -19,7 +19,7 @@ the art comes first, and a ROLE (the armoured one, the one that shoots, the
 one that charges) is decided per species afterwards, by changing that one file
 on purpose. Until then no silhouette promises a mechanic.
 
-All eight are in `default_waves.tres` from wave one, in groups of three.
+All nine are in `default_waves.tres` from wave one, in groups of three.
 Burstback has a lower weight than the established species to keep its death
 blasts from dominating the earliest waves.
 
@@ -33,8 +33,9 @@ blasts from dominating the earliest waves.
 | Archback | `archback.tres` | 36 / 48 | arches as it crawls, 1.5x the Scuttleback |
 | Shieldbrow | `shieldbrow.tres` | 63.2 / 74.8 | a low horned head under a mantle of spiked plates |
 | Burstback | `burstback.tres` | 30 / 40 | one veined sac of bubbling liquid above eight short legs |
+| Reaperclaw | `reaperclaw.tres` | 64 / 80 | a mantis with paired serrated scythes and a legless abdomen that curls upward at the tip |
 
-`output/enemies/lineup.png` shows the eight illustrated species beside the robot.
+`output/enemies/lineup.png` shows all nine species beside the robot.
 
 ## The roster as decided
 
@@ -52,6 +53,7 @@ exists.
 | Sicklewing | wanders - ignores the player | done: `WanderBehavior`, below |
 | Lyrehorn | shoots and keeps its distance | done |
 | Shieldbrow | charges | done |
+| Reaperclaw | lays slash marks under the player and heads them off | done: makes for a spot 140 beside the player that runs 0.8 s ahead of them (`InterceptBehavior`) - stands beside a standing player, cuts across a running one; strikes from up to 550, every 2.5 s, up to 70 units off target, turned away from itself; crossed scythe crescents, then a long wave of over two crests, each wide at the heel and ending in a point, each a flat red mark whose fill grows from the centreline over 0.7 s, then 10 damage; the body crouches and stretches as it lays one; rarest in the waves |
 | Burstback | chases and bursts on death, after a 0.6 s fuse | done: swells and flashes white, then throws its ten body pieces; 120 radius, 12 base elemental damage; hurts only players for now |
 
 "Ordinary" is a choice, not a gap: three plain chasers whose only difference

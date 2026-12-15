@@ -25,6 +25,8 @@ var time_scale: float = 1.0
 const WINDUP_TRACKING_RATE := 1440.0
 
 var _target: Actor
+## Seconds since this weapon last attacked; INF until it has.
+var _since_attack: float = INF
 
 ## The charged shot this weapon is still growing, if any. A weapon does not
 ## start a second one on top of it - the same rule a swing has - so a charge
@@ -66,6 +68,7 @@ func bind(p_data: WeaponData, p_wielder: Actor) -> void:
 func _physics_process(delta: float) -> void:
 	if model == null or data == null or wielder == null:
 		return
+	_since_attack += delta
 
 	# A downed wielder's weapons stop dead, mid-swing included. They are fully
 	# automatic and acquire their own targets, so without this a corpse keeps
@@ -100,6 +103,7 @@ func _physics_process(delta: float) -> void:
 	var shots := data.firing.advance(model, delta, _target != null)
 	for i in shots:
 		_fire()
+		_since_attack = 0.0
 
 	queue_redraw()
 
@@ -199,6 +203,8 @@ func _fire() -> void:
 			_fire_projectiles(shot, directions)
 		WeaponData.DeliveryKind.MELEE_SWEEP:
 			_start_swing(shot)
+		WeaponData.DeliveryKind.GROUND_STRIKE:
+			_strike(aim)
 		_:
 			_report_unimplemented_delivery()
 
@@ -246,6 +252,47 @@ func _fire_projectiles(shot: ShotSnapshot, directions: PackedVector2Array) -> vo
 		# barrel once it has left it. A charging one follows the weapon by
 		# asking where it is every frame, and stops asking when it launches.
 		wielder.get_parent().add_child(projectile)
+
+## Lays the next strike in the cycle on the floor at the target, a random
+## distance off it up to strike_scatter, turned to face away from the wielder -
+## so a slash mark always runs the way the creature is facing its prey.
+##
+## No ShotSnapshot is passed on: the blast builds its own from this weapon, as
+## any blast with a weapon does, and rolls its own crit when it lands.
+## Seconds from this weapon's attack, for a body that reacts to it: positive
+## for as long as the last one is recent, otherwise minus the time to the next
+## while it has a target and is about to fire, and INF when neither - the
+## view's question, so it reads the model's cooldown rather than changing it.
+func attack_clock(recent: float, ahead: float) -> float:
+	if _since_attack < recent:
+		return _since_attack
+	if _target != null and model != null and model.cooldown > 0.0 and model.cooldown <= ahead:
+		return -model.cooldown
+	return INF
+
+func _strike(aim: Vector2) -> void:
+	if data.strikes.is_empty() or wielder == null or wielder.model == null:
+		return
+	var blast := data.strikes[model.strike_index % data.strikes.size()]
+	model.strike_index += 1
+	if blast == null:
+		return
+
+	var at := global_position + aim * model.combined_stat(StatTypes.Stat.RANGE)
+	if _target != null and is_instance_valid(_target):
+		at = _target.global_position
+	# The mark is turned along the line from the wielder to its TARGET, taken
+	# before the scatter: turned towards the scattered spot instead, it came out
+	# up to ~25 degrees off the line the player can see between the two.
+	var facing := at - wielder.global_position
+	facing = facing.normalized() if facing.length() > 0.001 else aim
+	if data.strike_scatter > 0.0:
+		# Square root of a uniform share, so the landing spots fill the disc
+		# evenly instead of crowding its middle.
+		var off := sqrt(model.rng.randf_in(RunRandom.Stream.COMBAT, 0.0, 1.0)) * data.strike_scatter
+		at += Vector2.RIGHT.rotated(model.rng.randf_in(RunRandom.Stream.COMBAT, 0.0, TAU)) * off
+
+	wielder.model.detonate(blast, at, model, null, 1.0, facing)
 
 ## Which way a charged shot leaving `from` should fly: at the target as it is
 ## NOW, or along the weapon's last aim when it has lost its target. Null while

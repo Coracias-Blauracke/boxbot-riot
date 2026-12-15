@@ -13,6 +13,7 @@
 [ext_resource type="Resource" path="res://content/enemies/shieldbrow.tres" id="15_shieldbrow"]
 [ext_resource type="Resource" path="res://content/enemies/lyrehorn.tres" id="16_lyrehorn"]
 [ext_resource type="Resource" path="res://content/enemies/burstback.tres" id="17_burstback"]
+[ext_resource type="Resource" path="res://content/enemies/reaperclaw.tres" id="18_reaperclaw"]
 
 [sub_resource type="Resource" id="Resource_scuttleback"]
 script = ExtResource("2_entry")
@@ -94,9 +95,19 @@ cost = 1.0
 group_size = 3
 pattern = ExtResource("3_ring")
 
+[sub_resource type="Resource" id="Resource_reaperclaw"]
+script = ExtResource("2_entry")
+enemy = ExtResource("18_reaperclaw")
+min_wave = 1
+max_wave = 0
+weight = 1.0
+cost = 1.0
+group_size = 1
+pattern = ExtResource("3_ring")
+
 [resource]
 script = ExtResource("1_table")
-entries = Array[ExtResource("2_entry")]([SubResource("Resource_scuttleback"), SubResource("Resource_archback"), SubResource("Resource_shinglehide"), SubResource("Resource_vaultshell"), SubResource("Resource_sicklewing"), SubResource("Resource_shieldbrow"), SubResource("Resource_lyrehorn"), SubResource("Resource_burstback")])
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_scuttleback"), SubResource("Resource_archback"), SubResource("Resource_shinglehide"), SubResource("Resource_vaultshell"), SubResource("Resource_sicklewing"), SubResource("Resource_shieldbrow"), SubResource("Resource_lyrehorn"), SubResource("Resource_burstback"), SubResource("Resource_reaperclaw")])
 boss_entries = Array[ExtResource("2_entry")]([])
 boss_every = 0
 total_waves = 20

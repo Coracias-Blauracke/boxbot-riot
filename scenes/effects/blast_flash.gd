@@ -61,6 +61,10 @@ var color: Color = Color(1.0, 0.72, 0.3)
 var _elapsed: float = 0.0
 var _shows_flash: bool = true
 
+## A stroked blast's shape as it landed, turned and scaled; empty for a disc.
+var _mark: Array[Dictionary] = []
+var _pigment: Color = Color.WHITE
+
 ## Everything it needs, taken from the event and then forgotten. The event holds
 ## references to models, and a node that lives across frames must not keep those
 ## alive - the same rule that stops an effect caching a payload.
@@ -72,6 +76,9 @@ func setup(event: BlastEvent) -> void:
 	if event.blast != null:
 		color = event.blast.flash_color
 		_shows_flash = event.blast.shows_flash
+		if not event.blast.strokes.is_empty():
+			_mark = FuseWarning.mark_geometry(event.blast, event.area_scale, event.aim)
+			_pigment = FuseWarning.pigment_of(event.blast)
 	global_position = event.centre
 
 	# A view-side random: what the chips look like decides nothing, so it does
@@ -85,7 +92,8 @@ func setup(event: BlastEvent) -> void:
 			if texture != null:
 				pictures.append(texture)
 		piece_size = event.blast.fragment_size
-	var count := pictures.size() if not pictures.is_empty() else CHIPS
+	# A cut throws nothing: the mark itself is the whole picture.
+	var count := pictures.size() if not pictures.is_empty() else (CHIPS if _mark.is_empty() else 0)
 	# A random start angle, so two bugs of one kind do not burst identically.
 	var turn := rng.randf() * TAU
 	for i in count:
@@ -119,6 +127,9 @@ func _draw() -> void:
 		return
 
 	var t := clampf(_elapsed / DURATION, 0.0, 1.0)
+	if not _mark.is_empty():
+		_draw_cut(t)
+		return
 	var drawn := radius * lerpf(START_SHARE, 1.0, t)
 
 	# Fades out over its whole life, so the frame it is freed on is already
@@ -162,6 +173,14 @@ func _draw_pieces() -> void:
 			shade.a = fade
 			draw_rect(Rect2(-size * 0.5, -size * 0.5, size, size), shade)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## The cut: the warning's own mark, fully charged, with a bone-coloured core
+## at impact, the whole of it fading over DURATION - which belongs to the flash
+## and not to the fuse, so a strike that charges longer does not linger longer.
+## Flat: no glow, glints or particles.
+func _draw_cut(t: float) -> void:
+	var fade := pow(1.0 - t, 3.0)
+	FuseWarning.draw_flat_mark(self, _mark, _pigment, 1.0, fade, 0.65 * fade)
 
 func _has_pictures() -> bool:
 	return not _chips.is_empty() and _chips[0].has("texture")

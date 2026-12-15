@@ -5,11 +5,11 @@
 [ext_resource type="Resource" path="res://content/spawn/ring.tres" id="3_ring"]
 [ext_resource type="Script" path="res://core/waves/wave_modifier.gd" id="4_modifier"]
 [ext_resource type="Resource" path="res://content/waves/horde.tres" id="5_horde"]
-[ext_resource type="Resource" path="res://content/enemies/burstback.tres" id="17_burstback"]
+[ext_resource type="Resource" path="res://content/enemies/reaperclaw.tres" id="18_reaperclaw"]
 
-[sub_resource type="Resource" id="Resource_burstback"]
+[sub_resource type="Resource" id="Resource_reaperclaw"]
 script = ExtResource("2_entry")
-enemy = ExtResource("17_burstback")
+enemy = ExtResource("18_reaperclaw")
 min_wave = 1
 max_wave = 0
 weight = 2.0
@@ -19,7 +19,7 @@ pattern = ExtResource("3_ring")
 
 [resource]
 script = ExtResource("1_table")
-entries = Array[ExtResource("2_entry")]([SubResource("Resource_burstback")])
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_reaperclaw")])
 boss_entries = Array[ExtResource("2_entry")]([])
 boss_every = 0
 total_waves = 20

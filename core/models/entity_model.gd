@@ -470,14 +470,15 @@ func detonate(
 	at: Vector2,
 	weapon: WeaponModel = null,
 	inherited: ShotSnapshot = null,
-	power: float = 1.0
+	power: float = 1.0,
+	aim: Vector2 = Vector2.RIGHT
 ) -> BlastEvent:
 	if blast == null:
 		return null
 	if blast.fuse_time > 0.0:
-		fuse_lit.emit(BlastFuse.new(self, blast, at, weapon, inherited, power))
+		fuse_lit.emit(BlastFuse.new(self, blast, at, weapon, inherited, power, aim))
 		return null
-	return detonate_now(blast, at, weapon, inherited, power)
+	return detonate_now(blast, at, weapon, inherited, power, aim)
 
 ## The explosion itself, fuse or no fuse. BlastFuse calls this when it burns
 ## down; everything else goes through detonate().
@@ -486,12 +487,13 @@ func detonate_now(
 	at: Vector2,
 	weapon: WeaponModel = null,
 	inherited: ShotSnapshot = null,
-	power: float = 1.0
+	power: float = 1.0,
+	aim: Vector2 = Vector2.RIGHT
 ) -> BlastEvent:
 	if blast == null:
 		return null
 
-	var event := blast.resolve(self, at, weapon, inherited, power)
+	var event := blast.resolve(self, at, weapon, inherited, power, aim)
 	blast_resolved.emit(event)
 	return event
 

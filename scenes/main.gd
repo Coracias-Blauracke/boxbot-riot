@@ -525,7 +525,9 @@ func _on_blast_resolved(event: BlastEvent) -> void:
 func _on_fuse_lit(fuse: BlastFuse) -> void:
 	_fuses_lit += 1
 	var picture := {}
-	for child in _actors.get_children():
+	# Only a CORPSE swells. A living source - a creature laying a strike under
+	# its prey - stays where it is, and its fuse draws the mark alone.
+	for child in _actors.get_children() if not fuse.source.is_alive else []:
 		var actor := child as Actor
 		if actor != null and actor.model == fuse.source:
 			picture = actor.picture_now()

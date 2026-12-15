@@ -171,6 +171,10 @@ func _initialize() -> void:
 	_test_a_bug_that_bursts_hurts_the_players_and_not_the_swarm()
 	_test_burstback_death_blast()
 	_test_a_fused_blast_waits_and_goes_off_once()
+	_test_a_stroked_blast_cuts_along_its_aim()
+	_test_a_tapered_stroke_ends_in_a_point()
+	_test_the_cast_squash_crouches_then_stretches()
+	_test_the_scythe_marks_alternate_two_fused_cuts()
 	_test_an_exploding_kill_goes_off_where_the_victim_was()
 	_test_a_second_copy_of_an_exploding_item_hits_harder()
 	_test_a_chain_does_not_spend_its_targets_on_corpses()
@@ -197,6 +201,7 @@ func _initialize() -> void:
 	_test_a_charger_stops_then_dashes_then_chases()
 	_test_chargers_keep_their_own_phase()
 	_test_a_wanderer_crosses_the_arena_ignoring_the_player()
+	_test_an_interceptor_heads_the_player_off()
 	_test_wanderers_fly_their_own_legs()
 	_test_a_charged_shot_grows_then_holds()
 	_test_an_armament_point_mirrors_with_the_creature()
@@ -3304,6 +3309,93 @@ func _test_a_fused_blast_waits_and_goes_off_once() -> void:
 	_check_bool("and it lets go of its source", fuse.source == null, true)
 	_check_int("the census saw it all", census.count_alive(), 2)
 
+## A stroked blast catches what lies ON its strokes and nothing else, turned to
+## its aim - and a fuse carries that aim to the moment it goes off.
+## A creature that reacts to its attacks crouches before one - lower and wider -
+## stretches as it leaves, and is back to itself once it has settled. Only the
+## Reaperclaw does, at the 0.1 the user picked.
+func _test_the_cast_squash_crouches_then_stretches() -> void:
+	var bug := EnemyData.new()
+	_check_bool("no reaction by default", bug.cast_scale(-0.05) == Vector2.ONE, true)
+	bug.cast_squash = 0.1
+	var crouch := bug.cast_scale(-0.01)
+	_check_bool("just before the attack it is lower", crouch.y < 0.95, true)
+	_check_bool("and wider", crouch.x > 1.0, true)
+	var rise := bug.cast_scale(0.0)
+	_check_bool("as it leaves it is taller", rise.y > 1.1, true)
+	_check_bool("and thinner", rise.x < 1.0, true)
+	_check_bool("it starts from rest", bug.cast_scale(-EnemyData.CAST_WINDUP).is_equal_approx(Vector2.ONE), true)
+	_check_bool("and settles back to rest", bug.cast_scale(EnemyData.CAST_SETTLE).is_equal_approx(Vector2.ONE), true)
+	_check_bool("far from any attack it is itself", bug.cast_scale(INF) == Vector2.ONE, true)
+	for path in ["reaperclaw", "lyrehorn", "scuttleback"]:
+		var data := load("res://content/enemies/%s.tres" % path) as EnemyData
+		_check("%s's cast squash" % path, data.cast_squash, 0.1 if path == "reaperclaw" else 0.0)
+
+## A tapered stroke is wide at its heel and a point at its tip, and it hurts
+## exactly as wide as it is drawn: the same step off the line is inside the
+## blade at the heel and outside it near the tip.
+func _test_a_tapered_stroke_ends_in_a_point() -> void:
+	var blast := BlastData.new()
+	blast.strokes = [PackedVector2Array([Vector2(0.0, 0.0), Vector2(200.0, 0.0)])]
+	blast.stroke_width = 40.0
+	blast.stroke_taper = 1.0
+	var widths := blast.widths_along(blast.strokes[0], 1.0)
+	_check("the heel is the full width", widths[0], 40.0)
+	_check("the tip is a point", widths[1], 0.0)
+	_check_bool("15 off the line at the heel is cut", blast.covers(Vector2(10.0, 15.0), 1.0, Vector2.RIGHT), true)
+	_check_bool("15 off the line near the tip is not", blast.covers(Vector2(180.0, 15.0), 1.0, Vector2.RIGHT), false)
+	_check_bool("on the line near the tip still is", blast.covers(Vector2(180.0, 1.0), 1.0, Vector2.RIGHT), true)
+	blast.stroke_taper = 0.0
+	_check_bool("untapered, the tip is as wide as the heel", blast.covers(Vector2(180.0, 15.0), 1.0, Vector2.RIGHT), true)
+	var marks := load("res://content/weapons/scythe_marks.tres") as WeaponData
+	for strike in marks.strikes:
+		_check("every scythe mark ends in a point", strike.stroke_taper, 1.0)
+	# Variant B: both red, and each strike its OWN resource, so its colour and
+	# its charge time can be changed without touching the other.
+	_check_bool("the two strikes are separate resources", marks.strikes[0] != marks.strikes[1], true)
+	for strike in marks.strikes:
+		_check_bool("a scythe mark is red", strike.flash_color.is_equal_approx(Color("ef3136")), true)
+		_check("a scythe mark charges for 0.7 s", strike.fuse_time, 0.7)
+
+func _test_a_stroked_blast_cuts_along_its_aim() -> void:
+	var bug := _sided(Vector2.ZERO, WorldTypes.Faction.ENEMIES)
+	var on_line := _sided(Vector2(0.0, 80.0), WorldTypes.Faction.PLAYERS)
+	var beside := _sided(Vector2(80.0, 0.0), WorldTypes.Faction.PLAYERS)
+	var census := _census_of([bug, on_line, beside])
+	var slash := _make_blast(10.0)
+	slash.strokes = [PackedVector2Array([Vector2(-100.0, 0.0), Vector2(100.0, 0.0)])]
+	slash.stroke_width = 30.0
+	_check("its reach is the furthest point plus half a stroke", slash.radius_for(bug), 115.0)
+
+	# Laid with +x pointing DOWN the screen, the line runs through (0, 80).
+	var event := bug.detonate(slash, Vector2.ZERO, null, null, 1.0, Vector2.DOWN)
+	_check("it cuts what lies along its aim", on_line.current_hp, 90.0)
+	_check("and spares what is beside the line", beside.current_hp, 100.0)
+	_check_int("one victim", event.victims.size(), 1)
+	_check_bool("the event keeps the aim it was laid at", event.aim == Vector2.DOWN, true)
+
+	slash.fuse_time = 0.5
+	var lit: Array = []
+	bug.fuse_lit.connect(func(fuse: BlastFuse) -> void: lit.append(fuse))
+	bug.detonate(slash, Vector2.ZERO, null, null, 1.0, Vector2.RIGHT)
+	var fuse := lit[0] as BlastFuse
+	_check_bool("a fuse remembers the aim", fuse.aim == Vector2.RIGHT, true)
+	fuse.advance(1.0)
+	_check("and cuts along it when it goes", beside.current_hp, 90.0)
+	_check("leaving the other line alone", on_line.current_hp, 90.0)
+	_check_int("the census saw it", census.count_alive(), 3)
+
+## The authored scythe marks: a cross then a wave, each on a fuse.
+func _test_the_scythe_marks_alternate_two_fused_cuts() -> void:
+	var marks := load("res://content/weapons/scythe_marks.tres") as WeaponData
+	_check_bool("it lays strikes", marks.delivery == WeaponData.DeliveryKind.GROUND_STRIKE, true)
+	_check_int("two of them, taken in turn", marks.strikes.size(), 2)
+	_check_int("the first is a cross of two cuts", marks.strikes[0].strokes.size(), 2)
+	_check_int("the second one long cut", marks.strikes[1].strokes.size(), 1)
+	for strike in marks.strikes:
+		_check_bool("every strike warns first", strike.fuse_time > 0.0, true)
+	_check_bool("and lands a little off the target", marks.strike_scatter > 0.0, true)
+
 func _test_an_exploding_kill_goes_off_where_the_victim_was() -> void:
 	var killer := _sided(Vector2.ZERO, WorldTypes.Faction.PLAYERS)
 	var victim := _sided(Vector2(400.0, 0.0), WorldTypes.Faction.ENEMIES, 10.0)
@@ -3749,6 +3841,8 @@ func _test_every_authored_enemy_is_the_same_base() -> void:
 			_check_bool("%s charges" % label, bug.movement is ChargeBehavior, true)
 		elif label in KEEPS_DISTANCE:
 			_check_bool("%s keeps its distance" % label, bug.movement is KeepDistanceBehavior, true)
+		elif label in INTERCEPTS:
+			_check_bool("%s heads the player off" % label, bug.movement is InterceptBehavior, true)
 		else:
 			_check_bool("%s chases" % label, bug.movement is ChaseBehavior, true)
 		_check_bool("%s has a look" % label, bug.flipbook != null, true)
@@ -3761,6 +3855,7 @@ func _test_every_authored_enemy_is_the_same_base() -> void:
 ## The species that shoot, and with what. Everything else carries nothing.
 const ARMED := {
 	"lyrehorn": ["res://content/weapons/horn_orb.tres"],
+	"reaperclaw": ["res://content/weapons/scythe_marks.tres"],
 }
 
 ## The species that hold off and shoot rather than walk into you.
@@ -3771,6 +3866,41 @@ const CHARGES := ["shieldbrow"]
 
 ## The species that ignore the player and cross the arena.
 const WANDERS := ["sicklewing"]
+
+## The species that make for a spot beside the player, run ahead of them.
+const INTERCEPTS := ["reaperclaw"]
+
+## An interceptor walks to a spot BESIDE a standing player and stops there -
+## no pacing, no circling - and once the player runs, the spot runs AHEAD of
+## them, so it cuts across their path rather than trailing behind.
+func _test_an_interceptor_heads_the_player_off() -> void:
+	var data := load("res://content/enemies/reaperclaw.tres") as EnemyData
+	var cut := data.movement as InterceptBehavior
+	# No model, so no roll: the side is straight back the way it came. With a
+	# bare EntityModel the roll came from an unseeded stream and the first
+	# assertion passed or failed by chance.
+	var host: Variant = null
+	var state := MovementState.new()
+	var me := Vector2(-600.0, 0.0)
+	var player := Vector2.ZERO
+	# A bare model has no rng, so the side is straight back the way it came.
+	var going := cut.get_direction(host, state, me, player, 0.016)
+	_check_bool("it walks in at a standing player", going.x > 0.99, true)
+	var beside := player + cut.spot_offset(state)
+	_check("its spot is beside the player", beside.distance_to(player), cut.side_distance)
+	going = cut.get_direction(host, state, beside, player, 0.016)
+	_check("on the spot beside a standing player it stands", going.length(), 0.0)
+	# The player runs UP at 400 for a second, and the bug stands where it was.
+	for i in 60:
+		player += Vector2(0.0, -400.0 / 60.0)
+		going = cut.get_direction(host, state, beside, player, 1.0 / 60.0)
+	_check_bool("the measured run is the player's", state.target_velocity.distance_to(Vector2(0.0, -400.0)) < 20.0, true)
+	var spot := player + cut.spot_offset(state)
+	_check_bool("its spot is AHEAD of a running player", spot.y < player.y - 200.0, true)
+	_check_bool("so it heads up, across their path", going.y < -0.9, true)
+	# A sprint cannot send the spot off the screen.
+	state.target_velocity = Vector2(0.0, -5000.0)
+	_check_bool("the lead is capped", cut.spot_offset(state).length() <= cut.max_lead + cut.side_distance + 0.01, true)
 
 ## A wanderer in Brotato's arena, 2048 x 1536 round the origin.
 func _wanderer_state() -> MovementState:

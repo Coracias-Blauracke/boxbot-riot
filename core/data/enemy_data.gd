@@ -76,6 +76,35 @@ extends EntityData
 ## SHOWS is a property of the creature, not of the weapon.
 @export var weapons_visible: bool = false
 
+## How hard the body reacts each time one of its weapons attacks, as a share of
+## its height; 0 is no reaction. It CROUCHES for CAST_WINDUP before the attack -
+## lower and wider - then snaps tall and thin as the attack leaves and settles
+## with a damped wobble, pivoted at its feet. A one-off reaction to an attack,
+## NOT a gait bounce: a pulse on every step was removed from flipbooks for good,
+## and this is not that. The Reaperclaw's 0.1 was picked by the user from a
+## side-by-side preview of 0, 0.1 and 0.18. It ties a mark laid far away under
+## the player back to the creature that laid it.
+@export_range(0.0, 0.5) var cast_squash: float = 0.0
+
+## How long before an attack the crouch starts, and how long the wobble after
+## it lasts - the window cast_scale() answers in.
+const CAST_WINDUP := 0.18
+const CAST_SETTLE := 0.9
+
+## The body's (x, y) scale at `clock` seconds from an attack: negative while it
+## is still to come, positive since it left. Width moves against height at 0.6,
+## so the body keeps roughly its bulk rather than growing and shrinking.
+func cast_scale(clock: float) -> Vector2:
+	if cast_squash <= 0.0:
+		return Vector2.ONE
+	var y := 0.0
+	if clock >= -CAST_WINDUP and clock < 0.0:
+		var k := (clock + CAST_WINDUP) / CAST_WINDUP
+		y = -cast_squash * k * k
+	elif clock >= 0.0 and clock < CAST_SETTLE:
+		y = cast_squash * 1.3 * exp(-clock * 6.0) * cos(clock * 18.0)
+	return Vector2(1.0 - 0.6 * y, 1.0 + y)
+
 ## The weapons on their own, in authored order - what the spawner hands the
 ## model, and the order WeaponMount builds its nodes in, which is how each node
 ## finds its own point: by index, because two copies of one weapon may sit in

@@ -304,6 +304,18 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 							"%s : melee_combo[%d] lasts %.2fs, longer than the %.2fs firing interval - every other attack is skipped"
 							% [path, i, total, weapon.firing.base_interval]
 						)
+		WeaponData.DeliveryKind.GROUND_STRIKE:
+			if weapon.strikes.is_empty():
+				_errors.append("%s : GROUND_STRIKE delivery with no strikes, it never lays one" % path)
+			if weapon.strike_scatter < 0.0:
+				_errors.append("%s : strike_scatter is negative" % path)
+			for i in weapon.strikes.size():
+				var strike: BlastData = weapon.strikes[i]
+				_validate_blast(path, "strikes[%d]" % i, strike)
+				# A strike with no fuse hurts the frame it is laid, under the
+				# player's feet, with nothing on the floor to read first.
+				if strike != null and strike.fuse_time <= 0.0:
+					_warnings.append("%s : strikes[%d] has no fuse, so it lands with no warning" % [path, i])
 		_:
 			# BEAM and SUMMON are enum values with no code behind them. Caught
 			# HERE rather than left to the runtime guard, because the runtime
@@ -877,6 +889,9 @@ func _validate_entity(path: String, entity: EntityData) -> void:
 	if entity is EnemyData:
 		_validate_armaments(path, entity as EnemyData)
 		_validate_movement(path, entity as EnemyData)
+		var creature := entity as EnemyData
+		if creature.cast_squash > 0.0 and creature.carried_weapons().is_empty():
+			_warnings.append("%s : cast_squash reacts to the creature's attacks, but it carries no weapon - it never moves" % path)
 
 	if entity.flipbook != null and entity.appearance == null:
 		_validate_flipbook_pace(path, entity)
@@ -996,9 +1011,31 @@ func _validate_blast(path: String, label: String, blast: BlastData) -> void:
 		_errors.append("%s : %s explodes with no BlastData at all" % [path, label])
 		return
 
-	if blast.radius <= 0.0:
+	if blast.strokes.is_empty() and blast.radius <= 0.0:
 		_errors.append("%s : %s has a blast radius of %.1f, which reaches nobody"
 			% [path, label, blast.radius])
+
+	if not blast.strokes.is_empty():
+		if blast.stroke_width <= 0.0:
+			_errors.append("%s : %s has strokes but a stroke_width of %.1f, which reaches nobody"
+				% [path, label, blast.stroke_width])
+		for stroke in blast.strokes:
+			if stroke.size() < 2:
+				_errors.append("%s : %s has a stroke of %d point(s) - a stroke needs two"
+					% [path, label, stroke.size()])
+				continue
+			# A stroke bending tighter than half its own width folds its outline
+			# over itself: the mark draws, but as a pinched, overlapping blade.
+			var widths := blast.widths_along(stroke, 1.0)
+			for i in range(1, stroke.size() - 1):
+				var bend := _turn_radius(stroke[i - 1], stroke[i], stroke[i + 1])
+				if bend < widths[i] * 0.5:
+					_warnings.append("%s : %s bends at point %d tighter (%.0f) than half its width (%.0f) - the mark folds over itself"
+						% [path, label, i, bend, widths[i] * 0.5])
+					break
+		if blast.stroke_taper < 0.0 or blast.stroke_taper > 1.0:
+			_errors.append("%s : %s has a stroke_taper of %.2f - it must be in [0, 1]"
+				% [path, label, blast.stroke_taper])
 
 	for texture in blast.fragments:
 		if texture == null:
@@ -1075,6 +1112,17 @@ func _validate_movement(path: String, creature: EnemyData) -> void:
 		if wander.max_edge_margin < 0.0 or wander.max_edge_margin >= 0.5:
 			_errors.append("%s : max_edge_margin must be in [0, 0.5) - at half the arena there is nowhere left to fly to" % path)
 		return
+	var cut := creature.movement as InterceptBehavior
+	if cut != null:
+		if cut.side_distance < 0.0 or cut.lead_time < 0.0 or cut.max_lead < 0.0:
+			_errors.append("%s : side_distance, lead_time and max_lead may not be negative" % path)
+		# Beside the player must not mean touching them: inside the two
+		# colliders a standing player takes contact damage from a bug at rest.
+		if cut.side_distance <= creature.collider_radius + 24.0:
+			_warnings.append(
+				"%s : side_distance %.0f is within touching distance (%.0f + a player's 24) - it parks ON the player"
+				% [path, cut.side_distance, creature.collider_radius])
+		return
 	var keep := creature.movement as KeepDistanceBehavior
 	if keep == null:
 		return
@@ -1111,3 +1159,11 @@ func _validate_charge(path: String, charge: ChargeBehavior) -> void:
 		_errors.append("%s : negative windup_time" % path)
 	elif charge.windup_time <= 0.0:
 		_warnings.append("%s : no wind-up - the stop is the only warning a charge gives" % path)
+
+## The radius of the circle through three points - how tightly a polyline turns
+## at the middle one. Straight is INF.
+func _turn_radius(a: Vector2, b: Vector2, c: Vector2) -> float:
+	var cross := (b - a).cross(c - b)
+	if absf(cross) < 0.0001:
+		return INF
+	return a.distance_to(b) * b.distance_to(c) * c.distance_to(a) / (2.0 * absf(cross))

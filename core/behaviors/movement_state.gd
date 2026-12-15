@@ -46,3 +46,9 @@ var arena: Rect2 = Rect2()
 ## How far from the edge it is heading at the current leg turns, as a share of
 ## the arena's size on that axis. Rolled per leg by a wanderer.
 var edge_margin: float = 0.0
+
+## Where the target was last frame and how fast it is moving, smoothed - for a
+## behaviour that heads for where the target is GOING rather than where it is.
+## Measured from the positions handed in, so core/ needs nothing from the view.
+var target_last: Vector2 = Vector2.ZERO
+var target_velocity: Vector2 = Vector2.ZERO

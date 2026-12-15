@@ -36,6 +36,26 @@ enum Reach {
 ## little over seven bodies wide.
 @export var radius: float = 180.0
 
+## Empty is a DISC of `radius`, which is what an explosion is. Otherwise the
+## blast is these STROKES instead: polylines in world units at AREA_SIZE 1.0,
+## each `stroke_width` thick, laid out with +x pointing along the blast's AIM -
+## so a slash mark is drawn once and turns to face wherever it was thrown from.
+## Anything whose centre lies on a stroke is caught, at full damage: a cut has no
+## centre to taper from, so edge_damage_share does not apply.
+##
+## Generic on purpose. Crossed crescents, a long wave, a claw rake or a crack in
+## the floor are all the same field with other points.
+@export var strokes: Array[PackedVector2Array] = []
+
+## How wide every stroke is, in world units at AREA_SIZE 1.0 - at its START.
+@export var stroke_width: float = 40.0
+
+## How much a stroke narrows from its first point to its last, along its length:
+## 0 is one width throughout, 1 ends in a POINT. A scythe's cut is wide where
+## the blade bites and runs out to its tip, so a stroke is authored from the
+## heel to the tip. The hurt follows the drawn width exactly.
+@export_range(0.0, 1.0) var stroke_taper: float = 0.0
+
 ## Share of the damage still dealt at the very edge, interpolated linearly from
 ## the full amount at the centre. 1.0 is a flat blast that ignores distance.
 ##
@@ -132,28 +152,92 @@ const OWN_DAMAGE_STAT: Dictionary = {
 ## How far it reaches for this source, AREA_SIZE included - what a fuse draws
 ## before the blast has happened, and what resolve() then uses.
 func radius_for(source: EntityModel, weapon: WeaponModel = null) -> float:
+	var scale := area_scale(source, weapon)
+	if strokes.is_empty():
+		return maxf(0.0, radius * scale)
+	# A stroked blast reaches as far as its furthest point plus half a stroke:
+	# the circle the census is asked about, before the exact test.
+	var furthest := 0.0
+	for stroke in strokes:
+		for point in stroke:
+			furthest = maxf(furthest, point.length())
+	return maxf(0.0, (furthest + stroke_width * 0.5) * scale)
+
+## AREA_SIZE as this blast feels it - 1.0 with no source.
+func area_scale(source: EntityModel, weapon: WeaponModel = null) -> float:
 	if source == null:
-		return radius
-	return maxf(0.0, radius * _stat(source, weapon, StatTypes.Stat.AREA_SIZE))
+		return 1.0
+	return maxf(0.0, _stat(source, weapon, StatTypes.Stat.AREA_SIZE))
+
+## The strokes as they land: scaled, and turned so +x lies along `aim`. Offsets
+## from the centre, ready to draw or to test against.
+func placed_strokes(scale: float, aim: Vector2) -> Array[PackedVector2Array]:
+	var angle := aim.angle() if aim.length_squared() > 0.0 else 0.0
+	var placed: Array[PackedVector2Array] = []
+	for stroke in strokes:
+		var turned := PackedVector2Array()
+		for point in stroke:
+			turned.append((point * scale).rotated(angle))
+		placed.append(turned)
+	return placed
+
+## The width at every point of a placed stroke, tapering by distance along it
+## rather than by point count, so unevenly spaced points still taper evenly.
+func widths_along(stroke: PackedVector2Array, scale: float) -> PackedFloat32Array:
+	var widths := PackedFloat32Array()
+	widths.resize(stroke.size())
+	var full := stroke_width * scale
+	var total := 0.0
+	for i in range(1, stroke.size()):
+		total += stroke[i].distance_to(stroke[i - 1])
+	var run := 0.0
+	for i in stroke.size():
+		if i > 0:
+			run += stroke[i].distance_to(stroke[i - 1])
+		var along := run / total if total > 0.0 else 0.0
+		widths[i] = full * (1.0 - stroke_taper * along)
+	return widths
+
+## Whether an offset from the centre lies on any stroke, at the stroke's width
+## where it passes closest.
+func covers(offset: Vector2, scale: float, aim: Vector2) -> bool:
+	for stroke in placed_strokes(scale, aim):
+		var widths := widths_along(stroke, scale)
+		if stroke.size() == 1 and offset.distance_to(stroke[0]) <= widths[0] * 0.5:
+			return true
+		for i in range(1, stroke.size()):
+			var a := stroke[i - 1]
+			var b := stroke[i]
+			var length_squared := a.distance_squared_to(b)
+			var u := 0.0
+			if length_squared > 0.0:
+				u = clampf((offset - a).dot(b - a) / length_squared, 0.0, 1.0)
+			var half := lerpf(widths[i - 1], widths[i], u) * 0.5
+			if offset.distance_to(a.lerp(b, u)) <= half:
+				return true
+	return false
 
 func resolve(
 	source: EntityModel,
 	at: Vector2,
 	weapon: WeaponModel = null,
 	inherited: ShotSnapshot = null,
-	power: float = 1.0
+	power: float = 1.0,
+	aim: Vector2 = Vector2.RIGHT
 ) -> BlastEvent:
 	var event := BlastEvent.new()
 	event.blast = self
 	event.source = source
 	event.weapon = weapon
 	event.centre = at
+	event.aim = aim
 	event.damage_type = damage_type
 
 	if source == null:
 		return event
 
 	event.radius = radius_for(source, weapon)
+	event.area_scale = area_scale(source, weapon)
 
 	var shot := _build_shot(source, weapon, inherited, power)
 	event.amount = shot.amount
@@ -167,7 +251,11 @@ func resolve(
 		return event
 
 	for target in _targets(source, census, at, event.radius):
-		var share := _share_at(at.distance_to(target.world_position), event.radius)
+		var share := 1.0
+		if strokes.is_empty():
+			share = _share_at(at.distance_to(target.world_position), event.radius)
+		elif not covers(target.world_position - at, event.area_scale, aim):
+			continue
 		event.damage_dealt += target.apply_damage(shot.to_damage_event(0.0, share))
 		event.victims.append(target)
 

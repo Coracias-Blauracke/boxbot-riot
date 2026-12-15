@@ -27,6 +27,7 @@ Name new species after their anatomy or behaviour, never after their colour.
 | shieldbrow | [walk.png](../art/enemies/shieldbrow/walk.png) | 16 x 256 x 160 | [shieldbrow.tres](../content/appearances/shieldbrow.tres) | shieldbrow |
 | lyrehorn | [walk.png](../art/enemies/lyrehorn/walk.png) | 16 x 256 x 256 | [lyrehorn.tres](../content/appearances/lyrehorn.tres) | lyrehorn |
 | burstback | [walk.png](../art/enemies/burstback/walk.png) | 16 x 288 x 192 | [burstback.tres](../content/appearances/burstback.tres) | burstback |
+| reaperclaw | [walk.png](../art/enemies/reaperclaw/walk.png) | 16 x 324 x 408 | [reaperclaw.tres](../content/appearances/reaperclaw.tres) | reaperclaw |
 
 ![Every species on one floor beside the robot, at game proportions](../output/enemies/lineup.png)
 
@@ -40,6 +41,14 @@ changes. The same run writes [lineup.gif](../output/enemies/lineup.gif): every
 species walking, three to a row, at its in-game speed and cycle length - the
 picture to send to somebody. A species generator renders only its own species - its sheet, its
 full drawing and its walk GIF - never a lineup or an arena scene with others.
+
+Reaperclaw's [profile](../output/enemies/reaperclaw/reaperclaw.png) leaves
+two distinct crescents below the jaw. The far scythe has a darker edge.
+In the [glide](../output/enemies/reaperclaw/walk.gif), a wave passes down
+ten tapering plates to the upturned tip. The scythes swing in opposite
+directions. The frame measures 162 x 204 world units and the collider radius
+is 64. The 288-unit cycle plays at 16.7 fps at speed 300. Rebuild with
+`node output/enemies/reaperclaw/draw.cjs` using the Scuttleback toolchain.
 
 Burstback carries [one swollen sac](../output/enemies/burstback/burstback.png).
 The ochre liquid sloshes beneath branching folds of skin as the [walk](../output/enemies/burstback/walk.gif)
