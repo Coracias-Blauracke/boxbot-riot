@@ -70,12 +70,39 @@ enum Reach {
 
 @export var reach: Reach = Reach.HOSTILE
 
+@export_group("Timing")
+
+## Seconds between being set off and going off. 0 is an instant, which is what
+## an explosion normally is.
+##
+## Above 0 it is a WARNING: when the blast is a corpse's, the view draws the
+## corpse swelling, and only then does anything get hurt. That is what makes a bug that bursts on death fair in a horde. The
+## player's weapons aim themselves, so the player does not choose when it dies -
+## and an instant burst right beside them would be damage with no move that
+## helps, the same unfairness the spawn clearance rule exists to prevent.
+@export var fuse_time: float = 0.0
+
 @export_group("Presentation")
 
 ## Read by the view off this resource rather than copied onto the event: a blast
 ## is authored content and this is one of its authored properties, exactly like
 ## EntityData.sprite.
 @export var flash_color: Color = Color(1.0, 0.72, 0.3)
+
+## Whether the view draws the FLASH - the disc swelling to the hurt radius and
+## the white-hot core. Off, a blast is only the pieces it throws: the user's
+## call for the Burstback, whose swelling already said where and when. Every
+## blast without pieces of its own keeps it, or it would be invisible.
+@export var shows_flash: bool = true
+
+## Pictures of the pieces it flings outwards - a bug's own body parts, so a
+## burst says WHOSE it was. Each is thrown once. Empty throws plain shell chips,
+## which is what an item's or a grenade's blast does.
+@export var fragments: Array[Texture2D] = []
+
+## How big a fragment is drawn, in world units across. The robot is 60 tall.
+@export var fragment_size: float = 26.0
+
 
 ## Which stat carries a blast's damage when nothing is authored, by damage type.
 ## TRUE_DAMAGE is absent on purpose - it means "a flat number nothing scales",
@@ -102,6 +129,13 @@ const OWN_DAMAGE_STAT: Dictionary = {
 ##
 ## `power` multiplies the authored damage, and is where an effect's stack count
 ## arrives - a second copy of an exploding item has to be worth something.
+## How far it reaches for this source, AREA_SIZE included - what a fuse draws
+## before the blast has happened, and what resolve() then uses.
+func radius_for(source: EntityModel, weapon: WeaponModel = null) -> float:
+	if source == null:
+		return radius
+	return maxf(0.0, radius * _stat(source, weapon, StatTypes.Stat.AREA_SIZE))
+
 func resolve(
 	source: EntityModel,
 	at: Vector2,
@@ -119,7 +153,7 @@ func resolve(
 	if source == null:
 		return event
 
-	event.radius = maxf(0.0, radius * _stat(source, weapon, StatTypes.Stat.AREA_SIZE))
+	event.radius = radius_for(source, weapon)
 
 	var shot := _build_shot(source, weapon, inherited, power)
 	event.amount = shot.amount

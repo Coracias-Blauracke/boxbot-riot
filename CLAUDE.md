@@ -30,7 +30,7 @@ of an asset every reference repeats.
 Godot lives at `C:\Godot\Godot_v4.7.1-stable_win64_console.exe`.
 
 ```bash
-# tests — 1056 assertions across three suites, no editor, no game window
+# tests — 1107 assertions across three suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -174,6 +174,8 @@ model says it is — see `world_position`, which nothing wrote for five branches
 `blasts=N/M` is how many explosions have gone off and how many things they
 caught between them: an explosion lasts a third of a second, so a frame taken
 between two of them is indistinguishable from a build where nothing explodes.
+`fuses=L/B` is how many blast fuses have been lit and how many are burning in
+that frame - a warning that lasts 0.6 s is as easy to miss as the blast.
 `turns=R/F` is how often enemy pictures mirror - R turns per enemy per second
 since the last line, F the running count of FLICKERS, a turn straight back
 within 0.3 s - and `misdrawn=` is how many overlapping enemy pairs are drawn in
@@ -181,7 +183,15 @@ the wrong depth order. A single PNG can show neither: a flicker happens between
 two shots, and a wrong order looks like a perfectly ordinary overlap.
 `defl=` is the running count of frames in which an enemy was turned more than
 ~20 degrees aside by another body - the slide of one bug round another, which
-likewise never lands in a screenshot.
+likewise never lands in a screenshot. It reads 0 since enemies stopped
+colliding physically, and anything raising it again is a body that has started
+to. `deep=` is how many enemy pairs sit more than halfway inside each other,
+which says how MANY pairs are as bad as the one `gap=` reports. `charge=N/W/D`
+is how many chargers are on the field, how many are standing in their wind-up
+and how many are mid-dash - both phases last under a second, so only a number
+from the same frame can say which a screenshot caught. `wander=N/D` is how many
+wanderers are on the field and their average distance to their player - a
+chaser's closes to nothing, a wanderer's should not.
 
 `--capture-pause=N` asks for the pause menu N seconds in, and `--capture-restart=N`
 restarts the run at N seconds. Both close that same hole for the pause screen.
@@ -240,13 +250,15 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
              ItemsManager, WaveDirector, RunRandom, WorldOverrides,
              ShopManager (+ ShopOffer), WorldCensus
   models/    EntityModel, WorldModel, WeaponModel, RunModel, PlayerRoster,
-             GridCursor (where a nudge lands in an M x N rack)
+             GridCursor (where a nudge lands in an M x N rack),
+             BlastFuse (a blast lit and not yet gone off)
   weapons/   FiringPattern*, SpreadPattern*, TargetSelector*, SwingPattern
   waves/     WaveTable, WaveEntry, WaveModifier, SpawnPattern* + SpawnGroup,
              SpawnRequest (core/ asking the world for entities it cannot build)
   behaviors/ MovementBehavior, ChaseBehavior, KeepDistanceBehavior (walk in,
-             hold or circle, flee), MovementState (what ONE enemy's
-             movement remembers)
+             hold or circle, flee), ChargeBehavior (stop, then dash),
+             WanderBehavior (ignore the player, cross the arena),
+             MovementState (what ONE enemy's movement remembers)
 scenes/      the view — nodes, physics, rendering
   lobby.gd   the scene the game STARTS on; owns the roster and builds the run
   ui/        Hud, PlayerPanel, PlayerPalette, ShopScreen, ShopPanel, ShopLayout,
@@ -254,7 +266,8 @@ scenes/      the view — nodes, physics, rendering
   input/     PlayerInput (device binding, movement + menus),
              DeviceJoiner (watches devices that have NOT joined)
   effects/   BlastFlash - what an explosion is DRAWN as, and the only view-side
-             thing that knows a blast happened
+             thing that knows a blast happened; FuseWarning - a lit fuse's
+             swelling body, and the clock that burns it down
   pickups/   Pickup - scrap lying on the floor, magnetised by PICKUP_RANGE
 art/         game-ready textures, made from generated sources by
              tools/prepare_art.gd (robots/base: body, foot, hand_back;
@@ -264,7 +277,8 @@ art/         game-ready textures, made from generated sources by
              enemies/vaultshell: one 16-frame walk,
              enemies/sicklewing: one 16-frame flight loop,
              enemies/shieldbrow: one 16-frame walk,
-             enemies/lyrehorn: one 16-frame walk, all seven
+             enemies/lyrehorn: one 16-frame walk,
+             enemies/burstback: one 16-frame walk, all eight
              rendered there directly by output/enemies/<species>/draw.cjs)
 output/      art SOURCES and previews: generators, full drawings, GIFs,
              palettes. Holds a .gdignore, so Godot never imports it and it
@@ -276,7 +290,7 @@ output/      art SOURCES and previews: generators, full drawings, GIFs,
 content/     authored .tres: appearances/ (robot_base, worn by every
              character), characters/ (eight + the set that lists them,
              plus test_character, which is main.tscn's own fallback),
-             enemies/ (seven species, one shared base), weapons/ (13 families x 4
+             enemies/ (eight species, one shared base), weapons/ (13 families x 4
              tiers, + classes/), items, projectiles, pickups/ (three tiers of
              scrap), waves, worlds, spawn/ (patterns), shop/ (pool and rules),
              locale/en.po (every authored key, loaded by project.godot),
@@ -1113,6 +1127,11 @@ shinglehide 80 (was 22.4, which planted its feet exactly). At 300 they play 33,
 A planted foot at 300 would need archback 49.5 and shinglehide 22.4 - 145 and
 187 frames a second, which the game cannot show.
 
+A species ENLARGED later takes its stride with it, because a bigger body takes
+longer steps: the Shinglehide grew by half (collider 28 -> 42, height 57.6 ->
+86.4) and its `cycle_length` went 80 -> 120, so it now plays 35 frames a second;
+the Shieldbrow's story is under its charge.
+
 **A CREATURE IS ONE PICTURE THAT CYCLES; A ROBOT IS PARTS.** `FlipbookData`
 is the second way to draw a body: one sheet of equal frames side by side, as an
 image generator hands them over, the frame picked by DISTANCE travelled for the
@@ -1136,8 +1155,9 @@ vector paths and renders them straight into `art/`, already packed, so
 re-running it is the way to change the art. `prepare_art.gd` still cuts grids (`256/5x2`)
 for sheets that arrive that way. The picture is 96 x 45 around a round 24
 collider, so in a crowd the long bodies overlap each other where the colliders
-do not - a known cost of a long creature on a round hitbox, to be judged by eye
-before anything is designed around it.
+do not - a known cost of a long creature on a round hitbox. Judged by eye, it
+was not the overlap that bothered but bugs SLIDING over each other inside it,
+which is why enemies now shove apart rather than collide (see below).
 
 **ENEMIES ARE DEPTH-SORTED, and the layers above them are z_index.** `Actors`
 has `y_sort_enabled`, so a bug further down the screen - nearer the viewer -
@@ -1149,7 +1169,7 @@ pairs on screen at any moment, 0 after. The kinds keep their layers through
 pickups 0, enemies 1, blast flashes 2, projectiles 5, players 10.
 
 **A FIGURE TURNS ONLY WHEN THE NEW DIRECTION HOLDS** (`Actor.FACING_HOLD`,
-0.15 s). In a crowd separation and body collision shove a bug left and right a
+0.15 s). In a crowd separation and the crowd push shove a bug left and right a
 frame or two at a time, and turning on every shove mirrored the whole picture
 back and forth - 19 flickers in eight seconds of the same run, 0 after, with
 the ordinary turns unchanged. A real change of course lasts longer than that.
@@ -1173,7 +1193,7 @@ CRIT_MULTIPLIER, found the neutral 1.0, and crit for nothing. The neutral cannot
 simply BE 2.0 - `combined_stat` shares only a holder's deviation from neutral,
 so that would compound to x4 on every weapon.
 
-**A PLAYER'S BODY COLLIDES WITH NOTHING; ENEMY BODIES COLLIDE WITH EACH OTHER.**
+**A PLAYER'S BODY COLLIDES WITH NOTHING; ENEMIES SHOVE EACH OTHER APART.**
 Touching an enemy hurts, and that is an Area2D question - `ContactHitbox`
 against `Hurtbox` - rather than a physics one. Solid bodies on both sides would
 let a horde pin a player against the arena wall with no move that helps, which
@@ -1181,14 +1201,28 @@ is the same unfairness `SpawnPattern`'s clearance rule exists to prevent,
 arriving through a different door.
 
 Between enemies it is the opposite: crowd separation is STEERING and keeps them
-spread out at a distance, and body collision is the hard floor underneath it for
-when steering is not enough. Without it a swarm converges until it draws as one
-dark blob - measured at 45-66 enemies, the closest pair sat 5 units apart with a
-radius of 6 each, which is two bodies overlapping by more than half. With it the
-same run reads 12, exactly two radii, touching and never inside each other.
+spread out at a distance, and a SOFT PUSH is the floor underneath it for when
+steering is not enough - two enemies that overlap are moved straight apart at
+`overlap x EnemyData.crowd_stiffness` units a second (10 by default), added to
+their velocity by `Enemy._crowd_push`. Without any floor a swarm converges until
+it draws as one dark blob - measured at 45-66 enemies, the closest pair sat 5
+units apart with a radius of 6 each, which is two bodies overlapping by more
+than half.
 
-`EnemyData.collides_with_enemies` turns it off for the big ones, in BOTH
-directions - the layer moves, not just the mask. A boss that its own small bugs
+The floor USED TO BE PHYSICS - enemy bodies on a shared layer, resolved by
+`move_and_slide` - and it was replaced because of how physics resolves a block:
+it turns the blocked body ALONG the other's edge. Every species' picture is
+about twice the width of its collider, so that slide happened entirely under the
+drawn bodies and read as one bug slipping over the top of another, smoothly or
+in jerks as steering and collision fought. A polygon does not help - it slides
+along a flat edge instead and snaps at the corners. A push straight apart has no
+edge to slide on. Measured over two runs each, --capture-circle at wave 4:
+`defl=` 920 and 1049 with physics, 912/734 with an octagon, 530/632 with a
+hexagon, 0 and 0 with the push; the closest pair 49 with physics, 26-39 with
+nothing at all, 40-48 with the push, and `deep=` 0 throughout.
+
+`EnemyData.collides_with_enemies` takes one out of the shoving for the big
+ones, in BOTH directions - it neither pushes nor is pushed. A boss that its own small bugs
 can stop spends the fight shouldering through them; and the asymmetric version,
 where it passes through them while they pile against it, is what produces
 "why is this thing stuck" bugs nobody can reproduce.
@@ -1298,7 +1332,7 @@ clock in every zone.
 - **It circles BENT towards `hold_distance`**: a pure tangent spirals outwards
   and would walk itself out of the hold.
 - **Two circling into each other is not its business.** Separation steering and
-  enemy body collision push them past one another.
+  the crowd push move them past one another.
 - **The validator warns when it holds beyond its weapon's RANGE** - it would
   stand in the open never firing - and refuses a flee radius not below the hold
   radius, which flees and never holds. Verified by setting the hold to 800.
@@ -1308,9 +1342,64 @@ ENEMY, handed into every call, because the behaviour is a `.tres` the whole
 wave shares. Every Lyrehorn turning the same way on the same frame is what
 keeping them on the resource would look like.
 
-Orbiting at a fixed radius and charging were built, measured and deleted with
-the old roster (see *Current state*); what they taught is worth more than their
-code, because the Shieldbrow may yet charge:
+**`ChargeBehavior` is the Shieldbrow's**: it chases at `approach_speed_share`
+of its speed, and once within `trigger_distance` it STOPS for `windup_time`,
+then dashes straight for `charge_length` units at full speed, then chases again
+AT ONCE - no recovery, the user's spec, so a target still near is simply the
+next wind-up. Its phase, clock and committed aim live in `MovementState`.
+
+- **A committed behaviour is not steered by the crowd.** `MovementState.committed`
+  makes `Enemy` take the behaviour's direction as given: separation steering
+  would drift the stop and bend the dash, and both are the telegraph. The soft
+  crowd push still applies - it keeps bodies out of each other, it does not
+  steer.
+- **The dash length is a DISTANCE, turned into a clock when the dash starts**
+  from the speed at that moment, so a slow landing mid-dash shortens it rather
+  than stretching it.
+- **The Shieldbrow's MOVEMENT_SPEED is 900** - the dash - and it walks at a
+  third of it, 300, like everybody else. A faster or slower dash is that stat
+  and the share moved together. `_test_every_authored_enemy_is_the_same_base`
+  compares the WALK for a charger, so it still asserts one shared pace.
+- **Its picture grew by a third and then a quarter** (height 80 -> 133,
+  collider 38 -> 63.2, visual 45 -> 74.8) and `cycle_length` grew with it to
+  256, because a longer body takes longer strides and a faster dash needs them:
+  its legs play 19 frames a second walking and 56 dashing, under the 60 the
+  validator allows. At the original stride a 900 dash would have played 100. Its sheet is 256 px a frame and
+  the picture is now 213 units wide, so on a 4K screen it is drawn upscaled -
+  re-render it larger if that shows.
+
+Measured at --capture-circle, wave 4, at the first numbers (0.5 s, 500 units):
+`charge=` reads 3/0/0 as three Shieldbrows walk in, 3/3/0 for the stop, 3/0/3
+for the dash - during which the kiting player went 60 -> 20 - and 3/1/2 as one
+goes straight into its next wind-up after the dash. At the current 0.8 s and
+750 units the stop reads for 0.7-0.8 s of shots and the dash for 1.2 s.
+
+**`WanderBehavior` is the Sicklewing's**: it ignores the player and crosses the
+arena in straight legs - at a random point and on THROUGH it, until it comes
+within a margin of the edge it is flying at. The margin is rolled per leg
+between 0 and `max_edge_margin` (10%) of the arena's size on that axis, so a
+crowd of them does not turn on one line. A horde that follows is something to
+walk away from; this is something to walk AROUND.
+
+- **The next point is drawn from the arena shrunk by the LARGEST margin**, so a
+  new leg always heads away from the edge that ended the last one. Otherwise it
+  could turn back into that edge and end its leg again every frame.
+- **Only edges it is flying TOWARDS end a leg.** One behind it never does.
+- **The arena reaches it as numbers**: `Enemy` writes `MovementState.arena`
+  from `WorldModel` once, the `world_position` trick again. An empty arena
+  means no edge ever ends a leg, and the wanderer flies into the wall and slides
+  along it - so a new scene hosting a run must bind the world before an enemy is
+  added, exactly as `main.gd` does. A rectangle only: a round arena would need
+  its own edge test.
+
+Measured at --capture-circle, wave 4: `wander=` - Sicklewings on the field and
+their average distance to the player - reads 600-1000 throughout, while the
+chasers close to nothing; zoomed out, they are scattered across the arena on
+legs of their own.
+
+Orbiting at a fixed radius was built, measured and deleted with the old roster
+(see *Current state*), and so was a first charge; what they taught is why the
+charge above is shaped the way it is:
 
 - **A charge is dodged, not out-walked, and THE STOP IS THE TELEGRAPH.** A thing
   that was moving and suddenly is not is the loudest signal a top-down game
@@ -1445,7 +1534,7 @@ lines keep their thickness on screen.
 
 **EVERY character is player-sized**: all eight are 24 / 32, the player's body
 in Brotato. Enemies are NOT - each species has its own collider and drawn size
-(24 to 38), and kinds are not meant to share one.
+(24 to 63), and kinds are not meant to share one.
 
 `Weapon.MELEE_RANGE_NEUTRAL` is 200 because of the doubling: for melee, RANGE
 is a multiplier on the swing's own reach, and it doubled with every other
@@ -1510,6 +1599,7 @@ must not hold a reference to a scene. Three ride that channel today:
 |---|---|
 | `spawn_requested` | every drop and every hatched enemy - **the run's whole income** |
 | `blast_resolved` | the explosion's picture, though its damage still lands |
+| `fuse_lit` | **every explosion with a fuse, damage included** - the view's `FuseWarning` is what burns it down |
 
 `main.gd._watch(model)` is the ONE door that connects them, called from the
 player spawner and the enemy spawner. The realistic failure is not somebody
@@ -1573,15 +1663,71 @@ per-player shop — rolling by tier weight, pipeline pricing, buying, selling,
 rerolling, stat payment and ready-up — and a status system whose four statuses
 differ only by authored numbers. Twenty-six items authored.
 
-ONE ENEMY, SEVEN LOOKS. Every enemy in the game is the same bug underneath -
-30 HP, speed 300, 8 contact damage, a straight chase, one small scrap on death -
-wearing one of seven painted species: Scuttleback, Sicklewing, Shinglehide,
-Lyrehorn, Vaultshell, Archback and Shieldbrow. Only the art and the size differ.
-That is the user's call: the art comes first, and which species becomes the
-armoured one, the shooter or the charger is decided afterwards, one file at a
-time. `_test_every_authored_enemy_is_the_same_base` asserts it, so giving a
+ONE ENEMY, EIGHT LOOKS. Every enemy in the game has the same NUMBERS - 30 HP,
+walking at 300, 8 contact damage, one small scrap on death - wearing one of
+eight painted species: Scuttleback, Sicklewing, Shinglehide, Lyrehorn,
+Vaultshell, Archback, Shieldbrow and Burstback. Three of them now MOVE differently (the
+Lyrehorn, the Shieldbrow and the Sicklewing, below); the rest chase. That is
+the user's call: behaviours first, then every species' numbers set together
+with the damage scale. `_test_every_authored_enemy_is_the_same_base` asserts it, so giving a
 species a role is a deliberate edit to that test as well. Verified to fail by
 giving one species 31 HP.
+
+THE BURSTBACK BURSTS ON DEATH. A single swollen sac of moving liquid marks the danger.
+Its innate EffectBlast deals 12 elemental damage at the centre, tapering to
+6 at a radius of 120. It chases and drops scrap like the other chasers.
+
+IT BURSTS ON A FUSE, not at the instant it dies (`BlastData.fuse_time`, 0.6 s).
+The player's weapons aim themselves, so they do not choose when it dies, and an
+instant burst beside them in a horde was damage with no move that helps - the
+user's objection, and the same unfairness the spawn clearance rule exists for.
+While the fuse burns, the corpse stays drawn, swelling from its feet and
+flashing white faster and faster. A ring at the hurt radius, filling as time
+ran out, was drawn with it and REMOVED: the user did not like it, and it hid the
+explosion that followed. The swelling is the whole warning.
+
+- **The clock is in core/, the picture in the view.** `detonate()` with a fuse
+  emits `fuse_lit` and returns null; a `BlastFuse` carries the blast, its
+  centre and its source, and resolves through `detonate_now()` when ADVANCED -
+  so the damage lands through the one door every explosion uses and
+  `blast_resolved` still announces it. `FuseWarning` advances it once a frame,
+  so pausing the tree pauses the fuse. A fuse is generic: a grenade can have one.
+- **It holds its source STRONGLY**, which is safe because the source never holds
+  its fuses, and necessary because the usual source is a corpse whose node has
+  gone. It drops every reference the moment it goes off.
+- **The corpse's picture is copied while its node still exists**:
+  `Actor.picture_now()` hands over the flipbook frame, and `ON_DEATH` fires
+  before the node is freed. A body that is not one picture shows nothing while its fuse burns.
+- **Its blast still reaches only players** (`reach` HOSTILE). Letting it hurt
+  the horde too was proposed with the fuse and not yet taken up.
+
+THE EXPLOSION ITSELF IS DRAWN, still without art: `BlastFlash` adds a white-hot
+core and pieces flung outwards from the disc, which ends exactly at the hurt
+radius. A pale shockwave ring past the edge was tried and removed.
+
+THE PIECES ARE THE BUG'S OWN BODY when its blast lists `BlastData.fragments`:
+the Burstback throws its ten drawn parts (vent, leg, antenna, eye plate and the
+rest, `art/enemies/burstback/fragments/`), each once, at `fragment_size` 32,
+hopping outwards, spinning and fading over 0.7 s - longer than the 0.4 s flash,
+because a piece has to be SEEN to say whose body it was. A blast with no
+fragments, such as an item's or a grenade's, throws small square shell chips
+for the flash's length instead. The pieces belong to the BLAST rather than to
+the species, because an ON_KILL item's blast has the killer as its source, and
+the killer's body parts are the wrong ones to throw.
+
+THE BURSTBACK'S BLAST DRAWS ONLY ITS PIECES (`BlastData.shows_flash` false):
+no disc, no core - swelling, white flashing and the thrown body parts are the
+whole of it, the user's call once the swelling had said where and when. Every
+other blast keeps the flash, and the validator warns about one that shows
+neither a flash nor pieces of its own. The validator refuses a
+fragment that failed to load and fragments drawn at size 0. 0.4 s in all -
+long enough to read, short enough not to look like a puddle. Every blast in the
+game gets it, the player's Slag Mortar and Chain Detonator included.
+
+Measured with two players, --capture-downed: `fuses=` reads 1/1 for five or six
+shots 0.1 s apart, then `blasts=` rises by one on the frame the warning goes;
+the screenshots show the swollen, lightened corpse, then the
+core, disc and chips at the same place.
 
 THE LYREHORN SHOOTS, the first role given. An orb grows between its horns for a
 second, then flies straight at where the player is when it lets go - 8 ranged
@@ -1590,6 +1736,19 @@ player's armor halves it. Measured at
 `--capture-wave=4 --capture-circle`: `shots=` reads 3/3/3 as three Lyrehorns
 charge, the orbs launch, the kiting player goes 100 -> 92 -> 84, and orbs that
 miss leave the count once off screen.
+
+THE SICKLEWING WANDERS (`WanderBehavior`, above): it never follows anybody,
+crossing the arena in straight legs and turning near the edges.
+
+EVERY SPECIES' ROLE IS DECIDED, and written down in `docs/enemy_list.md` under
+*The roster as decided*: Scuttleback, Archback and Vaultshell stay ordinary
+chasers, set to die to a basic weapon in 1, 2 and 3 hits; Shinglehide is the
+armoured one, at 50% (ARMOR 15) with a little more HP. Those are NUMBERS, and
+wait for the user to set them with the damage scale - every behaviour is now in.
+
+THE SHIELDBROW CHARGES, the second role (`ChargeBehavior`, above): it walks in,
+stops for 0.8 s 350 units out, and dashes 750 units straight at where the
+player was when the stop ended. It is two thirds larger than it was.
 
 IT KEEPS ITS DISTANCE (`KeepDistanceBehavior`, above): walks in, holds and
 circles between 280 and 530 units, flees straight away when the player comes
@@ -1607,10 +1766,12 @@ splitter, hive, popper and the Queen boss on top of the chaser - and the user
 deleted all of them, with the acid-spitting weapon and projectile and with the
 mechanics nothing else used: `OrbitBehavior`, `ChargeBehavior`, `MovementState`
 and `ActorTint`. What those mechanics taught is kept under *Load-bearing
-decisions*; git history has the files. Kept on purpose, because they are shared
+decisions*; git history has the files. `MovementState` came back for the
+Lyrehorn and `ChargeBehavior` was written anew for the Shieldbrow, to the
+user's own spec rather than restored. Kept on purpose, because they are shared
 with the player side or with waves: enemy WEAPONS (the Lyrehorn is meant to
 shoot), blasts, spawns, spawn patterns and boss waves. `docs/enemy_list.md` was
-rewritten around the seven species and lists what a new role costs.
+rewritten around the eight species and lists what a new role costs.
 
 BOSS WAVES HAPPEN. `spawn_boss` used to be rolled, stored, emitted and printed
 with nothing reading it, so a boss wave was announced and then played out
@@ -1740,9 +1901,16 @@ of them together once that is done:
   `lobby.tscn` - no join, no character select. Capture runs therefore start in
   `main.tscn` too, which ignores `--capture-players` and the lobby flags; pass
   `res://scenes/lobby.tscn` explicitly to reach them.
-- `main.tscn`'s `character_data` is `content/characters/unarmed.tres` - Standard
-  Unit with no weapons - instead of `test_character.tres`, so the validator warns
-  that test_character is unreachable. That warning is expected until reverted.
+- `main.tscn`'s `character_data` is `content/characters/standard_unit.tres`
+  (armed, so Burstbacks can be killed and their fuse judged) instead of
+  `test_character.tres`. It was `unarmed.tres` - Standard Unit with no weapons -
+  for judging art; that file stays, for going back to. The validator therefore
+  warns that test_character AND unarmed are unreachable. Both warnings are
+  expected until reverted.
+- `main.tscn`'s `wave_table` is `content/waves/burstback_only.tres` - a copy of
+  `default_waves.tres` with every entry but the Burstback removed - instead of
+  `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
+  started from there too. Delete the file when reverting.
 
 The archback is drawn 1.5x the scuttleback (height 72, collider 36) - enemy
 kinds are not meant to share one size - and its `cycle_length` is 66, TWICE what
@@ -1751,8 +1919,8 @@ keeps its feet planted at that size (49.5) - the user found the arching too fast
 second.
 
 **Working but temporary:**
-- **The waves are all seven species from wave one**, in groups of three with
-  equal weights, and no boss (`boss_entries` empty, `boss_every = 0`). Every
+- **The waves are all eight species from wave one**, in groups of three with
+  a lower weight for Burstback and no boss (`boss_entries` empty, `boss_every = 0`). Every
   enemy moves at 300, 20% above Brotato's baby alien at 250 (which also has
   +/-50 per-spawn randomisation that this game has no field for yet). Pacing
   by wave waits on the species getting roles.
@@ -1783,9 +1951,9 @@ validator refuses a weapon using one and `Weapon` reports it once by name, so
 the failure is loud instead of a weapon that loads, sells and never fires -
 no LINGERING areas (an explosion is an instant; a puddle that keeps hurting
 whatever stands in it is a duration and needs its own state), no save system, no
-item icons, art for the players and the seven enemy species only (weapons,
+item icons, art for the players and the eight enemy species only (weapons,
 pickups and the arena are still placeholder circles and lines), every enemy
-still the same base with no role, no rendering of bought items on the robot,
+still on the same base NUMBERS, no rendering of bought items on the robot,
 and no buffs authored — the status machinery is valence-neutral and
 ready for them, but nothing positive exists yet.
 
@@ -1930,7 +2098,7 @@ and extend it rather than starting a new one:
 |---|---|
 | `docs/weapon_list.md` | 12 families x 4 tiers, all authored |
 | `docs/character_list.md` | 8 chassis, all authored |
-| `docs/enemy_list.md` | 7 species on one shared base; the Lyrehorn shoots |
+| `docs/enemy_list.md` | 8 species, every role decided; four have a mechanic |
 
 Each ends with a section naming what it could NOT express, and those sections
 are the real backlog - every one of them has turned into a commit. The enemy

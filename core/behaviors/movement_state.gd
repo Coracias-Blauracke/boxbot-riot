@@ -24,3 +24,25 @@ var turn: float = 0.0
 ## written by the view, read by a behaviour that wants to continue a motion
 ## rather than start a new one.
 var heading: Vector2 = Vector2.ZERO
+
+## Seconds left in a timed phase - a wind-up, a dash. Its meaning belongs to the
+## behaviour.
+var clock: float = 0.0
+
+## A direction the behaviour has COMMITTED to, such as where a charge goes. Kept
+## apart from heading because it must not follow the target once chosen.
+var aim: Vector2 = Vector2.ZERO
+
+## True while the behaviour wants its direction taken exactly as given: crowd
+## separation steering is skipped, so a wind-up stays still and a dash goes
+## straight. The soft crowd push still applies - it is not steering but bodies
+## not sitting inside each other.
+var committed: bool = false
+
+## The arena, written by the view, for a behaviour that goes somewhere other
+## than the player. Empty until the view writes it - a behaviour must cope.
+var arena: Rect2 = Rect2()
+
+## How far from the edge it is heading at the current leg turns, as a share of
+## the arena's size on that axis. Rolled per leg by a wanderer.
+var edge_margin: float = 0.0

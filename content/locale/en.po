@@ -95,6 +95,9 @@ msgstr "Shieldbrow"
 msgid "ENEMY_LYREHORN"
 msgstr "Lyrehorn"
 
+msgid "ENEMY_BURSTBACK"
+msgstr "Burstback"
+
 msgid "ITEM_BARBED_EDGE"
 msgstr "Barbed Edge"
 

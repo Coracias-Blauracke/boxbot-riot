@@ -10,7 +10,7 @@ are.
 
 ---
 
-## Today: one base, seven looks
+## Today: one base, eight species
 
 Every enemy is the SAME enemy underneath - 30 HP, speed 300, 8 contact damage,
 `ChaseBehavior`, one small scrap on death - and differs only in its art and its
@@ -19,22 +19,56 @@ the art comes first, and a ROLE (the armoured one, the one that shoots, the
 one that charges) is decided per species afterwards, by changing that one file
 on purpose. Until then no silhouette promises a mechanic.
 
-All seven are in `default_waves.tres` from wave one, in groups of three, with
-equal weights.
+All eight are in `default_waves.tres` from wave one, in groups of three.
+Burstback has a lower weight than the established species to keep its death
+blasts from dominating the earliest waves.
 
 | species | file | collider / visual | look |
 |---|---|---|---|
 | Scuttleback | `scuttleback.tres` | 24 / 32 | a six-legged roach with long antennae |
 | Sicklewing | `sicklewing.tres` | 24 / 32 | round wings, flies low over its shadow |
-| Shinglehide | `shinglehide.tres` | 28 / 38 | overlapping plates, legs in a travelling wave |
+| Shinglehide | `shinglehide.tres` | 42 / 57 | overlapping plates, legs in a travelling wave |
 | Lyrehorn | `lyrehorn.tres` | 28 / 32 | lyre-shaped horns over a round-eyed head, a tufted abdomen |
 | Vaultshell | `vaultshell.tres` | 32 / 38 | six legs, one domed shell, an upturned horn |
 | Archback | `archback.tres` | 36 / 48 | arches as it crawls, 1.5x the Scuttleback |
-| Shieldbrow | `shieldbrow.tres` | 38 / 45 | a low horned head under a mantle of spiked plates |
+| Shieldbrow | `shieldbrow.tres` | 63.2 / 74.8 | a low horned head under a mantle of spiked plates |
+| Burstback | `burstback.tres` | 30 / 40 | one veined sac of bubbling liquid above eight short legs |
 
-`output/enemies/lineup.png` shows all of them side by side beside the robot.
+`output/enemies/lineup.png` shows the eight illustrated species beside the robot.
 
-Roles given so far:
+## The roster as decided
+
+The user's decisions, species by species, so they outlive the session they
+were made in. **Done** means the behaviour is in the game; **decided** means it
+is settled and waiting on numbers, which the user sets once every behaviour
+exists.
+
+| species | role | state |
+|---|---|---|
+| Scuttleback | ordinary - chases, no mechanic | decided: dies to a basic weapon in **1** hit |
+| Archback | ordinary - chases, no mechanic | decided: dies to a basic weapon in **2** hits |
+| Vaultshell | ordinary - chases, no mechanic | decided: dies to a basic weapon in **3** hits |
+| Shinglehide | the ARMOURED one | decided: **50%** armour - ARMOR 15, since armour takes `armor / (armor + 15)` - and slightly more HP; drawn 1.5x larger (done) |
+| Sicklewing | wanders - ignores the player | done: `WanderBehavior`, below |
+| Lyrehorn | shoots and keeps its distance | done |
+| Shieldbrow | charges | done |
+| Burstback | chases and bursts on death, after a 0.6 s fuse | done: swells and flashes white, then throws its ten body pieces; 120 radius, 12 base elemental damage; hurts only players for now |
+
+"Ordinary" is a choice, not a gap: three plain chasers whose only difference
+is how many hits they take are what make the four with a mechanic read as
+special. Their hit counts are against "a basic weapon", so they are set with
+the damage scale (see CLAUDE.md, DAMAGE LANDS IN WHOLE POINTS) rather than
+before it.
+
+- **Sicklewing wanders** (`WanderBehavior`). It does not follow the player at
+  all: it flies in a straight line across the arena, and when it comes within
+  a margin of the edge it is flying at - a fresh random depth for every leg,
+  between 0 and 10% of the arena's size - it picks a new point somewhere in
+  the arena and flies through it until the next edge. A horde that follows is
+  something to walk away from; this is something to walk AROUND, crossing the
+  path the player thought was clear.
+
+Roles in detail:
 
 - **Lyrehorn shoots** (`content/weapons/horn_orb.tres`). An orb grows between
   its horns for a second, then flies straight at where the player is when it
@@ -45,9 +79,12 @@ Roles given so far:
   arrives, and again every time it has to walk in anew - and flees straight
   away from the player when they come within 280. It shoots in all of these.
 
-Still being weighed:
-
-- **Shieldbrow charges**, or is simply tougher.
+- **Shieldbrow charges** (`ChargeBehavior`). It walks in, and 350 units from
+  the player stops dead for 0.8 s - the stop is the warning - then
+  dashes 750 units straight at where the player was when the stop ended,
+  without turning, and goes straight back to the chase. Its speed stat is the
+  dash, 900; it walks at a third of that, the 300 everybody walks at. It is the
+  largest species, 133 units tall.
 
 ## Before this
 
@@ -56,6 +93,7 @@ warden, charger, splitter, hive, popper and the Queen boss on top of the chaser
 - authored as concept tests on placeholder circles. All of their content was
 deleted together with the mechanics only they used: orbiting, the charge and
 its wind-up, and the tint that showed the wind-up. Git history has every file.
+The charge has since been written anew for the Shieldbrow, without a tint.
 
 ## What the engine can already say about a new enemy
 
@@ -72,6 +110,7 @@ is what a new role costs:
 | shoots from two places (mouth and tail) | two armaments, each with its own point |
 | grows its shot before firing it | `ProjectileData.charge_time` |
 | walks in, holds at range, circles, flees when you close in | `KeepDistanceBehavior` (`circle_speed_share = 0` stands instead of circling) |
+| walks in, stops, then dashes straight | `ChargeBehavior` (`trigger_distance`, `windup_time`, `charge_length`, `approach_speed_share`) |
 | is a boss | `WaveTable.boss_entries` and `boss_every` |
 | fires ten shots in a stream | `FiringBurst(shots_per_burst = 10)` |
 | fires an even ring of N | `SpreadFan(count = N)` with `SPREAD_ANGLE` at `180 - 180/N` |
@@ -126,13 +165,13 @@ point.
 
 ## What it cannot say yet
 
-- **Charging, drifting, or anything on a clock.** Chasing and keeping a
-  distance exist; a charge was built once and deleted with the old roster.
-  Whatever a behaviour remembers goes in `MovementState`, per enemy, never on
-  its shared `.tres`.
-- **A telegraph.** Nothing shows that an attack is coming. Whatever does must
-  contrast with the creature's BODY, not the background: a red warning on a red
-  placeholder once read as working in every number and showed nothing.
+- **Drifting, orbiting, or a behaviour that changes its mind on a timer.**
+  Chasing, keeping a distance and charging exist. Whatever a behaviour
+  remembers goes in `MovementState`, per enemy, never on its shared `.tres`.
+- **A drawn telegraph.** The charge's warning is the stop itself, and the
+  Lyrehorn's is the growing orb; nothing else shows an attack coming. Whatever
+  does must contrast with the creature's BODY, not the background: a red warning
+  on a red placeholder once read as working in every number and showed nothing.
 - **Choosing between weapons.** `EnemyData.weapons` fire together, each on its
   own clock. A boss taking its attacks in turn needs a resource that gates the
   rack.

@@ -26,6 +26,7 @@ Name new species after their anatomy or behaviour, never after their colour.
 | sicklewing | [walk.png](../art/enemies/sicklewing/walk.png) | 16 x 256 x 256 | [sicklewing.tres](../content/appearances/sicklewing.tres) | sicklewing |
 | shieldbrow | [walk.png](../art/enemies/shieldbrow/walk.png) | 16 x 256 x 160 | [shieldbrow.tres](../content/appearances/shieldbrow.tres) | shieldbrow |
 | lyrehorn | [walk.png](../art/enemies/lyrehorn/walk.png) | 16 x 256 x 256 | [lyrehorn.tres](../content/appearances/lyrehorn.tres) | lyrehorn |
+| burstback | [walk.png](../art/enemies/burstback/walk.png) | 16 x 288 x 192 | [burstback.tres](../content/appearances/burstback.tres) | burstback |
 
 ![Every species on one floor beside the robot, at game proportions](../output/enemies/lineup.png)
 
@@ -39,6 +40,18 @@ changes. The same run writes [lineup.gif](../output/enemies/lineup.gif): every
 species walking, three to a row, at its in-game speed and cycle length - the
 picture to send to somebody. A species generator renders only its own species - its sheet, its
 full drawing and its walk GIF - never a lineup or an arena scene with others.
+
+Burstback carries [one swollen sac](../output/enemies/burstback/burstback.png).
+The ochre liquid sloshes beneath branching folds of skin as the [walk](../output/enemies/burstback/walk.gif)
+travels from tail to head. Four pairs of short legs support the load. Each foot
+stays down for ten of sixteen intervals. A 120-unit loop plays at 40 fps at
+speed 300. Rebuild with `node output/enemies/burstback/draw.cjs` using the
+Scuttleback toolchain.
+Its ten [fragments](../output/enemies/burstback/fragments_preview.png) - the
+pieces it bursts into - are separate 128 x 128 files in
+`art/enemies/burstback/fragments/`, one per piece, so a piece can be added or
+dropped without repacking a sheet. Rebuild them and the preview with
+`node output/enemies/burstback/fragments.cjs` using the Scuttleback toolchain.
 
 Lyrehorn's [drawing](../output/enemies/lyrehorn/lyrehorn.png) leaves the space
 between the horns empty. Short brown tufts follow the round abdomen, with sand highlights along the upper edge. Clay horns share

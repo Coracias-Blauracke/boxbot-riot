@@ -7,23 +7,33 @@ extends EntityData
 @export var movement: MovementBehavior
 
 @export_group("Separation")
-## Whether this one's BODY is solid to other enemies.
+## Whether this one SHOVES and is shoved by other enemies.
 ##
 ## Separation below is steering and keeps a swarm spread out at a distance; this
-## is the hard floor underneath it that stops two things occupying one spot when
+## is the push underneath it that stops two bodies sitting inside each other when
 ## steering is not enough - which is what makes a crowd read as a crowd rather
 ## than as one dark blob.
 ##
-## FALSE takes it out of enemy-to-enemy collision in BOTH directions: it neither
-## blocks nor is blocked. That is for the big ones. A boss that can be stopped by
-## the small bugs it arrived with spends the fight shouldering through its own
-## horde and does a fraction of what it was authored to do - and asymmetric
-## collision, where it passes through them but they pile against it, is the
-## version that produces "why is this thing stuck" bugs nobody can reproduce.
+## It is SOFT, not physics: two enemies that overlap are pushed straight apart,
+## harder the deeper they overlap. Hard body collision did the same job and was
+## removed, because move_and_slide turns a blocked enemy ALONG the other's edge -
+## one bug visibly sliding round another, under a picture twice the width of
+## the circle it was sliding on. A push straight apart has no edge to slide on.
+##
+## FALSE takes it out of the shoving in BOTH directions: it neither pushes nor
+## is pushed. That is for the big ones. A boss that can be stopped by the small
+## bugs it arrived with spends the fight shouldering through its own horde and
+## does a fraction of what it was authored to do - and the asymmetric version,
+## where it passes through them but they pile against it, is what produces "why
+## is this thing stuck" bugs nobody can reproduce.
 ##
 ## It never affects the player: a player's body collides with nothing - see
 ## Actor, where that is now a decision rather than an oversight.
 @export var collides_with_enemies: bool = true
+## How hard an overlap pushes back, per second: an overlap of D units moves the
+## two apart at D x this many units a second. Too soft and a pressing crowd
+## sinks into itself; too stiff and the push overshoots and the crowd jitters.
+@export var crowd_stiffness: float = 10.0
 
 ## Keeps a swarm from collapsing into a single point. Deliberately a property of
 ## the enemy rather than of its MovementBehavior - otherwise every new behaviour

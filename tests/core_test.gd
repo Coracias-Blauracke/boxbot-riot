@@ -169,6 +169,8 @@ func _initialize() -> void:
 	_test_a_blast_goes_through_the_targets_own_defences()
 	_test_elemental_damage_finally_feeds_something()
 	_test_a_bug_that_bursts_hurts_the_players_and_not_the_swarm()
+	_test_burstback_death_blast()
+	_test_a_fused_blast_waits_and_goes_off_once()
 	_test_an_exploding_kill_goes_off_where_the_victim_was()
 	_test_a_second_copy_of_an_exploding_item_hits_harder()
 	_test_a_chain_does_not_spend_its_targets_on_corpses()
@@ -192,6 +194,10 @@ func _initialize() -> void:
 	_test_a_shooter_walks_in_holds_and_flees()
 	_test_a_shooter_chooses_its_circle_on_every_arrival()
 	_test_the_authored_lyrehorn_holds_within_reach()
+	_test_a_charger_stops_then_dashes_then_chases()
+	_test_chargers_keep_their_own_phase()
+	_test_a_wanderer_crosses_the_arena_ignoring_the_player()
+	_test_wanderers_fly_their_own_legs()
 	_test_a_charged_shot_grows_then_holds()
 	_test_an_armament_point_mirrors_with_the_creature()
 
@@ -3243,6 +3249,61 @@ func _test_a_bug_that_bursts_hurts_the_players_and_not_the_swarm() -> void:
 	_check("the swarm is untouched", swarm_mate.current_hp, 100.0)
 	_check_int("one of the three is gone", census.count_alive(), 2)
 
+func _test_burstback_death_blast() -> void:
+	var bug := EntityModel.new(load("res://content/enemies/burstback.tres") as EnemyData)
+	bug.faction = WorldTypes.Faction.ENEMIES
+	var centre := _sided(Vector2.ZERO, WorldTypes.Faction.PLAYERS)
+	var halfway := _sided(Vector2(60, 0), WorldTypes.Faction.PLAYERS)
+	var outside := _sided(Vector2(121, 0), WorldTypes.Faction.PLAYERS)
+	var census := _census_of([bug, centre, halfway, outside])
+	var lit: Array = []
+	bug.fuse_lit.connect(func(fuse: BlastFuse) -> void: lit.append(fuse))
+	_hit(bug, 1.0)
+	_check("a wounded Burstback holds its charge", centre.current_hp, 100.0)
+	_hit(bug, 1000.0)
+	_check_int("only Burstback died", census.count_alive(), 3)
+	# Dying LIGHTS it: nothing is hurt until the fuse burns down, which is the
+	# warning that makes a burst beside the player fair.
+	_check_int("its death lights one fuse", lit.size(), 1)
+	_check("nobody is hurt while it swells", centre.current_hp, 100.0)
+	var fuse := lit[0] as BlastFuse
+	_check("the fuse knows the radius it will hurt", fuse.radius, 120.0)
+	fuse.advance(0.59)
+	_check("still nobody just before it goes", centre.current_hp, 100.0)
+	fuse.advance(0.02)
+	_check("Burstback deals full damage at the centre", centre.current_hp, 88.0)
+	_check("Burstback damage tapers halfway out", halfway.current_hp, 91.0)
+	_check("Burstback spares players beyond 120", outside.current_hp, 100.0)
+
+## The fuse in general: lit by detonate, resolved once, by whoever advances it.
+func _test_a_fused_blast_waits_and_goes_off_once() -> void:
+	var bug := _sided(Vector2.ZERO, WorldTypes.Faction.ENEMIES)
+	var player := _sided(Vector2(40.0, 0.0), WorldTypes.Faction.PLAYERS)
+	# Kept in a local: entities hold their census WEAKLY.
+	var census := _census_of([bug, player])
+	var blast := _make_blast(10.0)
+	blast.fuse_time = 0.5
+	var lit: Array = []
+	var resolved: Array = []
+	bug.fuse_lit.connect(func(fuse: BlastFuse) -> void: lit.append(fuse))
+	bug.blast_resolved.connect(func(_e: BlastEvent) -> void: resolved.append(1))
+
+	_check_bool("a fused detonate returns no event yet", bug.detonate(blast, Vector2.ZERO) == null, true)
+	_check_int("it lights a fuse", lit.size(), 1)
+	_check_int("and announces no explosion", resolved.size(), 0)
+	var fuse := lit[0] as BlastFuse
+	fuse.advance(0.25)
+	_check("half burnt", fuse.progress(), 0.5)
+	_check("no damage while it burns", player.current_hp, 100.0)
+	var event := fuse.advance(0.3)
+	_check_bool("it goes off when it burns down", event != null, true)
+	_check("and hurts what is inside", player.current_hp, 90.0)
+	_check_int("announced through blast_resolved like any blast", resolved.size(), 1)
+	_check_bool("never twice", fuse.advance(1.0) == null, true)
+	_check("so the damage lands once", player.current_hp, 90.0)
+	_check_bool("and it lets go of its source", fuse.source == null, true)
+	_check_int("the census saw it all", census.count_alive(), 2)
+
 func _test_an_exploding_kill_goes_off_where_the_victim_was() -> void:
 	var killer := _sided(Vector2.ZERO, WorldTypes.Faction.PLAYERS)
 	var victim := _sided(Vector2(400.0, 0.0), WorldTypes.Faction.ENEMIES, 10.0)
@@ -3674,9 +3735,19 @@ func _test_every_authored_enemy_is_the_same_base() -> void:
 		var label: String = file.get_basename()
 		var model := EntityModel.new(bug)
 		var reference := EntityModel.new(base)
-		for stat in [StatTypes.Stat.MAX_HP, StatTypes.Stat.MOVEMENT_SPEED, StatTypes.Stat.MELEE_DAMAGE, StatTypes.Stat.ARMOR]:
+		for stat in [StatTypes.Stat.MAX_HP, StatTypes.Stat.MELEE_DAMAGE, StatTypes.Stat.ARMOR]:
 			_check("%s: %s as the base" % [label, StatTypes.Stat.keys()[stat]], model.stats.get_stat(stat), reference.stats.get_stat(stat))
-		if label in KEEPS_DISTANCE:
+		# A charger's MOVEMENT_SPEED is its DASH; it WALKS at a share of it, and
+		# the walk is what has to match everybody else's.
+		var walk := model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)
+		if bug.movement is ChargeBehavior:
+			walk *= (bug.movement as ChargeBehavior).approach_speed_share
+		_check("%s walks at the base speed" % label, walk, reference.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED))
+		if label in WANDERS:
+			_check_bool("%s wanders" % label, bug.movement is WanderBehavior, true)
+		elif label in CHARGES:
+			_check_bool("%s charges" % label, bug.movement is ChargeBehavior, true)
+		elif label in KEEPS_DISTANCE:
 			_check_bool("%s keeps its distance" % label, bug.movement is KeepDistanceBehavior, true)
 		else:
 			_check_bool("%s chases" % label, bug.movement is ChaseBehavior, true)
@@ -3694,6 +3765,146 @@ const ARMED := {
 
 ## The species that hold off and shoot rather than walk into you.
 const KEEPS_DISTANCE := ["lyrehorn"]
+
+## The species that stop, then dash.
+const CHARGES := ["shieldbrow"]
+
+## The species that ignore the player and cross the arena.
+const WANDERS := ["sicklewing"]
+
+## A wanderer in Brotato's arena, 2048 x 1536 round the origin.
+func _wanderer_state() -> MovementState:
+	var state := MovementState.new()
+	state.arena = Rect2(Vector2(-1024.0, -768.0), Vector2(2048.0, 1536.0))
+	return state
+
+## Straight legs that ignore the player and turn only near the edge flown at.
+func _test_a_wanderer_crosses_the_arena_ignoring_the_player() -> void:
+	print("\n-- wandering --")
+	var wander := WanderBehavior.new()
+	var host := EntityModel.new()
+	var state := _wanderer_state()
+	var at := Vector2.ZERO
+
+	var first := wander.get_direction(host, state, at, Vector2(500.0, 0.0), 0.016)
+	_check("it flies at full share", first.length(), 1.0)
+	_check_bool("a leg's margin is within the authored maximum",
+		state.edge_margin >= 0.0 and state.edge_margin <= wander.max_edge_margin, true)
+
+	# The player moving does not bend the leg.
+	var again := wander.get_direction(host, state, at, Vector2(-900.0, 400.0), 0.016)
+	_check("the player does not steer it", again.dot(first), 1.0)
+
+	# Fly the leg out and count the turns: every leg ends inside the arena, near
+	# an edge it was flying at, and the next always heads away from that edge.
+	var turns := 0
+	var away_every_time := true
+	var inside := true
+	var step := 300.0 * 0.016
+	for i in 20000:
+		var before := state.aim
+		var going := wander.get_direction(host, state, at, Vector2.ZERO, 0.016)
+		if state.aim != before:
+			turns += 1
+			# Turned at the right or left edge: the new leg must head back in.
+			if at.x > 0.0 and absf(at.x) >= 1024.0 * 0.85 and going.x > 0.0:
+				away_every_time = false
+			if at.x < 0.0 and absf(at.x) >= 1024.0 * 0.85 and going.x < 0.0:
+				away_every_time = false
+		at += going * step
+		# One step of overshoot is the most a leg can carry past a margin rolled
+		# near zero; in the game the arena clamp takes it back.
+		if not state.arena.grow(step + 0.001).has_point(at):
+			inside = false
+	_check_bool("it keeps turning round, leg after leg", turns >= 20, true)
+	_check_bool("never leaving the arena by more than a step", inside, true)
+	_check_bool("and always turning back from the edge that ended a leg", away_every_time, true)
+
+## Two wanderers sharing one .tres fly their own legs.
+func _test_wanderers_fly_their_own_legs() -> void:
+	var wander := WanderBehavior.new()
+	var host := EntityModel.new()
+	var one := _wanderer_state()
+	var two := _wanderer_state()
+	wander.get_direction(host, one, Vector2.ZERO, Vector2.ZERO, 0.016)
+	wander.get_direction(host, two, Vector2.ZERO, Vector2.ZERO, 0.016)
+	_check_bool("two wanderers pick their own legs", one.aim != two.aim, true)
+
+func _charger() -> ChargeBehavior:
+	var charge := ChargeBehavior.new()
+	charge.trigger_distance = 350.0
+	charge.windup_time = 0.5
+	charge.charge_length = 500.0
+	charge.approach_speed_share = 0.5
+	return charge
+
+## A model whose MOVEMENT_SPEED - the dash speed - is `speed`.
+func _dasher(speed: float) -> EntityModel:
+	var dasher := EntityModel.new()
+	dasher.stats.add_modifier(StatTypes.Stat.MOVEMENT_SPEED, StatTypes.Modifier.BASE, speed, self)
+	return dasher
+
+## Chase, stop, dash straight for the authored length, and straight back into
+## the chase with no recovery.
+func _test_a_charger_stops_then_dashes_then_chases() -> void:
+	print("\n-- charging --")
+	var charge := _charger()
+	var state := MovementState.new()
+	var host := _dasher(600.0)
+	var step := 0.05
+
+	var walk := charge.get_direction(host, state, Vector2(1000.0, 0.0), Vector2.ZERO, step)
+	_check("far away it walks at the target", walk.normalized().x, -1.0)
+	_check("at its approach share", walk.length(), 0.5)
+	_check_bool("and is not committed", state.committed, false)
+
+	var stop := charge.get_direction(host, state, Vector2(300.0, 0.0), Vector2.ZERO, step)
+	_check("near enough it stops dead", stop.length(), 0.0)
+	_check_int("to wind up", state.zone, ChargeBehavior.Phase.WINDUP)
+	_check_bool("committed, so the crowd cannot drift it", state.committed, true)
+
+	# The target moves during the wind-up: the dash goes where it is at the END.
+	var stood := step  # the frame that stopped it was already standing
+	var dash := Vector2.ZERO
+	for i in 100:
+		dash = charge.get_direction(host, state, Vector2(300.0, 0.0), Vector2(300.0, 300.0), step)
+		if dash.length() > 0.0:
+			break
+		stood += step
+	_check_bool("it stands for the wind-up, to within a frame",
+		absf(stood - charge.windup_time) <= step + 0.0001, true)
+	_check("then dashes at where the target is when the stop ends", dash.normalized().dot(Vector2.DOWN), 1.0)
+	_check("at full speed", dash.length(), 1.0)
+
+	# Not re-aimed: the target jumps behind it and the dash carries on.
+	var carry := charge.get_direction(host, state, Vector2(300.0, 30.0), Vector2(300.0, -900.0), step)
+	_check("the dash is not re-aimed", carry.normalized().dot(Vector2.DOWN), 1.0)
+
+	# Distance actually covered: every frame that asked for the dash, at 600.
+	var covered := (dash.length() + carry.length()) * 600.0 * step
+	for i in 100:
+		var going := charge.get_direction(host, state, Vector2(300.0, 30.0), Vector2(300.0, -900.0), step)
+		if state.zone != ChargeBehavior.Phase.DASH:
+			break
+		covered += going.length() * 600.0 * step
+	_check_bool("it dashes charge_length at its speed, to within a frame",
+		absf(covered - charge.charge_length) <= 600.0 * step + 0.0001, true)
+	_check_int("then chases again", state.zone, ChargeBehavior.Phase.CHASE)
+	_check_bool("no longer committed", state.committed, false)
+
+	var after := charge.get_direction(host, state, Vector2(300.0, 30.0), Vector2(300.0, -900.0), step)
+	_check("with no recovery - it walks at once", after.length(), 0.5)
+
+## Two chargers sharing one .tres keep their own phase - it lives on the enemy.
+func _test_chargers_keep_their_own_phase() -> void:
+	var charge := _charger()
+	var host := _dasher(600.0)
+	var near := MovementState.new()
+	var far := MovementState.new()
+	charge.get_direction(host, near, Vector2(100.0, 0.0), Vector2.ZERO, 0.05)
+	charge.get_direction(host, far, Vector2(2000.0, 0.0), Vector2.ZERO, 0.05)
+	_check_int("the near one winds up", near.zone, ChargeBehavior.Phase.WINDUP)
+	_check_int("the far one is still chasing", far.zone, ChargeBehavior.Phase.CHASE)
 
 func _keeper() -> KeepDistanceBehavior:
 	var keep := KeepDistanceBehavior.new()

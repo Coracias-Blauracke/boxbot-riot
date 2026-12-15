@@ -1000,6 +1000,21 @@ func _validate_blast(path: String, label: String, blast: BlastData) -> void:
 		_errors.append("%s : %s has a blast radius of %.1f, which reaches nobody"
 			% [path, label, blast.radius])
 
+	for texture in blast.fragments:
+		if texture == null:
+			_errors.append("%s : %s lists a fragment that is missing - a broken path loads as null"
+				% [path, label])
+	if not blast.shows_flash and blast.fragments.is_empty():
+		_warnings.append("%s : %s shows no flash and throws no fragments, so only square chips mark it"
+			% [path, label])
+	if not blast.fragments.is_empty() and blast.fragment_size <= 0.0:
+		_errors.append("%s : %s has fragments but a fragment_size of %.1f, so none is ever seen"
+			% [path, label, blast.fragment_size])
+
+	if blast.fuse_time < 0.0:
+		_errors.append("%s : %s has a negative fuse_time - 0 is an instant blast"
+			% [path, label])
+
 	# An empty scaling table means "all of my own damage type", which is a real
 	# number for a player carrying elemental items and exactly zero for every
 	# authored enemy. Base damage of nothing on top of it is a blast that only
@@ -1049,6 +1064,17 @@ func _validate_armaments(path: String, creature: EnemyData) -> void:
 ## wider than its hold radius never holds at all, it only runs; and one that
 ## keeps its distance with nothing to shoot is a bug that simply avoids you.
 func _validate_movement(path: String, creature: EnemyData) -> void:
+	var charge := creature.movement as ChargeBehavior
+	if charge != null:
+		_validate_charge(path, charge)
+		return
+	var wander := creature.movement as WanderBehavior
+	if wander != null:
+		if wander.speed_share <= 0.0:
+			_errors.append("%s : speed_share must be above 0 - it never moves" % path)
+		if wander.max_edge_margin < 0.0 or wander.max_edge_margin >= 0.5:
+			_errors.append("%s : max_edge_margin must be in [0, 0.5) - at half the arena there is nowhere left to fly to" % path)
+		return
 	var keep := creature.movement as KeepDistanceBehavior
 	if keep == null:
 		return
@@ -1069,3 +1095,19 @@ func _validate_movement(path: String, creature: EnemyData) -> void:
 				"%s : holds at %.0f but %s reaches only %.0f - it stands where it cannot shoot"
 				% [path, keep.hold_distance, weapon.display_key, reach]
 			)
+
+
+## A charge that cannot happen, or that cannot be seen coming. Each loads and
+## runs without a word: no trigger distance never stops, no length dashes
+## nowhere, and a share of 0 stands in place for ever.
+func _validate_charge(path: String, charge: ChargeBehavior) -> void:
+	if charge.trigger_distance <= 0.0:
+		_errors.append("%s : trigger_distance must be above 0 - it would never charge" % path)
+	if charge.charge_length <= 0.0:
+		_errors.append("%s : charge_length must be above 0 - the dash goes nowhere" % path)
+	if charge.approach_speed_share <= 0.0:
+		_errors.append("%s : approach_speed_share must be above 0 - it never walks in" % path)
+	if charge.windup_time < 0.0:
+		_errors.append("%s : negative windup_time" % path)
+	elif charge.windup_time <= 0.0:
+		_warnings.append("%s : no wind-up - the stop is the only warning a charge gives" % path)

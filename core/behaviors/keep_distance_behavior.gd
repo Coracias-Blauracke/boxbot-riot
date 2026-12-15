@@ -25,7 +25,7 @@ extends MovementBehavior
 ## is it a coin flip.
 ##
 ## Two enemies circling into each other are not this behaviour's business:
-## crowd separation and enemy body collision push them past one another.
+## crowd separation and the crowd push move them past one another.
 
 enum Zone { UNDECIDED, APPROACH, HOLD, RETREAT }
 

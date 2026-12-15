@@ -157,7 +157,7 @@ const GAIT_EASE := 10.0
 ## up or down must not flicker the figure left and right.
 const FACING_DEADZONE := 20.0
 ## How long a new horizontal direction must HOLD before the figure turns to it.
-## In a crowd, separation and body collision shove a bug left and right for a
+## In a crowd, separation and the crowd push shove a bug left and right for a
 ## frame or two at a time, and turning on every shove mirrors the whole picture
 ## back and forth - measured as up to ten flickers in half a second when the
 ## horde bunched up. A real change of course lasts far longer than this.
@@ -205,7 +205,7 @@ func _physics_process(delta: float) -> void:
 	# Speed is read from the model every frame rather than cached, so a slow
 	# status or a speed item takes effect immediately with no wiring.
 	var direction := _get_move_direction(delta)
-	velocity = direction * model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED) + impulse
+	velocity = direction * model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED) + impulse + _crowd_push()
 	impulse = impulse.lerp(Vector2.ZERO, clampf(impulse_decay * delta, 0.0, 1.0))
 	var before := global_position
 	move_and_slide()
@@ -258,6 +258,11 @@ func _advance_gait(moved: Vector2, delta: float) -> void:
 				_since_turn = 0.0
 				_facing = facing
 	_since_turn += delta
+
+## A push from whatever this body overlaps, as a velocity. Players overlap
+## nothing they are pushed by; enemies shove each other - see Enemy.
+func _crowd_push() -> Vector2:
+	return Vector2.ZERO
 
 ## Overridden by subclasses: input for players, a MovementBehavior for enemies.
 func _get_move_direction(_delta: float) -> Vector2:
@@ -367,6 +372,22 @@ func _draw_parts(look: AppearanceData) -> void:
 
 	if model != null:
 		_draw_health_bar(data.drawn_radius(), look.top() - 14.0)
+
+## What the figure looks like at this instant, for something that has to keep
+## drawing it after this node is gone - a corpse swelling before it bursts.
+## Empty for a body that is not one picture: robots and placeholder circles.
+func picture_now() -> Dictionary:
+	if data == null or data.flipbook == null or data.flipbook.sheet == null:
+		return {}
+	var book := data.flipbook
+	return {
+		"texture": book.sheet,
+		"region": book.frame_region(book.frame_at(_gait_phase)),
+		"size": book.frame_size(),
+		"offset": book.offset,
+		"mirror": -_facing if book.art_faces_left else _facing,
+		"tint": book.tint,
+	}
 
 ## One picture, the frame picked by distance travelled, mirrored to the
 ## direction of travel, over a soft shadow so it reads as standing ON the floor.
