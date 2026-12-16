@@ -15,6 +15,11 @@ extends CharacterBody2D
 
 var model: EntityModel
 var data: EntityData
+## The flipbook this actor wears - `data.flipbook` unless a subclass picked
+## another when it was born (EnemyData.flipbook_variants). Everything that steps,
+## picks or draws the creature's own frames reads this rather than the data, so
+## a picked look is walked and drawn by the one path the base is.
+var look: FlipbookData
 var world: WorldModel
 
 ## WHICH GROUP THIS ACTOR'S WEAPONS SHOOT AT.
@@ -170,6 +175,8 @@ func bind(p_model: EntityModel, p_data: EntityData, p_world: WorldModel) -> void
 	model = p_model
 	data = p_data
 	world = p_world
+	# The base look until a subclass picks another in _ready.
+	look = p_data.flipbook if p_data != null else null
 
 	if not model.died.is_connected(_on_model_died):
 		model.died.connect(_on_model_died)
@@ -232,7 +239,7 @@ func _physics_process(delta: float) -> void:
 ## Measured from where the body actually went rather than from its velocity, so
 ## walking into the arena wall does not keep the feet running on the spot.
 func _advance_gait(moved: Vector2, delta: float) -> void:
-	if data == null or (data.appearance == null and data.flipbook == null):
+	if data == null or (data.appearance == null and look == null):
 		return
 	var speed := model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)
 	var travelled := moved.length()
@@ -243,7 +250,7 @@ func _advance_gait(moved: Vector2, delta: float) -> void:
 	if data.appearance != null:
 		_gait_phase = data.appearance.advance_phase(_gait_phase, travelled)
 	else:
-		_gait_phase = data.flipbook.advance_phase(_gait_phase, travelled)
+		_gait_phase = look.advance_phase(_gait_phase, travelled, delta)
 	if delta > 0.0 and absf(moved.x / delta) > FACING_DEADZONE:
 		var facing := signf(moved.x)
 		if facing == _facing:
@@ -288,8 +295,11 @@ func _draw() -> void:
 	if data.appearance != null and data.appearance.body != null:
 		_draw_parts(data.appearance)
 		return
-	if data.flipbook != null and data.flipbook.sheet != null:
-		_draw_flipbook(data.flipbook)
+	if look is LayeredFlipbookData and look.sheet != null:
+		_draw_layered(look as LayeredFlipbookData)
+		return
+	if look != null and look.sheet != null:
+		_draw_flipbook()
 		return
 
 	var radius := data.drawn_radius()
@@ -373,21 +383,71 @@ func _draw_parts(look: AppearanceData) -> void:
 	if model != null:
 		_draw_health_bar(data.drawn_radius(), look.top() - 14.0)
 
-## What the figure looks like at this instant, for something that has to keep
-## drawing it after this node is gone - a corpse swelling before it bursts.
-## Empty for a body that is not one picture: robots and placeholder circles.
-func picture_now() -> Dictionary:
-	if data == null or data.flipbook == null or data.flipbook.sheet == null:
-		return {}
-	var book := data.flipbook
-	return {
-		"texture": book.sheet,
-		"region": book.frame_region(book.frame_at(_gait_phase)),
-		"size": book.frame_size(),
-		"offset": book.offset,
-		"mirror": -_facing if book.art_faces_left else _facing,
-		"tint": book.tint,
-	}
+## How a sheet facing the way `book` does is mirrored to face the way this
+## figure does now - for something that keeps drawing it after this node is
+## gone, such as a corpse's death clips.
+func mirror_for(book: FlipbookData) -> float:
+	return -_facing if book.art_faces_left else _facing
+
+## Whether a body stands on the floor to cast a shadow. Enemy says no once a
+## larva has hatched: what is left is skin falling away, not a body.
+func _casts_shadow() -> bool:
+	return true
+
+## Whether the picture is drawn drained of colour, as something lying dead.
+## Enemy keeps a hatching larva's colour: it did not die.
+func _drawn_as_corpse() -> bool:
+	return model != null and not model.is_alive
+
+## The sheet drawn this instant and the frame of it, as [FlipbookData, int]: the
+## walk, at the frame distance travelled picks. Enemy swaps in an attack clip
+## while one plays.
+func _shown_frame() -> Array:
+	return [look, look.frame_at(_gait_phase)]
+
+## The frame of a layered head's attack sheet showing now, or -1 for the idle
+## head. Enemy plays it from the weapon that rides the head.
+func _head_attack_frame() -> int:
+	return -1
+
+## Sheet pixels of a layered picture to this node's space: scaled to world
+## units round the collider's centre and mirrored to the way it faces.
+func _layered_transform(book: LayeredFlipbookData) -> Transform2D:
+	return Transform2D(0.0, Vector2(mirror_for(book), 1.0), 0.0, Vector2.ZERO) * book.to_body()
+
+## A body and a head on one walk clock, the head swapped for its attack sheet
+## while one plays - see LayeredFlipbookData. Shadow, then head, then body: the
+## body covers the end of the neck.
+func _draw_layered(book: LayeredFlipbookData) -> void:
+	var placed := _layered_transform(book)
+	var radii := book.shadow_radii()
+	var shadow := book.shadow_centre()
+	draw_set_transform(Vector2(shadow.x * mirror_for(book), shadow.y), 0.0, Vector2(1.0, radii.y / maxf(0.001, radii.x)))
+	draw_circle(Vector2.ZERO, radii.x, Color(0.0, 0.0, 0.0, 0.3))
+
+	var colour := book.tint
+	if _drawn_as_corpse():
+		colour = book.tint.darkened(0.6)
+	var walk := book.frame_at(_gait_phase)
+	var attack := _head_attack_frame()
+	if attack >= 0:
+		var cell := book.attack_cell()
+		draw_set_transform_matrix(placed * book.attack_mount(walk))
+		draw_texture_rect_region(book.head_attack, Rect2(Vector2.ZERO, cell),
+			Rect2(Vector2(cell.x * attack, 0.0), cell), colour)
+	else:
+		var head := book.head_rect()
+		draw_set_transform_matrix(placed)
+		draw_texture_rect_region(book.head, head,
+			Rect2(Vector2(head.size.x * walk, 0.0), head.size), colour)
+	var body := book.body_rect()
+	draw_set_transform_matrix(placed)
+	draw_texture_rect_region(book.sheet, body,
+		Rect2(Vector2(body.size.x * walk, 0.0), body.size), colour)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	if model != null and model.is_alive:
+		_draw_health_bar(data.drawn_radius(), book.top() - 14.0)
 
 ## How the picture is stretched this frame, about its feet. ONE for anything
 ## that does not react to its own attacks - Enemy overrides it.
@@ -396,15 +456,21 @@ func _body_scale() -> Vector2:
 
 ## One picture, the frame picked by distance travelled, mirrored to the
 ## direction of travel, over a soft shadow so it reads as standing ON the floor.
-func _draw_flipbook(book: FlipbookData) -> void:
+func _draw_flipbook() -> void:
+	var shown := _shown_frame()
+	var book: FlipbookData = shown[0]
 	var size := book.frame_size()
 	var floor_y := book.offset.y + size.y * 0.42
-	draw_set_transform(Vector2(0.0, floor_y), 0.0, Vector2(1.0, 0.22))
-	draw_circle(Vector2.ZERO, size.x * 0.42, Color(0.0, 0.0, 0.0, 0.3))
+	if _casts_shadow():
+		draw_set_transform(Vector2(0.0, floor_y), 0.0, Vector2(1.0, 0.22))
+		# Sized by the body the creature WEARS, not by a clip playing over it, so
+		# the shadow does not jump when an attack or a hatch starts.
+		var shadow := look.shadow_scale if look != null else book.shadow_scale
+		draw_circle(Vector2.ZERO, size.x * shadow, Color(0.0, 0.0, 0.0, 0.3))
 
 	var mirror := -_facing if book.art_faces_left else _facing
 	var colour := book.tint
-	if model != null and not model.is_alive:
+	if _drawn_as_corpse():
 		colour = book.tint.darkened(0.6)
 	# Scaled about the FEET, so a body reacting to its own attack crouches and
 	# rises off the floor it stands on rather than about its middle.
@@ -413,7 +479,7 @@ func _draw_flipbook(book: FlipbookData) -> void:
 	draw_set_transform(feet, 0.0, Vector2(mirror * squash.x, squash.y))
 	draw_texture_rect_region(
 		book.sheet, Rect2(Vector2(-size.x * 0.5, book.offset.y - size.y * 0.5 - floor_y), size),
-		book.frame_region(book.frame_at(_gait_phase)), colour)
+		book.frame_region(shown[1]), colour)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	if model != null and model.is_alive:

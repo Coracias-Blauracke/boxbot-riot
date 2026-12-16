@@ -35,6 +35,42 @@ var _overlap_push: Vector2 = Vector2.ZERO
 ## the creature, so it is re-pinned whenever this changes.
 var _pinned_facing: float = 0.0
 
+## Whose turn it is, for a creature whose armaments take turns - an index into
+## its weapons. -1 lets every weapon fire on its own clock.
+var _turn: int = -1
+## Whether an attack clip played last frame, so the walk restarts from its first
+## frame - the one every clip is drawn to begin and end on - when it stops.
+var _was_in_clip: bool = false
+## How many attack clips this one has started, by sheet file name, and the
+## furthest it has moved inside any of them - read by the capture state line,
+## because a clip lasts a second and a screenshot cannot say which one played or
+## whether the body stood still through it.
+var clips_started: Dictionary = {}
+var clip_moved: float = 0.0
+var _clip_from: Vector2 = Vector2.ZERO
+## Emitted once, when this larva hatches into another creature - for the
+## capture state line, which is the only place that can count it.
+signal hatched
+## Seconds alive, for a creature that hatches (EnemyData.hatch_time). Advanced
+## by the physics clock, so a paused run does not hatch anything.
+var _age: float = 0.0
+## Whether it has hatched: the new creature is out, this one has left the fight
+## and only the rest of its clip - the skin falling away - is still drawn.
+var _hatched: bool = false
+
+## The armament riding a layered head (Armament.follows_head), by index, or -1.
+## Its weapon is re-stood on the head every frame, because the head moves.
+var _head_armament: int = -1
+
+## The look this creature was born wearing, by sheet name, or "" when its kind
+## has only the one. For the capture state line: three larvae on three idles
+## and three on one look the same in any single screenshot.
+func look_name() -> String:
+	var enemy_data := data as EnemyData
+	if enemy_data == null or enemy_data.flipbook_variants.is_empty() or look == null or look.sheet == null:
+		return ""
+	return look.sheet.resource_path.get_file().get_basename()
+
 @onready var _hitbox: Area2D = $ContactHitbox
 @onready var _separation: Area2D = $SeparationArea
 
@@ -52,6 +88,7 @@ func _ready() -> void:
 	var radius: float = data.collider_radius if data != null else 16.0
 	var enemy_data := data as EnemyData
 	if enemy_data != null:
+		look = enemy_data.pick_flipbook(model.rng if model != null else null)
 		behavior = enemy_data.movement
 		_contact_interval = enemy_data.contact_damage_interval
 		_separation_radius = radius * enemy_data.separation_radius_scale
@@ -93,6 +130,12 @@ func _ready() -> void:
 	# The same view-of-the-model the players use. An armed bug gets its weapons
 	# from EnemyData.weapons through EntityModel, so nothing here knows whether
 	# it is holding one.
+	if enemy_data != null and enemy_data.flipbook is LayeredFlipbookData:
+		for i in enemy_data.armaments.size():
+			if enemy_data.armaments[i] != null and enemy_data.armaments[i].follows_head:
+				_head_armament = i
+				break
+
 	if model != null:
 		model.weapons_changed.connect(_on_weapons_changed)
 		_on_weapons_changed()
@@ -110,6 +153,59 @@ func _ready() -> void:
 func _on_weapons_changed() -> void:
 	($WeaponMount as WeaponMount).sync(self)
 	_pin_weapons()
+	_hand_out_turns()
+
+## Lets exactly one weapon start attacks when the armaments take turns, and
+## listens for it to finish. The first turn is drawn like every later one.
+func _hand_out_turns() -> void:
+	var enemy_data := data as EnemyData
+	if enemy_data == null or not enemy_data.armaments_take_turns:
+		return
+	var weapons := get_weapons()
+	if weapons.is_empty():
+		return
+	for weapon in weapons:
+		if not weapon.attack_finished.is_connected(_on_attack_finished):
+			weapon.attack_finished.connect(_on_attack_finished)
+	if _turn < 0 or _turn >= weapons.size():
+		_turn = enemy_data.next_turn(weapons.size(), model.rng)
+	_allow_turn()
+
+func _allow_turn() -> void:
+	var weapons := get_weapons()
+	for i in weapons.size():
+		weapons[i].trigger_allowed = i == _turn
+
+## The attack in progress is over: draw who goes next and hand them the cooldown
+## the last one left, so two attacks come no faster than one would.
+func _on_attack_finished(finished: Weapon) -> void:
+	var weapons := get_weapons()
+	_turn = (data as EnemyData).next_turn(weapons.size(), model.rng)
+	weapons[_turn].model.take_turn_from(finished.model)
+	_allow_turn()
+
+## The attack clip playing now, as [FlipbookData, frame], or [] when none is.
+## By index, as the points are: weapon i is armament i.
+func playing_clip() -> Array:
+	var enemy_data := data as EnemyData
+	if enemy_data == null or model == null or not model.is_alive:
+		return []
+	var weapons := get_weapons()
+	for i in mini(weapons.size(), enemy_data.armaments.size()):
+		var clip := enemy_data.armaments[i].clip
+		if clip == null or clip.sheet == null:
+			continue
+		var seconds := weapons[i].attack_clip_seconds()
+		if seconds >= 0.0 and seconds < clip.clip_length():
+			return [clip, clip.clip_frame(seconds)]
+	return []
+
+func _shown_frame() -> Array:
+	var hatch := _hatch_frame()
+	if hatch >= 0:
+		return [(data as EnemyData).hatch_clip, hatch]
+	var clip := playing_clip()
+	return clip if not clip.is_empty() else super()
 
 ## Stands each weapon on its armament's point for the way the creature faces now.
 ## By INDEX, matching the order the spawner added them in - the rack of a bug
@@ -120,10 +216,36 @@ func _pin_weapons() -> void:
 		return
 	_pinned_facing = _facing
 	var points: Array[Vector2] = []
-	for armament in enemy_data.armaments:
-		if armament != null and armament.weapon != null:
+	for i in enemy_data.armaments.size():
+		var armament := enemy_data.armaments[i]
+		if armament == null or armament.weapon == null:
+			continue
+		if i == _head_armament:
+			points.append(_head_anchor())
+		else:
 			points.append(armament.placed(_facing, enemy_data.art_faces_left()))
 	($WeaponMount as WeaponMount).pin(points)
+
+## Where the horns hold the shot this frame, in this node's space: on the
+## idle head, or on the attacking one while its sheet plays.
+func _head_anchor() -> Vector2:
+	var book := data.flipbook as LayeredFlipbookData
+	var point := book.anchor(book.frame_at(_gait_phase), _head_attack_frame())
+	return Vector2(point.x * mirror_for(book), point.y)
+
+## The head's attack frame, from the weapon riding it: the frames before the
+## release stretched over its shot's charge, the rest after it - so the horns
+## let go when the orb does. -1 when it is not attacking.
+func _head_attack_frame() -> int:
+	if _head_armament < 0 or model == null or not model.is_alive:
+		return -1
+	var weapons := get_weapons()
+	if _head_armament >= weapons.size():
+		return -1
+	var weapon_data := (data as EnemyData).armaments[_head_armament].weapon
+	var charge := weapon_data.projectile.charge_time if weapon_data.projectile != null else 0.0
+	return (data.flipbook as LayeredFlipbookData).attack_frame(
+		weapons[_head_armament].attack_clip_seconds(), charge)
 
 ## The crouch and stretch round an attack, from whichever weapon is nearest
 ## to one. Nothing at all for a creature whose cast_squash is 0.
@@ -148,6 +270,19 @@ func _get_move_direction(delta: float) -> Vector2:
 		target = _nearest_player()
 
 	if behavior == null or target == null:
+		return Vector2.ZERO
+
+	# A hatching larva stands while its skin tears.
+	if _hatch_frame() >= 0:
+		_separation_direction()
+		movement_state.heading = Vector2.ZERO
+		return Vector2.ZERO
+
+	# An attack clip's legs stand, so the creature does too: nothing it steers
+	# itself. The crowd push still moves it out of a pile, as it moves anybody.
+	if not playing_clip().is_empty():
+		_separation_direction()
+		movement_state.heading = Vector2.ZERO
 		return Vector2.ZERO
 
 	var steer := behavior.get_direction(
@@ -256,12 +391,23 @@ func _tick_effects(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if _hatched:
+		_after_hatch(delta)
+		return
 	if model == null or not model.is_alive:
 		return
 
-	_tick_effects(delta)
+	_age += delta
+	var enemy_data := data as EnemyData
+	if enemy_data != null and enemy_data.is_hatched(_age):
+		_hatch(enemy_data)
+		return
 
-	if _facing != _pinned_facing:
+	_tick_effects(delta)
+	_face_while_attacking()
+
+	# A weapon on the head moves with it every frame; the rest only turn round.
+	if _facing != _pinned_facing or _head_armament >= 0:
 		_pin_weapons()
 
 	_contact_timer -= delta
@@ -269,6 +415,63 @@ func _physics_process(delta: float) -> void:
 		_contact_timer = _contact_interval
 		for victim in _touching:
 			_deal_contact_damage(victim)
+
+## The hatch clip's frame now, or -1 while this one walks.
+func _hatch_frame() -> int:
+	var enemy_data := data as EnemyData
+	if enemy_data == null or model == null or (not model.is_alive and not _hatched):
+		return -1
+	return enemy_data.hatch_frame(_age)
+
+## The new creature is born where the larva stands - through the spawn channel,
+## the same door a drop uses - and the larva leaves the fight WITHOUT dying, so
+## it drops nothing: letting it hatch is the cost, not a payday. What is left is
+## a picture: out of the enemies group, touching and hurting nothing, drawn
+## until its clip has played out.
+func _hatch(enemy_data: EnemyData) -> void:
+	_hatched = true
+	model.request_spawn(enemy_data.hatches_into)
+	model.leave()
+	remove_from_group(&"enemies")
+	_touching.clear()
+	for area: Area2D in [_hitbox, _separation, $Hurtbox as Area2D]:
+		area.set_deferred(&"monitoring", false)
+		area.set_deferred(&"monitorable", false)
+	hatched.emit()
+	queue_redraw()
+
+func _after_hatch(delta: float) -> void:
+	_age += delta
+	if (data as EnemyData).hatch_finished(_age):
+		queue_free()
+		return
+	queue_redraw()
+
+func _drawn_as_corpse() -> bool:
+	return super() and not _hatched
+
+func _casts_shadow() -> bool:
+	return not _hatched
+
+## Standing in an attack clip, the creature faces what it is attacking - it is
+## not moving, so nothing else would turn it - and once the clip ends the walk
+## starts again from its first frame, where the clip left the legs.
+func _face_while_attacking() -> void:
+	var playing := playing_clip()
+	var in_clip := not playing.is_empty()
+	if in_clip and not _was_in_clip:
+		var sheet: String = (playing[0] as FlipbookData).sheet.resource_path.get_file().get_basename()
+		clips_started[sheet] = int(clips_started.get(sheet, 0)) + 1
+		_clip_from = global_position
+	if in_clip:
+		clip_moved = maxf(clip_moved, global_position.distance_to(_clip_from))
+	if in_clip and target != null and is_instance_valid(target):
+		var across := target.global_position.x - global_position.x
+		if absf(across) > FACING_DEADZONE:
+			_facing = signf(across)
+	if _was_in_clip and not in_clip:
+		_gait_phase = 0.0
+	_was_in_clip = in_clip
 
 ## Goes through the full damage path, so armor, resistances and on-hit effects
 ## all apply without this knowing anything about them.

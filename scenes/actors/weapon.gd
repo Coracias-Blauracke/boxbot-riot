@@ -28,6 +28,23 @@ var _target: Actor
 ## Seconds since this weapon last attacked; INF until it has.
 var _since_attack: float = INF
 
+## Whether the wielder lets this weapon start an attack. A creature whose
+## armaments take turns (EnemyData.armaments_take_turns) holds every weapon but
+## the one whose turn it is; anything already under way still finishes.
+var trigger_allowed: bool = true
+
+## An attack this weapon started has ENDED - its last shot is gone, burst
+## included. What a creature taking turns waits for before picking the next.
+signal attack_finished(weapon: Weapon)
+
+## Weapon seconds since the current attack began - the start of its lead-in, or
+## its first shot when it has none - or -1 before the first. Keeps counting
+## after the attack; the wielder decides how long its clip lasts.
+var _attack_elapsed: float = -1.0
+## ATTACK_SPEED when the attack began, which is how fast its clip plays. Fixed
+## for the attack, so a stat changing mid-clip cannot make the picture jump.
+var _attack_rate: float = 1.0
+
 ## The charged shot this weapon is still growing, if any. A weapon does not
 ## start a second one on top of it - the same rule a swing has - so a charge
 ## that outlasts the interval costs rate of fire rather than stacking orbs on
@@ -100,10 +117,27 @@ func _physics_process(delta: float) -> void:
 	if _swing != null:
 		_advance_swing(delta)
 
-	var shots := data.firing.advance(model, delta, _target != null)
+	# The lead-in sits between wanting to attack and pulling the trigger. With
+	# none authored, step_lead hands the wish straight through.
+	var lead := model.lead_duration(data)
+	var was_leading := model.lead_clock >= 0.0
+	var mid_burst := model.burst_remaining > 0
+	var trigger := model.step_lead(lead, delta, _target != null and trigger_allowed)
+	if _attack_elapsed >= 0.0:
+		_attack_elapsed += delta
+	if model.lead_clock >= 0.0 and not was_leading:
+		_start_attack_clock()
+
+	var shots := data.firing.advance(model, delta, trigger)
+	if shots > 0 and lead <= 0.0 and not mid_burst:
+		_start_attack_clock()
 	for i in shots:
 		_fire()
 		_since_attack = 0.0
+	if shots > 0:
+		model.end_lead()
+		if not model.is_attacking():
+			attack_finished.emit(self)
 
 	queue_redraw()
 
@@ -263,6 +297,18 @@ func _fire_projectiles(shot: ShotSnapshot, directions: PackedVector2Array) -> vo
 ## for as long as the last one is recent, otherwise minus the time to the next
 ## while it has a target and is about to fire, and INF when neither - the
 ## view's question, so it reads the model's cooldown rather than changing it.
+func _start_attack_clock() -> void:
+	_attack_elapsed = 0.0
+	_attack_rate = model.combined_stat(StatTypes.Stat.ATTACK_SPEED)
+
+## How far into its current attack this weapon is, in CLIP seconds - weapon
+## seconds times the attack speed the attack began at, so a clip authored at
+## speed 1 plays faster exactly as the lead-in got shorter. -1 before the first.
+func attack_clip_seconds() -> float:
+	if _attack_elapsed < 0.0:
+		return -1.0
+	return _attack_elapsed * maxf(0.05, _attack_rate)
+
 func attack_clock(recent: float, ahead: float) -> float:
 	if _since_attack < recent:
 		return _since_attack

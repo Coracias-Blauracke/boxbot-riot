@@ -95,8 +95,9 @@ enum Reach {
 ## Seconds between being set off and going off. 0 is an instant, which is what
 ## an explosion normally is.
 ##
-## Above 0 it is a WARNING: when the blast is a corpse's, the view draws the
-## corpse swelling, and only then does anything get hurt. That is what makes a bug that bursts on death fair in a horde. The
+## Above 0 it is a WARNING: when the blast is a corpse's, the view plays the
+## creature's EnemyData.fuse_clip on the corpse, and only then does anything get
+## hurt. That is what makes a bug that bursts on death fair in a horde. The
 ## player's weapons aim themselves, so the player does not choose when it dies -
 ## and an instant burst right beside them would be damage with no move that
 ## helps, the same unfairness the spawn clearance rule exists to prevent.
@@ -109,19 +110,12 @@ enum Reach {
 ## EntityData.sprite.
 @export var flash_color: Color = Color(1.0, 0.72, 0.3)
 
-## Whether the view draws the FLASH - the disc swelling to the hurt radius and
-## the white-hot core. Off, a blast is only the pieces it throws: the user's
-## call for the Burstback, whose swelling already said where and when. Every
-## blast without pieces of its own keeps it, or it would be invisible.
+## Whether the view draws the FLASH - the disc growing to the hurt radius, the
+## white-hot core and the chips. Off, the blast draws NOTHING of its own: the
+## Burstback's, whose EnemyData.burst_clip already paints its flash and sparks.
+## A blast that is off with no clip to stand in for it goes off unseen, which the
+## validator warns about.
 @export var shows_flash: bool = true
-
-## Pictures of the pieces it flings outwards - a bug's own body parts, so a
-## burst says WHOSE it was. Each is thrown once. Empty throws plain shell chips,
-## which is what an item's or a grenade's blast does.
-@export var fragments: Array[Texture2D] = []
-
-## How big a fragment is drawn, in world units across. The robot is 60 tall.
-@export var fragment_size: float = 26.0
 
 
 ## Which stat carries a blast's damage when nothing is authored, by damage type.

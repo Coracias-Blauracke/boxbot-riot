@@ -9,16 +9,8 @@
 [ext_resource type="Script" path="res://core/behaviors/chase_behavior.gd" id="3_chase"]
 [ext_resource type="Resource" path="res://content/appearances/burstback.tres" id="4_look"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="5_blast"]
-[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/vent.png" id="60_vent"]
-[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/leg.png" id="61_leg"]
-[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/antenna.png" id="62_antenna"]
-[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/vein.png" id="63_vein"]
-[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/fang.png" id="64_fang"]
-[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/eye_plate.png" id="65_eye_plate"]
-[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/collar.png" id="66_collar"]
-[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/bladder.png" id="67_bladder"]
-[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/foot.png" id="68_foot"]
-[ext_resource type="Texture2D" path="res://art/enemies/burstback/fragments/hide.png" id="69_hide"]
+[ext_resource type="Resource" path="res://content/appearances/burstback_fuse.tres" id="70_fuse_clip"]
+[ext_resource type="Resource" path="res://content/appearances/burstback_embers.tres" id="71_burst_clip"]
 
 [sub_resource type="Resource" id="Resource_hp"]
 script = ExtResource("2_mod")
@@ -57,8 +49,6 @@ damage_type = 2
 reach = 0
 fuse_time = 0.6
 flash_color = Color(0.82, 0.45, 0.19, 1)
-fragments = Array[Texture2D]([ExtResource("60_vent"), ExtResource("61_leg"), ExtResource("62_antenna"), ExtResource("63_vein"), ExtResource("64_fang"), ExtResource("65_eye_plate"), ExtResource("66_collar"), ExtResource("67_bladder"), ExtResource("68_foot"), ExtResource("69_hide")])
-fragment_size = 32.0
 shows_flash = false
 
 [sub_resource type="Resource" id="burst"]
@@ -78,3 +68,5 @@ movement = SubResource("Resource_chase")
 separation_radius_scale = 2.6
 separation_weight = 0.9
 contact_damage_interval = 0.6
+fuse_clip = ExtResource("70_fuse_clip")
+burst_clip = ExtResource("71_burst_clip")

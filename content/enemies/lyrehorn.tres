@@ -39,7 +39,7 @@ retreat_speed_share = 1.0
 [sub_resource type="Resource" id="orb_between_horns"]
 script = ExtResource("5_armament")
 weapon = ExtResource("6_orb")
-position = Vector2(-27.22, -44.52)
+follows_head = true
 
 [sub_resource type="Resource" id="drop"]
 script = ExtResource("90_spawnfx")

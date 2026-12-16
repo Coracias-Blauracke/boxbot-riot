@@ -29,8 +29,21 @@ of an asset every reference repeats.
 
 Godot lives at `C:\Godot\Godot_v4.7.1-stable_win64_console.exe`.
 
+**A fresh clone needs two installs and nothing else.** Godot 4.7.1 for the game,
+tests and validator - the first `--import` below rebuilds `.godot/`, which is
+gitignored. And, only to re-run the art generators, Node.js 24.19.0 and FFmpeg
+on `PATH`, then `npm ci` inside `output/` - the pinned packages live in
+`output/package.json` and `output/package-lock.json`. Why there and not at the
+root, and the exact versions, are under *The toolchain* in
+`docs/ENEMY_ART_GUIDE.md`.
+
+**Untracked is not ignored.** Everything a generator needs - its own script,
+`output/enemies/gif_filter.cjs`, `output/enemies/palettes/loess.cjs` - is an
+ordinary repo file, and a generator committed without them does not run on a
+clone. Commit them together.
+
 ```bash
-# tests — 1162 assertions across three suites, no editor, no game window
+# tests — 1313 assertions across three suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -189,7 +202,17 @@ to. `deep=` is how many enemy pairs sit more than halfway inside each other,
 which says how MANY pairs are as bad as the one `gap=` reports. `charge=N/W/D`
 is how many chargers are on the field, how many are standing in their wind-up
 and how many are mid-dash - both phases last under a second, so only a number
-from the same frame can say which a screenshot caught. `wander=N/D` is how many
+from the same frame can say which a screenshot caught. `clips=N[sheet counts]movedM` is how many enemies are in an attack clip now,
+how many of each clip the living ones have started, and the furthest one moved
+inside one - a clip lasts a second and a picture cannot say which played or
+whether the body stood. `hatched=N/L` is how many larvae have HATCHED and how
+many are still alive and waiting to - a hatch otherwise looks like any other
+arrival in the enemy count. `idles=[name:N,...]` is how many living enemies
+wear each look their kind may be born with - three larvae on three idles and
+three on one are the same picture. `shy=N/F/D` is how many skittish creatures
+are on the field, how many are fleeing and their average distance to their
+player - one that keeps away and one that has not arrived yet look alike.
+`wander=N/D` is how many
 wanderers are on the field and their average distance to their player - a
 chaser's closes to nothing, a wanderer's should not.
 
@@ -268,7 +291,9 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
   data/      .tres schemas: AppearanceData (a body drawn as floating parts -
              torso, two walking feet, a hand at each weapon - and the gait
              math), FlipbookData (a body drawn as ONE picture cycling through
-             frames by distance - a creature with painted legs), Armament (one
+             frames by distance - a creature with painted legs),
+             LayeredFlipbookData (a BODY and a HEAD on one walk clock, the
+             head swapping to an attack sheet while it fires), Armament (one
              weapon a creature carries and the point on its body it sits
              at), BlastData (one area attack: how far, how hard,
              whose side), PickupData (what a corpse leaves on the floor),
@@ -293,6 +318,7 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
              hold or circle, flee), ChargeBehavior (stop, then dash),
              WanderBehavior (ignore the player, cross the arena),
              InterceptBehavior (a spot beside the player, run ahead),
+             SkittishBehavior (stroll, rest, run from the player),
              MovementState (what ONE enemy's movement remembers)
 scenes/      the view — nodes, physics, rendering
   lobby.gd   the scene the game STARTS on; owns the roster and builds the run
@@ -302,7 +328,8 @@ scenes/      the view — nodes, physics, rendering
              DeviceJoiner (watches devices that have NOT joined)
   effects/   BlastFlash - what an explosion is DRAWN as, and the only view-side
              thing that knows a blast happened; FuseWarning - a lit fuse's
-             swelling body, and the clock that burns it down
+             warning (a corpse's death clips, a strike's mark) and the clock
+             that burns it down
   pickups/   Pickup - scrap lying on the floor, magnetised by PICKUP_RANGE
 art/         game-ready textures, made from generated sources by
              tools/prepare_art.gd (robots/base: body, foot, hand_back;
@@ -312,12 +339,22 @@ art/         game-ready textures, made from generated sources by
              enemies/vaultshell: one 16-frame walk,
              enemies/sicklewing: one 16-frame flight loop,
              enemies/shieldbrow: one 16-frame walk,
-             enemies/lyrehorn: one 16-frame walk,
-             enemies/burstback: one 16-frame walk, all eight
+             enemies/lyrehorn: a 16-frame body walk, a 16-frame idle head and
+             a 35-frame attacking head, placed by layers.json (rendered by
+             output/enemies/lyrehorn/layers.cjs),
+             enemies/grub: three idles (80, 80 and 120 frames, one picked
+             at birth), a 24-frame walk kept for going back to, and a
+             40-frame hatch clip,
+             enemies/burstback: a 16-frame walk and two death clips
+             (12-frame fuse, 14-frame embers),
+             enemies/spinecaster: a 16-frame walk plus two timed attack sheets (26-frame volley and 36-frame burst, played as attack clips),
+             enemies/ironbloom: one 16-frame walk,
+             enemies/reaperclaw: one 16-frame glide, all eleven
              rendered there directly by output/enemies/<species>/draw.cjs)
 output/      art SOURCES and previews: generators, full drawings, GIFs,
              palettes. Holds a .gdignore, so Godot never imports it and it
-             never ships. docs/ENEMY_ART_GUIDE.md says how a species is made.
+             never ships. package.json pins the generators' Node packages;
+             `npm ci` there installs them into node_modules/ (gitignored). docs/ENEMY_ART_GUIDE.md says how a species is made.
              enemies/lineup.cjs draws every species beside the robot into
              enemies/lineup.png, and all of them walking, three to a row,
              into enemies/lineup.gif (the one to send to people), reading
@@ -325,7 +362,7 @@ output/      art SOURCES and previews: generators, full drawings, GIFs,
 content/     authored .tres: appearances/ (robot_base, worn by every
              character), characters/ (eight + the set that lists them,
              plus test_character, which is main.tscn's own fallback),
-             enemies/ (nine species, one shared base), weapons/ (13 families x 4
+             enemies/ (twelve species, one shared base), weapons/ (13 families x 4
              tiers, + classes/), items, projectiles, pickups/ (three tiers of
              scrap), waves, worlds, spawn/ (patterns), shop/ (pool and rules),
              locale/en.po (every authored key, loaded by project.godot),
@@ -1153,6 +1190,37 @@ it plays at `speed x frames / cycle_length` frames a second, and above 60 the
 game skips frames and the loop strobes. The validator warns about any entity
 over that.
 
+**A flipbook can be a TIMED LOOP instead** (`FlipbookData.timed_loop`): it plays
+at `frames_per_second` whether the creature moves or not, and distance is
+ignored. For a creature whose painted motion is not a gait - the Grub wears an
+80-frame idle, a soft body kicking at two points over four seconds, and at 40
+units a second a distance-driven loop would have crawled or frozen. The
+validator checks a timed loop against its own rate rather than its wearer's
+speed.
+
+**A CREATURE MAY BE BORN WEARING ONE OF SEVERAL LOOKS**
+(`EnemyData.flipbook_variants`): it picks the base flipbook or one of the
+variants, all equally likely, on the VISUALS stream when it spawns, and wears it
+for life - the user's fix for a group of Grubs arriving together and moving in
+lock-step. The pick is `Actor.look`, which is ALL the creature's own stepping and
+drawing reads; `data.flipbook` is only the default it starts from. A first
+version drove a picked look off the hatch clock through a second frame function
+while the base kept its own phase - two clocks for one picture - and was
+replaced by this. A variant must stand where the base does (height, floor,
+facing, frame shape), and the validator warns when it does not and refuses
+variants on a layered base, whose head and weapon points are read off the base.
+Two creatures that pick the SAME look still move in step, since every loop
+starts at birth - the user's call to keep it so.
+
+**A flipbook says how wide its shadow is** (`FlipbookData.shadow_scale`, the
+radius as a share of the frame's width, 0.42 by default so every other
+species is unchanged). The Grub's body fills only 54% of its frame, so the
+default spread its shadow half again past the body; 0.26 was picked by the
+user from a preview of 0.42, 0.30, 0.26 and 0.22 drawn by the game's own
+Enemy node. The shadow is sized by the look the creature WEARS rather than by
+a clip playing over it, so it does not jump when a hatch or an attack starts,
+and the validator warns when a variant's shadow differs from its base's.
+
 **EVERY ENEMY MOVES AT 300, and each cycle_length was scaled with it** (the
 user's call: one shared speed, 20% above the old chaser's 250). A creature's
 TEMPO - loops a second - is what the user judged by eye, so it was kept rather
@@ -1721,16 +1789,63 @@ per-player shop — rolling by tier weight, pipeline pricing, buying, selling,
 rerolling, stat payment and ready-up — and a status system whose four statuses
 differ only by authored numbers. Twenty-six items authored.
 
-ONE ENEMY, NINE SPECIES. Every enemy in the game has the same NUMBERS - 30 HP,
-walking at 300, 8 contact damage, one small scrap on death - as one of nine
+ONE ENEMY, ELEVEN SPECIES. Every enemy in the game has the same NUMBERS - 30 HP,
+walking at 300, 8 contact damage, one small scrap on death - as one of eleven
 species: Scuttleback, Sicklewing, Shinglehide, Lyrehorn, Vaultshell, Archback,
-Shieldbrow, Burstback and Reaperclaw. All nine have walk sheets and
-core_test requires a flipbook for every species. Three of them now MOVE differently (the
-Lyrehorn, the Shieldbrow and the Sicklewing, below); the rest chase. That is
+Shieldbrow, Burstback, Ironbloom, Spinecaster and Reaperclaw. All eleven have walk sheets and
+core_test requires a flipbook for every species. Five of them now MOVE differently (the Spinecaster,
+Lyrehorn, Shieldbrow, Reaperclaw and Sicklewing, below); the rest chase. That is
 the user's call: behaviours first, then every species' numbers set together
 with the damage scale. `_test_every_authored_enemy_is_the_same_base` asserts it, so giving a
 species a role is a deliberate edit to that test as well. Verified to fail by
 giving one species 31 HP.
+
+THE GRUB HATCHES, the twelfth species and the first that is DIFFERENT NUMBERS
+on purpose: a larva that crawls at 40 instead of 300 and cannot get away. Killed
+in time it dies like anything else and drops its scrap; left alive for
+`hatch_time` (10 s, a placeholder) it hatches into `hatches_into` - a
+Scuttleback stands in for the creature it is meant to release until that one is
+drawn. The user's spec, with the numbers still open.
+
+IT KEEPS TO ITSELF (`SkittishBehavior`): it never walks at the player. It
+rests 1-3 s, strolls to a random point up to 160 away inside the arena, rests
+again - and when a player comes within 260 it walks straight away from them,
+calming down only past 360 (a hysteresis, or a larva on the line turns round
+every frame). At 40 it is still easily caught: fleeing buys it time, not
+safety. A stroll the crowd keeps it from finishing is given up after 6 s. The
+validator refuses a negative distance or a rest_max below rest_min, and warns
+when calm_distance is not beyond flee_distance - both verified by breaking
+grub.tres. Measured: with the player standing (--capture-still) and kiting
+(--capture-circle) `shy=` reads 0 fleeing and the larvae stay ~1000 off where
+they spawned; walking at them (--capture-chase) it reads 2/2 as both flee,
+and the player still catches and kills them.
+
+- **The hatch is the CREATURE'S, on `EnemyData`** - what it becomes, when, the
+  clip and its release frame - for the reason death clips are: the clip is its
+  art. The clock math (`hatch_frame`, `is_hatched`, `hatch_finished`) is in
+  core/ and asserted; the age is counted by `Enemy` on the physics clock, so
+  pausing pauses it.
+- **The new creature is born ON the release frame, at exactly `hatch_time`.**
+  The clip starts its lead earlier and the larva stands for it - and it can
+  still be killed through that second, which stops the hatch.
+- **Only a hatch plays the tearing.** A larva that is killed dies the ordinary
+  way, with no clip.
+- **It LEAVES rather than dies** (`EntityModel.leave()`): no ON_DEATH, so no
+  scrap, no death effect and no kill credit - letting it hatch is a cost, not a
+  payday. The newborn comes through the spawn channel like a drop, so
+  `spawns=` counts it. What is left is a picture: out of the enemies group,
+  its areas off, no shadow, freed when the clip has played out.
+- **`CRAWLS`, `HATCHES` and `SKITTISH` in core_test** are where a slower species and a
+  larva are written down, beside ARMED. The validator warns about half a hatch,
+  a release outside the clip, a hatch_time shorter than the clip's lead, and a
+  hatch with no clip - each verified by breaking grub.tres. A larva hatching
+  into itself does not even load.
+
+Measured, --capture-still against Grubs only: `hatched=` reads 0/15 for ten
+seconds and then rises by three a group as each one tears; the screenshots show
+the swelling, the Scuttlebacks standing where the larvae were and the skin
+falling away with no shadow under it, and `scrap=` does not move on a hatch.
+The Grub is in no real wave table yet - only debug_waves.tres.
 
 THE REAPERCLAW CUTS THE FLOOR UNDER YOU, the first AREA ATTACK an enemy makes:
 a mantis with scythe arms - drawn 204 tall, collider 64, the user's call after
@@ -1808,8 +1923,8 @@ anything else (weight 1, alone rather than in threes).
   their middles on the mantis-to-player line. The first cross was one blade
   across the aim and one along it, which turned with the aim but never looked
   as if it came FROM anywhere.
-- **Only a CORPSE swells.** `main.gd` copies the source's picture into the fuse
-  warning only when the source is dead; a living Reaperclaw's fuse draws the
+- **Only a CORPSE plays death clips.** `main.gd` hands the source's clips to
+  the fuse warning only when the source is dead; a living Reaperclaw's fuse draws the
   mark alone. A strike already laid still cuts if its Reaperclaw dies - it was
   on the floor for the player to read.
 - Measured, --capture-circle against Reaperclaws only: `fuses=` jumps by one per
@@ -1827,10 +1942,19 @@ IT BURSTS ON A FUSE, not at the instant it dies (`BlastData.fuse_time`, 0.6 s).
 The player's weapons aim themselves, so they do not choose when it dies, and an
 instant burst beside them in a horde was damage with no move that helps - the
 user's objection, and the same unfairness the spawn clearance rule exists for.
-While the fuse burns, the corpse stays drawn, swelling from its feet and
-flashing white faster and faster. A ring at the hurt radius, filling as time
-ran out, was drawn with it and REMOVED: the user did not like it, and it hid the
-explosion that followed. The swelling is the whole warning.
+While the fuse burns, the corpse plays its PRESSURE clip - the sac reddens and
+a flame climbs out of the vent - and when it goes off, its EMBERS clip: a flash
+and sparks falling away. Both are drawn art, `EnemyData.fuse_clip` and
+`burst_clip`; the pressure clip is STRETCHED over the fuse whatever its length
+(`FlipbookData.frame_at_share`), the embers play once at 20 fps (0.7 s). The
+clips are the creature's, not the blast's, because an ON_KILL item's blast has
+the killer as its source.
+
+Two warnings came before and were replaced: a ring at the hurt radius (the user
+did not like it, and it hid the explosion), then the corpse's last walk frame
+swelling from its feet and flashing white, with ten drawn body parts thrown
+outwards at the burst. The user replaced both with the drawn clips and had the
+body parts deleted - art, generator, `BlastData.fragments` and all.
 
 - **The clock is in core/, the picture in the view.** `detonate()` with a fuse
   emits `fuse_lit` and returns null; a `BlastFuse` carries the blast, its
@@ -1841,39 +1965,28 @@ explosion that followed. The swelling is the whole warning.
 - **It holds its source STRONGLY**, which is safe because the source never holds
   its fuses, and necessary because the usual source is a corpse whose node has
   gone. It drops every reference the moment it goes off.
-- **The corpse's picture is copied while its node still exists**:
-  `Actor.picture_now()` hands over the flipbook frame, and `ON_DEATH` fires
-  before the node is freed. A body that is not one picture shows nothing while its fuse burns.
+- **The corpse's clips and facing are read while its node still exists**:
+  `ON_DEATH` fires before the node is freed, and `Actor.mirror_for()` says how
+  to turn a sheet the way it faced. A creature with no clips shows nothing while
+  its fuse burns. The `FuseWarning` outlives the fuse to play the embers.
+- **The validator warns** about a death clip on a creature with no fused death
+  blast (never seen) and about a death blast that hides its flash with no burst
+  clip to stand in (goes off unseen) - verified by breaking burstback.tres.
 - **Its blast still reaches only players** (`reach` HOSTILE). Letting it hurt
   the horde too was proposed with the fuse and not yet taken up.
 
-THE EXPLOSION ITSELF IS DRAWN, still without art: `BlastFlash` adds a white-hot
-core and pieces flung outwards from the disc, which ends exactly at the hurt
-radius. A pale shockwave ring past the edge was tried and removed.
+EVERY OTHER EXPLOSION IS DRAWN without art: `BlastFlash` adds a white-hot core
+and small square shell chips flung outwards from the disc, which ends exactly at
+the hurt radius - 0.4 s in all, long enough to read, short enough not to look
+like a puddle. A pale shockwave ring past the edge was tried and removed. The
+Burstback's blast draws none of it (`BlastData.shows_flash` false): its embers
+clip paints its own flash and sparks.
 
-THE PIECES ARE THE BUG'S OWN BODY when its blast lists `BlastData.fragments`:
-the Burstback throws its ten drawn parts (vent, leg, antenna, eye plate and the
-rest, `art/enemies/burstback/fragments/`), each once, at `fragment_size` 32,
-hopping outwards, spinning and fading over 0.7 s - longer than the 0.4 s flash,
-because a piece has to be SEEN to say whose body it was. A blast with no
-fragments, such as an item's or a grenade's, throws small square shell chips
-for the flash's length instead. The pieces belong to the BLAST rather than to
-the species, because an ON_KILL item's blast has the killer as its source, and
-the killer's body parts are the wrong ones to throw.
-
-THE BURSTBACK'S BLAST DRAWS ONLY ITS PIECES (`BlastData.shows_flash` false):
-no disc, no core - swelling, white flashing and the thrown body parts are the
-whole of it, the user's call once the swelling had said where and when. Every
-other blast keeps the flash, and the validator warns about one that shows
-neither a flash nor pieces of its own. The validator refuses a
-fragment that failed to load and fragments drawn at size 0. 0.4 s in all -
-long enough to read, short enough not to look like a puddle. Every blast in the
-game gets it, the player's Slag Mortar and Chain Detonator included.
-
-Measured with two players, --capture-downed: `fuses=` reads 1/1 for five or six
-shots 0.1 s apart, then `blasts=` rises by one on the frame the warning goes;
-the screenshots show the swollen, lightened corpse, then the
-core, disc and chips at the same place.
+Measured, --capture-circle against Burstbacks only, shots 0.05 s apart: the
+corpse shows the reddening sac and the flame on the frames `fuses=` counts it
+burning, at the size and floor line of the living bugs beside it and facing the
+way it walked; `blasts=` rises on the frame the detonation clip starts, and the
+sparks fall away over the next 0.7 s while `fuses=` already counts it gone.
 
 THE LYREHORN SHOOTS, the first role given. An orb grows between its horns for a
 second, then flies straight at where the player is when it lets go - 8 ranged
@@ -1883,11 +1996,85 @@ player's armor halves it. Measured at
 charge, the orbs launch, the kiting player goes 100 -> 92 -> 84, and orbs that
 miss leave the count once off screen.
 
+IT IS DRAWN IN LAYERS (`LayeredFlipbookData`): a body walk and an idle head on
+one walk clock, and an attacking head that replaces the idle one while it
+fires - so the legs KEEP WALKING through an attack, which a whole-creature clip
+(`Armament.clip`, the Spinecaster's) cannot do. The horns light up red and the
+orb is red to match; every colour of that light is the `glow` object at the top
+of `output/enemies/lyrehorn/poses.cjs`, and the orb's is `horn_orb.tres`'s tint.
+
+- **Where everything sits is the generator's**, written as
+  `art/enemies/lyrehorn/layers.json` beside the sheets and referenced from the
+  appearance as a JSON resource - cell origins, per walk frame the transform
+  the attacking head rides the neck with, per frame the point between the
+  horns, and the shadow. Read and cached once; the validator refuses a layout
+  that disagrees with its sheets.
+- **The orb rides the head** (`Armament.follows_head`): `Enemy` re-stands the
+  weapon on the horns every frame, and a charging shot follows its weapon, so
+  the orb grows where the horns are now. `position` is ignored.
+- **The horns let go when the orb does.** The attack frames before
+  `release_frame` are STRETCHED over the projectile's charge, whatever
+  `charge_time` is authored; the rest play at 20 fps after it. The validator
+  warns when the drawn attack outlasts the interval between attacks, and
+  refuses `follows_head` on a creature with no layered head - both verified by
+  breaking the files.
+
+Measured, --capture-circle against Lyrehorns only: the head is on the neck
+facing either way, `shots=` counts the charges, and the screenshots show the
+red horns with the orb growing between them while the body walks.
+
 THE SICKLEWING WANDERS (`WanderBehavior`, above): it never follows anybody,
 crossing the arena in straight legs and turning near the edges.
 
-EVERY SPECIES' ROLE IS DECIDED, and written down in `docs/enemy_list.md` under
-*The roster as decided*: Scuttleback, Archback and Vaultshell stay ordinary
+TEN SPECIES' ROLES ARE DECIDED, and written down in `docs/enemy_list.md`
+under *The roster as decided*; the Ironbloom is drawn and waits for its role,
+chasing on the shared base until then. Its burst exposes an open problem
+written there - `FiringBurst.shot_interval` does not scale with ATTACK_SPEED -
+left alone until enemies are given attack speed.
+
+THE SPINECASTER SHOOTS SPINES, the second shooter: it keeps its distance with the
+Lyrehorn's numbers and picks one of two attacks at random each time - a VOLLEY
+of three spines at once in a +/-25 degree cone round the player
+(`SpreadCone`), or a BURST of three, each aimed as it leaves, a quarter second
+apart (`FiringBurst`). 8 ranged damage a spine, 3 s between attacks. Both
+weapons sit at the bell. The warning is the attack CLIP the user's animation
+tool drew - red glow up the neck into the spines - and nothing drawn on top;
+streaks gathering in front of the bell were previewed and dropped.
+
+- **An attack can WIND UP: `WeaponData.attack_lead`.** The weapon commits to
+  an attack that long before its first shot and aims when it lets go. It is
+  taken INSIDE the interval - the lead-in starts once the cooldown is within it
+  of running out - so the rate is the authored one, asserted in `weapon_test`.
+  Once started it finishes, as a burst does, and attack speed shortens it as it
+  shortens the interval. Not a projectile's `charge_time`: a charge holds one
+  shot and blocks the weapon, so a burst could never charge; this holds the
+  whole attack, whatever its pattern.
+- **An armament can carry a CLIP: `Armament.clip`**, a `FlipbookData` played
+  once on a clock (`frames_per_second`, 20) from the start of the lead-in,
+  sped up by the attack speed the attack began at. 0.8 s is frame 16, where both
+  clips release. While it plays the creature STANDS - the clip's legs do not
+  walk - and faces its target; the walk then restarts from frame 0, which every
+  clip is drawn to begin and end on, so the return is seamless. The crowd push
+  and knockback still move it; measured at most 31 units in a 1.8 s clip, kiting.
+  On the armament, not the weapon, for the reason its point is.
+- **Armaments can TAKE TURNS: `EnemyData.armaments_take_turns`.** One weapon
+  may start attacks; when its attack ENDS (`Weapon.attack_finished`, after a
+  whole burst) the next is drawn uniformly on the COMBAT stream, repeats
+  allowed, and inherits the cooldown the last one left
+  (`WeaponModel.take_turn_from`) - otherwise the second fired the instant the
+  first finished, its own cooldown long run out. Two attacks therefore come as
+  often as one. A boss's moveset is the same field.
+- **A shot can be drawn as a SPINE** (`ProjectileData.shape`, append-only enum):
+  the thorn the user picked from a preview, `length` long, tip first. The HIT is
+  still the collider's circle at its centre.
+- The validator warns about a lead-in not shorter than the interval, a clip
+  ending before its lead-in, a clip outlasting its attack's cycle, a clip on a
+  weapon with no lead-in, and turns with fewer than two armaments - each verified
+  by breaking the authored files.
+
+Measured, --capture-circle against Spinecasters only: `clips=` counts 16 bursts
+and 11 volleys started in 11 s by the living ones, picked at random, and the
+screenshots show the red clips facing the player and spines flying at it. Scuttleback, Archback and Vaultshell stay ordinary
 chasers, set to die to a basic weapon in 1, 2 and 3 hits; Shinglehide is the
 armoured one, at 50% (ARMOR 15) with a little more HP. Those are NUMBERS, and
 wait for the user to set them with the damage scale - every behaviour is now in.
@@ -2054,8 +2241,8 @@ of them together once that is done:
   warns that test_character AND unarmed are unreachable. Both warnings are
   expected until reverted.
 - `main.tscn`'s `wave_table` is `content/waves/debug_waves.tres` - a copy of
-  `default_waves.tres` holding only the species being judged, the Reaperclaw
-  now (it was the Burstback) - instead of `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
+  `default_waves.tres` holding only the species being judged, the Grub
+  now (before it the Lyrehorn, the Spinecaster and the Ironbloom) - instead of `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
   started from there too. Delete the file when reverting.
 
 The archback is drawn 1.5x the scuttleback (height 72, collider 36) - enemy
@@ -2065,7 +2252,7 @@ keeps its feet planted at that size (49.5) - the user found the arching too fast
 second.
 
 **Working but temporary:**
-- **The default waves include all nine species from wave one**, in groups of three with
+- **The default waves include all eleven species from wave one**, in groups of three except for the solitary Reaperclaw, with
   lower weights for Burstback and Reaperclaw and no boss (`boss_entries` empty, `boss_every = 0`). Every
   enemy moves at 300, 20% above Brotato's baby alien at 250 (which also has
   +/-50 per-spawn randomisation that this game has no field for yet). Pacing
@@ -2097,7 +2284,7 @@ validator refuses a weapon using one and `Weapon` reports it once by name, so
 the failure is loud instead of a weapon that loads, sells and never fires -
 no LINGERING areas (an explosion is an instant; a puddle that keeps hurting
 whatever stands in it is a duration and needs its own state), no save system, no
-item icons, art for the players and all nine enemy species only (weapons,
+item icons, art for the players and all eleven enemy species only (weapons,
 pickups and the arena are still placeholder circles and lines), every enemy
 still on the same base NUMBERS, no rendering of bought items on the robot,
 and no buffs authored — the status machinery is valence-neutral and
@@ -2244,7 +2431,7 @@ and extend it rather than starting a new one:
 |---|---|
 | `docs/weapon_list.md` | 12 families x 4 tiers, all authored |
 | `docs/character_list.md` | 8 chassis, all authored |
-| `docs/enemy_list.md` | 9 species, every role decided; five have a mechanic |
+| `docs/enemy_list.md` | 12 species, eleven roles decided; seven have a mechanic |
 
 Each ends with a section naming what it could NOT express, and those sections
 are the real backlog - every one of them has turned into a commit. The enemy

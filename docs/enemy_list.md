@@ -10,7 +10,7 @@ are.
 
 ---
 
-## Today: one base, nine species
+## Today: one base, eleven species
 
 Every enemy is the SAME enemy underneath - 30 HP, speed 300, 8 contact damage,
 `ChaseBehavior`, one small scrap on death - and differs only in its art and its
@@ -19,7 +19,7 @@ the art comes first, and a ROLE (the armoured one, the one that shoots, the
 one that charges) is decided per species afterwards, by changing that one file
 on purpose. Until then no silhouette promises a mechanic.
 
-All nine are in `default_waves.tres` from wave one, in groups of three.
+All eleven appear from wave one in `default_waves.tres`. Reaperclaw appears alone and the others in groups of three.
 Burstback has a lower weight than the established species to keep its death
 blasts from dominating the earliest waves.
 
@@ -32,10 +32,13 @@ blasts from dominating the earliest waves.
 | Vaultshell | `vaultshell.tres` | 32 / 38 | six legs, one domed shell, an upturned horn |
 | Archback | `archback.tres` | 36 / 48 | arches as it crawls, 1.5x the Scuttleback |
 | Shieldbrow | `shieldbrow.tres` | 63.2 / 74.8 | a low horned head under a mantle of spiked plates |
+| Grub | `grub.tres` | 28 / 32 | a pale, soft, segmented larva |
 | Burstback | `burstback.tres` | 30 / 40 | one veined sac of bubbling liquid above eight short legs |
+| Spinecaster | `spinecaster.tres` | 40 / 60 | a low, one-eyed body on four curved legs and a long neck ending in a bell with three spines |
+| Ironbloom | `ironbloom.tres` | 52 / 72 | six hooked legs, overlapping pointed plates and a stone crown around two eyes |
 | Reaperclaw | `reaperclaw.tres` | 64 / 80 | a mantis with paired serrated scythes and a legless abdomen that curls upward at the tip |
 
-`output/enemies/lineup.png` shows all nine species beside the robot.
+`output/enemies/lineup.png` shows all eleven species beside the robot.
 
 ## The roster as decided
 
@@ -53,8 +56,11 @@ exists.
 | Sicklewing | wanders - ignores the player | done: `WanderBehavior`, below |
 | Lyrehorn | shoots and keeps its distance | done |
 | Shieldbrow | charges | done |
+| Spinecaster | the second SHOOTER: keeps its distance like the Lyrehorn and picks one of two attacks at random each time | done: a VOLLEY - three spines at once, each at a random angle in a +/-25 degree cone centred on the player - or a BURST - three spines one after another, each aimed at the player as they are then. It STANDS STILL while an attack clip plays, because the clips' legs do not walk. The warning is the clips' own red glow up the neck into the spines and nothing drawn on top - a gathering of streaks in front of the bell was previewed and dropped. The clips are `spinecaster_volley` and `spinecaster_burst`, played once and scaled with attack speed, releases on the frames `ENEMY_ART_GUIDE.md` lists. 8 ranged damage a spine, 3 s between attacks, spines at 600; it holds 280-530 off like the Lyrehorn |
+| Ironbloom | chases and deals contact damage | base stats pending a role |
 | Reaperclaw | lays slash marks under the player and heads them off | done: makes for a spot 140 beside the player that runs 0.8 s ahead of them (`InterceptBehavior`) - stands beside a standing player, cuts across a running one; strikes from up to 550, every 2.5 s, up to 70 units off target, turned away from itself; crossed scythe crescents, then a long wave of over two crests, each wide at the heel and ending in a point, each a flat red mark whose fill grows from the centreline over 0.7 s, then 10 damage; the body crouches and stretches as it lays one; rarest in the waves |
-| Burstback | chases and bursts on death, after a 0.6 s fuse | done: swells and flashes white, then throws its ten body pieces; 120 radius, 12 base elemental damage; hurts only players for now |
+| Grub | a larva that HATCHES into another enemy if it is not killed in time | done: never walks at the player - rests, strolls about at random and flees when a player comes within 260 (`SkittishBehavior`); crawls at 40 wearing one of three idles, picked at birth and kept for life, each played on a clock (20 fps) rather than by distance; at 10 s alive (placeholder) it stands, swells and tears open, and a Scuttleback (standing in for the creature it is meant to release) is born on the release frame. Killed in time it drops its scrap; hatched it drops nothing. In no wave table yet |
+| Burstback | chases and bursts on death, after a 0.6 s fuse | done: its sac reddens and a flame climbs from its vent (the pressure clip, stretched over the fuse), then it detonates into falling sparks (the embers clip); 120 radius, 12 base elemental damage; hurts only players for now |
 
 "Ordinary" is a choice, not a gap: three plain chasers whose only difference
 is how many hits they take are what make the four with a mechanic read as
@@ -126,8 +132,9 @@ kill, never makes one kind of weapon worse against it.
 A creature's weapons are listed in `EnemyData.armaments`. Each entry is an
 `Armament`: a `weapon` (an ordinary `WeaponData`, exactly what a player
 carries) and a `position` - the point on the body the weapon sits at and its
-shots leave from. The Lyrehorn is the worked example
-(`content/enemies/lyrehorn.tres`, one armament: the horn orb between its horns).
+shots leave from. A creature drawn in layers (the Lyrehorn) sets
+`follows_head` instead, and its weapon rides the point between the horns that
+the head's `layers.json` gives for every frame - see step 2.
 
 1. **Author the weapon** in `content/weapons/` with a projectile in
    `content/projectiles/`, plus a `WEAPON_` and a `PROJ_` key in
@@ -145,11 +152,12 @@ shots leave from. The Lyrehorn is the worked example
 
    `height` and `offset` come from the creature's appearance
    (`content/appearances/<species>.tres`), and pixels are measured on ONE frame
-   of the sheet at the same scale as the frame height. For the Lyrehorn the gap
-   between the horns is at (61, 57) on a 256 x 256 frame drawn 104 units tall
-   with offset (0, -15.68): `(61 - 128, 57 - 128) * 104 / 256 + (0, -15.68)` =
-   `(-27.22, -44.52)`. Draw a marker on the drawing at that point to check it
-   before typing it in.
+   of the sheet at the same scale as the frame height. A 256 x 256 frame drawn
+   104 units tall with offset (0, -15.68), measured at (61, 57), gives
+   `(61 - 128, 57 - 128) * 104 / 256 + (0, -15.68)` = `(-27.22, -44.52)`.
+   Draw a marker on the drawing at that point to check it before typing it in.
+   A LAYERED creature measures nothing: its generator writes the point for
+   every frame, and `follows_head = true` uses it.
 3. **Add the armament** to the enemy's `.tres`. Two weapons in two places are
    two entries; the order does not matter to the player but must not be
    reshuffled without reason, because each weapon finds its point by position
@@ -174,10 +182,17 @@ point.
   Lyrehorn's is the growing orb; nothing else shows an attack coming. Whatever
   does must contrast with the creature's BODY, not the background: a red warning
   on a red placeholder once read as working in every number and showed nothing.
-- **Choosing between weapons.** `EnemyData.weapons` fire together, each on its
-  own clock. A boss taking its attacks in turn needs a resource that gates the
-  rack.
 - **A lingering area**, such as a puddle that keeps hurting.
+- **A burst that keeps pace with ATTACK_SPEED.** Left open on purpose, to be
+  settled only if enemies are ever given attack speed. `FiringBurst` adds a
+  fixed `shot_interval` between the shots of a burst, while the interval
+  BETWEEN bursts divides by ATTACK_SPEED. An attack clip played faster with
+  attack speed - the Spinecaster's burst releases on frames 16, 21 and 26 at
+  20 fps - then lets go every 0.125 s at x2 while the weapon still fires every
+  0.25 s, and the spines leave out of step with the picture. Two ways out, not
+  chosen: take the shots from the clip's release frames, or scale
+  `shot_interval` by ATTACK_SPEED too, which also changes every player burst
+  weapon.
 
 ## Open questions
 

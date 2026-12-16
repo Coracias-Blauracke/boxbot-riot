@@ -6,6 +6,27 @@ extends EntityData
 
 @export var movement: MovementBehavior
 
+@export_group("Look")
+## Other flipbooks this creature may be BORN wearing instead of `flipbook`.
+## Each creature picks one when it spawns - the base and every entry equally
+## likely - and wears it for life, so a group arriving together does not move
+## in lock-step. The Grub's three idles are the first.
+##
+## Each must stand where the base stands - same height, floor, facing and
+## frame shape - because size, shadow and anything placed on the picture are
+## measured on the base. The validator warns about one that does not, and
+## refuses them on a layered base, which is drawn by another path entirely.
+@export var flipbook_variants: Array[FlipbookData] = []
+
+## The flipbook one creature is born wearing. Rolled on the VISUALS stream, so
+## how many larvae spawn on which look never shifts a combat roll.
+func pick_flipbook(rng: RunRandom) -> FlipbookData:
+	if flipbook_variants.is_empty() or rng == null:
+		return flipbook
+	var index := rng.randi_in(RunRandom.Stream.VISUALS, 0, flipbook_variants.size())
+	var picked := flipbook if index == 0 else flipbook_variants[index - 1]
+	return picked if picked != null else flipbook
+
 @export_group("Separation")
 ## Whether this one SHOVES and is shoved by other enemies.
 ##
@@ -63,6 +84,26 @@ extends EntityData
 ## why a player's weapons stand on a ring instead.
 @export var armaments: Array[Armament] = []
 
+## Whether the armaments ATTACK IN TURN: one at a time, the next one picked at
+## random - the one that just attacked included - once an attack is over. False
+## lets every weapon fire on its own clock, all together, which is what a
+## creature with a mouth and a tail wants.
+##
+## A turn passes its cooldown on (WeaponModel.take_turn_from), so a creature
+## with two attacks attacks as often as one with either, not twice as often.
+## The Spinecaster's volley and burst are the first; a boss's moveset is the
+## same field.
+@export var armaments_take_turns: bool = false
+
+## Which of `count` armaments attacks next, for a creature whose armaments take
+## turns. Uniform, on the COMBAT stream, repeats allowed: "picks one of two at
+## random" was the spec, and a strict alternation would be a pattern the player
+## learns in two attacks.
+func next_turn(count: int, rng: RunRandom) -> int:
+	if count <= 1 or rng == null:
+		return 0
+	return rng.randi_in(RunRandom.Stream.COMBAT, 0, count - 1)
+
 ## Whether the armament is DRAWN, and where the shot leaves from.
 ##
 ## False by default, because the default enemy is a BUG: a biter spits a glob
@@ -85,6 +126,75 @@ extends EntityData
 ## side-by-side preview of 0, 0.1 and 0.18. It ties a mark laid far away under
 ## the player back to the creature that laid it.
 @export_range(0.0, 0.5) var cast_squash: float = 0.0
+
+@export_group("Death")
+## Played on the CORPSE while its death blast's fuse burns, stretched to fill
+## the fuse whatever its length - frame 0 when it is lit, the last frame as it
+## goes off (FlipbookData.frame_at_share). The warning a creature that bursts on
+## death gives: the Burstback's sac reddens and a flame climbs out of its vent.
+## Null shows nothing while the fuse burns.
+@export var fuse_clip: FlipbookData
+## Played ONCE where the corpse was, from the moment its fused death blast goes
+## off, at the clip's own frame rate - the explosion as this creature's art draws
+## it. Pair it with BlastData.shows_flash off, or the game's generic flash is
+## drawn on top of it.
+@export var burst_clip: FlipbookData
+
+@export_group("Hatch")
+## What this creature turns into if nobody kills it in time - the Grub's whole
+## point: a slow larva that is no threat while it lives, and becomes one if it
+## is left alone. Null never hatches. Killed before it hatches, it dies like
+## anything else and drops what it drops; once it hatches it leaves WITHOUT
+## dying, so no death effects fire and nobody is paid for it.
+@export var hatches_into: EnemyData
+## Seconds alive until the new creature is born - the clip's release frame
+## lands exactly then, so the clip starts that much earlier and the larva is
+## still killable through the part before it. 0 never hatches.
+@export var hatch_time: float = 0.0
+## Played once while it hatches, at the clip's own frame rate. The larva stands
+## for it, and the rest of the clip - the torn skin falling away - plays on
+## after the new creature is out. Only a HATCHING larva plays it; one that is
+## killed dies the ordinary way.
+@export var hatch_clip: FlipbookData
+## The frame of hatch_clip on which the skin tears open and the new creature
+## appears.
+@export var hatch_release_frame: int = 0
+
+## Whether this creature hatches at all.
+func hatches() -> bool:
+	return hatches_into != null and hatch_time > 0.0
+
+## Seconds from the start of the hatch clip to the birth.
+func hatch_lead() -> float:
+	if hatch_clip == null:
+		return 0.0
+	return float(hatch_release_frame) / maxf(0.001, hatch_clip.frames_per_second)
+
+## Seconds into the hatch clip at `age` seconds alive: negative before it starts.
+## The clip starts hatch_lead() before hatch_time, never before the larva exists.
+func hatch_clip_seconds(age: float) -> float:
+	return age - maxf(0.0, hatch_time - hatch_lead())
+
+## Whether the new creature has been born by `age` seconds alive.
+func is_hatched(age: float) -> bool:
+	return hatches() and hatch_clip_seconds(age) >= hatch_lead()
+
+## The hatch clip's frame at `age` seconds alive, or -1 while it walks and once
+## the clip has played out.
+func hatch_frame(age: float) -> int:
+	if not hatches() or hatch_clip == null:
+		return -1
+	var seconds := hatch_clip_seconds(age)
+	if seconds < 0.0 or seconds >= hatch_clip.clip_length():
+		return -1
+	return hatch_clip.clip_frame(seconds)
+
+## Whether everything a hatch shows is over at `age` - the new creature born and
+## the clip played out - so what is left of the larva can go.
+func hatch_finished(age: float) -> bool:
+	if not is_hatched(age):
+		return false
+	return hatch_clip == null or hatch_clip_seconds(age) >= hatch_clip.clip_length()
 
 ## How long before an attack the crouch starts, and how long the wobble after
 ## it lasts - the window cast_scale() answers in.

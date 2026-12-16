@@ -29,6 +29,22 @@ enum DeliveryKind {
 @export var targeting: TargetSelector
 @export var delivery: DeliveryKind = DeliveryKind.PROJECTILE
 
+@export_group("Lead-in")
+## Seconds a weapon COMMITS to an attack before its first shot, at ATTACK_SPEED
+## 1 - the wind-up a creature's attack clip plays through. 0 fires the moment
+## the cooldown allows, which is every weapon that existed before this.
+##
+## It is taken INSIDE the firing interval rather than added to it: the lead-in
+## starts that long before the cooldown runs out, so the shots keep the authored
+## rate. Attack speed shortens it exactly as it shortens the interval. Once
+## started it finishes - like a burst - and aims at the target as it is when it
+## lets go, so the wind-up is the player's warning and moving during it works.
+##
+## Not a projectile's charge_time: a charge holds ONE shot on the muzzle and the
+## weapon fires nothing else until it lets go, so a burst cannot charge. This
+## holds the whole attack, whatever its firing pattern.
+@export var attack_lead: float = 0.0
+
 @export_group("Delivery payload")
 ## Used when delivery is PROJECTILE.
 @export var projectile: ProjectileData

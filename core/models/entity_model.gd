@@ -640,6 +640,13 @@ func set_hp(value: float) -> void:
 		notify(Hooks.Hook.ON_DEATH, EventPayload.new())
 		died.emit()
 
+## Leaves the fight WITHOUT dying: no ON_DEATH, so no drop, no death blast and
+## no kill credit, and no `died`, so the view decides what happens to the node.
+## What a hatching larva does - it did not lose, it turned into something else.
+## Afterwards it is out of the census and refuses damage, exactly as a corpse.
+func leave() -> void:
+	is_alive = false
+
 ## Brings a downed entity back on `fraction` of its max HP.
 ##
 ## Deliberately NOT heal(): healing a corpse must stay impossible, or lifesteal

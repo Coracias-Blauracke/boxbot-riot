@@ -123,6 +123,6 @@ async function render() {
     await sharp({create:{width:w*frames,height:h,channels:4,background:'#00000000'}})
         .composite(layers).png().toFile('art/enemies/shinglehide/walk.png');
     execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','20','-i',work+'/%d.png',
-        '-vf','split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none','-loop','0',__dirname+'/walk.gif']);
+        '-vf',require('../gif_filter.cjs'),'-loop','0',__dirname+'/walk.gif']);
 }
 render();

@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="FlipbookData" format=3]
+[gd_resource type="Resource" script_class="LayeredFlipbookData" format=3]
 
-[ext_resource type="Script" path="res://core/data/flipbook_data.gd" id="1_book"]
-[ext_resource type="Texture2D" path="res://art/enemies/lyrehorn/walk.png" id="2_sheet"]
+[ext_resource type="Script" path="res://core/data/layered_flipbook_data.gd" id="1_book"]
+[ext_resource type="Texture2D" path="res://art/enemies/lyrehorn/body_walk.png" id="2_body"]
+[ext_resource type="Texture2D" path="res://art/enemies/lyrehorn/head_idle.png" id="3_head"]
+[ext_resource type="Texture2D" path="res://art/enemies/lyrehorn/head_attack.png" id="4_attack"]
+[ext_resource type="JSON" path="res://art/enemies/lyrehorn/layers.json" id="5_layout"]
 
 [resource]
 script = ExtResource("1_book")
-sheet = ExtResource("2_sheet")
+sheet = ExtResource("2_body")
 frames = 16
 art_faces_left = true
-height = 104.0
-offset = Vector2(0, -15.68)
 cycle_length = 128.0
+head = ExtResource("3_head")
+head_attack = ExtResource("4_attack")
+layout = ExtResource("5_layout")

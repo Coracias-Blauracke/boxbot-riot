@@ -32,6 +32,10 @@ var strike_index: int = 0
 ## Scales the next shot; charge weapons raise it, everything else leaves it at 1.
 var damage_scale: float = 1.0
 
+## Seconds into the lead-in of the attack this weapon has committed to, or -1
+## when it is not winding up. See WeaponData.attack_lead.
+var lead_clock: float = -1.0
+
 ## Neutral bases, added before the data so a weapon that says nothing about
 ## these behaves sanely rather than falling to the stat floor.
 ##
@@ -168,6 +172,53 @@ func cool(delta: float) -> void:
 
 func can_fire() -> bool:
 	return is_alive and not is_overheated
+
+# --- lead-in ---------------------------------------------------------------
+
+## How long the lead-in lasts at this weapon's attack speed. Attack speed
+## shortens it as it shortens the interval, so a lead-in that fits inside the
+## interval at speed 1 fits at every speed.
+func lead_duration(data: WeaponData) -> float:
+	if data == null or data.attack_lead <= 0.0:
+		return 0.0
+	return data.attack_lead / maxf(0.05, combined_stat(StatTypes.Stat.ATTACK_SPEED))
+
+## The trigger the firing pattern should see this frame, given a lead-in of
+## `lead` seconds and whether the wielder `wants` to attack at all.
+##
+## A lead-in STARTS once the cooldown is within `lead` of running out, so the
+## first shot lands where it would have without one and the rate is untouched.
+## Once started it runs to the end whether or not the target is still there -
+## the wind-up is a commitment, like a burst - and only then pulls the trigger.
+## Nothing starts while a burst is still going.
+##
+## Call end_lead() once the attack's first shot has gone.
+func step_lead(lead: float, delta: float, wants: bool) -> bool:
+	if lead <= 0.0:
+		return wants
+	if lead_clock < 0.0:
+		if not wants or not can_fire() or burst_remaining > 0 or cooldown > lead:
+			return false
+		lead_clock = 0.0
+	else:
+		lead_clock += delta
+	return lead_clock >= lead
+
+func end_lead() -> void:
+	lead_clock = -1.0
+
+## Whether an attack is in progress: winding up, or partway through a burst.
+func is_attacking() -> bool:
+	return lead_clock >= 0.0 or burst_remaining > 0
+
+## Takes the turn from `previous`, a weapon on the same creature that has just
+## finished an attack: this one may not attack before that one could have
+## attacked again. Without it a creature alternating two weapons fires its
+## second the instant the first is done, because the second's cooldown ran out
+## long ago while it was waiting its turn.
+func take_turn_from(previous: WeaponModel) -> void:
+	if previous != null:
+		cooldown = maxf(cooldown, previous.cooldown)
 
 # --- firing ----------------------------------------------------------------
 

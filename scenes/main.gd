@@ -132,6 +132,12 @@ var _fuses_lit: int = 0
 var _spawn_requests: int = 0
 var _spawned: int = 0
 
+## Larvae that HATCHED - lived long enough to turn into something else - against
+## those that are still waiting. A hatch looks like any other arrival in the
+## enemy count, and a larva killed in time looks the same as one that never
+## hatched at all, so only this can say the clock ran out.
+var _hatches: int = 0
+
 ## Pickups actually walked over. Against how many are lying about, it is the
 ## number that says whether the loop works: scrap nobody collects is currency
 ## the run silently never paid out.
@@ -466,6 +472,7 @@ func _spawn_enemy(enemy_data: EnemyData, at: Vector2) -> Enemy:
 	for weapon_data in enemy_data.carried_weapons():
 		model.add_weapon(weapon_data)
 	node.position = at
+	node.hatched.connect(func() -> void: _hatches += 1)
 	_actors.add_child(node)
 	return node
 
@@ -520,20 +527,27 @@ func _on_blast_resolved(event: BlastEvent) -> void:
 ## A blast with a fuse: the warning, which also burns the fuse down. Without
 ## this node the explosion never happens at all - see the table in CLAUDE.md.
 ##
-## The picture is taken from the source's own actor while it still exists: the
-## usual source is a bug dying THIS frame, whose node is freed at the end of it.
+## The corpse's death clips and the way it faced are read off its actor while
+## it still exists: the usual source is a bug dying THIS frame, whose node is
+## freed at the end of it.
 func _on_fuse_lit(fuse: BlastFuse) -> void:
 	_fuses_lit += 1
-	var picture := {}
-	# Only a CORPSE swells. A living source - a creature laying a strike under
-	# its prey - stays where it is, and its fuse draws the mark alone.
+	var warning := FuseWarning.new()
+	# Only a CORPSE plays its death clips. A living source - a creature laying a
+	# strike under its prey - stays where it is, and its fuse draws the mark alone.
+	var corpse: Actor = null
 	for child in _actors.get_children() if not fuse.source.is_alive else []:
 		var actor := child as Actor
 		if actor != null and actor.model == fuse.source:
-			picture = actor.picture_now()
+			corpse = actor
 			break
-	var warning := FuseWarning.new()
-	warning.setup(fuse, picture)
+	var creature := corpse.data as EnemyData if corpse != null else null
+	if creature != null:
+		var clip := creature.fuse_clip if creature.fuse_clip != null else creature.burst_clip
+		warning.setup(fuse, creature.fuse_clip, creature.burst_clip,
+			corpse.mirror_for(clip) if clip != null else 1.0)
+	else:
+		warning.setup(fuse)
 	_actors.add_child(warning)
 
 ## Where a request stops being data and becomes nodes.
@@ -649,9 +663,52 @@ func _total_enemy_flickers() -> int:
 func _count_burning_fuses() -> int:
 	var count := 0
 	for child in _actors.get_children():
-		if child is FuseWarning:
+		if child is FuseWarning and (child as FuseWarning).is_burning():
 			count += 1
 	return count
+
+## Attack clips: how many enemies are in one NOW, how many of each have been
+## started by the enemies still alive, and the furthest any of them moved inside
+## one. A clip lasts a second or two, so a screenshot can show one playing but
+## not which, nor whether the body stood still through it - which is the spec.
+func _attack_clips() -> String:
+	var now := 0
+	var started := {}
+	var moved := 0.0
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy == null or enemy.model == null or not enemy.model.is_alive:
+			continue
+		if not enemy.playing_clip().is_empty():
+			now += 1
+		for sheet: String in enemy.clips_started:
+			started[sheet] = int(started.get(sheet, 0)) + int(enemy.clips_started[sheet])
+		moved = maxf(moved, enemy.clip_moved)
+	var tally := ""
+	var names := started.keys()
+	names.sort()
+	for sheet: String in names:
+		tally += "%s%s%d" % ["" if tally.is_empty() else ",", sheet, started[sheet]]
+	return "%d[%s]moved%.0f" % [now, tally, moved]
+
+## Skittish creatures on the field, how many are fleeing, and their average
+## distance to their player, as "N/F/D". A chaser closes to nothing; these
+## should keep their distance and run when it shrinks - which no single
+## screenshot can tell from creatures that simply have not arrived yet.
+func _skittish() -> String:
+	var count := 0
+	var fleeing := 0
+	var total := 0.0
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy == null or not (enemy.behavior is SkittishBehavior) or enemy.target == null \
+				or enemy.model == null or not enemy.model.is_alive:
+			continue
+		count += 1
+		if enemy.movement_state.zone == SkittishBehavior.FLEEING:
+			fleeing += 1
+		total += enemy.global_position.distance_to(enemy.target.global_position)
+	return "%d/%d/%d" % [count, fleeing, roundi(total / count) if count > 0 else 0]
 
 ## Wanderers on the field and their average distance to the player, as "N/D".
 ## A chaser's distance shrinks to nothing; a wanderer's should not, and that
@@ -1009,7 +1066,7 @@ func _describe_state() -> String:
 
 	return (
 		"w%d %s t-%.0fs alive=%d/%d enemies=%d/%d gun=%.0f drift=%.0f blasts=%d/%d fuses=%d/%d"
-		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s"
+		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s clips=%s hatched=%d/%d idles=%s shy=%s"
 		+ " zoom=%.2f%s"
 	) % [
 		run.wave_number,
@@ -1046,9 +1103,42 @@ func _describe_state() -> String:
 		_count_deep_overlaps(),
 		_charge_phases(),
 		_wanderers(),
+		_attack_clips(),
+		_hatches,
+		_count_larvae(),
+		_idle_tally(),
+		_skittish(),
 		_camera.zoom.x,
 		per_player,
 	]
+
+## How many living enemies wear each of their kind's looks, as "[idle:1,idle2:4]" -
+## counts - the only way to tell creatures born on different looks from ones
+## that all drew the same.
+func _idle_tally() -> String:
+	var counts := {}
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy == null:
+			continue
+		var look := enemy.look_name()
+		if not look.is_empty():
+			counts[look] = int(counts.get(look, 0)) + 1
+	var names := counts.keys()
+	names.sort()
+	var tally := ""
+	for look: String in names:
+		tally += "%s%s:%d" % ["" if tally.is_empty() else ",", look, counts[look]]
+	return "[%s]" % tally
+
+## Living enemies that will hatch if nobody kills them.
+func _count_larvae() -> int:
+	var count := 0
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy != null and enemy.data is EnemyData and (enemy.data as EnemyData).hatches():
+			count += 1
+	return count
 
 func _phase_name() -> String:
 	match run.phase:
