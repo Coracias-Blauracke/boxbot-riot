@@ -232,7 +232,12 @@ async function animate() {
     for (const bug of bugs) {
         if (bug.load) await bug.load();
         else {
-            bug.image = await loadImage(bug.sheet);
+            // A generator may leave a denser copy of a sheet for the lineup
+            // alone (<sheet>_lineup.png beside its drawing) when the game's
+            // sheet cannot grow - the Silkpod's. Same frames, same aspect.
+            const dense = path.join('output/enemies', bug.species,
+                path.basename(bug.sheet, '.png') + '_lineup.png');
+            bug.image = await loadImage(fs.existsSync(dense) ? dense : bug.sheet);
             bug.cell = bug.image.width / bug.frames;
             bug.width = bug.height * bug.cell / bug.image.height;
         }

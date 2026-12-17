@@ -377,7 +377,10 @@ output/      art SOURCES and previews: generators, full drawings, GIFs,
              enemies/lineup.cjs draws every species beside the robot into
              enemies/lineup.png, and all of them walking, three to a row,
              into enemies/lineup.gif (the one to send to people), reading
-             every number from content/.
+             every number from content/. A sheet that cannot grow in the game
+             may leave a denser copy for the lineup alone,
+             <sheet>_lineup.png beside its drawing - the Silkpod's idle,
+             64 frames already 15,360 px wide.
 content/     authored .tres: appearances/ (robot_base, worn by every
              character), characters/ (eight + the set that lists them,
              plus test_character, which is main.tscn's own fallback),

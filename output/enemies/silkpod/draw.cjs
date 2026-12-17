@@ -13,9 +13,19 @@ const out=process.argv[2] ? path.resolve(process.argv[2]) : __dirname;
 const art=process.argv[2] ? out : path.resolve(__dirname,'../../../art/enemies/silkpod');
 fs.mkdirSync(out,{recursive:true});
 fs.mkdirSync(art,{recursive:true});
-const frame=createCanvas(960,600), c=frame.getContext('2d');
+const frame=createCanvas(960,600);
+let c=frame.getContext('2d');
 c.scale(2,2);
 c.lineCap=c.lineJoin='round';
+// The egg was enlarged 2x in the game after it was drawn, so its sheets hold
+// half the pixels per world unit the other species have - and a 64-frame idle
+// cannot grow, being 15,360 px wide already. The LINEUP alone gets the idle
+// again at twice the size, drawn by the same code on a canvas twice as dense,
+// so the egg there is downscaled from more detail like its neighbours
+// (output/enemies/lineup.cjs reads <sheet>_lineup.png when one exists).
+const large=createCanvas(1920,1200), cl=large.getContext('2d');
+cl.scale(4,4);
+cl.lineCap=cl.lineJoin='round';
 function paint(p, fill, width = 0, stroke = ink) {
   if (typeof p === 'string') p = new Path2D(p);
   if (fill) { c.fillStyle = fill; c.fill(p); }
@@ -236,6 +246,7 @@ function fibres(p,i){
 function render(name,n){
   const sheet=createCanvas(240*n,150),g=sheet.getContext('2d');
   const preview=createCanvas(480,300),p=preview.getContext('2d'),frames=[];
+  const lineup=name==='idle' ? createCanvas(480*n,300) : null, lg=lineup&&lineup.getContext('2d');
   for(let i=0;i<n;i++){
     const h=name==='hatch';
     // Preserve the opening pose at release and clear the stage by frame 23.
@@ -267,9 +278,20 @@ function render(name,n){
       p.drawImage(frame,0,0,480,300);
     }
     frames.push(preview.toBuffer('image/png'));
-    if(!i&&!h)fs.writeFileSync(path.join(out,'silkpod.png'),frame.toBuffer('image/png'));
+    if(lineup){
+      const own=c;
+      c=cl;
+      c.clearRect(0,0,480,300);
+      husk(pose);
+      c=own;
+      lg.globalAlpha=pose.opacity;
+      lg.drawImage(large,i*480,0,480,300);
+      lg.globalAlpha=1;
+      if(!i)fs.writeFileSync(path.join(out,'silkpod.png'),large.toBuffer('image/png'));
+    }
   }
   fs.writeFileSync(path.join(art,name+'.png'),sheet.toBuffer('image/png'));
+  if(lineup)fs.writeFileSync(path.join(out,name+'_lineup.png'),lineup.toBuffer('image/png'));
   execFileSync('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate','20','-vcodec','png','-i','pipe:0','-filter_complex',filter,'-loop','0',path.join(out,name+'.gif')],{input:Buffer.concat(frames)});
 }
 render('idle',64);
