@@ -3,10 +3,12 @@ extends Node2D
 
 ## What a lit fuse looks like, and the clock that burns it down.
 ##
-## The SWELLING is the warning: the body grows from its feet, pulsing larger
-## and faster and flashing white, because white contrasts with any bug in the
-## nest. A ring at the hurt radius was drawn with it and removed - the user did
-## not like it, and it covered the explosion that followed.
+## A CORPSE's fuse plays the creature's own death clips: EnemyData.fuse_clip,
+## stretched over the fuse, and then EnemyData.burst_clip once, from the moment
+## it goes off, at the clip's own rate - the explosion as the creature's art
+## draws it. A swelling, white-flashing copy of the last walk frame came first,
+## with a ring at the hurt radius before that; the user replaced both with the
+## drawn clips.
 ##
 ## A STROKED blast - a slash mark - gets the other warning: its exact shape on
 ## the floor, flat and unlit. The whole boundary is there from the first frame,
@@ -18,71 +20,78 @@ extends Node2D
 ##
 ## It advances the fuse itself, which is the whole of how a fused blast ever goes
 ## off in the running game. The explosion that follows is announced through
-## blast_resolved like any other and drawn by BlastFlash, so this node only has
-## to free itself. Pausing the tree pauses the fuse with it.
+## blast_resolved like any other and drawn by BlastFlash; this node stays only
+## to play the burst clip, if there is one. Pausing the tree pauses the fuse with it.
 ##
 ## Script-only, like BlastFlash: no node tree of its own to keep in step.
 
-## How much bigger the body is at the moment it bursts.
-const SWELL := 0.35
-
 var _fuse: BlastFuse = null
-var _picture: Dictionary = {}
+var _fuse_clip: FlipbookData = null
+var _burst_clip: FlipbookData = null
+## +1 or -1: the corpse's picture mirrored the way it faced when it died.
+var _mirror: float = 1.0
+## Seconds since the blast went off, or -1 while the fuse still burns.
+var _since_burst: float = -1.0
 ## A stroked blast's shape, placed once in setup() and redrawn every frame.
 var _mark: Array[Dictionary] = []
 
-func setup(fuse: BlastFuse, picture: Dictionary) -> void:
+func setup(fuse: BlastFuse, fuse_clip: FlipbookData = null, burst_clip: FlipbookData = null,
+		mirror: float = 1.0) -> void:
 	# Over the floor and beside the bodies, under the projectiles - the same
 	# layer as the flash it turns into.
 	z_index = 2
 	_fuse = fuse
-	_picture = picture
+	_fuse_clip = fuse_clip if fuse_clip != null and fuse_clip.sheet != null else null
+	_burst_clip = burst_clip if burst_clip != null and burst_clip.sheet != null else null
+	_mirror = mirror
 	global_position = fuse.centre
 	if fuse.blast != null and not fuse.blast.strokes.is_empty():
 		_mark = FuseWarning.mark_geometry(fuse.blast, fuse.area_scale, fuse.aim)
 
 func _process(delta: float) -> void:
+	if _since_burst >= 0.0:
+		_since_burst += delta
+		if _burst_clip == null or _since_burst >= _burst_clip.clip_length():
+			queue_free()
+			return
+		queue_redraw()
+		return
 	if _fuse == null:
 		queue_free()
 		return
 	_fuse.advance(delta)
 	if _fuse.gone_off:
 		_fuse = null
-		queue_free()
-		return
+		_since_burst = 0.0
+		if _burst_clip == null:
+			queue_free()
+			return
 	queue_redraw()
 
 func _draw() -> void:
+	if _since_burst >= 0.0:
+		if _burst_clip != null:
+			_draw_clip(_burst_clip, _burst_clip.clip_frame(_since_burst))
+		return
 	if _fuse == null:
 		return
 	var p := _fuse.progress()
-	# Pulses quicken towards the end: three a second at the start of a fuse,
-	# twelve by the end, so the rhythm alone says it is nearly time.
-	var phase := TAU * (3.0 * p + 4.5 * p * p) * maxf(_fuse.duration, 0.01)
-	var beat := pow(0.5 + 0.5 * sin(phase), 3.0)
-
 	if not _mark.is_empty():
 		_draw_mark(p)
+	if _fuse_clip != null:
+		_draw_clip(_fuse_clip, _fuse_clip.frame_at_share(p))
 
-	if _picture.is_empty():
-		return
-	var texture := _picture["texture"] as Texture2D
-	var size: Vector2 = _picture["size"]
-	var offset: Vector2 = _picture["offset"]
-	var mirror: float = _picture["mirror"]
-	var swell := 1.0 + SWELL * p * p + 0.06 * beat
-	# Pivoted at the FEET, like the robot's squash: a body swelling about its
-	# middle would look as if it were lifting off the floor.
-	var floor_y := offset.y + size.y * 0.5
-	draw_set_transform(Vector2(0.0, floor_y), 0.0, Vector2(mirror * swell, swell))
-	var tint: Color = _picture["tint"]
-	# Above 1.0 is brighter than the art - the white flash on each beat.
-	var glow := 1.0 + 1.6 * beat * (0.4 + 0.6 * p)
-	draw_texture_rect_region(
-		texture,
-		Rect2(Vector2(-size.x * 0.5, -size.y), size),
-		_picture["region"],
-		Color(tint.r * glow, tint.g * glow, tint.b * glow, tint.a))
+## Whether the fuse is still burning - false once it has gone off and only the
+## burst clip is left to play.
+func is_burning() -> bool:
+	return _fuse != null
+
+## One frame of a clip where the corpse stood, at the clip's own height and
+## offset from the collider's centre, mirrored the way the corpse faced.
+func _draw_clip(clip: FlipbookData, frame: int) -> void:
+	var size := clip.frame_size()
+	draw_set_transform(clip.offset, 0.0, Vector2(_mirror, 1.0))
+	draw_texture_rect_region(clip.sheet, Rect2(-size * 0.5, size), clip.frame_region(frame), clip.tint)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## The shape that is about to be hurt: boundary at once, fill growing with p.

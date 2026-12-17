@@ -4,18 +4,21 @@
 .fennara/
 
 
-# Mono / C# (jeśli kiedyś użyjesz)
+# Mono / C# (should it ever be used)
 .mono/
 data_*/
 mono_crash.*.json
 
-# Eksporty / buildy
+# Exports / builds
 /builds/
 export_presets.cfg
 
-# OS / edytor
+# OS / editor
 .DS_Store
 *.tmp
 
-# Lokalna konfiguracja MCP (zawiera sciezki tej maszyny)
+# Local MCP configuration (holds this machine's paths)
 .mcp.json
+
+# Art generator toolchain: installed by `npm ci` in output/, never committed
+node_modules/

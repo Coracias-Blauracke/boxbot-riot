@@ -9,7 +9,7 @@
 script = ExtResource("2_mod")
 stat = 0
 modifier_type = 0
-value = 100.0
+value = 1000000.0
 
 [sub_resource type="Resource" id="speed"]
 script = ExtResource("2_mod")

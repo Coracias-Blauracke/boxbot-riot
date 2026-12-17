@@ -124,7 +124,7 @@ function preview(i,mirror){
 }
 function gif(name,count){
     execFileSync('ffmpeg',['-y','-loglevel','error','-framerate','20','-i',work+'/'+name+'%02d.png',
-        '-frames:v',String(count),'-filter_complex','split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none',
+        '-frames:v',String(count),'-filter_complex',require('../gif_filter.cjs'),
         '-loop','0',__dirname+'/'+name+'.gif']);
 }
 function previews(){

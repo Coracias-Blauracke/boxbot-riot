@@ -234,9 +234,34 @@ func _run_projectile_effects(impact: ImpactEvent) -> void:
 		# event rather than in the instance.
 		effect.execute(shooter, EffectInstance.new(effect, data), impact)
 
+## A thorn in local space, tip along +x, authored 38 long and 10 wide and scaled
+## to the data's length and collider width. The shape the user picked from a
+## preview of the Spinecaster's shot.
+const SPINE_OUTLINE := [Vector2(22, 0), Vector2(-2, 5), Vector2(-16, 3), Vector2(-16, -3), Vector2(-2, -5)]
+const SPINE_LENGTH := 38.0
+const SPINE_HALF_WIDTH := 5.0
+const SPINE_EDGE := Color("2b1e18")
+const SPINE_RIDGE := Color("b89a6c")
+
 func _draw() -> void:
+	if data != null and data.shape == ProjectileData.Shape.SPINE:
+		_draw_spine()
+		return
 	var radius := (data.collider_radius if data != null else 8.0) * _scale
 	var colour := data.tint if data != null else Color(1.0, 0.9, 0.5)
 	draw_circle(Vector2.ZERO, radius, colour)
 	# A dark rim, so a bright shot still has an edge over a bright floor.
 	draw_arc(Vector2.ZERO, radius, 0.0, TAU, 24, colour.darkened(0.55), 2.0)
+
+## Drawn along +x: the node is turned to its flight, so the tip leads.
+func _draw_spine() -> void:
+	var along := (data.length if data.length > 0.0 else SPINE_LENGTH) / SPINE_LENGTH * _scale
+	var across := data.collider_radius / SPINE_HALF_WIDTH * _scale
+	var outline := PackedVector2Array()
+	for point: Vector2 in SPINE_OUTLINE:
+		outline.append(Vector2(point.x * along, point.y * across))
+	draw_colored_polygon(outline, data.tint)
+	var closed := outline.duplicate()
+	closed.append(outline[0])
+	draw_polyline(closed, SPINE_EDGE, 2.0, true)
+	draw_line(Vector2(-12.0 * along, 0.0), Vector2(14.0 * along, 0.0), SPINE_RIDGE, 1.5, true)

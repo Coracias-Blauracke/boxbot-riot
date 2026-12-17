@@ -107,6 +107,6 @@ async function main(){
  const art=path.resolve('art/enemies/scuttleback');
  fs.mkdirSync(art,{recursive:true});
  await sharp({create:{width:4096,height:120,channels:4,background:'#00000000'}}).composite(cells).png().toFile(path.join(art,'walk.png'));
- execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','20','-i',path.join(tmp,'walk%02d.png'),'-filter_complex','split[a][b];[a]palettegen=reserve_transparent=0[p];[b][p]paletteuse=dither=none','-loop','0',path.join(out,'walk.gif')])
+ execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','20','-i',path.join(tmp,'walk%02d.png'),'-filter_complex',require('../gif_filter.cjs'),'-loop','0',path.join(out,'walk.gif')])
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

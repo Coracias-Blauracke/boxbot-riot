@@ -132,6 +132,28 @@ var _fuses_lit: int = 0
 var _spawn_requests: int = 0
 var _spawned: int = 0
 
+## How many groups have been placed, handed to every pattern as SpawnContext.turn
+## so SpawnBurrow can take the players in turn. Counted here because a pattern
+## is a .tres the whole run shares.
+var _spawn_turn: int = 0
+
+## Mounds dug and creatures let out of them. A mound lasts a second, so a
+## screenshot cannot tell one from a build that has none - and a mound nobody
+## listens to lets nothing out, which only the second number shows.
+var _burrows_dug: int = 0
+var _burrows_released: int = 0
+var _burrows_smothered: int = 0
+## Creatures thrown along an arc (SpawnToss) and how many have landed - one in
+## the air is a picture, and the count is what says it ever came down.
+var _tossed: int = 0
+var _tosses_landed: int = 0
+
+## Larvae that HATCHED - lived long enough to turn into something else - against
+## those that are still waiting. A hatch looks like any other arrival in the
+## enemy count, and a larva killed in time looks the same as one that never
+## hatched at all, so only this can say the clock ran out.
+var _hatches: int = 0
+
 ## Pickups actually walked over. Against how many are lying about, it is the
 ## number that says whether the loop works: scrap nobody collects is currency
 ## the run silently never paid out.
@@ -324,6 +346,13 @@ func _physics_process(delta: float) -> void:
 func _on_wave_ended(_wave_number: int) -> void:
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		(node as Node).queue_free()
+	# And whatever is still digging: a creature let out after the wave ended
+	# would stand in the shop phase with nothing clearing it.
+	for node in get_tree().get_nodes_in_group(BurrowMark.GROUP):
+		(node as Node).queue_free()
+	# And whatever is still in the air, for the same reason.
+	for node in get_tree().get_nodes_in_group(TossMark.GROUP):
+		(node as Node).queue_free()
 	# Whatever nobody walked out for is gone. That is the decision the drop
 	# exists to pose, and sweeping it up here for free would remove it.
 	for node in get_tree().get_nodes_in_group(Pickup.GROUP):
@@ -424,8 +453,45 @@ func _spawn_group(group: SpawnGroup) -> void:
 		return
 
 	var pattern: SpawnPattern = group.pattern if group.pattern != null else _fallback_pattern
-	for point in pattern.positions(_spawn_context(), group.count, run.rng):
-		_spawn_enemy(group.enemy, point)
+	var context := _spawn_context()
+	context.turn = _spawn_turn
+	_spawn_turn += 1
+	var burrow := pattern as SpawnBurrow
+	for point in pattern.positions(context, group.count, run.rng):
+		if burrow != null and burrow.warns():
+			_dig(group.enemy, point, burrow)
+		else:
+			_spawn_enemy(group.enemy, point)
+
+## A creature that digs out of the ground: a mound now, the creature when the
+## mound lets it out. Each one picks its own mound, so a group of three is three
+## different heaps of earth rather than one picture stamped three times.
+func _dig(enemy_data: EnemyData, at: Vector2, burrow: SpawnBurrow) -> void:
+	var arrival := BurrowArrival.new(enemy_data, at, burrow.pick_mark(run.rng), burrow.release_frame,
+		burrow.stamp_radius, burrow.rewind_speed, burrow.warning_time)
+	var mark := BurrowMark.new()
+	mark.setup(arrival)
+	mark.released.connect(_on_burrow_released)
+	mark.smothered.connect(func(_arrival: BurrowArrival) -> void: _burrows_smothered += 1)
+	_actors.add_child(mark)
+	_burrows_dug += 1
+
+func _on_burrow_released(arrival: BurrowArrival) -> void:
+	_burrows_released += 1
+	_spawn_enemy(arrival.enemy, arrival.point)
+
+## A creature thrown out of whoever asked: a picture on an arc now, the creature
+## when it lands where its shadow is.
+func _toss(enemy_data: EnemyData, from: Vector2, to: Vector2, toss: SpawnToss) -> void:
+	var mark := TossMark.new()
+	mark.setup(TossArrival.new(enemy_data, from, to, toss))
+	mark.landed.connect(_on_toss_landed)
+	_actors.add_child(mark)
+	_tossed += 1
+
+func _on_toss_landed(arrival: TossArrival) -> void:
+	_tosses_landed += 1
+	_spawn_enemy(arrival.enemy, arrival.to)
 
 ## Rebuilt per spawn event rather than cached. A stale view rectangle would
 ## place a group against a frame the camera has already left, which at speed
@@ -466,6 +532,7 @@ func _spawn_enemy(enemy_data: EnemyData, at: Vector2) -> Enemy:
 	for weapon_data in enemy_data.carried_weapons():
 		model.add_weapon(weapon_data)
 	node.position = at
+	node.hatched.connect(func() -> void: _hatches += 1)
 	_actors.add_child(node)
 	return node
 
@@ -520,20 +587,27 @@ func _on_blast_resolved(event: BlastEvent) -> void:
 ## A blast with a fuse: the warning, which also burns the fuse down. Without
 ## this node the explosion never happens at all - see the table in CLAUDE.md.
 ##
-## The picture is taken from the source's own actor while it still exists: the
-## usual source is a bug dying THIS frame, whose node is freed at the end of it.
+## The corpse's death clips and the way it faced are read off its actor while
+## it still exists: the usual source is a bug dying THIS frame, whose node is
+## freed at the end of it.
 func _on_fuse_lit(fuse: BlastFuse) -> void:
 	_fuses_lit += 1
-	var picture := {}
-	# Only a CORPSE swells. A living source - a creature laying a strike under
-	# its prey - stays where it is, and its fuse draws the mark alone.
+	var warning := FuseWarning.new()
+	# Only a CORPSE plays its death clips. A living source - a creature laying a
+	# strike under its prey - stays where it is, and its fuse draws the mark alone.
+	var corpse: Actor = null
 	for child in _actors.get_children() if not fuse.source.is_alive else []:
 		var actor := child as Actor
 		if actor != null and actor.model == fuse.source:
-			picture = actor.picture_now()
+			corpse = actor
 			break
-	var warning := FuseWarning.new()
-	warning.setup(fuse, picture)
+	var creature := corpse.data as EnemyData if corpse != null else null
+	if creature != null:
+		var clip := creature.fuse_clip if creature.fuse_clip != null else creature.burst_clip
+		warning.setup(fuse, creature.fuse_clip, creature.burst_clip,
+			corpse.mirror_for(clip) if clip != null else 1.0)
+	else:
+		warning.setup(fuse)
 	_actors.add_child(warning)
 
 ## Where a request stops being data and becomes nodes.
@@ -563,8 +637,19 @@ func _on_spawn_requested(request: SpawnRequest) -> void:
 	# for a splitter's children and for the scrap a corpse leaves behind.
 	var enemy_data := request.data as EnemyData
 	if enemy_data != null:
+		# DEFERRED, because a death spawn usually arrives from inside a physics
+		# callback - a bullet's area_entered kills the mother, her ON_DEATH asks
+		# for young - and a body added then has its collision shape set while
+		# the physics server is flushing queries, which it refuses (42 errors in
+		# one Broodweaver capture). A hatch arrives from _physics_process and
+		# would be safe either way; deferring both keeps one path.
+		# A toss flies first and is built on landing, from _physics_process.
+		var toss := pattern as SpawnToss
 		for point in points:
-			_spawn_enemy(enemy_data, point)
+			if toss != null:
+				_toss.call_deferred(enemy_data, request.origin, point, toss)
+			else:
+				_spawn_enemy.call_deferred(enemy_data, point)
 		return
 
 	var pickup_data := request.data as PickupData
@@ -649,9 +734,71 @@ func _total_enemy_flickers() -> int:
 func _count_burning_fuses() -> int:
 	var count := 0
 	for child in _actors.get_children():
-		if child is FuseWarning:
+		if child is FuseWarning and (child as FuseWarning).is_burning():
 			count += 1
 	return count
+
+## Attack clips: how many enemies are in one NOW, how many of each have been
+## started by the enemies still alive, and the furthest any of them moved inside
+## one. A clip lasts a second or two, so a screenshot can show one playing but
+## not which, nor whether the body stood still through it - which is the spec.
+func _attack_clips() -> String:
+	var now := 0
+	var started := {}
+	var moved := 0.0
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy == null or enemy.model == null or not enemy.model.is_alive:
+			continue
+		if not enemy.playing_clip().is_empty():
+			now += 1
+		for sheet: String in enemy.clips_started:
+			started[sheet] = int(started.get(sheet, 0)) + int(enemy.clips_started[sheet])
+		moved = maxf(moved, enemy.clip_moved)
+	var tally := ""
+	var names := started.keys()
+	names.sort()
+	for sheet: String in names:
+		tally += "%s%s%d" % ["" if tally.is_empty() else ",", sheet, started[sheet]]
+	return "%d[%s]moved%.0f" % [now, tally, moved]
+
+## Skittish creatures on the field, how many are fleeing, and their average
+## distance to their player, as "N/F/D". A chaser closes to nothing; these
+## should keep their distance and run when it shrinks - which no single
+## screenshot can tell from creatures that simply have not arrived yet.
+func _skittish() -> String:
+	var count := 0
+	var fleeing := 0
+	var total := 0.0
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy == null or not (enemy.behavior is SkittishBehavior) or enemy.target == null \
+				or enemy.model == null or not enemy.model.is_alive:
+			continue
+		count += 1
+		if enemy.movement_state.zone == SkittishBehavior.FLEEING:
+			fleeing += 1
+		total += enemy.global_position.distance_to(enemy.target.global_position)
+	return "%d/%d/%d" % [count, fleeing, roundi(total / count) if count > 0 else 0]
+
+## Meanderers on the field, how many stand mid-pause, and their average
+## distance to their player, as "N/P/D". The distance should fall over a run -
+## slowly, since every leg veers off the line - and P says the pauses happen,
+## which a still frame cannot tell from a creature that simply stopped.
+func _meanderers() -> String:
+	var count := 0
+	var paused := 0
+	var total := 0.0
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy == null or not (enemy.behavior is MeanderBehavior) or enemy.target == null \
+				or enemy.model == null or not enemy.model.is_alive:
+			continue
+		count += 1
+		if enemy.movement_state.zone == MeanderBehavior.PAUSED:
+			paused += 1
+		total += enemy.global_position.distance_to(enemy.target.global_position)
+	return "%d/%d/%d" % [count, paused, roundi(total / count) if count > 0 else 0]
 
 ## Wanderers on the field and their average distance to the player, as "N/D".
 ## A chaser's distance shrinks to nothing; a wanderer's should not, and that
@@ -1009,7 +1156,7 @@ func _describe_state() -> String:
 
 	return (
 		"w%d %s t-%.0fs alive=%d/%d enemies=%d/%d gun=%.0f drift=%.0f blasts=%d/%d fuses=%d/%d"
-		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s"
+		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s clips=%s hatched=%d/%d idles=%s shy=%s drift=%s burrows=%d/%d/%d/%d tossed=%d/%d/%d"
 		+ " zoom=%.2f%s"
 	) % [
 		run.wave_number,
@@ -1046,9 +1193,52 @@ func _describe_state() -> String:
 		_count_deep_overlaps(),
 		_charge_phases(),
 		_wanderers(),
+		_attack_clips(),
+		_hatches,
+		_count_larvae(),
+		_idle_tally(),
+		_skittish(),
+		_meanderers(),
+		# Digging now, dug in all, let out in all, smothered in all. Dug should
+		# equal the other three plus what a wave end cut short.
+		get_tree().get_nodes_in_group(BurrowMark.GROUP).filter(func(n: Node) -> bool: return (n as BurrowMark).is_digging()).size(),
+		_burrows_dug,
+		_burrows_released,
+		_burrows_smothered,
+		get_tree().get_nodes_in_group(TossMark.GROUP).filter(func(n: Node) -> bool: return (n as TossMark).is_flying()).size(),
+		_tossed,
+		_tosses_landed,
 		_camera.zoom.x,
 		per_player,
 	]
+
+## How many living enemies wear each of their kind's looks, as "[idle:1,idle2:4]" -
+## counts - the only way to tell creatures born on different looks from ones
+## that all drew the same.
+func _idle_tally() -> String:
+	var counts := {}
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy == null:
+			continue
+		var look := enemy.look_name()
+		if not look.is_empty():
+			counts[look] = int(counts.get(look, 0)) + 1
+	var names := counts.keys()
+	names.sort()
+	var tally := ""
+	for look: String in names:
+		tally += "%s%s:%d" % ["" if tally.is_empty() else ",", look, counts[look]]
+	return "[%s]" % tally
+
+## Living enemies that will hatch if nobody kills them.
+func _count_larvae() -> int:
+	var count := 0
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy != null and enemy.data is EnemyData and (enemy.data as EnemyData).hatches():
+			count += 1
+	return count
 
 func _phase_name() -> String:
 	match run.phase:

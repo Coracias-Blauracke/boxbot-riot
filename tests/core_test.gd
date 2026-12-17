@@ -194,13 +194,22 @@ func _initialize() -> void:
 	_test_a_flipbook_frame_is_one_cell_of_the_sheet()
 	_test_the_authored_scuttleback_is_drawable()
 	_test_every_authored_enemy_is_the_same_base()
+	_test_a_clutch_hatches_at_its_own_moments()
+	_test_armaments_that_take_turns_pick_at_random()
+	_test_the_spinecaster_is_what_was_decided()
+	_test_the_burstback_plays_its_death_clips()
 	_test_the_horn_orb_hits_through_the_shared_damage_system()
 	_test_a_shooter_walks_in_holds_and_flees()
 	_test_a_shooter_chooses_its_circle_on_every_arrival()
 	_test_the_authored_lyrehorn_holds_within_reach()
+	_test_the_lyrehorn_is_a_layered_body()
+	_test_a_larva_hatches_on_its_clock()
+	_test_leaving_is_not_dying()
 	_test_a_charger_stops_then_dashes_then_chases()
 	_test_chargers_keep_their_own_phase()
 	_test_a_wanderer_crosses_the_arena_ignoring_the_player()
+	_test_a_skittish_creature_strolls_rests_and_flees()
+	_test_a_meanderer_edges_closer_off_the_line()
 	_test_an_interceptor_heads_the_player_off()
 	_test_wanderers_fly_their_own_legs()
 	_test_a_charged_shot_grows_then_holds()
@@ -3790,6 +3799,39 @@ func _test_a_flipbook_steps_through_its_frames_by_distance() -> void:
 	_check("a full loop comes back round", book.frame_at(book.advance_phase(0.0, 100.0)), 0.0)
 	_check("standing still holds the frame", book.advance_phase(2.0, 0.0), 2.0)
 	_check("never past the last frame", book.frame_at(TAU - 0.000001), 3.0)
+	var idle := (load("res://content/enemies/grub.tres") as EnemyData).flipbook
+	_check("grub kicks at rest", idle.frame_at(idle.advance_phase(0.0, 0.0, 1.0)), 20.0)
+	_check("grub kicks at the same pace moving", idle.frame_at(idle.advance_phase(0.0, 40.0, 1.0)), 20.0)
+	_check("grub idle loops after four seconds", idle.advance_phase(0.0, 0.0, 4.0), 0.0)
+	var larva := load("res://content/enemies/grub.tres") as EnemyData
+	var visuals := RunRandom.new(2026)
+	var control := RunRandom.new(2026)
+	var seen := {}
+	for i in 64:
+		var picked := larva.pick_flipbook(visuals)
+		seen[picked] = true
+	_check_bool("grub can kick", seen.has(idle), true)
+	_check_bool("grub can breathe", seen.has(load("res://content/appearances/grub_idle2.tres")), true)
+	var folds := load("res://content/appearances/grub_idle3.tres") as FlipbookData
+	_check_bool("grub can gather its folds", seen.has(folds), true)
+	# Each look runs on its OWN clock through the one phase every look shares.
+	_check_int("folds keep playing when kicks loop", folds.frame_at(folds.advance_phase(0.0, 0.0, 4.0)), 80)
+	_check_int("folds loop after six seconds", folds.frame_at(folds.advance_phase(0.0, 0.0, 6.0)), 0)
+	_check_int("kicks still loop after four seconds", idle.frame_at(idle.advance_phase(0.0, 0.0, 4.0)), 0)
+	var plain := load("res://content/enemies/scuttleback.tres") as EnemyData
+	_check("an ordinary flipbook keeps the shadow it always had", plain.flipbook.shadow_scale, 0.42)
+	for worn: FlipbookData in [idle, load("res://content/appearances/grub_idle2.tres"), folds]:
+		_check("every grub look casts the narrow shadow its body needs", worn.shadow_scale, 0.26)
+	_check_bool("a kind with no variants wears its flipbook", plain.pick_flipbook(visuals) == plain.flipbook, true)
+	_check_bool("and so does one with no dice", larva.pick_flipbook(null) == larva.flipbook, true)
+	var counts := [0, 0, 0]
+	var looks := [idle, load("res://content/appearances/grub_idle2.tres"), folds]
+	var fair := RunRandom.new(7)
+	for i in 3000:
+		counts[looks.find(larva.pick_flipbook(fair))] += 1
+	_check_bool("the three are about equally likely (%s)" % [counts], counts.min() > 850 and counts.max() < 1150, true)
+	_check_int("idles leave combat rolls alone", visuals.randi_in(RunRandom.Stream.COMBAT, 0, 99999),
+		control.randi_in(RunRandom.Stream.COMBAT, 0, 99999))
 
 ## One frame's share of the sheet, sized from that frame's aspect rather than
 ## the whole sheet's - otherwise a four-frame creature is drawn four times wide.
@@ -3827,25 +3869,43 @@ func _test_every_authored_enemy_is_the_same_base() -> void:
 		var label: String = file.get_basename()
 		var model := EntityModel.new(bug)
 		var reference := EntityModel.new(base)
+		var tougher: Dictionary = TOUGHER.get(label, {})
 		for stat in [StatTypes.Stat.MAX_HP, StatTypes.Stat.MELEE_DAMAGE, StatTypes.Stat.ARMOR]:
-			_check("%s: %s as the base" % [label, StatTypes.Stat.keys()[stat]], model.stats.get_stat(stat), reference.stats.get_stat(stat))
+			var expected_value: float = tougher.get(stat, reference.stats.get_stat(stat))
+			_check("%s: %s as the base" % [label, StatTypes.Stat.keys()[stat]], model.stats.get_stat(stat), expected_value)
 		# A charger's MOVEMENT_SPEED is its DASH; it WALKS at a share of it, and
 		# the walk is what has to match everybody else's.
 		var walk := model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)
 		if bug.movement is ChargeBehavior:
 			walk *= (bug.movement as ChargeBehavior).approach_speed_share
-		_check("%s walks at the base speed" % label, walk, reference.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED))
-		if label in WANDERS:
+		var pace: float = CRAWLS.get(label, reference.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED))
+		_check("%s walks at its speed" % label, walk, pace)
+		_check_bool("%s hatches only if HATCHES says so" % label, bug.hatches(), HATCHES.has(label))
+		if HATCHES.has(label):
+			_check_bool("%s hatches into what HATCHES says" % label, bug.hatches_into == load(HATCHES[label]), true)
+		if label in STILL:
+			_check_bool("%s does not move at all" % label, bug.movement == null, true)
+		elif label in WANDERS:
 			_check_bool("%s wanders" % label, bug.movement is WanderBehavior, true)
 		elif label in CHARGES:
 			_check_bool("%s charges" % label, bug.movement is ChargeBehavior, true)
 		elif label in KEEPS_DISTANCE:
 			_check_bool("%s keeps its distance" % label, bug.movement is KeepDistanceBehavior, true)
+		elif label in SKITTISH:
+			_check_bool("%s keeps to itself" % label, bug.movement is SkittishBehavior, true)
 		elif label in INTERCEPTS:
 			_check_bool("%s heads the player off" % label, bug.movement is InterceptBehavior, true)
+		elif label in MEANDERS:
+			_check_bool("%s edges closer in straight legs" % label, bug.movement is MeanderBehavior, true)
 		else:
 			_check_bool("%s chases" % label, bug.movement is ChaseBehavior, true)
 		_check_bool("%s has a look" % label, bug.flipbook != null, true)
+		var young: Array = BROODS.get(label, [])
+		var released := _released_on_death(bug)
+		_check_int("%s releases what BROODS says on death" % label, released.size(), 1 if not young.is_empty() else 0)
+		if not young.is_empty() and released.size() == 1:
+			_check_bool("%s releases %s" % [label, young[0]], released[0].data == load(young[0]), true)
+			_check_int("%s releases %d of them" % [label, young[1]], released[0].count, young[1])
 		var expected: Array = ARMED.get(label, [])
 		var carried := bug.carried_weapons()
 		_check_int("%s carries what ARMED says" % label, carried.size(), expected.size())
@@ -3856,19 +3916,57 @@ func _test_every_authored_enemy_is_the_same_base() -> void:
 const ARMED := {
 	"lyrehorn": ["res://content/weapons/horn_orb.tres"],
 	"reaperclaw": ["res://content/weapons/scythe_marks.tres"],
+	"spinecaster": ["res://content/weapons/spine_volley.tres", "res://content/weapons/spine_burst.tres"],
+}
+
+## The species slower than everybody else's shared pace, and their speed.
+const CRAWLS := {"grub": 40.0, "broodweaver": 90.0, "silkpod": 0.0}
+
+## The species tougher than the shared base, and in what. Placeholders until
+## every species' numbers are set together with the damage scale.
+const TOUGHER := {"silkpod": {StatTypes.Stat.MAX_HP: 40.0, StatTypes.Stat.ARMOR: 5.0}}
+
+## The species that never move - an egg sits where it was laid.
+const STILL := ["silkpod"]
+
+## The larvae and eggs that turn into something else if nobody kills them in
+## time, and what they turn into. The Scuttleback stands in for what the Grub
+## is meant to release, until that one is drawn; a Silkpod hatches a Silkfang.
+const HATCHES := {
+	"grub": "res://content/enemies/scuttleback.tres",
+	"silkpod": "res://content/enemies/silkfang.tres",
 }
 
 ## The species that hold off and shoot rather than walk into you.
-const KEEPS_DISTANCE := ["lyrehorn"]
+const KEEPS_DISTANCE := ["lyrehorn", "spinecaster"]
 
 ## The species that stop, then dash.
 const CHARGES := ["shieldbrow"]
+
+## The species that keep to themselves and run from the player.
+const SKITTISH := ["grub"]
 
 ## The species that ignore the player and cross the arena.
 const WANDERS := ["sicklewing"]
 
 ## The species that make for a spot beside the player, run ahead of them.
 const INTERCEPTS := ["reaperclaw"]
+
+## The species that drift towards the player in straight, veering legs.
+const MEANDERS := ["broodweaver", "silkfang"]
+
+## The species that release enemies when they die: what, and how many. The
+## Broodweaver lays six eggs, and what hatches from them is under HATCHES.
+const BROODS := {"broodweaver": ["res://content/enemies/silkpod.tres", 6]}
+
+## The death spawns of a creature that put ENEMIES down - its scrap is not one.
+func _released_on_death(bug: EnemyData) -> Array:
+	var found := []
+	for effect in bug.innate_effects:
+		var spawn := effect as EffectSpawn
+		if spawn != null and spawn.trigger == EffectSpawn.Trigger.ON_DEATH and spawn.data is EnemyData:
+			found.append(spawn)
+	return found
 
 ## An interceptor walks to a spot BESIDE a standing player and stops there -
 ## no pacing, no circling - and once the player runs, the spot runs AHEAD of
@@ -3908,7 +4006,104 @@ func _wanderer_state() -> MovementState:
 	state.arena = Rect2(Vector2(-1024.0, -768.0), Vector2(2048.0, 1536.0))
 	return state
 
+## Walks straight legs that each start at the player and veer aside, sometimes
+## stands, sometimes strays - and still closes in on average.
+func _test_a_meanderer_edges_closer_off_the_line() -> void:
+	var drift := MeanderBehavior.new()
+	var state := MovementState.new()
+	state.arena = Rect2(-2000, -2000, 4000, 4000)
+	var player := Vector2.ZERO
+	# A bare test rolls the middle of every range: no veer, a 190-unit leg, no
+	# pause and no stray - so the first leg is straight at the player.
+	var step := drift.get_direction(null, state, Vector2(1000, 0), player, 0.0)
+	_check_int("it starts walking", state.zone, MeanderBehavior.WALKING)
+	_check("a leg of the middle length", state.goal.distance_to(Vector2(1000, 0)), 0.5 * (drift.leg_min + drift.leg_max))
+	_check("at full pace", step.length(), 1.0)
+
+	# Rolled for real: a long walk at the Broodweaver's 90.
+	var host := EntityModel.new()
+	host.rng = RunRandom.new(4242)
+	var walker := MovementState.new()
+	walker.arena = state.arena
+	var at := Vector2(1200, 0)
+	var start := at.distance_to(player)
+	var legs := 0
+	var veered := 0
+	var too_wide := 0
+	var paused_frames := 0
+	var last_goal := Vector2.INF
+	for frame in 1200:
+		var before := walker.goal
+		var dir := drift.get_direction(host, walker, at, player, 0.05)
+		if walker.goal != before:
+			legs += 1
+			var off := absf(angle_difference((player - at).angle(), (walker.goal - at).angle()))
+			if off > 0.15:
+				veered += 1
+			if off > drift.max_veer + 0.01:
+				too_wide += 1
+		if dir == Vector2.ZERO:
+			paused_frames += 1
+		at += dir * 90.0 * 0.05
+		if at.distance_to(player) < 60.0:
+			break
+	_check_bool("it closes in over a minute", at.distance_to(player) < start * 0.5, true)
+	_check_bool("in many legs", legs >= 8, true)
+	_check_bool("most of which veer off the line", veered >= legs * 0.6, true)
+	_check_bool("a few stray past the veer", too_wide > 0 and too_wide < legs * 0.5, true)
+	_check_bool("and it stands now and then", paused_frames > 0, true)
+
+	# The goal never leaves the arena.
+	var edge := MovementState.new()
+	edge.arena = Rect2(0, 0, 100, 100)
+	drift.get_direction(null, edge, Vector2(50, 50), Vector2(5000, 50), 0.0)
+	_check_bool("its leg stays inside the arena", edge.arena.grow(0.01).has_point(edge.goal), true)
+
 ## Straight legs that ignore the player and turn only near the edge flown at.
+## Rests, strolls to a point near where it stood, rests again - and runs
+## straight away from a player who comes close, until they are well clear.
+func _test_a_skittish_creature_strolls_rests_and_flees() -> void:
+	var shy := SkittishBehavior.new()
+	var state := MovementState.new()
+	state.arena = Rect2(-1000, -1000, 2000, 2000)
+	var far := Vector2(900, 0)
+	var at := Vector2.ZERO
+	# A bare test rolls the middle of every range: rests 2 s, strolls 0.65 x 160.
+	_check_bool("it starts resting", shy.get_direction(null, state, at, far, 0.0) == Vector2.ZERO, true)
+	_check_int("resting", state.zone, SkittishBehavior.RESTING)
+	_check_bool("still resting at 1.9 s", shy.get_direction(null, state, at, far, 1.9) == Vector2.ZERO, true)
+	shy.get_direction(null, state, at, far, 0.2)
+	_check_int("then it strolls", state.zone, SkittishBehavior.STROLLING)
+	_check("to a point near where it stood", state.goal.length(), 0.65 * shy.stroll_radius)
+	var step := shy.get_direction(null, state, at, far, 0.1)
+	_check("walking towards it at full crawl", step.length(), 1.0)
+	_check_bool("never towards the player", step.dot(far.normalized()) < 0.99, true)
+	shy.get_direction(null, state, state.goal, far, 0.1)
+	_check_int("arrived, it rests again", state.zone, SkittishBehavior.RESTING)
+
+	var near := Vector2(200, 0)
+	var flee := shy.get_direction(null, state, at, near, 0.1)
+	_check_int("a player inside flee_distance makes it run", state.zone, SkittishBehavior.FLEEING)
+	_check("straight away from them", flee.x, -1.0)
+	shy.get_direction(null, state, at, Vector2(300, 0), 0.1)
+	_check_int("still running between flee and calm (hysteresis)", state.zone, SkittishBehavior.FLEEING)
+	shy.get_direction(null, state, at, Vector2(400, 0), 0.1)
+	_check_int("calm past calm_distance - back to resting", state.zone, SkittishBehavior.RESTING)
+
+	# Stuck on a stroll it cannot finish, it gives up rather than pushing for ever.
+	var stuck := MovementState.new()
+	shy.get_direction(null, stuck, at, far, 0.0)
+	shy.get_direction(null, stuck, at, far, 2.1)
+	shy.get_direction(null, stuck, at, far, shy.stroll_timeout + 0.1)
+	_check_int("a stroll that never arrives is given up", stuck.zone, SkittishBehavior.RESTING)
+
+	# The goal never leaves the arena.
+	var edge := MovementState.new()
+	edge.arena = Rect2(0, 0, 100, 100)
+	shy.get_direction(null, edge, Vector2(95, 95), far, 0.0)
+	shy.get_direction(null, edge, Vector2(95, 95), far, 2.1)
+	_check_bool("its stroll stays in the arena", edge.arena.grow(0.01).has_point(edge.goal), true)
+
 func _test_a_wanderer_crosses_the_arena_ignoring_the_player() -> void:
 	print("\n-- wandering --")
 	var wander := WanderBehavior.new()
@@ -4194,13 +4389,129 @@ func _test_an_armament_point_mirrors_with_the_creature() -> void:
 	_check_int("both are carried", carried.size(), 2)
 	_check_bool("in authored order", carried[0] == mouth.weapon and carried[1] == tail.weapon, true)
 
+## A larva walks until its clip has to start, stands through the clip, and the
+## new creature is born on the release frame at exactly hatch_time - the part
+## of the clip before the release is still time in which it can be killed.
+func _test_a_larva_hatches_on_its_clock() -> void:
+	var grub := load("res://content/enemies/grub.tres") as EnemyData
+	_check_bool("the grub hatches", grub.hatches(), true)
+	var lead := grub.hatch_lead()
+	_check("the clip leads the birth by its release frame", lead, 20.0 / 20.0)
+	var born := grub.hatch_time
+	_check_int("it walks before the clip", grub.hatch_frame(born - lead - 0.01), -1)
+	_check_int("the clip starts on its first frame", grub.hatch_frame(born - lead), 0)
+	_check_bool("not yet hatched just before the release", grub.is_hatched(born - 0.01), false)
+	_check_bool("hatched on the release", grub.is_hatched(born), true)
+	_check_int("which is the release frame", grub.hatch_frame(born), grub.hatch_release_frame)
+	var length := grub.hatch_clip.clip_length()
+	_check_bool("the skin keeps falling after the birth", grub.hatch_finished(born + 0.1), false)
+	_check_bool("and is gone when the clip ends", grub.hatch_finished(born - lead + length), true)
+
+	var never := EnemyData.new()
+	never.hatch_time = 5.0
+	_check_bool("nothing to hatch into never hatches", never.hatches(), false)
+	_check_bool("whatever its age", never.is_hatched(100.0), false)
+	_check_int("and shows no clip", never.hatch_frame(4.5), -1)
+
+	# A hatch time shorter than the clip's lead starts the clip at birth of the
+	# larva rather than before it existed, and is born on the release from there.
+	var quick := grub.duplicate() as EnemyData
+	quick.hatch_time = 0.5
+	_check_int("a hatch sooner than the lead starts the clip at once", quick.hatch_frame(0.0), 0)
+	_check_bool("and is born on the release", quick.is_hatched(lead), true)
+
+## A clutch laid together does not hatch together: every egg rolls its own
+## moment between hatch_time and hatch_time_max when it is born, and the clock
+## functions take that moment. A creature with no range hatches at hatch_time.
+func _test_a_clutch_hatches_at_its_own_moments() -> void:
+	var pod := load("res://content/enemies/silkpod.tres") as EnemyData
+	var rng := RunRandom.new(7)
+	var earliest := INF
+	var latest := -INF
+	for i in 60:
+		var at := pod.roll_hatch_time(rng)
+		earliest = minf(earliest, at)
+		latest = maxf(latest, at)
+	_check_bool("never before hatch_time", earliest >= pod.hatch_time, true)
+	_check_bool("never after hatch_time_max", latest <= pod.hatch_time_max, true)
+	_check_bool("and spread across the range", latest - earliest > 1.0, true)
+	_check("with no rng it hatches at hatch_time", pod.roll_hatch_time(null), pod.hatch_time)
+
+	var lead := pod.hatch_lead()
+	_check_bool("not hatched before its own moment", pod.is_hatched(3.49, 3.5), false)
+	_check_bool("hatched on it", pod.is_hatched(3.5, 3.5), true)
+	_check_int("on the release frame", pod.hatch_frame(3.5, 3.5), pod.hatch_release_frame)
+	_check_int("its clip starts its lead earlier", pod.hatch_frame(3.5 - lead, 3.5), 0)
+	_check_bool("though hatch_time alone would have had it out", pod.is_hatched(3.0), true)
+
+	var grub := load("res://content/enemies/grub.tres") as EnemyData
+	_check("a creature with no range rolls hatch_time", grub.roll_hatch_time(rng), grub.hatch_time)
+
+## A larva that hatches LEAVES rather than dies: no death effects - so no drop -
+## no died signal, and afterwards it takes no damage and nobody is credited.
+func _test_leaving_is_not_dying() -> void:
+	var grub := EntityModel.new(load("res://content/enemies/grub.tres") as EnemyData)
+	var spawned: Array = []
+	grub.spawn_requested.connect(func(request: SpawnRequest) -> void: spawned.append(request))
+	var deaths: Array = [0]
+	grub.died.connect(func() -> void: deaths[0] += 1)
+	grub.leave()
+	_check_bool("it is out of the fight", grub.is_alive, false)
+	_check_int("without dying", deaths[0], 0)
+	_check_int("so its scrap is not dropped", spawned.size(), 0)
+	var hit := DamageEvent.new()
+	hit.amount = 50.0
+	grub.apply_damage(hit)
+	_check_int("and a hit afterwards kills nothing", deaths[0], 0)
+	_check_int("nor drops anything", spawned.size(), 0)
+
+	# Killed in time it dies the ordinary way and drops its scrap.
+	var killed := EntityModel.new(load("res://content/enemies/grub.tres") as EnemyData)
+	var drops: Array = []
+	killed.spawn_requested.connect(func(request: SpawnRequest) -> void: drops.append(request))
+	var blow := DamageEvent.new()
+	blow.amount = 999.0
+	killed.apply_damage(blow)
+	_check_bool("a grub killed in time dies", killed.is_alive, false)
+	_check_int("and drops its scrap", drops.size(), 1)
+
+## The Lyrehorn is a BODY and a HEAD on one walk clock, and its orb rides the
+## head: grown between the horns wherever this frame's drawing put them, and let
+## go on the frame the horns do, whatever charge the orb is authored with.
+func _test_the_lyrehorn_is_a_layered_body() -> void:
 	var lyrehorn := load("res://content/enemies/lyrehorn.tres") as EnemyData
-	var point := lyrehorn.armaments[0].position
-	var look := lyrehorn.flipbook
-	# Between the horns means above the head, and the head is above the collider.
-	_check_bool("the lyrehorn's orb sits above its body", point.y < -lyrehorn.collider_radius, true)
-	_check_bool("and inside its picture",
-		absf(point.x) < look.frame_size().x * 0.5 and point.y > look.top(), true)
+	var look := lyrehorn.flipbook as LayeredFlipbookData
+	_check_bool("the lyrehorn is drawn in layers", look != null, true)
+	if look == null:
+		return
+	_check_int("its layout reads cleanly", look.layout_problems().size(), 0)
+	_check_bool("its orb rides the head", lyrehorn.armaments[0].follows_head, true)
+
+	var picture := look.picture()
+	var everywhere := true
+	for walk in look.frames:
+		for attack in [-1, 0, look.release_frame()]:
+			var point := look.anchor(walk, attack)
+			# Between the horns means above the head, and the head is above the collider.
+			if point.y >= -lyrehorn.collider_radius or not picture.has_point(point):
+				everywhere = false
+	_check_bool("the orb sits above the body and inside the picture on every frame", everywhere, true)
+	_check_bool("and moves with the walk", look.anchor(0).distance_to(look.anchor(8)) > 1.0, true)
+
+	var charge := lyrehorn.armaments[0].weapon.projectile.charge_time
+	var release := look.release_frame()
+	_check_int("an attack starts on its first frame", look.attack_frame(0.0, charge), 0)
+	_check_int("the charge holds the frames before the release",
+		look.attack_frame(charge - 0.001, charge), release - 1)
+	_check_int("the horns let go when the orb does", look.attack_frame(charge, charge), release)
+	_check_int("a shorter charge brings the release forward",
+		look.attack_frame(charge * 0.5, charge * 0.5), release)
+	_check_int("then the head goes back to walking",
+		look.attack_frame(look.attack_length(charge), charge), -1)
+	_check_int("and shows the idle head before its first attack", look.attack_frame(-1.0, charge), -1)
+
+	var tint := lyrehorn.armaments[0].weapon.projectile.tint
+	_check_bool("the orb is red, as the horns glow", tint.r > 0.6 and tint.g < 0.3 and tint.b < 0.3, true)
 
 
 func _test_the_authored_robot_is_drawable() -> void:
@@ -4213,3 +4524,76 @@ func _test_the_authored_robot_is_drawable() -> void:
 	_check_bool("it has hands", look.hand != null, true)
 	var standard := load("res://content/characters/standard_unit.tres") as CharacterData
 	_check_bool("and the standard unit wears it", standard.appearance == look, true)
+
+## "Picks one of two at random each time": uniform, repeats allowed, on the
+## COMBAT stream so a seed replays the same choices.
+func _test_armaments_that_take_turns_pick_at_random() -> void:
+	var creature := EnemyData.new()
+	var rng := RunRandom.new(77)
+	var seen := [0, 0]
+	var repeats := 0
+	var last := -1
+	for i in 400:
+		var pick := creature.next_turn(2, rng)
+		seen[pick] += 1
+		if pick == last:
+			repeats += 1
+		last = pick
+	_check_bool("both attacks come up", seen[0] > 150 and seen[1] > 150, true)
+	_check_bool("the same one may come twice running", repeats > 100, true)
+	_check_int("one armament always has the turn", creature.next_turn(1, rng), 0)
+	var again := RunRandom.new(77)
+	var replay := RunRandom.new(77)
+	var same := true
+	for i in 50:
+		same = same and creature.next_turn(2, again) == creature.next_turn(2, replay)
+	_check_bool("a seed replays the same choices", same, true)
+
+## The user's spec, asserted against the authored files: a +/-25 degree volley of
+## three and a burst of three, both winding up for the clip's 0.8 s and taking
+## turns, each with its own clip, leaving from the bell.
+func _test_the_spinecaster_is_what_was_decided() -> void:
+	var bug := load("res://content/enemies/spinecaster.tres") as EnemyData
+	_check_bool("the spinecaster's attacks take turns", bug.armaments_take_turns, true)
+	_check_int("it has two", bug.armaments.size(), 2)
+	var volley: WeaponData = bug.armaments[0].weapon
+	var burst: WeaponData = bug.armaments[1].weapon
+	_check_bool("the volley is a cone", volley.spread is SpreadCone, true)
+	_check_int("of three", (volley.spread as SpreadCone).count, 3)
+	_check("plus or minus 25 degrees", EntityModel.new(volley).stats.get_stat(StatTypes.Stat.SPREAD_ANGLE), 25.0)
+	_check_bool("the burst is a burst", burst.firing is FiringBurst, true)
+	_check_int("of three", (burst.firing as FiringBurst).shots_per_burst, 3)
+	_check_bool("aimed, not spread", burst.spread is SpreadSingle, true)
+	for armament: Armament in bug.armaments:
+		var clip := armament.clip
+		_check_bool("%s has a clip" % armament.weapon.display_key, clip != null, true)
+		# Both clips release their first spine on frame 16 at 20 fps.
+		_check("%s winds up to the first release" % armament.weapon.display_key,
+			armament.weapon.attack_lead, 16.0 / clip.frames_per_second)
+		_check_bool("%s fires spines" % armament.weapon.display_key,
+			armament.weapon.projectile.shape == ProjectileData.Shape.SPINE, true)
+	# The burst's later spines leave on frames 21 and 26: five frames apart.
+	_check("the burst's spines come five clip frames apart",
+		(burst.firing as FiringBurst).shot_interval, 5.0 / bug.armaments[1].clip.frames_per_second)
+
+## The Burstback's warning and explosion are its own drawn clips: the pressure
+## clip stretched over the fuse, then the embers once at 20 fps, and its blast
+## draws nothing of its own on top.
+func _test_the_burstback_plays_its_death_clips() -> void:
+	var bug := load("res://content/enemies/burstback.tres") as EnemyData
+	var fuse := bug.fuse_clip
+	var burst := bug.burst_clip
+	_check_bool("the burstback has a fuse clip", fuse != null and fuse.sheet != null, true)
+	_check_bool("and a burst clip", burst != null and burst.sheet != null, true)
+	_check_int("the fuse clip is 12 frames", fuse.frames, 12)
+	_check_int("it starts on its first frame", fuse.frame_at_share(0.0), 0)
+	_check_int("halfway through the fuse it is halfway through", fuse.frame_at_share(0.5), 6)
+	_check_int("its last frame shows only at the very end", fuse.frame_at_share(0.99), 11)
+	_check_int("and holds there", fuse.frame_at_share(1.0), 11)
+	_check("the embers last 0.7 s", burst.clip_length(), 0.7)
+	var blast: BlastData = null
+	for effect in bug.innate_effects:
+		if effect is EffectBlast:
+			blast = (effect as EffectBlast).blast
+	_check_bool("its blast has a fuse to play the clip over", blast.fuse_time > 0.0, true)
+	_check_bool("and draws no flash over the embers", blast.shows_flash, false)

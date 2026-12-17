@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/effects/library/effect_spawn.gd" id="90_spawnfx"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="90_effectbase"]
+[ext_resource type="Resource" path="res://content/pickups/scrap_small.tres" id="90_drop"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/behaviors/keep_distance_behavior.gd" id="3_keep"]
+[ext_resource type="Resource" path="res://content/appearances/spinecaster.tres" id="4_look"]
+[ext_resource type="Script" path="res://core/data/armament.gd" id="5_armament"]
+[ext_resource type="Resource" path="res://content/weapons/spine_volley.tres" id="6_volley"]
+[ext_resource type="Resource" path="res://content/weapons/spine_burst.tres" id="7_burst"]
+[ext_resource type="Resource" path="res://content/appearances/spinecaster_volley.tres" id="8_volley_clip"]
+[ext_resource type="Resource" path="res://content/appearances/spinecaster_burst.tres" id="9_burst_clip"]
+
+[sub_resource type="Resource" id="Resource_hp"]
+script = ExtResource("2_mod")
+stat = 0
+modifier_type = 0
+value = 30.0
+
+[sub_resource type="Resource" id="Resource_speed"]
+script = ExtResource("2_mod")
+stat = 14
+modifier_type = 0
+value = 300.0
+
+[sub_resource type="Resource" id="Resource_damage"]
+script = ExtResource("2_mod")
+stat = 5
+modifier_type = 0
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_keep"]
+script = ExtResource("3_keep")
+hold_distance = 450.0
+hold_slack = 80.0
+retreat_distance = 280.0
+circle_speed_share = 0.5
+retreat_speed_share = 1.0
+
+[sub_resource type="Resource" id="volley_from_bell"]
+script = ExtResource("5_armament")
+weapon = ExtResource("6_volley")
+position = Vector2(-32, -41)
+clip = ExtResource("8_volley_clip")
+
+[sub_resource type="Resource" id="burst_from_bell"]
+script = ExtResource("5_armament")
+weapon = ExtResource("7_burst")
+position = Vector2(-32, -41)
+clip = ExtResource("9_burst_clip")
+
+[sub_resource type="Resource" id="drop"]
+script = ExtResource("90_spawnfx")
+data = ExtResource("90_drop")
+count = 1
+trigger = 0
+
+[resource]
+script = ExtResource("1_enemy")
+innate_effects = Array[ExtResource("90_effectbase")]([SubResource("drop")])
+display_key = "ENEMY_SPINECASTER"
+collider_radius = 40.0
+visual_radius = 60.0
+flipbook = ExtResource("4_look")
+base_stats = Array[ExtResource("2_mod")]([SubResource("Resource_hp"), SubResource("Resource_speed"), SubResource("Resource_damage")])
+movement = SubResource("Resource_keep")
+separation_radius_scale = 2.6
+separation_weight = 0.9
+contact_damage_interval = 0.6
+armaments = Array[ExtResource("5_armament")]([SubResource("volley_from_bell"), SubResource("burst_from_bell")])
+armaments_take_turns = true

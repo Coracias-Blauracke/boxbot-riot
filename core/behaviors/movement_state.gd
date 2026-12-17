@@ -47,6 +47,9 @@ var arena: Rect2 = Rect2()
 ## the arena's size on that axis. Rolled per leg by a wanderer.
 var edge_margin: float = 0.0
 
+## A point the behaviour is walking to, such as the end of a stroll.
+var goal: Vector2 = Vector2.ZERO
+
 ## Where the target was last frame and how fast it is moving, smoothed - for a
 ## behaviour that heads for where the target is GOING rather than where it is.
 ## Measured from the positions handed in, so core/ needs nothing from the view.

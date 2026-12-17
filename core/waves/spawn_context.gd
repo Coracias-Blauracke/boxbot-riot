@@ -32,5 +32,11 @@ var view_size: Vector2 = Vector2.ZERO
 ## with no new code.
 var anchor: Vector2 = Vector2.ZERO
 
+## How many groups the spawner has placed before this one. A pattern that
+## shares arrivals out between the players - SpawnBurrow - takes its turn from
+## it; the spawner counts, because a pattern is a .tres the whole run shares
+## and must not keep the count itself.
+var turn: int = 0
+
 ## For bounds clamping. WorldModel is core, so this costs nothing.
 var world: WorldModel = null

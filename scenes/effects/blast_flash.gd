@@ -41,18 +41,12 @@ const CHIP_SHADES: Array[Color] = [
 	Color("#d8cbae"), Color("#aa9471"), Color("#70553e"),
 ]
 
-## How long a thrown piece is in the air, longer than the flash itself: a
-## piece has to be SEEN to say whose body it was, and it fades rather than
-## lingering, so it never reads as something left on the floor.
-const PIECE_LIFE := 0.7
-
-## How high a piece hops on its way out, in world units - a top-down arc, so it
+## How high a chip hops on its way out, in world units - a top-down arc, so it
 ## reads as thrown rather than sliding across the floor.
 const PIECE_HOP := 26.0
 
-## One piece in flight: the direction it flies, how far it gets as a share of
-## the radius, its size, spin and colour, and its picture when the blast has
-## one. Rolled once, in setup().
+## One chip in flight: the direction it flies, how far it gets as a share of
+## the radius, its size, spin and colour. Rolled once, in setup().
 var _chips: Array[Dictionary] = []
 
 var radius: float = 180.0
@@ -85,15 +79,9 @@ func setup(event: BlastEvent) -> void:
 	# not belong on the run's seeded streams.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(event.centre)
-	var pictures: Array[Texture2D] = []
-	var piece_size := 0.0
-	if event.blast != null:
-		for texture in event.blast.fragments:
-			if texture != null:
-				pictures.append(texture)
-		piece_size = event.blast.fragment_size
-	# A cut throws nothing: the mark itself is the whole picture.
-	var count := pictures.size() if not pictures.is_empty() else (CHIPS if _mark.is_empty() else 0)
+	# A cut throws nothing: the mark itself is the whole picture. Neither does a
+	# blast that draws nothing of its own.
+	var count := CHIPS if _mark.is_empty() and _shows_flash else 0
 	# A random start angle, so two bugs of one kind do not burst identically.
 	var turn := rng.randf() * TAU
 	for i in count:
@@ -103,17 +91,13 @@ func setup(event: BlastEvent) -> void:
 			"spin": rng.randf_range(-9.0, 9.0),
 			"tilt": rng.randf() * TAU,
 		}
-		if pictures.is_empty():
-			chip["size"] = rng.randf_range(4.0, 9.0)
-			chip["colour"] = color if i % 3 == 0 else CHIP_SHADES[rng.randi() % CHIP_SHADES.size()]
-		else:
-			chip["texture"] = pictures[i]
-			chip["size"] = piece_size * rng.randf_range(0.85, 1.15)
+		chip["size"] = rng.randf_range(4.0, 9.0)
+		chip["colour"] = color if i % 3 == 0 else CHIP_SHADES[rng.randi() % CHIP_SHADES.size()]
 		_chips.append(chip)
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	if _elapsed >= _lifetime():
+	if _elapsed >= DURATION or not _shows_flash:
 		queue_free()
 		return
 	queue_redraw()
@@ -122,8 +106,8 @@ func _draw() -> void:
 	if radius <= 0.0:
 		return
 
+	# Off, the blast draws nothing: the creature's burst clip is its picture.
 	if not _shows_flash:
-		_draw_pieces()
 		return
 
 	var t := clampf(_elapsed / DURATION, 0.0, 1.0)
@@ -150,11 +134,9 @@ func _draw() -> void:
 
 	_draw_pieces()
 
-## Pieces fly out decelerating, hop on the way, spin and fade. A picture when
-## the blast has fragments, a small square chip when it does not.
+## Chips fly out decelerating, hop on the way, spin, shrink and fade.
 func _draw_pieces() -> void:
-	var life := PIECE_LIFE if _has_pictures() else DURATION
-	var t := clampf(_elapsed / life, 0.0, 1.0)
+	var t := clampf(_elapsed / DURATION, 0.0, 1.0)
 	var flown := _ease_out(t)
 	var fade := 1.0 - pow(t, 3.0)
 	for chip in _chips:
@@ -162,16 +144,10 @@ func _draw_pieces() -> void:
 		at.y -= PIECE_HOP * 4.0 * t * (1.0 - t)
 		var angle: float = float(chip["tilt"]) + float(chip["spin"]) * flown
 		draw_set_transform(at, angle, Vector2.ONE)
-		var size: float = chip["size"]
-		if chip.has("texture"):
-			var texture := chip["texture"] as Texture2D
-			draw_texture_rect(texture, Rect2(-size * 0.5, -size * 0.5, size, size), false,
-				Color(1.0, 1.0, 1.0, fade))
-		else:
-			size *= 1.0 - t * 0.7
-			var shade: Color = chip["colour"]
-			shade.a = fade
-			draw_rect(Rect2(-size * 0.5, -size * 0.5, size, size), shade)
+		var size: float = chip["size"] * (1.0 - t * 0.7)
+		var shade: Color = chip["colour"]
+		shade.a = fade
+		draw_rect(Rect2(-size * 0.5, -size * 0.5, size, size), shade)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## The cut: the warning's own mark, fully charged, with a bone-coloured core
@@ -181,13 +157,6 @@ func _draw_pieces() -> void:
 func _draw_cut(t: float) -> void:
 	var fade := pow(1.0 - t, 3.0)
 	FuseWarning.draw_flat_mark(self, _mark, _pigment, 1.0, fade, 0.65 * fade)
-
-func _has_pictures() -> bool:
-	return not _chips.is_empty() and _chips[0].has("texture")
-
-## The flash is over at DURATION; thrown pieces may stay in the air longer.
-func _lifetime() -> float:
-	return maxf(DURATION, PIECE_LIFE) if _has_pictures() else DURATION
 
 func _ease_out(t: float) -> float:
 	return 1.0 - pow(1.0 - t, 3.0)

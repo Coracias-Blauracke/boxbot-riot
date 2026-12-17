@@ -19,6 +19,8 @@ enum Stream {
 	## Reserved for resolving world-level conflicts, so that rolling the arena
 	## shape never perturbs combat or shop rolls.
 	WORLD,
+	## Cosmetic choices must never consume a gameplay roll.
+	VISUALS,
 }
 
 var run_seed: int = 0

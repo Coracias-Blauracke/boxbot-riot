@@ -1,0 +1,12 @@
+{
+  "name": "boxbot_riot_art",
+  "private": true,
+  "description": "Toolchain for the art generators under output/. Install with npm ci in this folder, run generators from the project root; see docs/ENEMY_ART_GUIDE.md.",
+  "engines": {
+    "node": "24.19.0"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "sharp": "0.35.5"
+  }
+}

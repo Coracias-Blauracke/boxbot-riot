@@ -98,11 +98,22 @@ func _validate_prose_is_english() -> void:
 ## part of an asset that every reference repeats, so drift there multiplies.
 const ASSET_ROOTS: PackedStringArray = ["res://art", "res://content", "res://output"]
 
+## Names a TOOL dictates rather than us: npm writes its lockfile under this name
+## and refuses any other, so renaming it is not an option.
+const NAMES_FROM_TOOLS: PackedStringArray = ["package-lock.json"]
+
+## Folders that are installed rather than authored - the art toolchain's
+## packages in output/node_modules. Gitignored, so nothing in them is ours, and
+## every name and README inside belongs to somebody else.
+const INSTALLED_DIRS: PackedStringArray = ["node_modules"]
+
 func _validate_asset_names() -> void:
 	# A leading dot is allowed for engine markers such as .gdignore.
 	var pattern := RegEx.create_from_string("^\\.?[a-z0-9_]+(\\.[a-z0-9_]+)*$")
 	for root in ASSET_ROOTS:
 		for path in _collect_files(root, PackedStringArray(), true):
+			if NAMES_FROM_TOOLS.has(path.get_file()):
+				continue
 			if pattern.search(path.get_file()) == null:
 				_errors.append("%s : not snake_case - asset names are lower_case_with_underscores" % path)
 
@@ -118,6 +129,9 @@ func _collect_files(dir_path: String, extensions: PackedStringArray, with_dirs: 
 	while entry != "":
 		var full := dir_path.path_join(entry)
 		if dir.current_is_dir():
+			if INSTALLED_DIRS.has(entry):
+				entry = dir.get_next()
+				continue
 			if with_dirs:
 				found.append(full)
 			found.append_array(_collect_files(full, extensions, with_dirs))
@@ -263,6 +277,16 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 	if weapon.targeting == null:
 		_errors.append("%s : weapon has no target selector, it will never find anything" % path)
 
+	# A lead-in is taken inside the interval; one as long as the interval starts
+	# again the moment a shot is gone and quietly lowers the rate of fire.
+	if weapon.attack_lead < 0.0:
+		_errors.append("%s : negative attack_lead" % path)
+	elif weapon.attack_lead > 0.0 and weapon.firing != null and weapon.attack_lead >= weapon.firing.base_interval:
+		_warnings.append(
+			"%s : its attack winds up for %.2fs, not shorter than the %.2fs firing interval - attacks are skipped"
+			% [path, weapon.attack_lead, weapon.firing.base_interval]
+		)
+
 	match weapon.delivery:
 		WeaponData.DeliveryKind.PROJECTILE:
 			if weapon.projectile == null:
@@ -405,11 +429,57 @@ func _validate_spawn_pattern(path: String, pattern: SpawnPattern) -> void:
 			_errors.append("%s : min_distance must be positive or the group lands on the player" % path)
 		if ambush.max_distance < ambush.min_distance:
 			_errors.append("%s : max_distance is below min_distance" % path)
+	elif pattern is SpawnBurrow:
+		_validate_burrow(path, pattern as SpawnBurrow)
+	elif pattern is SpawnToss:
+		_validate_toss(path, pattern as SpawnToss)
 	elif pattern is SpawnInView:
 		# Spawning inside the frame gives the player no approach to react to, so
 		# a missing clearance is the difference between pressure and a coin flip.
 		if (pattern as SpawnInView).clear_radius <= 0.0:
 			_errors.append("%s : clear_radius must be positive, it spawns ON the players" % path)
+
+## A throw that cannot be seen or never comes down loads and runs without a
+## word: no flight time lands everything at once, which is the instant spawn the
+## arc exists to replace, and a hop with no time never shows.
+func _validate_toss(path: String, toss: SpawnToss) -> void:
+	if toss.flight_time <= 0.0:
+		_errors.append("%s : flight_time must be positive, or everything lands the instant it is thrown" % path)
+	if toss.arc_height < 0.0 or toss.bounce_height < 0.0:
+		_errors.append("%s : arc_height and bounce_height cannot be negative - the body would fly under the floor" % path)
+	if toss.bounce_height > 0.0 and toss.bounce_time <= 0.0:
+		_warnings.append("%s : bounce_height is set but bounce_time is 0 - the hop never shows" % path)
+	if toss.landing_squash < 0.0 or toss.landing_squash >= 1.0:
+		_errors.append("%s : landing_squash must be in [0, 1) - at 1 the body flattens to nothing" % path)
+	if toss.radius < 0.0:
+		_errors.append("%s : radius cannot be negative" % path)
+
+## A burrow whose mound never lets anything out, or lets it out on a frame the
+## mound does not have, loads fine and spawns nothing - the worst kind of quiet.
+func _validate_burrow(path: String, burrow: SpawnBurrow) -> void:
+	if burrow.min_distance <= 0.0:
+		_errors.append("%s : min_distance must be positive or the group digs out under the player" % path)
+	if burrow.max_distance < burrow.min_distance:
+		_errors.append("%s : max_distance is below min_distance" % path)
+	if burrow.stamp_radius < 0.0:
+		_errors.append("%s : stamp_radius cannot be negative (0 turns standing on a mound off)" % path)
+	if burrow.stamp_radius > 0.0 and burrow.rewind_speed <= 0.0:
+		_errors.append("%s : rewind_speed must be positive, or a stood-on mound never sinks back" % path)
+	if burrow.warning_time < 0.0:
+		_errors.append("%s : warning_time cannot be negative (0 plays the mound at its drawn rate)" % path)
+	if burrow.cluster_radius < 0.0:
+		_errors.append("%s : cluster_radius cannot be negative" % path)
+	for index in burrow.marks.size():
+		var mark := burrow.marks[index]
+		if mark == null or mark.sheet == null:
+			_errors.append("%s : mound %d has no sheet" % [path, index])
+			continue
+		if burrow.release_frame < 0 or burrow.release_frame >= mark.frames:
+			_errors.append("%s : release_frame %d is outside mound %d's %d frames, so nothing ever comes out" % [path, burrow.release_frame, index, mark.frames])
+		if mark.frames_per_second <= 0.0:
+			_errors.append("%s : mound %d has no frames_per_second" % [path, index])
+		elif not is_equal_approx(mark.frames_per_second, burrow.marks[0].frames_per_second if burrow.marks[0] != null else mark.frames_per_second):
+			_warnings.append("%s : mound %d plays at another rate, so its creature comes out at another time" % [path, index])
 
 func _validate_stat_metadata(path: String, meta: StatMetadata) -> void:
 	if not StatTypes.Stat.values().has(meta.stat):
@@ -833,7 +903,13 @@ func _validate_flipbook(path: String, book: FlipbookData) -> void:
 	if book.sheet.get_width() % book.frames != 0:
 		_warnings.append("%s : sheet width %d does not divide into %d frames - frames will drift"
 			% [path, book.sheet.get_width(), book.frames])
-	if book.height <= 0.0:
+	if book is LayeredFlipbookData:
+		# A layered body's size and placement come from its layout, not from
+		# height and offset - and a layout that disagrees with its sheets cuts
+		# them in the wrong places or lets the shot go from nowhere.
+		for problem in (book as LayeredFlipbookData).layout_problems():
+			_errors.append("%s : layered flipbook: %s" % [path, problem])
+	elif book.height <= 0.0:
 		_errors.append("%s : height must be positive" % path)
 	if book.cycle_length <= 0.0:
 		_errors.append("%s : cycle_length must be positive or the frames never change" % path)
@@ -888,13 +964,56 @@ func _validate_entity(path: String, entity: EntityData) -> void:
 
 	if entity is EnemyData:
 		_validate_armaments(path, entity as EnemyData)
+		_validate_death_clips(path, entity as EnemyData)
+		_validate_hatch(path, entity as EnemyData)
 		_validate_movement(path, entity as EnemyData)
+		_validate_flipbook_variants(path, entity as EnemyData)
 		var creature := entity as EnemyData
 		if creature.cast_squash > 0.0 and creature.carried_weapons().is_empty():
 			_warnings.append("%s : cast_squash reacts to the creature's attacks, but it carries no weapon - it never moves" % path)
 
 	if entity.flipbook != null and entity.appearance == null:
-		_validate_flipbook_pace(path, entity)
+		_validate_flipbook_pace(path, entity, entity.flipbook)
+
+## The other looks a creature may be born wearing (EnemyData.flipbook_variants).
+## Each is drawn in place of the base flipbook for the creature's whole life, so
+## it has to stand where the base stands: the same height, the same floor, the
+## same facing and the same frame shape. One that differs loads and draws - as
+## a larva that is suddenly bigger, floats, or walks backwards beside its
+## siblings. Each is also paced like the base, and a null entry is refused,
+## because a third of the spawns would be drawn as nothing.
+func _validate_flipbook_variants(path: String, creature: EnemyData) -> void:
+	if creature.flipbook_variants.is_empty():
+		return
+	var base := creature.flipbook
+	if base == null or base.sheet == null:
+		_errors.append("%s : flipbook_variants with no base flipbook to share a size and floor with" % path)
+		return
+	if base is LayeredFlipbookData:
+		_errors.append("%s : flipbook_variants on a layered flipbook - its head and anchors are read off the base, so a variant would draw a creature its weapons do not sit on" % path)
+		return
+	for i in creature.flipbook_variants.size():
+		var look := creature.flipbook_variants[i]
+		if look == null or look.sheet == null:
+			_errors.append("%s : flipbook_variants[%d] has no sheet - every creature that picks it is drawn as nothing" % [path, i])
+			continue
+		if look == base:
+			_warnings.append("%s : flipbook_variants[%d] is the base flipbook again - it only doubles the base's odds" % [path, i])
+		var drift := []
+		if not is_equal_approx(look.height, base.height):
+			drift.append("height %.1f vs %.1f" % [look.height, base.height])
+		if not look.offset.is_equal_approx(base.offset):
+			drift.append("offset %s vs %s" % [look.offset, base.offset])
+		if look.art_faces_left != base.art_faces_left:
+			drift.append("art_faces_left")
+		if not is_equal_approx(look.shadow_scale, base.shadow_scale):
+			drift.append("shadow_scale %.2f vs %.2f" % [look.shadow_scale, base.shadow_scale])
+		if absf(look.frame_size().x - base.frame_size().x) > 0.5:
+			drift.append("frame width %.1f vs %.1f" % [look.frame_size().x, base.frame_size().x])
+		if not drift.is_empty():
+			_warnings.append("%s : flipbook_variants[%d] does not stand where the base flipbook does (%s)" % [path, i, ", ".join(drift)])
+		if creature.appearance == null:
+			_validate_flipbook_pace("%s flipbook_variants[%d]" % [path, i], creature, look)
 
 ## The game draws at most this many frames a second, so a flipbook asked to
 ## advance faster skips frames and its loop strobes instead of walking.
@@ -905,8 +1024,20 @@ const MAX_FLIPBOOK_FPS := 60.0
 ## feet planted can be perfectly right on a slow bug and unwatchable on a fast
 ## one, which is why this is checked on the WEARER rather than on the sheet.
 ## Nothing at runtime would ever say so - every frame is valid, most are skipped.
-func _validate_flipbook_pace(path: String, entity: EntityData) -> void:
-	var book := entity.flipbook
+##
+## A TIMED loop ignores distance and plays at its own frames_per_second, so it is
+## checked on that alone - and a rate of 0 is refused, because it would freeze
+## the loop on its first frame without a word.
+func _validate_flipbook_pace(path: String, entity: EntityData, book: FlipbookData) -> void:
+	if book.timed_loop:
+		if book.frames_per_second <= 0.0:
+			_errors.append("%s : its flipbook is a timed loop with frames_per_second %.2f - it never moves off its first frame" % [path, book.frames_per_second])
+		elif book.frames_per_second > MAX_FLIPBOOK_FPS:
+			_warnings.append(
+				"%s : its timed flipbook plays at %.0f frames a second - above %.0f frames are skipped; lower frames_per_second"
+				% [path, book.frames_per_second, MAX_FLIPBOOK_FPS]
+			)
+		return
 	if book.cycle_length <= 0.0:
 		return
 	var speed := 0.0
@@ -1037,17 +1168,6 @@ func _validate_blast(path: String, label: String, blast: BlastData) -> void:
 			_errors.append("%s : %s has a stroke_taper of %.2f - it must be in [0, 1]"
 				% [path, label, blast.stroke_taper])
 
-	for texture in blast.fragments:
-		if texture == null:
-			_errors.append("%s : %s lists a fragment that is missing - a broken path loads as null"
-				% [path, label])
-	if not blast.shows_flash and blast.fragments.is_empty():
-		_warnings.append("%s : %s shows no flash and throws no fragments, so only square chips mark it"
-			% [path, label])
-	if not blast.fragments.is_empty() and blast.fragment_size <= 0.0:
-		_errors.append("%s : %s has fragments but a fragment_size of %.1f, so none is ever seen"
-			% [path, label, blast.fragment_size])
-
 	if blast.fuse_time < 0.0:
 		_errors.append("%s : %s has a negative fuse_time - 0 is an instant blast"
 			% [path, label])
@@ -1077,6 +1197,8 @@ func _validate_blast(path: String, label: String, blast: BlastData) -> void:
 ## creature's own picture loads and fires perfectly well, from thin air beside
 ## it, which is the kind of mistake a measured-by-hand coordinate invites.
 func _validate_armaments(path: String, creature: EnemyData) -> void:
+	if creature.armaments_take_turns and creature.armaments.size() < 2:
+		_warnings.append("%s : armaments_take_turns with fewer than two armaments - there is nobody to take turns with" % path)
 	for i in creature.armaments.size():
 		var armament: Armament = creature.armaments[i]
 		if armament == null:
@@ -1084,15 +1206,65 @@ func _validate_armaments(path: String, creature: EnemyData) -> void:
 			continue
 		if armament.weapon == null:
 			_errors.append("%s : armaments[%d] has no weapon, it never fires" % [path, i])
+		_validate_clip(path, i, armament)
 		var book := creature.flipbook
-		if creature.appearance == null and book != null and book.sheet != null:
-			var half := book.frame_size() * 0.5
-			var picture := Rect2(book.offset - half, half * 2.0)
-			if not picture.has_point(armament.position):
+		if armament.follows_head:
+			_validate_head_armament(path, i, creature)
+		elif creature.appearance == null and book != null and book.sheet != null:
+			if not book.picture().has_point(armament.position):
 				_warnings.append(
 					"%s : armaments[%d] sits at %s, outside the creature's picture - its shots appear from thin air"
 					% [path, i, armament.position]
 				)
+
+## A hatch that cannot happen, or happens wrong. Each loads and runs without a
+## word: half a hatch never hatches, a larva hatching into itself does it for
+## ever, a release outside the clip is born on a frame nobody sees, and a hatch
+## time shorter than the clip's lead is born late.
+func _validate_hatch(path: String, creature: EnemyData) -> void:
+	if creature.hatches_into == null and creature.hatch_time <= 0.0 and creature.hatch_clip == null:
+		return
+	if creature.hatches_into == null:
+		_warnings.append("%s : hatch_time or hatch_clip set but no hatches_into - it never hatches" % path)
+		return
+	if creature.hatch_time <= 0.0:
+		_warnings.append("%s : hatches_into set but hatch_time is 0 - it never hatches" % path)
+		return
+	if creature.hatch_time_max > 0.0 and creature.hatch_time_max < creature.hatch_time:
+		_warnings.append("%s : hatch_time_max %.2fs is below hatch_time %.2fs - it is ignored and every one hatches at hatch_time"
+			% [path, creature.hatch_time_max, creature.hatch_time])
+	if creature.hatches_into == creature or creature.hatches_into.hatches_into == creature:
+		_errors.append("%s : hatches into itself - one larva becomes an endless chain" % path)
+	if creature.hatch_clip == null or creature.hatch_clip.sheet == null:
+		_warnings.append("%s : hatches with no hatch_clip - the new creature appears with no warning" % path)
+		return
+	if creature.hatch_release_frame < 0 or creature.hatch_release_frame >= creature.hatch_clip.frames:
+		_errors.append("%s : hatch_release_frame %d is outside the %d-frame hatch_clip"
+			% [path, creature.hatch_release_frame, creature.hatch_clip.frames])
+	elif creature.hatch_time < creature.hatch_lead():
+		_warnings.append("%s : hatch_time %.2fs is shorter than the clip's %.2fs lead - it hatches late, at %.2fs"
+			% [path, creature.hatch_time, creature.hatch_lead(), creature.hatch_lead()])
+
+## A weapon riding a layered head. Without a layered body there is no head to
+## ride and the shot leaves the collider's centre; a second one shares the one
+## head; and an attack drawn longer than the gap between attacks is cut off by
+## the next, so the horns snap back to the start mid-recoil.
+func _validate_head_armament(path: String, index: int, creature: EnemyData) -> void:
+	var book := creature.flipbook as LayeredFlipbookData
+	if book == null or creature.appearance != null:
+		_errors.append("%s : armaments[%d] follows_head, but the creature has no layered head to follow - it fires from its centre" % [path, index])
+		return
+	for j in index:
+		if creature.armaments[j] != null and creature.armaments[j].follows_head:
+			_warnings.append("%s : armaments[%d] and [%d] both follow the head - only the first plays its attack" % [path, j, index])
+			return
+	var weapon := creature.armaments[index].weapon
+	if weapon == null or weapon.firing == null:
+		return
+	var charge := weapon.projectile.charge_time if weapon.projectile != null else 0.0
+	var drawn := book.attack_length(charge)
+	if drawn > weapon.firing.base_interval:
+		_warnings.append("%s : armaments[%d]'s head attack lasts %.2fs, longer than the %.2fs between its attacks - the next one cuts it off" % [path, index, drawn, weapon.firing.base_interval])
 
 ## A movement behaviour whose numbers contradict each other, or its creature.
 ##
@@ -1111,6 +1283,30 @@ func _validate_movement(path: String, creature: EnemyData) -> void:
 			_errors.append("%s : speed_share must be above 0 - it never moves" % path)
 		if wander.max_edge_margin < 0.0 or wander.max_edge_margin >= 0.5:
 			_errors.append("%s : max_edge_margin must be in [0, 0.5) - at half the arena there is nowhere left to fly to" % path)
+		return
+	var shy := creature.movement as SkittishBehavior
+	if shy != null:
+		if shy.flee_distance < 0.0 or shy.stroll_radius < 0.0 or shy.rest_min < 0.0 or shy.stroll_timeout <= 0.0:
+			_errors.append("%s : flee_distance, stroll_radius and rest_min may not be negative, and stroll_timeout must be above 0" % path)
+		if shy.rest_max < shy.rest_min:
+			_errors.append("%s : rest_max %.2f is below rest_min %.2f" % [path, shy.rest_max, shy.rest_min])
+		# Without a gap it calms down the moment it has fled, and a player
+		# standing on the line turns it round every frame.
+		if shy.calm_distance <= shy.flee_distance:
+			_warnings.append("%s : calm_distance %.0f is not beyond flee_distance %.0f - on the line it turns round every frame" % [path, shy.calm_distance, shy.flee_distance])
+		return
+	var drift := creature.movement as MeanderBehavior
+	if drift != null:
+		if drift.leg_min <= 0.0 or drift.pause_min < 0.0 or drift.leg_timeout <= 0.0:
+			_errors.append("%s : leg_min and leg_timeout must be above 0, and pause_min may not be negative" % path)
+		if drift.leg_max < drift.leg_min:
+			_errors.append("%s : leg_max %.0f is below leg_min %.0f" % [path, drift.leg_max, drift.leg_min])
+		if drift.pause_max < drift.pause_min:
+			_errors.append("%s : pause_max %.2f is below pause_min %.2f" % [path, drift.pause_max, drift.pause_min])
+		# Past a right angle either way a leg can point AWAY from the player, and
+		# the creature stops closing in on average - it wanders instead.
+		if drift.max_veer >= PI * 0.5:
+			_warnings.append("%s : max_veer %.2f reaches a right angle - its legs can lead away and it stops closing in" % [path, drift.max_veer])
 		return
 	var cut := creature.movement as InterceptBehavior
 	if cut != null:
@@ -1167,3 +1363,58 @@ func _turn_radius(a: Vector2, b: Vector2, c: Vector2) -> float:
 	if absf(cross) < 0.0001:
 		return INF
 	return a.distance_to(b) * b.distance_to(c) * c.distance_to(a) / (2.0 * absf(cross))
+
+## An attack clip that cannot line up with its attack. Each of these loads and
+## plays: a clip shorter than the lead-in snaps back to the walk before the shot
+## it was drawn for, and one outlasting the attack's cycle is cut off by the next
+## attack, which restarts it.
+func _validate_clip(path: String, index: int, armament: Armament) -> void:
+	var clip := armament.clip
+	if clip == null:
+		return
+	if clip.sheet == null:
+		_errors.append("%s : armaments[%d] has a clip with no sheet" % [path, index])
+		return
+	if clip.frames_per_second <= 0.0:
+		_errors.append("%s : armaments[%d] has a clip with no frame rate" % [path, index])
+		return
+	var weapon := armament.weapon
+	if weapon == null:
+		return
+	if weapon.attack_lead <= 0.0:
+		_warnings.append("%s : armaments[%d] has a clip but its weapon has no attack_lead - the clip starts on the shot it was drawn to lead up to" % [path, index])
+	elif clip.clip_length() < weapon.attack_lead:
+		_warnings.append("%s : armaments[%d]'s clip ends (%.2fs) before its weapon's lead-in (%.2fs) - it never shows the shot" % [path, index, clip.clip_length(), weapon.attack_lead])
+	if weapon.firing != null:
+		var cycle := weapon.firing.base_interval
+		if weapon.firing is FiringBurst:
+			var burst := weapon.firing as FiringBurst
+			cycle += float(maxi(0, burst.shots_per_burst - 1)) * burst.shot_interval
+		if clip.clip_length() > cycle:
+			_warnings.append("%s : armaments[%d]'s clip lasts %.2fs, longer than the %.2fs between its attacks - the next one cuts it off" % [path, index, clip.clip_length(), cycle])
+
+## Death clips that cannot play, and a death blast with nothing to show for it.
+## Each loads without a word: the clips play only on a FUSED death blast, so on
+## any other they are art nobody ever sees; and a blast that draws no flash of
+## its own goes off invisibly unless a burst clip draws it instead.
+func _validate_death_clips(path: String, creature: EnemyData) -> void:
+	var fused := false
+	var hidden := false
+	for effect in creature.innate_effects:
+		var burst := effect as EffectBlast
+		if burst == null or burst.blast == null or burst.trigger != EffectBlast.Trigger.ON_DEATH:
+			continue
+		fused = fused or burst.blast.fuse_time > 0.0
+		hidden = hidden or not burst.blast.shows_flash
+	for pair in [["fuse_clip", creature.fuse_clip], ["burst_clip", creature.burst_clip]]:
+		var clip: FlipbookData = pair[1]
+		if clip == null:
+			continue
+		if clip.sheet == null:
+			_errors.append("%s : %s has no sheet" % [path, pair[0]])
+		elif clip.frames_per_second <= 0.0:
+			_errors.append("%s : %s has no frame rate" % [path, pair[0]])
+		if not fused:
+			_warnings.append("%s : %s plays only on a death blast with a fuse, and this creature has none - it is never seen" % [path, pair[0]])
+	if hidden and creature.burst_clip == null:
+		_warnings.append("%s : its death blast shows no flash and it has no burst_clip - it goes off unseen" % path)

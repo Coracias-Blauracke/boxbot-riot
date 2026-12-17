@@ -43,6 +43,11 @@ func _initialize() -> void:
 	_test_a_half_scaling_weapon_needs_two_points_for_one()
 	_test_a_weapon_says_what_it_scales_with()
 	_test_a_weapon_may_scale_off_many_stats_in_both_directions()
+	_test_a_lead_in_delays_only_the_first_shot()
+	_test_a_lead_in_commits_once_started()
+	_test_a_lead_in_holds_a_whole_burst()
+	_test_a_lead_in_shortens_with_attack_speed()
+	_test_a_turn_passes_the_cooldown_on()
 
 	print("\n=== RESULT: %d passed, %d failed ===" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -799,3 +804,97 @@ func _check_bool(label: String, actual: bool, expected: bool) -> void:
 	else:
 		_failed += 1
 		printerr("  FAIL  %s -> got %s, expected %s" % [label, actual, expected])
+
+# --- lead-in ---------------------------------------------------------------
+
+## Drives a pattern the way Weapon._physics_process does: the lead-in between
+## the wish and the trigger, ended by the attack's first shot. `wants` says,
+## per step index, whether there is a target. Returns the times shots went off.
+func _simulate_lead(weapon: WeaponModel, pattern: FiringPattern, lead: float, seconds: float,
+		wants: Callable = Callable(), step: float = 0.02) -> PackedFloat32Array:
+	var times := PackedFloat32Array()
+	var i := 0
+	while float(i) * step < seconds:
+		var wanted: bool = wants.call(i) if wants.is_valid() else true
+		var trigger := weapon.step_lead(lead, step, wanted)
+		var shots := pattern.advance(weapon, step, trigger)
+		for n in shots:
+			times.append(float(i + 1) * step)
+		if shots > 0:
+			weapon.end_lead()
+		i += 1
+	return times
+
+func _test_a_lead_in_delays_only_the_first_shot() -> void:
+	var pattern := FiringInstant.new()
+	pattern.base_interval = 1.0
+	var plain := _simulate_lead(_make_weapon(), pattern, 0.0, 10.0)
+	var led := _simulate_lead(_make_weapon(), pattern, 0.4, 10.0)
+	_check("without a lead-in the first shot is at once", plain[0], 0.02)
+	_check_bool("with one it waits the lead-in out", absf(led[0] - 0.42) < 0.03, true)
+	# Taken inside the interval, so the rate is the authored one: one a second.
+	_check_bool("the lead-in costs no rate of fire", absf((led[led.size() - 1] - led[0]) / float(led.size() - 1) - 1.0) < 0.03, true)
+	_check_int("and as many shots in ten seconds, bar the first's delay", led.size(), plain.size())
+
+func _test_a_lead_in_commits_once_started() -> void:
+	var pattern := FiringInstant.new()
+	pattern.base_interval = 3.0
+	var weapon := _make_weapon()
+	# A target for one step only: the wind-up still runs out and fires.
+	var shots := _simulate_lead(weapon, pattern, 0.8, 2.0, func(i: int) -> bool: return i == 0)
+	_check_int("a started lead-in finishes with the target gone", shots.size(), 1)
+	_check_bool("and fires when it runs out", absf(shots[0] - 0.82) < 0.03, true)
+	_check_bool("the attack is over once it has", weapon.is_attacking(), false)
+	# Never started without a target.
+	var idle := _make_weapon()
+	_check_int("no target, no lead-in", _simulate_lead(idle, pattern, 0.8, 2.0, func(_i: int) -> bool: return false).size(), 0)
+	_check("and no clock running", idle.lead_clock, -1.0)
+
+func _test_a_lead_in_holds_a_whole_burst() -> void:
+	var pattern := FiringBurst.new()
+	pattern.base_interval = 3.0
+	pattern.shots_per_burst = 3
+	pattern.shot_interval = 0.25
+	var weapon := _make_weapon()
+	var shots := _simulate_lead(weapon, pattern, 0.8, 1.5)
+	# The Spinecaster's burst: released on clip frames 16, 21 and 26 at 20 fps.
+	_check_int("the burst fires all three", shots.size(), 3)
+	_check_bool("the first after the lead-in", absf(shots[0] - 0.82) < 0.03, true)
+	_check_bool("the second a quarter second on", absf(shots[1] - shots[0] - 0.25) < 0.03, true)
+	_check_bool("the third a quarter second after that", absf(shots[2] - shots[1] - 0.25) < 0.03, true)
+	_check_bool("no new lead-in starts mid-burst", weapon.lead_clock < 0.0, true)
+
+func _test_a_lead_in_shortens_with_attack_speed() -> void:
+	var data := WeaponData.new()
+	data.attack_lead = 0.8
+	_check("a lead-in at speed 1", _make_weapon(1.0).lead_duration(data), 0.8)
+	_check("halved at speed 2", _make_weapon(2.0).lead_duration(data), 0.4)
+	data.attack_lead = 0.0
+	_check("none authored is none", _make_weapon(2.0).lead_duration(data), 0.0)
+	# The clip a lead-in plays through runs at the same rate, so a release drawn
+	# 0.8 clip seconds in lands on the shot at every speed.
+	var clip := FlipbookData.new()
+	clip.frames = 26
+	clip.frames_per_second = 20.0
+	_check("a 26-frame clip at 20 fps lasts 1.3 s", clip.clip_length(), 1.3)
+	_check_int("0.8 s in is frame 16, the volley's release", clip.clip_frame(0.8), 16)
+	_check_int("a clip starts on frame 0", clip.clip_frame(0.0), 0)
+	_check_int("and holds its last frame past the end", clip.clip_frame(9.0), 25)
+
+func _test_a_turn_passes_the_cooldown_on() -> void:
+	var first := _make_weapon()
+	var second := _make_weapon()
+	first.cooldown = 3.0
+	second.cooldown = 0.0
+	second.take_turn_from(first)
+	_check("the next weapon waits what the last one would have", second.cooldown, 3.0)
+	second.cooldown = 5.0
+	second.take_turn_from(first)
+	_check("but never less than its own", second.cooldown, 5.0)
+	# Handed the turn, it starts its lead-in exactly as the first would have.
+	var pattern := FiringInstant.new()
+	pattern.base_interval = 3.0
+	var next := _make_weapon()
+	next.take_turn_from(first)
+	var shots := _simulate_lead(next, pattern, 0.8, 4.0)
+	_check_bool("its first shot comes on the passed-on cooldown", absf(shots[0] - 3.0) < 0.05, true)

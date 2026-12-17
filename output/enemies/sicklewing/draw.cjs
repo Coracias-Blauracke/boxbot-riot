@@ -115,7 +115,7 @@ function paint(f) {
 }
 function gif(pattern, fps, name) {
     execFileSync('ffmpeg',['-loglevel','error','-y','-framerate',String(fps),'-i',work+'/'+pattern,
-        '-vf','split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none','-loop','0',__dirname+'/'+name+'.gif']);
+        '-vf',require('../gif_filter.cjs'),'-loop','0',__dirname+'/'+name+'.gif']);
 }
 async function render() {
     fs.mkdirSync(work,{recursive:true});

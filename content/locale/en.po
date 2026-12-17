@@ -77,6 +77,18 @@ msgstr "Rapid"
 msgid "ENEMY_SCUTTLEBACK"
 msgstr "Scuttleback"
 
+msgid "ENEMY_GRUB"
+msgstr "Grub"
+
+msgid "ENEMY_BROODWEAVER"
+msgstr "Broodweaver"
+
+msgid "ENEMY_SILKPOD"
+msgstr "Silkpod"
+
+msgid "ENEMY_SILKFANG"
+msgstr "Silkfang"
+
 msgid "ENEMY_ARCHBACK"
 msgstr "Archback"
 
@@ -97,6 +109,12 @@ msgstr "Lyrehorn"
 
 msgid "ENEMY_BURSTBACK"
 msgstr "Burstback"
+
+msgid "ENEMY_IRONBLOOM"
+msgstr "Ironbloom"
+
+msgid "ENEMY_SPINECASTER"
+msgstr "Spinecaster"
 
 msgid "ENEMY_REAPERCLAW"
 msgstr "Reaperclaw"
@@ -193,6 +211,9 @@ msgstr "Bullet"
 
 msgid "PROJ_HORN_ORB"
 msgstr "Horn Orb"
+
+msgid "PROJ_SPINE"
+msgstr "Spine"
 
 msgid "PROJ_SLAG_CHARGE"
 msgstr "Slag Charge"
@@ -514,6 +535,12 @@ msgstr "Circular Saw IV"
 
 msgid "WEAPON_HORN_ORB"
 msgstr "Horn Orb"
+
+msgid "WEAPON_SPINE_BURST"
+msgstr "Spine Burst"
+
+msgid "WEAPON_SPINE_VOLLEY"
+msgstr "Spine Volley"
 
 msgid "WEAPON_SCYTHE_MARKS"
 msgstr "Scythe Marks"

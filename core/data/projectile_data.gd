@@ -31,6 +31,17 @@ extends EntityData
 ## before anything else on the screen.
 @export var tint: Color = Color(1.0, 0.9, 0.5)
 
+## What the shot is drawn as until projectiles have art. APPEND-ONLY: stored in
+## .tres files as a bare integer.
+##   ORB   - a disc of collider_radius, the default and every shot before SPINE.
+##   SPINE - a thorn `length` long along its flight, collider_radius wide at the
+##           waist: tip forward, blunt heel behind. The Spinecaster's.
+enum Shape { ORB, SPINE }
+@export var shape: Shape = Shape.ORB
+## Drawn length of a SPINE, in world units. The HIT is still the collider's
+## circle at its centre - a long thin hitbox would need a shape of its own.
+@export var length: float = 0.0
+
 @export_group("Charge")
 ## Seconds the shot GROWS at the muzzle before it flies, at ATTACK_SPEED 1.
 ## 0 fires it at once, which is every weapon that existed before this.
