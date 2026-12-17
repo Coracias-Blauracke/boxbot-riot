@@ -43,7 +43,7 @@ ordinary repo file, and a generator committed without them does not run on a
 clone. Commit them together.
 
 ```bash
-# tests — 1313 assertions across three suites, no editor, no game window
+# tests — 1345 assertions across three suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -212,6 +212,8 @@ wear each look their kind may be born with - three larvae on three idles and
 three on one are the same picture. `shy=N/F/D` is how many skittish creatures
 are on the field, how many are fleeing and their average distance to their
 player - one that keeps away and one that has not arrived yet look alike.
+`drift=N/P/D` is how many meanderers are on the field, how many stand in a
+pause and their average distance to their player - it should fall, slowly.
 `wander=N/D` is how many
 wanderers are on the field and their average distance to their player - a
 chaser's closes to nothing, a wanderer's should not.
@@ -319,6 +321,7 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
              WanderBehavior (ignore the player, cross the arena),
              InterceptBehavior (a spot beside the player, run ahead),
              SkittishBehavior (stroll, rest, run from the player),
+             MeanderBehavior (veering straight legs towards the player),
              MovementState (what ONE enemy's movement remembers)
 scenes/      the view — nodes, physics, rendering
   lobby.gd   the scene the game STARTS on; owns the roster and builds the run
@@ -349,7 +352,8 @@ art/         game-ready textures, made from generated sources by
              (12-frame fuse, 14-frame embers),
              enemies/spinecaster: a 16-frame walk plus two timed attack sheets (26-frame volley and 36-frame burst, played as attack clips),
              enemies/ironbloom: one 16-frame walk,
-             enemies/reaperclaw: one 16-frame glide, all eleven
+             enemies/reaperclaw: one 16-frame glide,
+             enemies/broodweaver: one 32-frame walk, all twelve
              rendered there directly by output/enemies/<species>/draw.cjs)
 output/      art SOURCES and previews: generators, full drawings, GIFs,
              palettes. Holds a .gdignore, so Godot never imports it and it
@@ -362,7 +366,7 @@ output/      art SOURCES and previews: generators, full drawings, GIFs,
 content/     authored .tres: appearances/ (robot_base, worn by every
              character), characters/ (eight + the set that lists them,
              plus test_character, which is main.tscn's own fallback),
-             enemies/ (twelve species, one shared base), weapons/ (13 families x 4
+             enemies/ (thirteen species, one shared base), weapons/ (13 families x 4
              tiers, + classes/), items, projectiles, pickups/ (three tiers of
              scrap), waves, worlds, spawn/ (patterns), shop/ (pool and rules),
              locale/en.po (every authored key, loaded by project.godot),
@@ -1845,7 +1849,34 @@ Measured, --capture-still against Grubs only: `hatched=` reads 0/15 for ten
 seconds and then rises by three a group as each one tears; the screenshots show
 the swelling, the Scuttlebacks standing where the larvae were and the skin
 falling away with no shadow under it, and `scrap=` does not move on a hatch.
-The Grub is in no real wave table yet - only debug_waves.tres.
+The Grub is in no real wave table yet.
+
+THE BROODWEAVER RELEASES SIX YOUNG WHEN IT DIES, the thirteenth species: a
+spider mother crushed under six egg cocoons, slow (90) and meant to be easy
+to kill - the young are the threat. Its death is two ordinary `EffectSpawn`s
+on ON_DEATH, its scrap and six Scuttlebacks standing in for the young until
+they are drawn; nothing in code knows it is a mother. `BROODS` in core_test
+is where that is written down.
+
+IT EDGES CLOSER (`MeanderBehavior`): straight legs of 120-260 units, each
+aimed at the player and turned aside by up to 1.1 rad either way, sometimes
+followed by a 0.4-1.2 s pause (half the legs) and sometimes (one in five)
+heading anywhere at all. On average it closes in; no single leg is a line to
+the player, and a curve was ruled out by the user because it reads as
+circling. The validator refuses a leg_max below leg_min or a pause_max below
+pause_min and warns past a right angle of veer, where legs lead away - each
+verified by breaking broodweaver.tres.
+
+**A death spawn of ENEMIES is added DEFERRED** (`main.gd._on_spawn_requested`).
+It arrives from inside a physics callback - a bullet's area_entered kills the
+mother - and a body whose shape is set then is refused by the physics server:
+42 "flushing queries" errors in the first Broodweaver capture, 0 after. A
+hatch arrives from `_physics_process` and was safe; both take the one path.
+
+Measured, --capture-still against Broodweavers only: `drift=` falls 1075 ->
+918 in 2 s, then reads 1/1 on three shots 0.25 s apart while it stands; one kill reads
+`spawns=` +7 - six young and the scrap - and the screenshot shows the six
+Scuttlebacks in a clump where it died.
 
 THE REAPERCLAW CUTS THE FLOOR UNDER YOU, the first AREA ATTACK an enemy makes:
 a mantis with scythe arms - drawn 204 tall, collider 64, the user's call after
@@ -2241,8 +2272,8 @@ of them together once that is done:
   warns that test_character AND unarmed are unreachable. Both warnings are
   expected until reverted.
 - `main.tscn`'s `wave_table` is `content/waves/debug_waves.tres` - a copy of
-  `default_waves.tres` holding only the species being judged, the Grub
-  now (before it the Lyrehorn, the Spinecaster and the Ironbloom) - instead of `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
+  `default_waves.tres` holding only the species being judged, the Broodweaver
+  now, one at a time and four budget each (before it the Grub, the Lyrehorn, the Spinecaster and the Ironbloom) - instead of `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
   started from there too. Delete the file when reverting.
 
 The archback is drawn 1.5x the scuttleback (height 72, collider 36) - enemy
@@ -2431,7 +2462,7 @@ and extend it rather than starting a new one:
 |---|---|
 | `docs/weapon_list.md` | 12 families x 4 tiers, all authored |
 | `docs/character_list.md` | 8 chassis, all authored |
-| `docs/enemy_list.md` | 12 species, eleven roles decided; seven have a mechanic |
+| `docs/enemy_list.md` | 13 species, twelve roles decided; eight have a mechanic |
 
 Each ends with a section naming what it could NOT express, and those sections
 are the real backlog - every one of them has turned into a commit. The enemy

@@ -5,21 +5,21 @@
 [ext_resource type="Resource" path="res://content/spawn/ring.tres" id="3_ring"]
 [ext_resource type="Script" path="res://core/waves/wave_modifier.gd" id="4_modifier"]
 [ext_resource type="Resource" path="res://content/waves/horde.tres" id="5_horde"]
-[ext_resource type="Resource" path="res://content/enemies/grub.tres" id="20_grub"]
+[ext_resource type="Resource" path="res://content/enemies/broodweaver.tres" id="20_broodweaver"]
 
-[sub_resource type="Resource" id="Resource_lyrehorn"]
+[sub_resource type="Resource" id="Resource_broodweaver"]
 script = ExtResource("2_entry")
-enemy = ExtResource("20_grub")
+enemy = ExtResource("20_broodweaver")
 min_wave = 1
 max_wave = 0
 weight = 2.0
-cost = 1.0
-group_size = 3
+cost = 4.0
+group_size = 1
 pattern = ExtResource("3_ring")
 
 [resource]
 script = ExtResource("1_table")
-entries = Array[ExtResource("2_entry")]([SubResource("Resource_lyrehorn")])
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_broodweaver")])
 boss_entries = Array[ExtResource("2_entry")]([])
 boss_every = 0
 total_waves = 20

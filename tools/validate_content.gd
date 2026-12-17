@@ -1246,6 +1246,19 @@ func _validate_movement(path: String, creature: EnemyData) -> void:
 		if shy.calm_distance <= shy.flee_distance:
 			_warnings.append("%s : calm_distance %.0f is not beyond flee_distance %.0f - on the line it turns round every frame" % [path, shy.calm_distance, shy.flee_distance])
 		return
+	var drift := creature.movement as MeanderBehavior
+	if drift != null:
+		if drift.leg_min <= 0.0 or drift.pause_min < 0.0 or drift.leg_timeout <= 0.0:
+			_errors.append("%s : leg_min and leg_timeout must be above 0, and pause_min may not be negative" % path)
+		if drift.leg_max < drift.leg_min:
+			_errors.append("%s : leg_max %.0f is below leg_min %.0f" % [path, drift.leg_max, drift.leg_min])
+		if drift.pause_max < drift.pause_min:
+			_errors.append("%s : pause_max %.2f is below pause_min %.2f" % [path, drift.pause_max, drift.pause_min])
+		# Past a right angle either way a leg can point AWAY from the player, and
+		# the creature stops closing in on average - it wanders instead.
+		if drift.max_veer >= PI * 0.5:
+			_warnings.append("%s : max_veer %.2f reaches a right angle - its legs can lead away and it stops closing in" % [path, drift.max_veer])
+		return
 	var cut := creature.movement as InterceptBehavior
 	if cut != null:
 		if cut.side_distance < 0.0 or cut.lead_time < 0.0 or cut.max_lead < 0.0:

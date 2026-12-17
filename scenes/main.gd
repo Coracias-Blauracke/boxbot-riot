@@ -577,8 +577,14 @@ func _on_spawn_requested(request: SpawnRequest) -> void:
 	# for a splitter's children and for the scrap a corpse leaves behind.
 	var enemy_data := request.data as EnemyData
 	if enemy_data != null:
+		# DEFERRED, because a death spawn usually arrives from inside a physics
+		# callback - a bullet's area_entered kills the mother, her ON_DEATH asks
+		# for young - and a body added then has its collision shape set while
+		# the physics server is flushing queries, which it refuses (42 errors in
+		# one Broodweaver capture). A hatch arrives from _physics_process and
+		# would be safe either way; deferring both keeps one path.
 		for point in points:
-			_spawn_enemy(enemy_data, point)
+			_spawn_enemy.call_deferred(enemy_data, point)
 		return
 
 	var pickup_data := request.data as PickupData
@@ -709,6 +715,25 @@ func _skittish() -> String:
 			fleeing += 1
 		total += enemy.global_position.distance_to(enemy.target.global_position)
 	return "%d/%d/%d" % [count, fleeing, roundi(total / count) if count > 0 else 0]
+
+## Meanderers on the field, how many stand mid-pause, and their average
+## distance to their player, as "N/P/D". The distance should fall over a run -
+## slowly, since every leg veers off the line - and P says the pauses happen,
+## which a still frame cannot tell from a creature that simply stopped.
+func _meanderers() -> String:
+	var count := 0
+	var paused := 0
+	var total := 0.0
+	for child in _actors.get_children():
+		var enemy := child as Enemy
+		if enemy == null or not (enemy.behavior is MeanderBehavior) or enemy.target == null \
+				or enemy.model == null or not enemy.model.is_alive:
+			continue
+		count += 1
+		if enemy.movement_state.zone == MeanderBehavior.PAUSED:
+			paused += 1
+		total += enemy.global_position.distance_to(enemy.target.global_position)
+	return "%d/%d/%d" % [count, paused, roundi(total / count) if count > 0 else 0]
 
 ## Wanderers on the field and their average distance to the player, as "N/D".
 ## A chaser's distance shrinks to nothing; a wanderer's should not, and that
@@ -1066,7 +1091,7 @@ func _describe_state() -> String:
 
 	return (
 		"w%d %s t-%.0fs alive=%d/%d enemies=%d/%d gun=%.0f drift=%.0f blasts=%d/%d fuses=%d/%d"
-		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s clips=%s hatched=%d/%d idles=%s shy=%s"
+		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s clips=%s hatched=%d/%d idles=%s shy=%s drift=%s"
 		+ " zoom=%.2f%s"
 	) % [
 		run.wave_number,
@@ -1108,6 +1133,7 @@ func _describe_state() -> String:
 		_count_larvae(),
 		_idle_tally(),
 		_skittish(),
+		_meanderers(),
 		_camera.zoom.x,
 		per_player,
 	]

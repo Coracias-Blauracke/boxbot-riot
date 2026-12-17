@@ -208,6 +208,7 @@ func _initialize() -> void:
 	_test_chargers_keep_their_own_phase()
 	_test_a_wanderer_crosses_the_arena_ignoring_the_player()
 	_test_a_skittish_creature_strolls_rests_and_flees()
+	_test_a_meanderer_edges_closer_off_the_line()
 	_test_an_interceptor_heads_the_player_off()
 	_test_wanderers_fly_their_own_legs()
 	_test_a_charged_shot_grows_then_holds()
@@ -3889,9 +3890,17 @@ func _test_every_authored_enemy_is_the_same_base() -> void:
 			_check_bool("%s keeps to itself" % label, bug.movement is SkittishBehavior, true)
 		elif label in INTERCEPTS:
 			_check_bool("%s heads the player off" % label, bug.movement is InterceptBehavior, true)
+		elif label in MEANDERS:
+			_check_bool("%s edges closer in straight legs" % label, bug.movement is MeanderBehavior, true)
 		else:
 			_check_bool("%s chases" % label, bug.movement is ChaseBehavior, true)
 		_check_bool("%s has a look" % label, bug.flipbook != null, true)
+		var young: Array = BROODS.get(label, [])
+		var released := _released_on_death(bug)
+		_check_int("%s releases what BROODS says on death" % label, released.size(), 1 if not young.is_empty() else 0)
+		if not young.is_empty() and released.size() == 1:
+			_check_bool("%s releases %s" % [label, young[0]], released[0].data == load(young[0]), true)
+			_check_int("%s releases %d of them" % [label, young[1]], released[0].count, young[1])
 		var expected: Array = ARMED.get(label, [])
 		var carried := bug.carried_weapons()
 		_check_int("%s carries what ARMED says" % label, carried.size(), expected.size())
@@ -3906,7 +3915,7 @@ const ARMED := {
 }
 
 ## The species slower than everybody else's shared pace, and their speed.
-const CRAWLS := {"grub": 40.0}
+const CRAWLS := {"grub": 40.0, "broodweaver": 90.0}
 
 ## The larvae that turn into something else if nobody kills them in time, and
 ## what they turn into. The Scuttleback stands in for the creature the Grub is
@@ -3927,6 +3936,22 @@ const WANDERS := ["sicklewing"]
 
 ## The species that make for a spot beside the player, run ahead of them.
 const INTERCEPTS := ["reaperclaw"]
+
+## The species that drift towards the player in straight, veering legs.
+const MEANDERS := ["broodweaver"]
+
+## The species that release enemies when they die: what, and how many. The
+## Scuttleback stands in for the Broodweaver's young until they are drawn.
+const BROODS := {"broodweaver": ["res://content/enemies/scuttleback.tres", 6]}
+
+## The death spawns of a creature that put ENEMIES down - its scrap is not one.
+func _released_on_death(bug: EnemyData) -> Array:
+	var found := []
+	for effect in bug.innate_effects:
+		var spawn := effect as EffectSpawn
+		if spawn != null and spawn.trigger == EffectSpawn.Trigger.ON_DEATH and spawn.data is EnemyData:
+			found.append(spawn)
+	return found
 
 ## An interceptor walks to a spot BESIDE a standing player and stops there -
 ## no pacing, no circling - and once the player runs, the spot runs AHEAD of
@@ -3965,6 +3990,59 @@ func _wanderer_state() -> MovementState:
 	var state := MovementState.new()
 	state.arena = Rect2(Vector2(-1024.0, -768.0), Vector2(2048.0, 1536.0))
 	return state
+
+## Walks straight legs that each start at the player and veer aside, sometimes
+## stands, sometimes strays - and still closes in on average.
+func _test_a_meanderer_edges_closer_off_the_line() -> void:
+	var drift := MeanderBehavior.new()
+	var state := MovementState.new()
+	state.arena = Rect2(-2000, -2000, 4000, 4000)
+	var player := Vector2.ZERO
+	# A bare test rolls the middle of every range: no veer, a 190-unit leg, no
+	# pause and no stray - so the first leg is straight at the player.
+	var step := drift.get_direction(null, state, Vector2(1000, 0), player, 0.0)
+	_check_int("it starts walking", state.zone, MeanderBehavior.WALKING)
+	_check("a leg of the middle length", state.goal.distance_to(Vector2(1000, 0)), 0.5 * (drift.leg_min + drift.leg_max))
+	_check("at full pace", step.length(), 1.0)
+
+	# Rolled for real: a long walk at the Broodweaver's 90.
+	var host := EntityModel.new()
+	host.rng = RunRandom.new(4242)
+	var walker := MovementState.new()
+	walker.arena = state.arena
+	var at := Vector2(1200, 0)
+	var start := at.distance_to(player)
+	var legs := 0
+	var veered := 0
+	var too_wide := 0
+	var paused_frames := 0
+	var last_goal := Vector2.INF
+	for frame in 1200:
+		var before := walker.goal
+		var dir := drift.get_direction(host, walker, at, player, 0.05)
+		if walker.goal != before:
+			legs += 1
+			var off := absf(angle_difference((player - at).angle(), (walker.goal - at).angle()))
+			if off > 0.15:
+				veered += 1
+			if off > drift.max_veer + 0.01:
+				too_wide += 1
+		if dir == Vector2.ZERO:
+			paused_frames += 1
+		at += dir * 90.0 * 0.05
+		if at.distance_to(player) < 60.0:
+			break
+	_check_bool("it closes in over a minute", at.distance_to(player) < start * 0.5, true)
+	_check_bool("in many legs", legs >= 8, true)
+	_check_bool("most of which veer off the line", veered >= legs * 0.6, true)
+	_check_bool("a few stray past the veer", too_wide > 0 and too_wide < legs * 0.5, true)
+	_check_bool("and it stands now and then", paused_frames > 0, true)
+
+	# The goal never leaves the arena.
+	var edge := MovementState.new()
+	edge.arena = Rect2(0, 0, 100, 100)
+	drift.get_direction(null, edge, Vector2(50, 50), Vector2(5000, 50), 0.0)
+	_check_bool("its leg stays inside the arena", edge.arena.grow(0.01).has_point(edge.goal), true)
 
 ## Straight legs that ignore the player and turn only near the edge flown at.
 ## Rests, strolls to a point near where it stood, rests again - and runs

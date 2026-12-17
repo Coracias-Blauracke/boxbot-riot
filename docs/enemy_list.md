@@ -33,6 +33,7 @@ blasts from dominating the earliest waves.
 | Archback | `archback.tres` | 36 / 48 | arches as it crawls, 1.5x the Scuttleback |
 | Shieldbrow | `shieldbrow.tres` | 63.2 / 74.8 | a low horned head under a mantle of spiked plates |
 | Grub | `grub.tres` | 28 / 32 | a pale, soft, segmented larva |
+| Broodweaver | `broodweaver.tres` | 44 / 52 | a spider mother crushed under six silk-wrapped egg cocoons |
 | Burstback | `burstback.tres` | 30 / 40 | one veined sac of bubbling liquid above eight short legs |
 | Spinecaster | `spinecaster.tres` | 40 / 60 | a low, one-eyed body on four curved legs and a long neck ending in a bell with three spines |
 | Ironbloom | `ironbloom.tres` | 52 / 72 | six hooked legs, overlapping pointed plates and a stone crown around two eyes |
@@ -60,6 +61,7 @@ exists.
 | Ironbloom | chases and deals contact damage | base stats pending a role |
 | Reaperclaw | lays slash marks under the player and heads them off | done: makes for a spot 140 beside the player that runs 0.8 s ahead of them (`InterceptBehavior`) - stands beside a standing player, cuts across a running one; strikes from up to 550, every 2.5 s, up to 70 units off target, turned away from itself; crossed scythe crescents, then a long wave of over two crests, each wide at the heel and ending in a point, each a flat red mark whose fill grows from the centreline over 0.7 s, then 10 damage; the body crouches and stretches as it lays one; rarest in the waves |
 | Grub | a larva that HATCHES into another enemy if it is not killed in time | done: never walks at the player - rests, strolls about at random and flees when a player comes within 260 (`SkittishBehavior`); crawls at 40 wearing one of three idles, picked at birth and kept for life, each played on a clock (20 fps) rather than by distance; at 10 s alive (placeholder) it stands, swells and tears open, and a Scuttleback (standing in for the creature it is meant to release) is born on the release frame. Killed in time it drops its scrap; hatched it drops nothing. In no wave table yet |
+| Broodweaver | releases six young when it dies; slow and easy to kill | done: edges towards the player in straight legs that veer up to 1.1 rad off the line, pauses after half of them and strays on one in five (`MeanderBehavior`); walks at 90; on death six Scuttlebacks (standing in for its young until they are drawn) burst out where it died, beside its scrap |
 | Burstback | chases and bursts on death, after a 0.6 s fuse | done: its sac reddens and a flame climbs from its vent (the pressure clip, stretched over the fuse), then it detonates into falling sparks (the embers clip); 120 radius, 12 base elemental damage; hurts only players for now |
 
 "Ordinary" is a choice, not a gap: three plain chasers whose only difference

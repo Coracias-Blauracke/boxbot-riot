@@ -28,6 +28,7 @@ Name new species after their anatomy or behaviour, never after their colour.
 | lyrehorn | [body_walk.png](../art/enemies/lyrehorn/body_walk.png), [head_idle.png](../art/enemies/lyrehorn/head_idle.png), [head_attack.png](../art/enemies/lyrehorn/head_attack.png) | 16 x 224 x 240, 16 x 208 x 240, 35 x 208 x 240 | [lyrehorn.tres](../content/appearances/lyrehorn.tres) (layered) | lyrehorn |
 | burstback | [walk.png](../art/enemies/burstback/walk.png) | 16 x 288 x 192 | [burstback.tres](../content/appearances/burstback.tres) | burstback |
 | grub | [idle.png](../art/enemies/grub/idle.png) | 80 x 200 x 125 | [grub_idle.tres](../content/appearances/grub_idle.tres) | grub |
+| broodweaver | [walk.png](../art/enemies/broodweaver/walk.png) | 32 x 344 x 332 | [broodweaver.tres](../content/appearances/broodweaver.tres) | broodweaver |
 | spinecaster | [walk.png](../art/enemies/spinecaster/walk.png) | 16 x 360 x 270 | [spinecaster.tres](../content/appearances/spinecaster.tres) | spinecaster |
 | ironbloom | [walk.png](../art/enemies/ironbloom/walk.png) | 16 x 360 x 300 | [ironbloom.tres](../content/appearances/ironbloom.tres) | ironbloom |
 | reaperclaw | [walk.png](../art/enemies/reaperclaw/walk.png) | 16 x 324 x 408 | [reaperclaw.tres](../content/appearances/reaperclaw.tres) | reaperclaw |

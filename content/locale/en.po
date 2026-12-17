@@ -80,6 +80,9 @@ msgstr "Scuttleback"
 msgid "ENEMY_GRUB"
 msgstr "Grub"
 
+msgid "ENEMY_BROODWEAVER"
+msgstr "Broodweaver"
+
 msgid "ENEMY_ARCHBACK"
 msgstr "Archback"
 
