@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://core/effects/library/effect_spawn.gd" id="90_spawnfx"]
 [ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="90_effectbase"]
 [ext_resource type="Resource" path="res://content/pickups/scrap_small.tres" id="90_drop"]
-[ext_resource type="Resource" path="res://content/enemies/scuttleback.tres" id="91_young"]
+[ext_resource type="Resource" path="res://content/enemies/silkpod.tres" id="91_young"]
+[ext_resource type="Resource" path="res://content/spawn/toss.tres" id="92_toss"]
 [ext_resource type="Script" path="res://core/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_mod"]
 [ext_resource type="Script" path="res://core/behaviors/meander_behavior.gd" id="3_meander"]
@@ -41,6 +42,7 @@ script = ExtResource("90_spawnfx")
 data = ExtResource("91_young")
 count = 6
 trigger = 0
+pattern = ExtResource("92_toss")
 
 [resource]
 script = ExtResource("1_enemy")

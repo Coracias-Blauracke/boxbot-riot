@@ -44,6 +44,17 @@ func _initialize() -> void:
 	_test_in_view_lands_on_screen_but_never_on_a_player()
 	_test_in_view_falls_back_when_no_clear_spot_exists()
 	_test_patterns_stay_inside_the_arena()
+	_test_burrow_digs_in_the_band_of_whoever_has_the_turn()
+	_test_burrow_without_players_still_spawns()
+	_test_burrow_picks_its_mound_on_the_visual_stream()
+	_test_a_burrow_releases_once_on_its_frame()
+	_test_a_burrow_is_drawn_under_the_creatures_feet()
+	_test_a_stood_on_mound_sinks_back_and_is_smothered()
+	_test_standing_on_a_mound_is_by_distance()
+	_test_a_longer_warning_stretches_only_the_warning()
+	_test_the_authored_waves_dig()
+	_test_a_toss_flies_on_an_arc_and_lands_once()
+	_test_the_broodweaver_tosses_its_eggs()
 	_test_player_count_scales_budget_and_events()
 	_test_wave_modifier_applies_only_to_its_waves()
 	_test_horde_cost_cap_excludes_the_heavy_enemy()
@@ -810,7 +821,7 @@ func _test_patterns_stay_inside_the_arena() -> void:
 	context.player_positions = PackedVector2Array([Vector2(250.0, 150.0)])
 
 	var patterns: Array[SpawnPattern] = [
-		SpawnRing.new(), SpawnNearPlayer.new(), SpawnEdge.new(), SpawnInView.new()
+		SpawnRing.new(), SpawnNearPlayer.new(), SpawnEdge.new(), SpawnInView.new(), SpawnBurrow.new()
 	]
 	var rng := RunRandom.new(808)
 
@@ -824,6 +835,227 @@ func _test_patterns_stay_inside_the_arena() -> void:
 			"%s never places outside the arena" % pattern.get_script().get_global_name(),
 			all_inside, true
 		)
+
+func _test_burrow_digs_in_the_band_of_whoever_has_the_turn() -> void:
+	var pattern := SpawnBurrow.new()
+	pattern.min_distance = 350.0
+	pattern.max_distance = 800.0
+	pattern.cluster_radius = 80.0
+
+	# Two players at opposite ends: the case "just off screen" could not serve,
+	# and the one the turn exists for.
+	var players := PackedVector2Array([Vector2(-1500.0, 0.0), Vector2(1500.0, 0.0)])
+	var context := _make_context(players)
+	var rng := RunRandom.new(9191)
+
+	var near_first := 0
+	var near_second := 0
+	var closest := INF
+	var furthest := 0.0
+	for turn in 200:
+		context.turn = turn
+		var target := players[turn % 2]
+		for point in pattern.positions(context, 3, rng):
+			closest = minf(closest, minf(point.distance_to(players[0]), point.distance_to(players[1])))
+			furthest = maxf(furthest, point.distance_to(target))
+			if point.distance_to(players[0]) < point.distance_to(players[1]):
+				near_first += 1
+			else:
+				near_second += 1
+
+	_check_int("turns alternate, so each player gets half the groups", near_first, near_second)
+	# On every member and against BOTH players, not only the one whose turn it is.
+	_check_bool("nothing lands inside the floor (%.0f)" % closest, closest >= 350.0 - 0.001, true)
+	_check_bool("and nothing strays past the band (%.0f)" % furthest, furthest <= 800.0 + 80.0 + 0.001, true)
+
+func _test_burrow_without_players_still_spawns() -> void:
+	var points := SpawnBurrow.new().positions(_make_context(), 3, RunRandom.new(5))
+	_check_int("a burrow with nobody to dig near still places its group", points.size(), 3)
+
+func _test_burrow_picks_its_mound_on_the_visual_stream() -> void:
+	var pattern := SpawnBurrow.new()
+	_check_bool("no mounds authored: no warning", pattern.warns(), false)
+	_check_bool("and nothing to pick", pattern.pick_mark(RunRandom.new(1)) == null, true)
+
+	var looks: Array[FlipbookData] = [FlipbookData.new(), FlipbookData.new(), FlipbookData.new()]
+	pattern.marks = looks
+	var rng := RunRandom.new(31)
+	var seen := {}
+	for attempt in 60:
+		seen[pattern.pick_mark(rng)] = true
+	_check_int("every mound turns up", seen.size(), 3)
+
+	# Cosmetic, so it must not move a gameplay roll: the same seed places the
+	# same group whether or not mounds were picked in between.
+	var context := _make_context(PackedVector2Array([Vector2.ZERO]))
+	var plain := RunRandom.new(77)
+	var picking := RunRandom.new(77)
+	for attempt in 20:
+		picking.randi_in(RunRandom.Stream.VISUALS, 0, 2)
+	_check_bool("picking a mound never shifts where a group lands",
+		pattern.positions(context, 3, plain) == pattern.positions(context, 3, picking), true)
+
+func _test_a_burrow_releases_once_on_its_frame() -> void:
+	var look := FlipbookData.new()
+	look.frames = 30
+	look.frames_per_second = 20.0
+	var arrival := BurrowArrival.new(null, Vector2(10.0, 20.0), look, 20)
+
+	_check("born on frame 20 at 20 fps is one second in", arrival.release_time(), 1.0)
+	var releases := 0
+	for step in 19:
+		if arrival.advance(0.05):
+			releases += 1
+	_check_int("nothing comes out during the warning", releases, 0)
+	_check_bool("still digging", arrival.released, false)
+
+	# One long frame straight past the release frame: elapsed time crosses it,
+	# so a dropped frame cannot skip the creature.
+	if arrival.advance(0.2):
+		releases += 1
+	for step in 20:
+		if arrival.advance(0.05):
+			releases += 1
+	_check_int("released exactly once", releases, 1)
+	_check_bool("and done once the mound has collapsed (1.5 s)", arrival.is_finished(), true)
+
+	var early := BurrowArrival.new(null, Vector2.ZERO, look, 20)
+	early.advance(1.225)
+	_check_bool("not done while the mound still collapses", early.is_finished(), false)
+	_check_int("which shows the frame the clock is on", early.frame(), 24)
+
+func _test_a_burrow_is_drawn_under_the_creatures_feet() -> void:
+	var bug := EnemyData.new()
+	bug.flipbook = FlipbookData.new()
+	bug.flipbook.height = 40.0
+	bug.flipbook.offset = Vector2(0.0, 5.0)
+	var arrival := BurrowArrival.new(bug, Vector2(100.0, 100.0), null, 20)
+	# The same floor line Actor draws the creature's shadow on.
+	_check("the mound sits on the floor line", arrival.floor_point().y, 100.0 + 5.0 + 40.0 * 0.42)
+
+	var blob := EnemyData.new()
+	blob.collider_radius = 30.0
+	_check("no picture: the bottom of the collider", BurrowArrival.new(blob, Vector2.ZERO).floor_point().y, 30.0)
+
+func _test_a_stood_on_mound_sinks_back_and_is_smothered() -> void:
+	var look := FlipbookData.new()
+	look.frames = 30
+	look.frames_per_second = 20.0
+	var arrival := BurrowArrival.new(null, Vector2.ZERO, look, 20, 50.0, 1.0)
+
+	arrival.advance(0.6)
+	arrival.advance(0.2, true)
+	_check("standing on it runs the mound backwards", arrival.elapsed, 0.4)
+	_check_bool("so it shows an earlier frame than the 12 it had reached", arrival.frame() < 12, true)
+	arrival.advance(0.1)
+	_check("stepping off lets it grow on from there", arrival.elapsed, 0.5)
+
+	var released := false
+	for step in 20:
+		if arrival.advance(0.05, true):
+			released = true
+	_check_bool("stood on long enough, it is smothered", arrival.smothered, true)
+	_check_bool("and lets nothing out", released, false)
+	_check_bool("and is done", arrival.is_finished(), true)
+	_check_bool("a smothered mound never releases afterwards", arrival.advance(5.0), false)
+
+	var fast := BurrowArrival.new(null, Vector2.ZERO, look, 20, 50.0, 2.0)
+	fast.advance(0.6)
+	fast.advance(0.2, true)
+	_check("rewind_speed 2 sinks twice as fast", fast.elapsed, 0.2)
+
+	# Once the creature is out, there is nothing left to stand on.
+	var out := BurrowArrival.new(null, Vector2.ZERO, look, 20, 50.0, 1.0)
+	_check_bool("released on time", out.advance(1.0), true)
+	out.advance(0.2, true)
+	_check("standing on a mound that has let its creature out changes nothing", out.elapsed, 1.2)
+	_check_bool("and it is never smothered", out.smothered, false)
+
+func _test_a_longer_warning_stretches_only_the_warning() -> void:
+	var look := FlipbookData.new()
+	look.frames = 30
+	look.frames_per_second = 20.0
+	var arrival := BurrowArrival.new(null, Vector2.ZERO, look, 20, 0.0, 1.0, 1.5)
+
+	_check("the creature is out at the authored warning, not the drawn 1.0 s", arrival.release_time(), 1.5)
+	arrival.advance(0.75)
+	_check_int("halfway through the warning shows the frame halfway to the release", arrival.frame(), 10)
+	_check_bool("nothing out at 1.45 s", arrival.advance(0.7), false)
+	_check_bool("out on crossing 1.5 s", arrival.advance(0.1), true)
+	_check_int("the release frame shows as it comes out", arrival.frame(), 21)
+	# The ten collapse frames still take their drawn half second.
+	arrival.advance(0.3)
+	_check_bool("still collapsing at 1.85 s", arrival.is_finished(), false)
+	arrival.advance(0.2)
+	_check_bool("gone at 2.05 s", arrival.is_finished(), true)
+
+func _test_standing_on_a_mound_is_by_distance() -> void:
+	var arrival := BurrowArrival.new(null, Vector2(100.0, 0.0), null, 20, 50.0)
+	_check_bool("a player 40 off stands on it",
+		arrival.stamped_by(PackedVector2Array([Vector2(500.0, 0.0), Vector2(140.0, 0.0)])), true)
+	_check_bool("one 60 off does not", arrival.stamped_by(PackedVector2Array([Vector2(160.0, 0.0)])), false)
+	_check_bool("a radius of 0 turns it off",
+		BurrowArrival.new(null, Vector2.ZERO, null, 20, 0.0).stamped_by(PackedVector2Array([Vector2.ZERO])), false)
+
+## A tossed creature leaves from the thrower, rides a parabola that peaks at
+## arc_height halfway, touches down at flight_time, hops once and exists only
+## after the hop - exactly once, even on a frame long enough to skip past it.
+func _test_a_toss_flies_on_an_arc_and_lands_once() -> void:
+	var toss := SpawnToss.new()
+	toss.flight_time = 0.5
+	toss.arc_height = 80.0
+	toss.bounce_height = 10.0
+	toss.bounce_time = 0.2
+	toss.landing_squash = 0.2
+	var egg := EnemyData.new()
+	var arrival := TossArrival.new(egg, Vector2.ZERO, Vector2(100, 0), toss)
+	_check("it lands after the flight and the hop", arrival.landing_time(), 0.7)
+	_check("it starts on the floor", arrival.lift(), 0.0)
+	_check("at the thrower", arrival.ground().x, 0.0)
+
+	_check_bool("not down halfway", arrival.advance(0.25), false)
+	_check("which is the top of the arc", arrival.lift(), 80.0)
+	_check("halfway along", arrival.ground().x, 50.0)
+	_check("and not squashed in the air", arrival.squash(), 1.0)
+
+	_check_bool("not down on the first touch", arrival.advance(0.25), false)
+	_check("on the floor at its spot", arrival.lift(), 0.0)
+	_check("which is where it lands", arrival.ground().x, 100.0)
+	_check_bool("flattened as it touches down", arrival.squash() < 1.0, true)
+	arrival.advance(0.1)
+	_check("then hops", arrival.lift(), 10.0)
+
+	_check_bool("down after the hop", arrival.advance(0.1), true)
+	_check_bool("and only once", arrival.advance(0.1), false)
+
+	var long := TossArrival.new(egg, Vector2.ZERO, Vector2(100, 0), toss)
+	_check_bool("a long frame still lands it", long.advance(5.0), true)
+
+	var flat := SpawnToss.new()
+	flat.bounce_height = 0.0
+	flat.bounce_time = 0.3
+	_check("no hop means no hop time", TossArrival.new(egg, Vector2.ZERO, Vector2.ZERO, flat).landing_time(), flat.flight_time)
+
+## The Broodweaver's eggs are thrown, not put down: its brood names a toss.
+func _test_the_broodweaver_tosses_its_eggs() -> void:
+	var mother := load("res://content/enemies/broodweaver.tres") as EnemyData
+	var thrown := false
+	for effect in mother.innate_effects:
+		var spawn := effect as EffectSpawn
+		if spawn != null and spawn.data is EnemyData:
+			thrown = spawn.pattern is SpawnToss
+	_check_bool("the Broodweaver's eggs fly", thrown, true)
+
+func _test_the_authored_waves_dig() -> void:
+	for path in ["res://content/waves/default_waves.tres", "res://content/waves/debug_waves.tres"]:
+		var table := load(path) as WaveTable
+		var burrow := table.default_pattern as SpawnBurrow
+		_check_bool("%s digs by default" % path.get_file(), burrow != null and burrow.warns(), true)
+		var every_entry_digs := true
+		for entry in table.entries:
+			if not (entry.pattern is SpawnBurrow):
+				every_entry_digs = false
+		_check_bool("%s digs every entry" % path.get_file(), every_entry_digs, true)
 
 # --- co-op scaling and wave modifiers --------------------------------------
 

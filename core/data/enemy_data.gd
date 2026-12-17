@@ -151,6 +151,11 @@ func next_turn(count: int, rng: RunRandom) -> int:
 ## lands exactly then, so the clip starts that much earlier and the larva is
 ## still killable through the part before it. 0 never hatches.
 @export var hatch_time: float = 0.0
+## The latest it may hatch. Above hatch_time, every creature rolls its own
+## moment between the two when it is born, so a clutch laid together does not
+## hatch together and the last few can still be caught. 0 - or anything not
+## above hatch_time - hatches at exactly hatch_time.
+@export var hatch_time_max: float = 0.0
 ## Played once while it hatches, at the clip's own frame rate. The larva stands
 ## for it, and the rest of the clip - the torn skin falling away - plays on
 ## after the new creature is out. Only a HATCHING larva plays it; one that is
@@ -164,6 +169,13 @@ func next_turn(count: int, rng: RunRandom) -> int:
 func hatches() -> bool:
 	return hatches_into != null and hatch_time > 0.0
 
+## The moment one creature of this kind hatches, rolled once when it is born -
+## see hatch_time_max. Combat stream: it decides when a threat arrives.
+func roll_hatch_time(rng: RunRandom) -> float:
+	if hatch_time_max <= hatch_time or rng == null:
+		return hatch_time
+	return rng.randf_in(RunRandom.Stream.COMBAT, hatch_time, hatch_time_max)
+
 ## Seconds from the start of the hatch clip to the birth.
 func hatch_lead() -> float:
 	if hatch_clip == null:
@@ -171,30 +183,33 @@ func hatch_lead() -> float:
 	return float(hatch_release_frame) / maxf(0.001, hatch_clip.frames_per_second)
 
 ## Seconds into the hatch clip at `age` seconds alive: negative before it starts.
-## The clip starts hatch_lead() before hatch_time, never before the larva exists.
-func hatch_clip_seconds(age: float) -> float:
-	return age - maxf(0.0, hatch_time - hatch_lead())
+## The clip starts hatch_lead() before the hatch, never before the larva exists.
+## `at` is this creature's own rolled moment (roll_hatch_time); left out, it is
+## hatch_time - and so is every one of these below.
+func hatch_clip_seconds(age: float, at: float = -1.0) -> float:
+	var hatch := at if at > 0.0 else hatch_time
+	return age - maxf(0.0, hatch - hatch_lead())
 
 ## Whether the new creature has been born by `age` seconds alive.
-func is_hatched(age: float) -> bool:
-	return hatches() and hatch_clip_seconds(age) >= hatch_lead()
+func is_hatched(age: float, at: float = -1.0) -> bool:
+	return hatches() and hatch_clip_seconds(age, at) >= hatch_lead()
 
 ## The hatch clip's frame at `age` seconds alive, or -1 while it walks and once
 ## the clip has played out.
-func hatch_frame(age: float) -> int:
+func hatch_frame(age: float, at: float = -1.0) -> int:
 	if not hatches() or hatch_clip == null:
 		return -1
-	var seconds := hatch_clip_seconds(age)
+	var seconds := hatch_clip_seconds(age, at)
 	if seconds < 0.0 or seconds >= hatch_clip.clip_length():
 		return -1
 	return hatch_clip.clip_frame(seconds)
 
 ## Whether everything a hatch shows is over at `age` - the new creature born and
 ## the clip played out - so what is left of the larva can go.
-func hatch_finished(age: float) -> bool:
-	if not is_hatched(age):
+func hatch_finished(age: float, at: float = -1.0) -> bool:
+	if not is_hatched(age, at):
 		return false
-	return hatch_clip == null or hatch_clip_seconds(age) >= hatch_clip.clip_length()
+	return hatch_clip == null or hatch_clip_seconds(age, at) >= hatch_clip.clip_length()
 
 ## How long before an attack the crouch starts, and how long the wobble after
 ## it lasts - the window cast_scale() answers in.

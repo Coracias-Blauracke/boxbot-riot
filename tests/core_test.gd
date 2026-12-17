@@ -194,6 +194,7 @@ func _initialize() -> void:
 	_test_a_flipbook_frame_is_one_cell_of_the_sheet()
 	_test_the_authored_scuttleback_is_drawable()
 	_test_every_authored_enemy_is_the_same_base()
+	_test_a_clutch_hatches_at_its_own_moments()
 	_test_armaments_that_take_turns_pick_at_random()
 	_test_the_spinecaster_is_what_was_decided()
 	_test_the_burstback_plays_its_death_clips()
@@ -3868,8 +3869,10 @@ func _test_every_authored_enemy_is_the_same_base() -> void:
 		var label: String = file.get_basename()
 		var model := EntityModel.new(bug)
 		var reference := EntityModel.new(base)
+		var tougher: Dictionary = TOUGHER.get(label, {})
 		for stat in [StatTypes.Stat.MAX_HP, StatTypes.Stat.MELEE_DAMAGE, StatTypes.Stat.ARMOR]:
-			_check("%s: %s as the base" % [label, StatTypes.Stat.keys()[stat]], model.stats.get_stat(stat), reference.stats.get_stat(stat))
+			var expected_value: float = tougher.get(stat, reference.stats.get_stat(stat))
+			_check("%s: %s as the base" % [label, StatTypes.Stat.keys()[stat]], model.stats.get_stat(stat), expected_value)
 		# A charger's MOVEMENT_SPEED is its DASH; it WALKS at a share of it, and
 		# the walk is what has to match everybody else's.
 		var walk := model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)
@@ -3880,7 +3883,9 @@ func _test_every_authored_enemy_is_the_same_base() -> void:
 		_check_bool("%s hatches only if HATCHES says so" % label, bug.hatches(), HATCHES.has(label))
 		if HATCHES.has(label):
 			_check_bool("%s hatches into what HATCHES says" % label, bug.hatches_into == load(HATCHES[label]), true)
-		if label in WANDERS:
+		if label in STILL:
+			_check_bool("%s does not move at all" % label, bug.movement == null, true)
+		elif label in WANDERS:
 			_check_bool("%s wanders" % label, bug.movement is WanderBehavior, true)
 		elif label in CHARGES:
 			_check_bool("%s charges" % label, bug.movement is ChargeBehavior, true)
@@ -3915,12 +3920,22 @@ const ARMED := {
 }
 
 ## The species slower than everybody else's shared pace, and their speed.
-const CRAWLS := {"grub": 40.0, "broodweaver": 90.0}
+const CRAWLS := {"grub": 40.0, "broodweaver": 90.0, "silkpod": 0.0}
 
-## The larvae that turn into something else if nobody kills them in time, and
-## what they turn into. The Scuttleback stands in for the creature the Grub is
-## meant to release, until that one is drawn.
-const HATCHES := {"grub": "res://content/enemies/scuttleback.tres"}
+## The species tougher than the shared base, and in what. Placeholders until
+## every species' numbers are set together with the damage scale.
+const TOUGHER := {"silkpod": {StatTypes.Stat.MAX_HP: 40.0, StatTypes.Stat.ARMOR: 5.0}}
+
+## The species that never move - an egg sits where it was laid.
+const STILL := ["silkpod"]
+
+## The larvae and eggs that turn into something else if nobody kills them in
+## time, and what they turn into. The Scuttleback stands in for what the Grub
+## is meant to release, until that one is drawn; a Silkpod hatches a Silkfang.
+const HATCHES := {
+	"grub": "res://content/enemies/scuttleback.tres",
+	"silkpod": "res://content/enemies/silkfang.tres",
+}
 
 ## The species that hold off and shoot rather than walk into you.
 const KEEPS_DISTANCE := ["lyrehorn", "spinecaster"]
@@ -3938,11 +3953,11 @@ const WANDERS := ["sicklewing"]
 const INTERCEPTS := ["reaperclaw"]
 
 ## The species that drift towards the player in straight, veering legs.
-const MEANDERS := ["broodweaver"]
+const MEANDERS := ["broodweaver", "silkfang"]
 
 ## The species that release enemies when they die: what, and how many. The
-## Scuttleback stands in for the Broodweaver's young until they are drawn.
-const BROODS := {"broodweaver": ["res://content/enemies/scuttleback.tres", 6]}
+## Broodweaver lays six eggs, and what hatches from them is under HATCHES.
+const BROODS := {"broodweaver": ["res://content/enemies/silkpod.tres", 6]}
 
 ## The death spawns of a creature that put ENEMIES down - its scrap is not one.
 func _released_on_death(bug: EnemyData) -> Array:
@@ -4404,6 +4419,33 @@ func _test_a_larva_hatches_on_its_clock() -> void:
 	quick.hatch_time = 0.5
 	_check_int("a hatch sooner than the lead starts the clip at once", quick.hatch_frame(0.0), 0)
 	_check_bool("and is born on the release", quick.is_hatched(lead), true)
+
+## A clutch laid together does not hatch together: every egg rolls its own
+## moment between hatch_time and hatch_time_max when it is born, and the clock
+## functions take that moment. A creature with no range hatches at hatch_time.
+func _test_a_clutch_hatches_at_its_own_moments() -> void:
+	var pod := load("res://content/enemies/silkpod.tres") as EnemyData
+	var rng := RunRandom.new(7)
+	var earliest := INF
+	var latest := -INF
+	for i in 60:
+		var at := pod.roll_hatch_time(rng)
+		earliest = minf(earliest, at)
+		latest = maxf(latest, at)
+	_check_bool("never before hatch_time", earliest >= pod.hatch_time, true)
+	_check_bool("never after hatch_time_max", latest <= pod.hatch_time_max, true)
+	_check_bool("and spread across the range", latest - earliest > 1.0, true)
+	_check("with no rng it hatches at hatch_time", pod.roll_hatch_time(null), pod.hatch_time)
+
+	var lead := pod.hatch_lead()
+	_check_bool("not hatched before its own moment", pod.is_hatched(3.49, 3.5), false)
+	_check_bool("hatched on it", pod.is_hatched(3.5, 3.5), true)
+	_check_int("on the release frame", pod.hatch_frame(3.5, 3.5), pod.hatch_release_frame)
+	_check_int("its clip starts its lead earlier", pod.hatch_frame(3.5 - lead, 3.5), 0)
+	_check_bool("though hatch_time alone would have had it out", pod.is_hatched(3.0), true)
+
+	var grub := load("res://content/enemies/grub.tres") as EnemyData
+	_check("a creature with no range rolls hatch_time", grub.roll_hatch_time(rng), grub.hatch_time)
 
 ## A larva that hatches LEAVES rather than dies: no death effects - so no drop -
 ## no died signal, and afterwards it takes no damage and nobody is credited.

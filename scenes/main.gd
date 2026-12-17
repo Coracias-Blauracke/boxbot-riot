@@ -132,6 +132,22 @@ var _fuses_lit: int = 0
 var _spawn_requests: int = 0
 var _spawned: int = 0
 
+## How many groups have been placed, handed to every pattern as SpawnContext.turn
+## so SpawnBurrow can take the players in turn. Counted here because a pattern
+## is a .tres the whole run shares.
+var _spawn_turn: int = 0
+
+## Mounds dug and creatures let out of them. A mound lasts a second, so a
+## screenshot cannot tell one from a build that has none - and a mound nobody
+## listens to lets nothing out, which only the second number shows.
+var _burrows_dug: int = 0
+var _burrows_released: int = 0
+var _burrows_smothered: int = 0
+## Creatures thrown along an arc (SpawnToss) and how many have landed - one in
+## the air is a picture, and the count is what says it ever came down.
+var _tossed: int = 0
+var _tosses_landed: int = 0
+
 ## Larvae that HATCHED - lived long enough to turn into something else - against
 ## those that are still waiting. A hatch looks like any other arrival in the
 ## enemy count, and a larva killed in time looks the same as one that never
@@ -330,6 +346,13 @@ func _physics_process(delta: float) -> void:
 func _on_wave_ended(_wave_number: int) -> void:
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		(node as Node).queue_free()
+	# And whatever is still digging: a creature let out after the wave ended
+	# would stand in the shop phase with nothing clearing it.
+	for node in get_tree().get_nodes_in_group(BurrowMark.GROUP):
+		(node as Node).queue_free()
+	# And whatever is still in the air, for the same reason.
+	for node in get_tree().get_nodes_in_group(TossMark.GROUP):
+		(node as Node).queue_free()
 	# Whatever nobody walked out for is gone. That is the decision the drop
 	# exists to pose, and sweeping it up here for free would remove it.
 	for node in get_tree().get_nodes_in_group(Pickup.GROUP):
@@ -430,8 +453,45 @@ func _spawn_group(group: SpawnGroup) -> void:
 		return
 
 	var pattern: SpawnPattern = group.pattern if group.pattern != null else _fallback_pattern
-	for point in pattern.positions(_spawn_context(), group.count, run.rng):
-		_spawn_enemy(group.enemy, point)
+	var context := _spawn_context()
+	context.turn = _spawn_turn
+	_spawn_turn += 1
+	var burrow := pattern as SpawnBurrow
+	for point in pattern.positions(context, group.count, run.rng):
+		if burrow != null and burrow.warns():
+			_dig(group.enemy, point, burrow)
+		else:
+			_spawn_enemy(group.enemy, point)
+
+## A creature that digs out of the ground: a mound now, the creature when the
+## mound lets it out. Each one picks its own mound, so a group of three is three
+## different heaps of earth rather than one picture stamped three times.
+func _dig(enemy_data: EnemyData, at: Vector2, burrow: SpawnBurrow) -> void:
+	var arrival := BurrowArrival.new(enemy_data, at, burrow.pick_mark(run.rng), burrow.release_frame,
+		burrow.stamp_radius, burrow.rewind_speed, burrow.warning_time)
+	var mark := BurrowMark.new()
+	mark.setup(arrival)
+	mark.released.connect(_on_burrow_released)
+	mark.smothered.connect(func(_arrival: BurrowArrival) -> void: _burrows_smothered += 1)
+	_actors.add_child(mark)
+	_burrows_dug += 1
+
+func _on_burrow_released(arrival: BurrowArrival) -> void:
+	_burrows_released += 1
+	_spawn_enemy(arrival.enemy, arrival.point)
+
+## A creature thrown out of whoever asked: a picture on an arc now, the creature
+## when it lands where its shadow is.
+func _toss(enemy_data: EnemyData, from: Vector2, to: Vector2, toss: SpawnToss) -> void:
+	var mark := TossMark.new()
+	mark.setup(TossArrival.new(enemy_data, from, to, toss))
+	mark.landed.connect(_on_toss_landed)
+	_actors.add_child(mark)
+	_tossed += 1
+
+func _on_toss_landed(arrival: TossArrival) -> void:
+	_tosses_landed += 1
+	_spawn_enemy(arrival.enemy, arrival.to)
 
 ## Rebuilt per spawn event rather than cached. A stale view rectangle would
 ## place a group against a frame the camera has already left, which at speed
@@ -583,8 +643,13 @@ func _on_spawn_requested(request: SpawnRequest) -> void:
 		# the physics server is flushing queries, which it refuses (42 errors in
 		# one Broodweaver capture). A hatch arrives from _physics_process and
 		# would be safe either way; deferring both keeps one path.
+		# A toss flies first and is built on landing, from _physics_process.
+		var toss := pattern as SpawnToss
 		for point in points:
-			_spawn_enemy.call_deferred(enemy_data, point)
+			if toss != null:
+				_toss.call_deferred(enemy_data, request.origin, point, toss)
+			else:
+				_spawn_enemy.call_deferred(enemy_data, point)
 		return
 
 	var pickup_data := request.data as PickupData
@@ -1091,7 +1156,7 @@ func _describe_state() -> String:
 
 	return (
 		"w%d %s t-%.0fs alive=%d/%d enemies=%d/%d gun=%.0f drift=%.0f blasts=%d/%d fuses=%d/%d"
-		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s clips=%s hatched=%d/%d idles=%s shy=%s drift=%s"
+		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s clips=%s hatched=%d/%d idles=%s shy=%s drift=%s burrows=%d/%d/%d/%d tossed=%d/%d/%d"
 		+ " zoom=%.2f%s"
 	) % [
 		run.wave_number,
@@ -1134,6 +1199,15 @@ func _describe_state() -> String:
 		_idle_tally(),
 		_skittish(),
 		_meanderers(),
+		# Digging now, dug in all, let out in all, smothered in all. Dug should
+		# equal the other three plus what a wave end cut short.
+		get_tree().get_nodes_in_group(BurrowMark.GROUP).filter(func(n: Node) -> bool: return (n as BurrowMark).is_digging()).size(),
+		_burrows_dug,
+		_burrows_released,
+		_burrows_smothered,
+		get_tree().get_nodes_in_group(TossMark.GROUP).filter(func(n: Node) -> bool: return (n as TossMark).is_flying()).size(),
+		_tossed,
+		_tosses_landed,
 		_camera.zoom.x,
 		per_player,
 	]

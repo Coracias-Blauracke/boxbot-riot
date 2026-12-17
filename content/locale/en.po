@@ -83,6 +83,12 @@ msgstr "Grub"
 msgid "ENEMY_BROODWEAVER"
 msgstr "Broodweaver"
 
+msgid "ENEMY_SILKPOD"
+msgstr "Silkpod"
+
+msgid "ENEMY_SILKFANG"
+msgstr "Silkfang"
+
 msgid "ENEMY_ARCHBACK"
 msgstr "Archback"
 

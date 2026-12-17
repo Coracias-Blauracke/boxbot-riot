@@ -251,8 +251,9 @@ func _advance_gait(moved: Vector2, delta: float) -> void:
 		_gait_phase = data.appearance.advance_phase(_gait_phase, travelled)
 	else:
 		_gait_phase = look.advance_phase(_gait_phase, travelled, delta)
-	if delta > 0.0 and absf(moved.x / delta) > FACING_DEADZONE:
-		var facing := signf(moved.x)
+	var heading := _facing_motion(moved)
+	if delta > 0.0 and absf(heading.x / delta) > FACING_DEADZONE:
+		var facing := signf(heading.x)
 		if facing == _facing:
 			_turn_pending = 0.0
 		else:
@@ -265,6 +266,11 @@ func _advance_gait(moved: Vector2, delta: float) -> void:
 				_since_turn = 0.0
 				_facing = facing
 	_since_turn += delta
+
+## Which way the figure turns to face, as this frame's movement. A player faces
+## where they went; Enemy overrides it with where it MEANT to go.
+func _facing_motion(moved: Vector2) -> Vector2:
+	return moved
 
 ## A push from whatever this body overlaps, as a velocity. Players overlap
 ## nothing they are pushed by; enemies shove each other - see Enemy.

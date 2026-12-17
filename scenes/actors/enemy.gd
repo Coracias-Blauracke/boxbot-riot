@@ -31,6 +31,13 @@ var _crowd_stiffness: float = 0.0
 ## The overlap push worked out with separation, used by _crowd_push this frame.
 var _overlap_push: Vector2 = Vector2.ZERO
 
+## Where the behaviour asked to go this frame, before the crowd had its say.
+## The creature faces THIS rather than where it was shoved: in a pile the crowd
+## pushes a bug sideways and backwards, and turning with every shove showed
+## bugs facing away from the player while sliding past each other - measured at
+## 35-44% of chaser frames with a player standing in a wave-4 crowd.
+var _intent: Vector2 = Vector2.ZERO
+
 ## The facing the weapons were last stood for. A point on the body mirrors with
 ## the creature, so it is re-pinned whenever this changes.
 var _pinned_facing: float = 0.0
@@ -57,6 +64,8 @@ var _age: float = 0.0
 ## Whether it has hatched: the new creature is out, this one has left the fight
 ## and only the rest of its clip - the skin falling away - is still drawn.
 var _hatched: bool = false
+## When this one hatches, rolled at birth - EnemyData.roll_hatch_time.
+var _hatch_at: float = 0.0
 
 ## The armament riding a layered head (Armament.follows_head), by index, or -1.
 ## Its weapon is re-stood on the head every frame, because the head moves.
@@ -89,6 +98,7 @@ func _ready() -> void:
 	var enemy_data := data as EnemyData
 	if enemy_data != null:
 		look = enemy_data.pick_flipbook(model.rng if model != null else null)
+		_hatch_at = enemy_data.roll_hatch_time(model.rng if model != null else null)
 		behavior = enemy_data.movement
 		_contact_interval = enemy_data.contact_damage_interval
 		_separation_radius = radius * enemy_data.separation_radius_scale
@@ -264,6 +274,7 @@ func get_weapons() -> Array[Weapon]:
 	return ($WeaponMount as WeaponMount).get_weapons()
 
 func _get_move_direction(delta: float) -> Vector2:
+	_intent = Vector2.ZERO
 	_retarget_timer -= delta
 	if _retarget_timer <= 0.0 or target == null or not is_instance_valid(target):
 		_retarget_timer = RETARGET_INTERVAL
@@ -287,6 +298,7 @@ func _get_move_direction(delta: float) -> Vector2:
 
 	var steer := behavior.get_direction(
 		model, movement_state, global_position, target.global_position, delta)
+	_intent = steer
 	# Always worked out, because it also finds the overlaps the crowd push uses.
 	var separation := _separation_direction()
 	# A committed behaviour - a charger winding up or dashing - takes its own
@@ -305,13 +317,25 @@ func _get_move_direction(delta: float) -> Vector2:
 	# skirmisher backed off exactly as fast as it closed in, and no amount of
 	# authoring could say otherwise.
 	#
-	# A behaviour asking for nothing at all still gets moved by crowd separation,
-	# at full speed, exactly as before - otherwise an enemy that decides to stand
-	# still could never be pushed out of a pile.
+	# A behaviour asking for nothing at all is NOT steered by separation: it
+	# stands, and only the soft crowd push moves it out of whatever it overlaps.
+	# It used to be moved at FULL speed by separation alone, so a Silkfang
+	# pausing between darts in a crowd was flung about - measured with 69
+	# enemies piled round a standing player: 99% of its paused frames moving
+	# over 100 u/s, at 393 on average, faster than it walks.
 	var steer_length := steer.length()
-	var share := 1.0 if steer_length <= 0.001 else minf(1.0, steer_length)
-	movement_state.heading = combined.normalized() * share
+	if steer_length <= 0.001:
+		movement_state.heading = Vector2.ZERO
+		return Vector2.ZERO
+	movement_state.heading = combined.normalized() * minf(1.0, steer_length)
 	return movement_state.heading
+
+## Faces where the behaviour asked to go, at the speed it asked for. Asking for
+## nothing turns nothing, so a bug standing in a pile keeps its facing while it
+## is pushed about.
+func _facing_motion(_moved: Vector2) -> Vector2:
+	var speed := model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED) if model != null else 0.0
+	return _intent * speed * get_physics_process_delta_time()
 
 ## Nearest LIVING player. A dead one must stop attracting the horde, or in co-op
 ## the swarm would pile onto a corpse while the survivors are ignored.
@@ -399,7 +423,7 @@ func _physics_process(delta: float) -> void:
 
 	_age += delta
 	var enemy_data := data as EnemyData
-	if enemy_data != null and enemy_data.is_hatched(_age):
+	if enemy_data != null and enemy_data.is_hatched(_age, _hatch_at):
 		_hatch(enemy_data)
 		return
 
@@ -421,7 +445,7 @@ func _hatch_frame() -> int:
 	var enemy_data := data as EnemyData
 	if enemy_data == null or model == null or (not model.is_alive and not _hatched):
 		return -1
-	return enemy_data.hatch_frame(_age)
+	return enemy_data.hatch_frame(_age, _hatch_at)
 
 ## The new creature is born where the larva stands - through the spawn channel,
 ## the same door a drop uses - and the larva leaves the fight WITHOUT dying, so
@@ -442,7 +466,7 @@ func _hatch(enemy_data: EnemyData) -> void:
 
 func _after_hatch(delta: float) -> void:
 	_age += delta
-	if (data as EnemyData).hatch_finished(_age):
+	if (data as EnemyData).hatch_finished(_age, _hatch_at):
 		queue_free()
 		return
 	queue_redraw()

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SpawnBurrow" format=3]
+
+[ext_resource type="Script" path="res://core/waves/spawn_burrow.gd" id="1_burrow"]
+[ext_resource type="Script" path="res://core/data/flipbook_data.gd" id="7_book"]
+[ext_resource type="Resource" path="res://content/appearances/spawn_mound_c.tres" id="2_mound_c"]
+[ext_resource type="Resource" path="res://content/appearances/spawn_mound_d.tres" id="3_mound_d"]
+[ext_resource type="Resource" path="res://content/appearances/spawn_mound_f.tres" id="4_mound_f"]
+[ext_resource type="Resource" path="res://content/appearances/spawn_mound_h.tres" id="5_mound_h"]
+[ext_resource type="Resource" path="res://content/appearances/spawn_mound_i.tres" id="6_mound_i"]
+
+[resource]
+script = ExtResource("1_burrow")
+min_distance = 350.0
+max_distance = 800.0
+cluster_radius = 80.0
+marks = Array[ExtResource("7_book")]([ExtResource("2_mound_c"), ExtResource("3_mound_d"), ExtResource("4_mound_f"), ExtResource("5_mound_h"), ExtResource("6_mound_i")])
+release_frame = 20
+warning_time = 1.5
+stamp_radius = 50.0
+rewind_speed = 1.0

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SpawnToss" format=3]
+
+[ext_resource type="Script" path="res://core/waves/spawn_toss.gd" id="1_toss"]
+
+[resource]
+script = ExtResource("1_toss")
+radius = 130.0
+flight_time = 0.55
+arc_height = 90.0
+bounce_height = 14.0
+bounce_time = 0.22
+landing_squash = 0.18

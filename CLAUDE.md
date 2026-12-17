@@ -43,7 +43,7 @@ ordinary repo file, and a generator committed without them does not run on a
 clone. Commit them together.
 
 ```bash
-# tests — 1345 assertions across three suites, no editor, no game window
+# tests — 1434 assertions across three suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -216,7 +216,14 @@ player - one that keeps away and one that has not arrived yet look alike.
 pause and their average distance to their player - it should fall, slowly.
 `wander=N/D` is how many
 wanderers are on the field and their average distance to their player - a
-chaser's closes to nothing, a wanderer's should not.
+chaser's closes to nothing, a wanderer's should not. `burrows=N/D/R/S` is how
+many mounds are digging now, how many have been dug, how many let a
+creature out and how many were SMOTHERED by a player standing on them - a
+mound lasts a second, and one nobody listens to lets nothing out, which only
+R falling behind D shows. `tossed=F/T/L` is the same question for a throw
+(SpawnToss): how many creatures are in the air now, how many were thrown and
+how many landed - one in the air is only a picture, and L falling behind T is
+the only sign that nothing ever comes down.
 
 `--capture-pause=N` asks for the pause menu N seconds in, and `--capture-restart=N`
 restarts the run at N seconds. Both close that same hole for the pause screen.
@@ -315,7 +322,9 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
              BlastFuse (a blast lit and not yet gone off)
   weapons/   FiringPattern*, SpreadPattern*, TargetSelector*, SwingPattern
   waves/     WaveTable, WaveEntry, WaveModifier, SpawnPattern* + SpawnGroup,
-             SpawnRequest (core/ asking the world for entities it cannot build)
+             SpawnRequest (core/ asking the world for entities it cannot build),
+             BurrowArrival (a creature digging out, and when it is out),
+             TossArrival (a creature thrown on an arc, and when it is down)
   behaviors/ MovementBehavior, ChaseBehavior, KeepDistanceBehavior (walk in,
              hold or circle, flee), ChargeBehavior (stop, then dash),
              WanderBehavior (ignore the player, cross the arena),
@@ -332,7 +341,9 @@ scenes/      the view — nodes, physics, rendering
   effects/   BlastFlash - what an explosion is DRAWN as, and the only view-side
              thing that knows a blast happened; FuseWarning - a lit fuse's
              warning (a corpse's death clips, a strike's mark) and the clock
-             that burns it down
+             that burns it down; BurrowMark - the mound a creature digs
+             out of, which lets it out on the release frame; TossMark -
+             a creature in the air, which lands it where its shadow is
   pickups/   Pickup - scrap lying on the floor, magnetised by PICKUP_RANGE
 art/         game-ready textures, made from generated sources by
              tools/prepare_art.gd (robots/base: body, foot, hand_back;
@@ -353,8 +364,12 @@ art/         game-ready textures, made from generated sources by
              enemies/spinecaster: a 16-frame walk plus two timed attack sheets (26-frame volley and 36-frame burst, played as attack clips),
              enemies/ironbloom: one 16-frame walk,
              enemies/reaperclaw: one 16-frame glide,
-             enemies/broodweaver: one 32-frame walk, all twelve
-             rendered there directly by output/enemies/<species>/draw.cjs)
+             enemies/broodweaver: one 32-frame walk,
+             enemies/silkpod: a 64-frame idle and a 24-frame hatch clip,
+             enemies/silkfang: one 16-frame walk,
+             all fourteen rendered there directly by output/enemies/<species>/draw.cjs;
+             enemies/spawn_mounds: five 30-frame mound clips, by
+             output/enemies/spawn_mounds/draw.cjs)
 output/      art SOURCES and previews: generators, full drawings, GIFs,
              palettes. Holds a .gdignore, so Godot never imports it and it
              never ships. package.json pins the generators' Node packages;
@@ -366,7 +381,7 @@ output/      art SOURCES and previews: generators, full drawings, GIFs,
 content/     authored .tres: appearances/ (robot_base, worn by every
              character), characters/ (eight + the set that lists them,
              plus test_character, which is main.tscn's own fallback),
-             enemies/ (thirteen species, one shared base), weapons/ (13 families x 4
+             enemies/ (fifteen species, one shared base), weapons/ (13 families x 4
              tiers, + classes/), items, projectiles, pickups/ (three tiers of
              scrap), waves, worlds, spawn/ (patterns), shop/ (pool and rules),
              locale/en.po (every authored key, loaded by project.godot),
@@ -914,11 +929,13 @@ possible — it hands the camera rectangle and the player positions over as bare
 
 The pattern lives on `WaveEntry`, not on the wave, because it is a property of
 the ENEMY: an ambusher should ambush and a walker should walk in from off screen,
-whichever wave they turn up in. FIVE exist: `SpawnRing` (walked in from off
+whichever wave they turn up in. SEVEN exist: `SpawnBurrow` (dug out of the ground
+after a mound warns, the default - see below), `SpawnRing` (walked in from off
 screen), `SpawnInView` (already here), `SpawnNearPlayer` (ambush), `SpawnEdge`
 (from the arena wall, a long slow approach) and `SpawnScatter` (around whoever
 ASKED - the one a spawn request wants, and the only one that reads
-`SpawnContext.anchor`).
+`SpawnContext.anchor`) and `SpawnToss` (a SpawnScatter thrown along an arc
+out of whoever asked - the Broodweaver's eggs, under the Silkpod below).
 
 **Every pattern that can place near a player enforces a clearance, on every
 member, against every player.** Both halves of that were got wrong here first. A
@@ -1281,6 +1298,15 @@ frame or two at a time, and turning on every shove mirrored the whole picture
 back and forth - 19 flickers in eight seconds of the same run, 0 after, with
 the ordinary turns unchanged. A real change of course lasts longer than that.
 
+**AN ENEMY FACES WHERE IT MEANS TO GO, not where it was pushed**
+(`Enemy._facing_motion`, the behaviour's own direction before separation and
+the crowd push). Turning with the actual movement made a bug shoved sideways in
+a pile turn its back on the player while sliding past its neighbour, which read
+as bugs slipping over each other. Measured on the default waves at wave 4, an
+unarmed player kept alive, two seeds: chasers facing away from the player went
+from 35-44% of frames to 1.0-1.6% standing, and from ~9% to 3.4-3.7% kiting.
+Players still face where they went.
+
 **A flipbook does NOT bounce.** It once had a Brotato-style stretch and squash
 on top of the frames (`FlipbookData.stretch`); the user removed it once the
 creature sheets animated their own carapaces rocking, because a painted motion
@@ -1417,8 +1443,12 @@ hand it to nothing.
 as normalised and the view enforced that by normalising whatever came back, so a
 behaviour could only ever point - a skirmisher retreated exactly as fast as it
 advanced, and no amount of authoring could say otherwise. A behaviour returning
-ZERO still gets moved by crowd separation at full speed, or an enemy that decides
-to stand still could never be pushed out of a pile.
+ZERO STANDS: separation does not steer it, and only the soft crowd push moves
+it out of what it overlaps. It used to be moved by separation at full speed,
+and a Silkfang pausing between darts in a crowd was flung about - with 69
+enemies piled round a standing player, its paused frames averaged 393 u/s
+(faster than it walks) and 99% of them moved over 100; after, 139 and 74%,
+the rest being the push.
 
 **`KeepDistanceBehavior` is a shooter's footwork**, and the Lyrehorn's. Three
 zones by distance to the target: further than `hold_distance + hold_slack` it
@@ -1644,7 +1674,8 @@ panel whose colour does not match its character is worse than no colour at all.
 
 **The arena is larger than the screen.** `ArenaCamera` follows the players and
 widens to hold all of them; scattering to opposite corners pulls the whole map
-into frame, which is intended. Enemies spawn just beyond the view, not at the
+into frame, which is intended. Enemies dig out of the ground inside the arena,
+a band away from a player (see SpawnBurrow under *Current state*), not at the
 arena rim.
 
 **THE GAME IS IN BROTATO'S UNITS: one world unit is one pixel at zoom 1.**
@@ -1851,12 +1882,137 @@ the swelling, the Scuttlebacks standing where the larvae were and the skin
 falling away with no shadow under it, and `scrap=` does not move on a hatch.
 The Grub is in no real wave table yet.
 
-THE BROODWEAVER RELEASES SIX YOUNG WHEN IT DIES, the thirteenth species: a
+ENEMIES DIG OUT OF THE GROUND (`SpawnBurrow`, `content/spawn/burrow.tres`),
+the default for every entry of both wave tables. "Just off screen" stopped
+being a place: the arena is 2048 x 1536 and the view at zoom 1 is 1920 x 1080,
+so the ring's point usually fell outside the arena and was clamped back to the
+wall - often on screen - or fell back to a random point on the rim, and two
+players at opposite ends of the map leave no off screen at all. A burrow picks
+a point 350-800 from a player, inside the arena, the players taking TURNS
+(`SpawnContext.turn`, counted by the spawner because the pattern is a shared
+.tres), and keeps the clearance against every player on every member.
+
+- **A mound warns, and the mounds are the user's art**: five 30-frame clips at
+  20 fps (`content/appearances/spawn_mound_*.tres`), one picked per creature
+  on the VISUALS stream, each growing, flashing red and bursting. The creature
+  is born on `release_frame` (20) and the mound plays on in front of it,
+  collapsing - `output/enemies/spawn_mounds/playback.md`.
+- **The warning lasts `warning_time` (1.5 s), not the drawn 1.0 s** - the user
+  found the drawn one too short. Frames 0-19 are STRETCHED over it, the way
+  the Lyrehorn's attack frames are stretched over its charge, and the ten
+  collapse frames keep their drawn 0.5 s, so a mound is gone 2.0 s after it
+  appeared. Lengthening it again is that one number, not a redraw.
+- **The clock is `BurrowArrival` in core/, the picture `BurrowMark`**, the
+  BlastFuse split again. It releases on the call that CROSSES the release
+  time, so a long frame cannot skip it, and exactly once. The mark advances
+  on the physics clock, so pausing pauses the dig, and the creature is added
+  from `_physics_process`, never inside a physics callback.
+- **The creature does not exist until it is out**: it cannot be shot through
+  the mound and cannot hurt anybody. A wave end frees every mound still
+  digging, so nothing climbs out into the shop.
+- **Only waves dig.** A spawn REQUEST - a mother's young, a hatch, scrap -
+  keeps its own pattern: a hatch and scrap arrive at once, and the
+  Broodweaver's eggs are THROWN (SpawnToss, under the Silkpod).
+- **STANDING ON A MOUND RUNS IT BACKWARDS** (the user's call). In Brotato
+  standing on the X cancels the spawn and the X vanishes, but a mound that has
+  grown cannot just vanish, and one bursting with nothing in it would be a
+  lie. So while a living player's centre is within `stamp_radius` (50) of the
+  spot, the clock runs back at `rewind_speed` (1, as fast as it grew) from the
+  moment they step on; stepping off lets it grow on from where it was; rewound
+  to the start it is SMOTHERED - gone, nothing let out. Once the creature is
+  out, standing there changes nothing. Any player counts, a downed one does
+  not. A delay before the rewind starts may come later.
+- **A smothered arrival is NOT moved elsewhere** - the user ruled relocation
+  out.
+- The validator refuses a band with no floor or upside down, and a
+  `release_frame` outside any mound's frames (nothing would ever come out),
+  a negative stamp radius and a rewind that never sinks - verified by breaking
+  burrow.tres.
+
+Measured, --capture-still against Broodweavers only: `burrows=` reads 1/1/0
+while the first mound digs and 0/1/1 the frame the creature is out; the
+screenshot shows a red-flashing mound up and to the right of the player and
+the Broodweaver standing on it next. Enemies now arrive 350-800 from a player
+instead of walking in from ~1100, so a run feels harder - a standing player
+was killed by the first brood 3.5 s in. Smothering, with the band temporarily
+at 150-300 and the stamp radius at 160 so a circling player crosses mounds:
+`burrows=` read 0/1/0/1 - the first mound smothered, nothing let out, the
+enemy count staying 0 - and the later ones released as usual. A rewind
+halfway was not photographed; its arithmetic is asserted headless.
+
+THE BROODWEAVER LAYS SIX EGGS WHEN IT DIES, the thirteenth species: a
 spider mother crushed under six egg cocoons, slow (90) and meant to be easy
 to kill - the young are the threat. Its death is two ordinary `EffectSpawn`s
-on ON_DEATH, its scrap and six Scuttlebacks standing in for the young until
-they are drawn; nothing in code knows it is a mother. `BROODS` in core_test
-is where that is written down.
+on ON_DEATH, its scrap and six SILKPODS; nothing in code knows it is a mother.
+`BROODS` in core_test is where that is written down.
+
+THE SILKPOD IS AN EGG, the fourteenth species: a Grub that never moves. It is
+laid where the mother died, hurts on contact like anything else, takes a
+little more to break (40 HP, ARMOR 5 - placeholders) and drops scrap when it
+does; left alone it hatches through the Grub's machinery into a SILKFANG
+(below). It is drawn 75 tall (collider
+20) - twice its first size, the user's pick from a preview of x1, x1.5, x2 and
+x2.5 beside the mother, the size of the cocoons on her back. A mound would have been wrong
+here - in Brotato a death spawn gets an X, but a mound says "something is
+coming up out of the ground", and these come out of the mother.
+
+THE EGGS ARE THROWN (`SpawnToss`, `content/spawn/toss.tres`): each flies out
+of the dying mother along an arc 90 high for 0.55 s, its shadow sliding
+along the floor under it, touches down flattened, hops 14 high for 0.22 s
+and only then exists - the user's pick of three previewed arcs (low and
+quick, high, high with a hop), because eggs simply appearing on the frame
+she died read as wrong.
+
+- **A creature in the air does not exist** (`TossArrival`, the BurrowArrival
+  split again; `TossMark` draws it): it cannot be shot, cannot hurt anybody,
+  and its hatch clock starts on the ground. It lands exactly once, on the
+  frame that crosses flight + hop, from `_physics_process`. A wave end frees
+  whatever is still in the air.
+- **It is drawn on its first frame**, the one the creature is born on, so the
+  hand from the picture in the air to the creature does not jump.
+- **Only enemies fly.** Scrap asked for with a toss lands at once.
+- **It lands where SpawnScatter would have put it**, 130 round the mother
+  here rather than the default 68, so the throw has somewhere to go.
+- The validator refuses no flight time, a negative height, a squash of 1 or
+  more and a negative radius, and warns about a hop with no time - the first
+  verified by setting flight_time to 0.
+- Measured, --capture-still against Broodweavers only, shots 0.05 s apart:
+  `tossed=6/6/0` and `enemies=0` the frame she dies, `tossed=0/6/6` and
+  `enemies=6` 0.75 s later; the screenshots show the eggs high in the air
+  and then on the floor round where she stood, in the same spots.
+
+- **A clutch does not hatch together** (`EnemyData.hatch_time_max`): above
+  `hatch_time`, every creature rolls its own moment between the two when it
+  is born (`roll_hatch_time`, COMBAT stream), so six eggs hatch over 2-4 s
+  and the last can still be caught. The clock functions take that moment;
+  left out it is `hatch_time`, which is all the Grub uses. The validator warns
+  about a max below the time - verified by setting it to 1.
+- **It has no `movement`**, which `Enemy` already treated as standing; `STILL`
+  and `TOUGHER` in core_test are where an egg and its numbers are written down.
+- Measured, --capture-still against Broodweavers only: `hatched=` reads 0/6
+  as the eggs land, one is shot (0/5, and the player's money rises with its
+  scrap), and the other five hatch 2.6-3.6 s after being laid, one or two at a
+  time - 1/4, 2/3, 5/0. The screenshots show the eggs scattered where the
+  mother died and Scuttlebacks (the stand-in then) among the ones not yet open.
+
+THE SILKFANG IS WHAT HATCHES, the fifteenth species: a small spider, drawn 45
+tall and 67 wide (collider 21) - half again its first size, the user's call -
+on the shared base numbers. It comes at the
+player in DARTS - the user's spec, "in bursts, never in a straight line" - and
+needed no code: it is the Broodweaver's `MeanderBehavior` with other numbers,
+legs of 90-160 units at full speed, each turned up to 0.6 rad off the line
+to the player, a 0.1-0.3 s stop after EVERY leg and no strays. The first
+numbers (legs 60-120, up to 0.7 rad) spread it too far sideways for the user,
+and 0.45 then pressed it too straight at the player.
+`MEANDERS` in core_test lists it.
+
+Measured, a standing unarmed player against Silkfangs only (wave entries
+swapped in a scratch script, headless, 60 fps): from 400-700 units out it
+reaches the player in 1.7-3.6 s, stopping 2-6 times, over a path 3-17%
+longer than the straight line (the first numbers: 2.0-4.1 s, 4-9 stops,
+12-21%; at 0.45 rad: 1.6-3.3 s, 2-5 stops, 4-10%); a Scuttleback from the same spots takes 1.1-2.1 s on a path 0-1%
+longer and never stops. Its stride grew with its body (`cycle_length` 120 ->
+180), so its legs play 27 frames a second at 300.
 
 IT EDGES CLOSER (`MeanderBehavior`): straight legs of 120-260 units, each
 aimed at the player and turned aside by up to 1.1 rad either way, sometimes
@@ -2265,15 +2421,15 @@ of them together once that is done:
   `lobby.tscn` - no join, no character select. Capture runs therefore start in
   `main.tscn` too, which ignores `--capture-players` and the lobby flags; pass
   `res://scenes/lobby.tscn` explicitly to reach them.
-- `main.tscn`'s `character_data` is `content/characters/standard_unit.tres`
-  (armed, so Burstbacks can be killed and their fuse judged) instead of
-  `test_character.tres`. It was `unarmed.tres` - Standard Unit with no weapons -
-  for judging art; that file stays, for going back to. The validator therefore
-  warns that test_character AND unarmed are unreachable. Both warnings are
+- `main.tscn`'s `character_data` is `content/characters/unarmed.tres` -
+  Standard Unit with no weapons and 1,000,000 MAX_HP, so a crowd can be
+  watched without the player killing it or dying to it - instead of `test_character.tres`. It was `standard_unit.tres`
+  for a while, so Burstbacks could be killed and their fuse judged. The validator therefore
+  warns that test_character is unreachable. That warning is
   expected until reverted.
 - `main.tscn`'s `wave_table` is `content/waves/debug_waves.tres` - a copy of
-  `default_waves.tres` holding only the species being judged, the Broodweaver
-  now, one at a time and four budget each (before it the Grub, the Lyrehorn, the Spinecaster and the Ironbloom) - instead of `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
+  `default_waves.tres` holding only the species being judged, Scuttlebacks
+  and Silkpods now, in threes, in a 999 s wave with a batch about every 4 s, for judging how a crowd faces (before them the Broodweaver, the Grub, the Lyrehorn, the Spinecaster and the Ironbloom) - instead of `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
   started from there too. Delete the file when reverting.
 
 The archback is drawn 1.5x the scuttleback (height 72, collider 36) - enemy
@@ -2462,7 +2618,7 @@ and extend it rather than starting a new one:
 |---|---|
 | `docs/weapon_list.md` | 12 families x 4 tiers, all authored |
 | `docs/character_list.md` | 8 chassis, all authored |
-| `docs/enemy_list.md` | 13 species, twelve roles decided; eight have a mechanic |
+| `docs/enemy_list.md` | 15 species, fourteen roles decided; ten have a mechanic |
 
 Each ends with a section naming what it could NOT express, and those sections
 are the real backlog - every one of them has turned into a commit. The enemy

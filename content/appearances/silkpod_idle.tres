@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FlipbookData" format=3]
+
+[ext_resource type="Script" path="res://core/data/flipbook_data.gd" id="1_book"]
+[ext_resource type="Texture2D" path="res://art/enemies/silkpod/idle.png" id="2_sheet"]
+
+[resource]
+script = ExtResource("1_book")
+sheet = ExtResource("2_sheet")
+frames = 64
+art_faces_left = true
+height = 75.0
+offset = Vector2(0, -8.5)
+timed_loop = true
+frames_per_second = 20.0
+shadow_scale = 0.18

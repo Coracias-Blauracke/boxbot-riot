@@ -429,11 +429,57 @@ func _validate_spawn_pattern(path: String, pattern: SpawnPattern) -> void:
 			_errors.append("%s : min_distance must be positive or the group lands on the player" % path)
 		if ambush.max_distance < ambush.min_distance:
 			_errors.append("%s : max_distance is below min_distance" % path)
+	elif pattern is SpawnBurrow:
+		_validate_burrow(path, pattern as SpawnBurrow)
+	elif pattern is SpawnToss:
+		_validate_toss(path, pattern as SpawnToss)
 	elif pattern is SpawnInView:
 		# Spawning inside the frame gives the player no approach to react to, so
 		# a missing clearance is the difference between pressure and a coin flip.
 		if (pattern as SpawnInView).clear_radius <= 0.0:
 			_errors.append("%s : clear_radius must be positive, it spawns ON the players" % path)
+
+## A throw that cannot be seen or never comes down loads and runs without a
+## word: no flight time lands everything at once, which is the instant spawn the
+## arc exists to replace, and a hop with no time never shows.
+func _validate_toss(path: String, toss: SpawnToss) -> void:
+	if toss.flight_time <= 0.0:
+		_errors.append("%s : flight_time must be positive, or everything lands the instant it is thrown" % path)
+	if toss.arc_height < 0.0 or toss.bounce_height < 0.0:
+		_errors.append("%s : arc_height and bounce_height cannot be negative - the body would fly under the floor" % path)
+	if toss.bounce_height > 0.0 and toss.bounce_time <= 0.0:
+		_warnings.append("%s : bounce_height is set but bounce_time is 0 - the hop never shows" % path)
+	if toss.landing_squash < 0.0 or toss.landing_squash >= 1.0:
+		_errors.append("%s : landing_squash must be in [0, 1) - at 1 the body flattens to nothing" % path)
+	if toss.radius < 0.0:
+		_errors.append("%s : radius cannot be negative" % path)
+
+## A burrow whose mound never lets anything out, or lets it out on a frame the
+## mound does not have, loads fine and spawns nothing - the worst kind of quiet.
+func _validate_burrow(path: String, burrow: SpawnBurrow) -> void:
+	if burrow.min_distance <= 0.0:
+		_errors.append("%s : min_distance must be positive or the group digs out under the player" % path)
+	if burrow.max_distance < burrow.min_distance:
+		_errors.append("%s : max_distance is below min_distance" % path)
+	if burrow.stamp_radius < 0.0:
+		_errors.append("%s : stamp_radius cannot be negative (0 turns standing on a mound off)" % path)
+	if burrow.stamp_radius > 0.0 and burrow.rewind_speed <= 0.0:
+		_errors.append("%s : rewind_speed must be positive, or a stood-on mound never sinks back" % path)
+	if burrow.warning_time < 0.0:
+		_errors.append("%s : warning_time cannot be negative (0 plays the mound at its drawn rate)" % path)
+	if burrow.cluster_radius < 0.0:
+		_errors.append("%s : cluster_radius cannot be negative" % path)
+	for index in burrow.marks.size():
+		var mark := burrow.marks[index]
+		if mark == null or mark.sheet == null:
+			_errors.append("%s : mound %d has no sheet" % [path, index])
+			continue
+		if burrow.release_frame < 0 or burrow.release_frame >= mark.frames:
+			_errors.append("%s : release_frame %d is outside mound %d's %d frames, so nothing ever comes out" % [path, burrow.release_frame, index, mark.frames])
+		if mark.frames_per_second <= 0.0:
+			_errors.append("%s : mound %d has no frames_per_second" % [path, index])
+		elif not is_equal_approx(mark.frames_per_second, burrow.marks[0].frames_per_second if burrow.marks[0] != null else mark.frames_per_second):
+			_warnings.append("%s : mound %d plays at another rate, so its creature comes out at another time" % [path, index])
 
 func _validate_stat_metadata(path: String, meta: StatMetadata) -> void:
 	if not StatTypes.Stat.values().has(meta.stat):
@@ -1184,6 +1230,9 @@ func _validate_hatch(path: String, creature: EnemyData) -> void:
 	if creature.hatch_time <= 0.0:
 		_warnings.append("%s : hatches_into set but hatch_time is 0 - it never hatches" % path)
 		return
+	if creature.hatch_time_max > 0.0 and creature.hatch_time_max < creature.hatch_time:
+		_warnings.append("%s : hatch_time_max %.2fs is below hatch_time %.2fs - it is ignored and every one hatches at hatch_time"
+			% [path, creature.hatch_time_max, creature.hatch_time])
 	if creature.hatches_into == creature or creature.hatches_into.hatches_into == creature:
 		_errors.append("%s : hatches into itself - one larva becomes an endless chain" % path)
 	if creature.hatch_clip == null or creature.hatch_clip.sheet == null:
