@@ -22,8 +22,10 @@ extends MovementBehavior
 ## needs a behaviour allowed to exceed its own stat, and a slow status would stop
 ## meaning what it says.
 ##
-## There is no recovery after the dash: it turns straight back to the chase.
-## If the target is still near, that chase is the next wind-up.
+## After the dash it CHASES for recovery_time before it may wind up again,
+## near the target or not - so a dash that missed is followed by walking at the
+## player rather than by the next stop on the spot. 0 turns straight back into
+## the next wind-up.
 
 enum Phase { CHASE, WINDUP, DASH }
 
@@ -35,6 +37,8 @@ enum Phase { CHASE, WINDUP, DASH }
 @export var charge_length: float = 500.0
 ## Walking speed as a share of MOVEMENT_SPEED, which is the dash speed.
 @export_range(0.05, 1.0) var approach_speed_share: float = 0.5
+## How long it chases after a dash before it may wind up again.
+@export var recovery_time: float = 0.0
 
 func get_direction(
 	host: Variant, state: MovementState, self_position: Vector2, target_position: Vector2, delta: float
@@ -57,10 +61,12 @@ func get_direction(
 				return state.aim
 			state.zone = Phase.CHASE
 			state.committed = false
-			# Straight into the chase below - no recovery.
+			state.clock = recovery_time
 
+	# In the chase the clock is the recovery left; a fresh state starts at 0.
 	state.zone = Phase.CHASE
-	if offset.length() <= trigger_distance:
+	state.clock = maxf(state.clock - delta, 0.0)
+	if offset.length() <= trigger_distance and state.clock <= 0.0:
 		state.zone = Phase.WINDUP
 		state.clock = windup_time
 		state.committed = true

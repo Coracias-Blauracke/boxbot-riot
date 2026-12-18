@@ -32,6 +32,7 @@ trigger_distance = 350.0
 windup_time = 0.8
 charge_length = 750.0
 approach_speed_share = 0.3333333
+recovery_time = 3.0
 
 [sub_resource type="Resource" id="drop"]
 script = ExtResource("90_spawnfx")

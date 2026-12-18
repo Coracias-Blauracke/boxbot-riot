@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://core/effects/library/effect_spawn.gd" id="90_spawnfx"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="90_effectbase"]
+[ext_resource type="Resource" path="res://content/pickups/scrap_small.tres" id="90_drop"]
+[ext_resource type="Script" path="res://core/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/behaviors/intercept_behavior.gd" id="3_intercept"]
+[ext_resource type="Resource" path="res://content/appearances/stiltfang.tres" id="4_look"]
+[ext_resource type="Script" path="res://core/data/armament.gd" id="5_armament"]
+[ext_resource type="Resource" path="res://content/weapons/stilt_marks.tres" id="6_marks"]
+
+[sub_resource type="Resource" id="Resource_hp"]
+script = ExtResource("2_mod")
+stat = 0
+modifier_type = 0
+value = 30.0
+
+[sub_resource type="Resource" id="Resource_speed"]
+script = ExtResource("2_mod")
+stat = 14
+modifier_type = 0
+value = 300.0
+
+[sub_resource type="Resource" id="Resource_damage"]
+script = ExtResource("2_mod")
+stat = 5
+modifier_type = 0
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_intercept"]
+script = ExtResource("3_intercept")
+lead_time = 0.6
+max_lead = 260.0
+side_distance = 0.0
+side_spread = 0.0
+slow_radius = 60.0
+
+[sub_resource type="Resource" id="legs"]
+script = ExtResource("5_armament")
+weapon = ExtResource("6_marks")
+position = Vector2(0, 0)
+
+[sub_resource type="Resource" id="drop"]
+script = ExtResource("90_spawnfx")
+data = ExtResource("90_drop")
+count = 1
+trigger = 0
+
+[resource]
+script = ExtResource("1_enemy")
+innate_effects = Array[ExtResource("90_effectbase")]([SubResource("drop")])
+display_key = "ENEMY_STILTFANG"
+collider_radius = 72.0
+visual_radius = 96.0
+flipbook = ExtResource("4_look")
+base_stats = Array[ExtResource("2_mod")]([SubResource("Resource_hp"), SubResource("Resource_speed"), SubResource("Resource_damage")])
+movement = SubResource("Resource_intercept")
+armaments = Array[ExtResource("5_armament")]([SubResource("legs")])
+cast_squash = 0.1
+separation_radius_scale = 2.6
+separation_weight = 0.9
+contact_damage_interval = 0.6

@@ -36,6 +36,7 @@ blasts from dominating the earliest waves.
 | Broodweaver | `broodweaver.tres` | 44 / 52 | a spider mother crushed under six silk-wrapped egg cocoons |
 | Silkpod | `silkpod.tres` | 20 / 22 | one silk-wrapped egg cocoon, the Broodweaver's |
 | Silkfang | `silkfang.tres` | 21 / 24 | a small eight-legged spider wrapped in silk, amber eyes and fangs |
+| Stiltfang | `stiltfang.tres` | 72 / 96 | a spider on long stilted, plated legs with one amber-eyed head hanging under them |
 | Burstback | `burstback.tres` | 30 / 40 | one veined sac of bubbling liquid above eight short legs |
 | Spinecaster | `spinecaster.tres` | 40 / 60 | a low, one-eyed body on four curved legs and a long neck ending in a bell with three spines |
 | Ironbloom | `ironbloom.tres` | 52 / 72 | six hooked legs, overlapping pointed plates and a stone crown around two eyes |
@@ -62,10 +63,11 @@ exists.
 | Spinecaster | the second SHOOTER: keeps its distance like the Lyrehorn and picks one of two attacks at random each time | done: a VOLLEY - three spines at once, each at a random angle in a +/-25 degree cone centred on the player - or a BURST - three spines one after another, each aimed at the player as they are then. It STANDS STILL while an attack clip plays, because the clips' legs do not walk. The warning is the clips' own red glow up the neck into the spines and nothing drawn on top - a gathering of streaks in front of the bell was previewed and dropped. The clips are `spinecaster_volley` and `spinecaster_burst`, played once and scaled with attack speed, releases on the frames `ENEMY_ART_GUIDE.md` lists. 8 ranged damage a spine, 3 s between attacks, spines at 600; it holds 280-530 off like the Lyrehorn |
 | Ironbloom | chases and deals contact damage | base stats pending a role |
 | Reaperclaw | lays slash marks under the player and heads them off | done: makes for a spot 140 beside the player that runs 0.8 s ahead of them (`InterceptBehavior`) - stands beside a standing player, cuts across a running one; strikes from up to 550, every 2.5 s, up to 70 units off target, turned away from itself; crossed scythe crescents, then a long wave of over two crests, each wide at the heel and ending in a point, each a flat red mark whose fill grows from the centreline over 0.7 s, then 10 damage; the body crouches and stretches as it lays one; rarest in the waves |
-| Grub | a larva that HATCHES into another enemy if it is not killed in time | done: never walks at the player - rests, strolls about at random and flees when a player comes within 260 (`SkittishBehavior`); crawls at 40 wearing one of three idles, picked at birth and kept for life, each played on a clock (20 fps) rather than by distance; at 10 s alive (placeholder) it stands, swells and tears open, and a Scuttleback (standing in for the creature it is meant to release) is born on the release frame. Killed in time it drops its scrap; hatched it drops nothing. In no wave table yet |
+| Grub | a larva that HATCHES into another enemy if it is not killed in time | done: never walks at the player - rests, strolls about at random and flees when a player comes within 260 (`SkittishBehavior`); crawls at 40 wearing one of three idles, picked at birth and kept for life, each played on a clock (20 fps) rather than by distance; at 10 s alive (placeholder) it stands, swells and tears open, and a Stiltfang is born on the release frame. Killed in time it drops its scrap; hatched it drops nothing. In no wave table yet |
 | Broodweaver | releases six young when it dies; slow and easy to kill | done: edges towards the player in straight legs that veer up to 1.1 rad off the line, pauses after half of them and strays on one in five (`MeanderBehavior`); walks at 90; on death it throws six Silkpods out of itself along arcs (`SpawnToss`: 0.55 s, 90 high, one 14-high hop), landing round where it died, beside its scrap |
 | Silkpod | an EGG: hatches if it is not broken in time, never moves | done: thrown six at a time by a dying Broodweaver, and exists only once it has landed; stands where it lands, hurts on contact, 40 HP and ARMOR 5 (placeholders), drops scrap when broken; each hatches on its own moment between 2 and 4 s (`hatch_time_max`), playing its hatch clip, into a Silkfang |
 | Silkfang | the Broodweaver's young: comes at the player in darts, never in a straight line | done: `MeanderBehavior` with legs of 90-160 at full speed, each up to 0.6 rad off the line to the player, a 0.1-0.3 s stop after every one and no strays; shared base numbers; only hatches from a Silkpod, in no wave table |
+| Stiltfang | what a Grub hatches into, the strongest ordinary enemy: gets in the player's way and walks onto them | done: `InterceptBehavior` with `side_distance` 0 - its spot is the player, 0.6 s of their movement ahead (at most 260), so it walks onto a standing player and cuts into a running one's path; lays the Reaperclaw's wave under the player four times 0.35 s apart, centred on them and each at a random turn, a series every 1.5 s (`stilt_marks.tres`), its body crouching and stretching with each strike as the Reaperclaw's does |
 | Burstback | chases and bursts on death, after a 0.6 s fuse | done: its sac reddens and a flame climbs from its vent (the pressure clip, stretched over the fuse), then it detonates into falling sparks (the embers clip); 120 radius, 12 base elemental damage; hurts only players for now |
 
 "Ordinary" is a choice, not a gap: three plain chasers whose only difference
@@ -74,7 +76,8 @@ special. Their hit counts are against "a basic weapon", so they are set with
 the damage scale (see CLAUDE.md, DAMAGE LANDS IN WHOLE POINTS) rather than
 before it.
 
-- **Sicklewing wanders** (`WanderBehavior`). It does not follow the player at
+- **Sicklewing wanders** (`WanderBehavior`), at 450 - faster than the rest.
+  It does not follow the player at
   all: it flies in a straight line across the arena, and when it comes within
   a margin of the edge it is flying at - a fresh random depth for every leg,
   between 0 and 10% of the arena's size - it picks a new point somewhere in
@@ -96,7 +99,8 @@ Roles in detail:
 - **Shieldbrow charges** (`ChargeBehavior`). It walks in, and 350 units from
   the player stops dead for 0.8 s - the stop is the warning - then
   dashes 750 units straight at where the player was when the stop ended,
-  without turning, and goes straight back to the chase. Its speed stat is the
+  without turning, then walks at the player for 3 s before it may stop
+  again. Its speed stat is the
   dash, 900; it walks at a third of that, the 300 everybody walks at. It is the
   largest species, 133 units tall.
 

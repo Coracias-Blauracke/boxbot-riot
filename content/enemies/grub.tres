@@ -11,7 +11,7 @@
 [ext_resource type="Resource" path="res://content/appearances/grub_idle2.tres" id="8_breath"]
 [ext_resource type="Resource" path="res://content/appearances/grub_idle3.tres" id="9_folds"]
 [ext_resource type="Resource" path="res://content/appearances/grub_hatch.tres" id="5_hatch"]
-[ext_resource type="Resource" path="res://content/enemies/scuttleback.tres" id="6_hatchling"]
+[ext_resource type="Resource" path="res://content/enemies/stiltfang.tres" id="6_hatchling"]
 
 [sub_resource type="Resource" id="Resource_hp"]
 script = ExtResource("2_mod")

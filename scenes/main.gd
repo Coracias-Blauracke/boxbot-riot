@@ -78,7 +78,7 @@ signal restart_requested
 ## seed is for: dying on wave 4 and immediately trying that exact wave 4 again.
 ## A restart that quietly reseeded would take away the only tool for retrying
 ## one situation, and the way to get a different run is already the authored 0.
-@export var run_seed: int = 20260804
+@export var run_seed: int = 0
 
 var run: RunModel
 var players: Array[Character] = []
@@ -254,7 +254,7 @@ func _ready() -> void:
 		run.auto_intermission = 3.0
 	run.wave_ended.connect(_on_wave_ended)
 	run.run_ended.connect(_on_run_ended)
-	_arena.bind(run.world)
+	_arena.bind(run.world, world_data.pick_floor(run.rng) if world_data != null else null)
 	_camera.bind(run.world)
 
 	for index in player_count:

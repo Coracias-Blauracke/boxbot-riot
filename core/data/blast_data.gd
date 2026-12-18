@@ -56,6 +56,12 @@ enum Reach {
 ## heel to the tip. The hurt follows the drawn width exactly.
 @export_range(0.0, 1.0) var stroke_taper: float = 0.0
 
+## Whether a strike is laid at a RANDOM turn instead of along the line from its
+## wielder to its target. A scythe's cut comes FROM the mantis; the Stiltfang
+## lays the same wave four times over the player, each a different way, so the
+## way out is never the same twice.
+@export var random_turn: bool = false
+
 ## Share of the damage still dealt at the very edge, interpolated linearly from
 ## the full amount at the centre. 1.0 is a flat blast that ignores distance.
 ##
@@ -177,6 +183,13 @@ func placed_strokes(scale: float, aim: Vector2) -> Array[PackedVector2Array]:
 
 ## The width at every point of a placed stroke, tapering by distance along it
 ## rather than by point count, so unevenly spaced points still taper evenly.
+## The aim a strike is laid at: `facing` - the wielder-to-target line - or,
+## with `random_turn`, any direction at all, rolled on the COMBAT stream.
+func laid_aim(facing: Vector2, rng: RunRandom) -> Vector2:
+	if not random_turn or rng == null:
+		return facing
+	return Vector2.RIGHT.rotated(rng.randf_in(RunRandom.Stream.COMBAT, 0.0, TAU))
+
 func widths_along(stroke: PackedVector2Array, scale: float) -> PackedFloat32Array:
 	var widths := PackedFloat32Array()
 	widths.resize(stroke.size())

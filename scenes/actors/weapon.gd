@@ -338,7 +338,7 @@ func _strike(aim: Vector2) -> void:
 		var off := sqrt(model.rng.randf_in(RunRandom.Stream.COMBAT, 0.0, 1.0)) * data.strike_scatter
 		at += Vector2.RIGHT.rotated(model.rng.randf_in(RunRandom.Stream.COMBAT, 0.0, TAU)) * off
 
-	wielder.model.detonate(blast, at, model, null, 1.0, facing)
+	wielder.model.detonate(blast, at, model, null, 1.0, blast.laid_aim(facing, model.rng))
 
 ## Which way a charged shot leaving `from` should fly: at the target as it is
 ## NOW, or along the weapon's last aim when it has lost its target. Null while

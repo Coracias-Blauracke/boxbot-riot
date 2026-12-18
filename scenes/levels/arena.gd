@@ -8,9 +8,13 @@ extends Node2D
 ## The view derives from the model; it never stores its own copy of the size.
 
 var world: WorldModel
+## The run's floor, stretched over the arena's rectangle. Null keeps the flat
+## colour; a round arena keeps it too, since the image is a rectangle.
+var floor_texture: Texture2D = null
 
-func bind(p_world: WorldModel) -> void:
+func bind(p_world: WorldModel, p_floor: Texture2D = null) -> void:
 	world = p_world
+	floor_texture = p_floor
 	if not world.bounds_changed.is_connected(queue_redraw):
 		world.bounds_changed.connect(queue_redraw)
 	queue_redraw()
@@ -31,4 +35,6 @@ func _draw() -> void:
 		_:
 			var rect := Rect2(-extents, extents * 2.0)
 			draw_rect(rect, floor_color)
+			if floor_texture != null:
+				draw_texture_rect(floor_texture, rect, false)
 			draw_rect(rect, wall_color, false, 6.0)
