@@ -1,7 +1,6 @@
 // Shared warning and debris animation. Coordinates are relative to the spawn floor.
 const { Path2D } = require('@napi-rs/canvas');
-const { outline: ink, shell_sand: sand, shell_edge: edge, shell_earth: earth,
-    shell_stone: stone, shell_basalt: dark } = require('../palettes/loess.cjs');
+const { outline: ink } = require('../palettes/loess.cjs');
 
 const clamp = x => Math.min(1, Math.max(0, x));
 const s = x => clamp(x) ** 2 * (3 - 2 * clamp(x));
@@ -62,7 +61,9 @@ const profiles = {
         'M8 -24 L3 -16 L7 -13 L-5 -7 L3 -13 L0 -16Z'],
 };
 
-function drawMound(c, id, t) {
+// terrain: the floor the mound bursts out of - its colours and the shape of
+// the stone fragments thrown up with it (see draw.cjs).
+function drawMound(c, id, t, terrain) {
     function draw(d, fill, stroke = 0) {
         const path = new Path2D(d);
         c.fillStyle = fill;
@@ -89,14 +90,23 @@ function drawMound(c, id, t) {
         - .08*s((t-.55)/.12) + .23*s((t-.67)/.19);
     const width = .52 + .48*push, shake = sin(46*t)*push*.84;
     const flash = t < 1 && Math.cos(Math.PI*2*(1.45*t + 1.85*t*t)) > .02;
-    const low = flash ? '#61121d' : '#4a3026', mid = flash ? '#bf1a2a' : earth;
-    const top = flash ? '#fa3740' : sand, light = flash ? '#ff686b' : edge;
-    const shale = flash ? '#ae1224' : dark, face = flash ? '#f9353e' : stone;
-    const rim = flash ? '#ff7376' : '#bcb29e', deep = flash ? '#661323' : '#333035';
+    const soil = terrain.colors;
+    const {low, mid, top, light, shale, face, rim, deep} = flash
+        ? {low: '#61121d', mid: '#bf1a2a', top: '#fa3740', light: '#ff686b',
+            shale: '#ae1224', face: '#f9353e', rim: '#ff7376', deep: '#661323'}
+        : soil;
 
-    function rock(x,y,z,a,type) {
+    function rock(x,y,z,a,type,index) {
         if (z<.03) return;
         at(x,y,z,a,() => {
+            if (index % 3 === 1) {
+                const [body, facet, stripe, glint] = terrain.fragment;
+                draw(body, shale, 1.65);
+                draw(facet, face);
+                draw(stripe, flash ? deep : soil.accent);
+                draw(glint, rim);
+                return;
+            }
             if (type===0) {
                 draw('M-10 2 L-6 -5 L4 -7 L9 -3 L7 4 L-5 5Z',shale,1.7);
                 draw('M-9 2 L-5 -4 L3 -6 L1 0 L-5 4Z',face);
@@ -154,12 +164,12 @@ function drawMound(c, id, t) {
         const hop=4*u*(1-u)*(lift?8:3)*(1+(i%3)*.26);
         const xx=x*width+dir*((lift?43*(1-(1-u)**3):u*14)+s((t-.67)/.33)*1.5)+shake*.42;
         const yy=(y<0?y*push:y)*(1-u)+u*4-hop;
-        rock(xx,yy,z*(lift ? .28+.72*push : width)*(1-s((age-.21)/.2)),a+angle*u+dir*(push-1)*.32,type);
+        rock(xx,yy,z*(lift ? .28+.72*push : width)*(1-s((age-.21)/.2)),a+angle*u+dir*(push-1)*.32,type,i);
     });
     const chips = profiles[id] ? 6 : 10;
     for (let i = 0; i < chips; i++) {
         const k=i%2?1:-1,u=clamp((age+.025*(i%3))/(.34+.04*(i%5))),h=10+((i*17)%29);
-        if (u>0&&u<1) rock(k*(3+i%5*2+u*(19+i*2)),-19*(1-u)-4*u*(1-u)*h,(.17+.085*(i%4))*(1-s((u-.73)/.27)),k*(i+u*5),i%3);
+        if (u>0&&u<1) rock(k*(3+i%5*2+u*(19+i*2)),-19*(1-u)-4*u*(1-u)*h,(.17+.085*(i%4))*(1-s((u-.73)/.27)),k*(i+u*5),i%3,i);
     }
 }
 

@@ -487,7 +487,8 @@ async function main(name = 'white_sand', seed = '42') {
     await sharp(png).resize(width, height).png().toFile(path.join(__dirname, name + '_preview.png'));
 }
 
-main(...process.argv.slice(2)).catch(error => {
+module.exports = { PALETTES };
+if (require.main === module) main(...process.argv.slice(2)).catch(error => {
     console.error(error.message);
     process.exitCode = 1;
 });

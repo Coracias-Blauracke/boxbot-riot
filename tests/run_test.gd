@@ -874,15 +874,16 @@ func _test_burrow_without_players_still_spawns() -> void:
 
 func _test_burrow_picks_its_mound_on_the_visual_stream() -> void:
 	var pattern := SpawnBurrow.new()
-	_check_bool("no mounds authored: no warning", pattern.warns(), false)
-	_check_bool("and nothing to pick", pattern.pick_mark(RunRandom.new(1)) == null, true)
+	var bare := FloorData.new()
+	_check_bool("a floor with no mounds has nothing to pick", bare.pick_mound(RunRandom.new(1)) == null, true)
 
+	var ground := FloorData.new()
 	var looks: Array[FlipbookData] = [FlipbookData.new(), FlipbookData.new(), FlipbookData.new()]
-	pattern.marks = looks
+	ground.mounds = looks
 	var rng := RunRandom.new(31)
 	var seen := {}
 	for attempt in 60:
-		seen[pattern.pick_mark(rng)] = true
+		seen[ground.pick_mound(rng)] = true
 	_check_int("every mound turns up", seen.size(), 3)
 
 	# Cosmetic, so it must not move a gameplay roll: the same seed places the
@@ -1050,7 +1051,7 @@ func _test_the_authored_waves_dig() -> void:
 	for path in ["res://content/waves/default_waves.tres", "res://content/waves/debug_waves.tres"]:
 		var table := load(path) as WaveTable
 		var burrow := table.default_pattern as SpawnBurrow
-		_check_bool("%s digs by default" % path.get_file(), burrow != null and burrow.warns(), true)
+		_check_bool("%s digs by default" % path.get_file(), burrow != null, true)
 		var every_entry_digs := true
 		for entry in table.entries:
 			if not (entry.pattern is SpawnBurrow):

@@ -1,14 +1,15 @@
 [gd_resource type="Resource" script_class="WorldData" format=3]
 
 [ext_resource type="Script" path="res://core/data/world_data.gd" id="1_world"]
-[ext_resource type="Texture2D" path="res://art/floors/white_sand/floor.png" id="2_white_sand"]
-[ext_resource type="Texture2D" path="res://art/floors/sandstone/floor.png" id="3_sandstone"]
-[ext_resource type="Texture2D" path="res://art/floors/ash/floor.png" id="4_ash"]
-[ext_resource type="Texture2D" path="res://art/floors/basalt/floor.png" id="5_basalt"]
-[ext_resource type="Texture2D" path="res://art/floors/oasis/floor.png" id="6_oasis"]
-[ext_resource type="Texture2D" path="res://art/floors/moon_ruins/floor.png" id="7_moon_ruins"]
-[ext_resource type="Texture2D" path="res://art/floors/fossil_bed/floor.png" id="8_fossil_bed"]
-[ext_resource type="Texture2D" path="res://art/floors/amethyst/floor.png" id="9_amethyst"]
+[ext_resource type="Script" path="res://core/data/floor_data.gd" id="2_floor"]
+[ext_resource type="Resource" path="res://content/floors/white_sand.tres" id="3_white_sand"]
+[ext_resource type="Resource" path="res://content/floors/sandstone.tres" id="4_sandstone"]
+[ext_resource type="Resource" path="res://content/floors/ash.tres" id="5_ash"]
+[ext_resource type="Resource" path="res://content/floors/basalt.tres" id="6_basalt"]
+[ext_resource type="Resource" path="res://content/floors/oasis.tres" id="7_oasis"]
+[ext_resource type="Resource" path="res://content/floors/moon_ruins.tres" id="8_moon_ruins"]
+[ext_resource type="Resource" path="res://content/floors/fossil_bed.tres" id="9_fossil_bed"]
+[ext_resource type="Resource" path="res://content/floors/amethyst.tres" id="10_amethyst"]
 
 [resource]
 script = ExtResource("1_world")
@@ -16,4 +17,4 @@ display_key = "ARENA_TEST"
 collider_radius = 16.0
 base_extents = Vector2(1024, 768)
 default_shape = 0
-floors = Array[Texture2D]([ExtResource("2_white_sand"), ExtResource("3_sandstone"), ExtResource("4_ash"), ExtResource("5_basalt"), ExtResource("6_oasis"), ExtResource("7_moon_ruins"), ExtResource("8_fossil_bed"), ExtResource("9_amethyst")])
+floors = Array[ExtResource("2_floor")]([ExtResource("3_white_sand"), ExtResource("4_sandstone"), ExtResource("5_ash"), ExtResource("6_basalt"), ExtResource("7_oasis"), ExtResource("8_moon_ruins"), ExtResource("9_fossil_bed"), ExtResource("10_amethyst")])

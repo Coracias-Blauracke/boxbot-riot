@@ -1325,6 +1325,16 @@ func _test_a_run_picks_one_of_its_floors() -> void:
 		arena.pick_floor(RunRandom.new(7)) == arena.pick_floor(RunRandom.new(7)), true)
 	var bare := WorldData.new()
 	_check_bool("no floors, no texture", bare.pick_floor(RunRandom.new(7)) == null, true)
+	# Every floor brings its own mounds, made of it, so a creature never digs
+	# out of ground of another colour.
+	var own := true
+	for floor_data in arena.floors:
+		if floor_data.mounds.size() != 5:
+			own = false
+		for mound in floor_data.mounds:
+			if mound.sheet.resource_path.get_base_dir() != floor_data.texture.resource_path.get_base_dir():
+				own = false
+	_check_bool("every floor digs out of five mounds of its own", own, true)
 	var rng := RunRandom.new(7)
 	var combat := RunRandom.new(7)
 	arena.pick_floor(rng)

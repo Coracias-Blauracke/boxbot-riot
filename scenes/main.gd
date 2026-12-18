@@ -140,6 +140,8 @@ var _spawn_turn: int = 0
 ## Mounds dug and creatures let out of them. A mound lasts a second, so a
 ## screenshot cannot tell one from a build that has none - and a mound nobody
 ## listens to lets nothing out, which only the second number shows.
+## The floor this run is drawn on, and so the mounds its enemies dig out of.
+var _floor: FloorData = null
 var _burrows_dug: int = 0
 var _burrows_released: int = 0
 var _burrows_smothered: int = 0
@@ -254,7 +256,8 @@ func _ready() -> void:
 		run.auto_intermission = 3.0
 	run.wave_ended.connect(_on_wave_ended)
 	run.run_ended.connect(_on_run_ended)
-	_arena.bind(run.world, world_data.pick_floor(run.rng) if world_data != null else null)
+	_floor = world_data.pick_floor(run.rng) if world_data != null else null
+	_arena.bind(run.world, _floor.texture if _floor != null else null)
 	_camera.bind(run.world)
 
 	for index in player_count:
@@ -458,16 +461,16 @@ func _spawn_group(group: SpawnGroup) -> void:
 	_spawn_turn += 1
 	var burrow := pattern as SpawnBurrow
 	for point in pattern.positions(context, group.count, run.rng):
-		if burrow != null and burrow.warns():
+		if burrow != null and _floor != null and not _floor.mounds.is_empty():
 			_dig(group.enemy, point, burrow)
 		else:
 			_spawn_enemy(group.enemy, point)
 
 ## A creature that digs out of the ground: a mound now, the creature when the
-## mound lets it out. Each one picks its own mound, so a group of three is three
+## mound lets it out. Each one picks its own mound from the run's floor, so a group of three is three
 ## different heaps of earth rather than one picture stamped three times.
 func _dig(enemy_data: EnemyData, at: Vector2, burrow: SpawnBurrow) -> void:
-	var arrival := BurrowArrival.new(enemy_data, at, burrow.pick_mark(run.rng), burrow.release_frame,
+	var arrival := BurrowArrival.new(enemy_data, at, _floor.pick_mound(run.rng), burrow.release_frame,
 		burrow.stamp_radius, burrow.rewind_speed, burrow.warning_time)
 	var mark := BurrowMark.new()
 	mark.setup(arrival)
