@@ -13,6 +13,9 @@ const CONTENT_ROOT := "res://content"
 var _errors: Array[String] = []
 var _warnings: Array[String] = []
 var _checked: int = 0
+## Filled while reading, compared by _validate_mound_release() at the end.
+var _burrow_release_frames: Dictionary = {}   # path -> release_frame
+var _mound_frames: Dictionary = {}            # "floor mound N" -> frame count
 
 func _initialize() -> void:
 	print("=== CONTENT VALIDATION ===\n")
@@ -20,6 +23,7 @@ func _initialize() -> void:
 	for path in _collect_resources(CONTENT_ROOT):
 		_validate(path)
 
+	_validate_mound_release()
 	_validate_tags_name_real_classes()
 	_validate_characters_are_reachable()
 	_validate_keys_are_translated()
@@ -224,6 +228,8 @@ func _validate(path: String) -> void:
 		_validate_flipbook(path, resource)
 	elif resource is CharacterData:
 		_validate_character(path, resource)
+	elif resource is FloorData:
+		_validate_mounds(path, (resource as FloorData).mounds)
 	elif resource is WorldData:
 		_validate_entity(path, resource)
 		_validate_world(path, resource)
@@ -236,10 +242,11 @@ func _validate(path: String) -> void:
 ## of another shape draws squashed - both load without a word.
 func _validate_world(path: String, world: WorldData) -> void:
 	for i in world.floors.size():
-		var texture := world.floors[i]
-		if texture == null:
-			_errors.append("%s : floors[%d] is empty" % [path, i])
+		var floor_data := world.floors[i]
+		if floor_data == null or floor_data.texture == null:
+			_errors.append("%s : floors[%d] has no texture" % [path, i])
 			continue
+		var texture := floor_data.texture
 		var image_aspect := float(texture.get_width()) / float(texture.get_height())
 		var arena_aspect := world.base_extents.x / world.base_extents.y
 		if absf(image_aspect - arena_aspect) > 0.01:
@@ -486,17 +493,37 @@ func _validate_burrow(path: String, burrow: SpawnBurrow) -> void:
 		_errors.append("%s : warning_time cannot be negative (0 plays the mound at its drawn rate)" % path)
 	if burrow.cluster_radius < 0.0:
 		_errors.append("%s : cluster_radius cannot be negative" % path)
-	for index in burrow.marks.size():
-		var mark := burrow.marks[index]
-		if mark == null or mark.sheet == null:
-			_errors.append("%s : mound %d has no sheet" % [path, index])
+	if burrow.release_frame < 0:
+		_errors.append("%s : release_frame cannot be negative" % path)
+	_burrow_release_frames[path] = burrow.release_frame
+
+## Every floor's mounds against every burrow: the clip is the floor's and the
+## frame the creature comes out on is the pattern's, so neither file alone can
+## say whether the two agree. Run once everything has been read.
+func _validate_mound_release() -> void:
+	for burrow_path in _burrow_release_frames:
+		var release: int = _burrow_release_frames[burrow_path]
+		for mound_path in _mound_frames:
+			var frames: int = _mound_frames[mound_path]
+			if release >= frames:
+				_errors.append("%s : release_frame %d is outside %s's %d frames, so nothing ever comes out there"
+					% [burrow_path, release, mound_path, frames])
+
+## A floor's mounds: each needs a picture and a rate, and all of them one rate,
+## or a creature comes out sooner on one heap than on the next.
+func _validate_mounds(where: String, mounds: Array[FlipbookData]) -> void:
+	if mounds.is_empty():
+		_warnings.append("%s has no mounds, so enemies on it appear with no warning" % where)
+	for index in mounds.size():
+		var mound := mounds[index]
+		if mound == null or mound.sheet == null:
+			_errors.append("%s : mound %d has no sheet" % [where, index])
 			continue
-		if burrow.release_frame < 0 or burrow.release_frame >= mark.frames:
-			_errors.append("%s : release_frame %d is outside mound %d's %d frames, so nothing ever comes out" % [path, burrow.release_frame, index, mark.frames])
-		if mark.frames_per_second <= 0.0:
-			_errors.append("%s : mound %d has no frames_per_second" % [path, index])
-		elif not is_equal_approx(mark.frames_per_second, burrow.marks[0].frames_per_second if burrow.marks[0] != null else mark.frames_per_second):
-			_warnings.append("%s : mound %d plays at another rate, so its creature comes out at another time" % [path, index])
+		_mound_frames["%s mound %d" % [where, index]] = mound.frames
+		if mound.frames_per_second <= 0.0:
+			_errors.append("%s : mound %d has no frames_per_second" % [where, index])
+		elif mounds[0] != null and not is_equal_approx(mound.frames_per_second, mounds[0].frames_per_second):
+			_warnings.append("%s : mound %d plays at another rate, so its creature comes out at another time" % [where, index])
 
 func _validate_stat_metadata(path: String, meta: StatMetadata) -> void:
 	if not StatTypes.Stat.values().has(meta.stat):

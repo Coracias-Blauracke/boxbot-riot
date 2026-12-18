@@ -301,6 +301,7 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
              torso, two walking feet, a hand at each weapon - and the gait
              math), FlipbookData (a body drawn as ONE picture cycling through
              frames by distance - a creature with painted legs),
+             FloorData (an arena floor and the mounds dug out of it),
              LayeredFlipbookData (a BODY and a HEAD on one walk clock, the
              head swapping to an attack sheet while it fires), Armament (one
              weapon a creature carries and the point on its body it sits
@@ -369,10 +370,10 @@ art/         game-ready textures, made from generated sources by
              enemies/silkfang: one 16-frame walk,
              enemies/stiltfang: one 24-frame walk,
              all fifteen rendered there directly by output/enemies/<species>/draw.cjs;
-             enemies/spawn_mounds: five 30-frame mound clips, by
-             output/enemies/spawn_mounds/draw.cjs;
              floors: eight arena floors, one image each, by
-             output/floors/desert/draw.cjs [palette])
+             output/floors/desert/draw.cjs [palette], and beside each
+             its five 30-frame mound clips, by
+             output/enemies/spawn_mounds/draw.cjs [floor])
 output/      art SOURCES and previews: generators, full drawings, GIFs,
              palettes. Holds a .gdignore, so Godot never imports it and it
              never ships. package.json pins the generators' Node packages;
@@ -1902,10 +1903,19 @@ a point 350-800 from a player, inside the arena, the players taking TURNS
 .tres), and keeps the clearance against every player on every member.
 
 - **A mound warns, and the mounds are the user's art**: five 30-frame clips at
-  20 fps (`content/appearances/spawn_mound_*.tres`), one picked per creature
-  on the VISUALS stream, each growing, flashing red and bursting. The creature
+  20 fps, one picked per creature on the VISUALS stream, each growing, flashing red and bursting. The creature
   is born on `release_frame` (20) and the mound plays on in front of it,
   collapsing - `output/enemies/spawn_mounds/playback.md`.
+- **Every floor has its OWN five mounds, made of it** (`FloorData.mounds`,
+  `content/floors/<floor>.tres`): the same five shapes in the floor's colours,
+  with stone fragments of its own kind, the user's art. The clips belong to
+  the FLOOR and the timing (`release_frame`, the warning, stamping) to
+  `SpawnBurrow`, so the validator checks every floor's clips against every
+  burrow's release frame once everything is read - verified by setting it to
+  30. A floor with no mounds makes enemies simply appear, and is warned about.
+  The one shared set the floors' sets were drawn from is deleted. A first
+  version found a floor's sheet by its file name and the variant by the old
+  clip's file name; it was replaced by this before it was committed.
 - **The warning lasts `warning_time` (1.5 s), not the drawn 1.0 s** - the user
   found the drawn one too short. Frames 0-19 are STRETCHED over it, the way
   the Lyrehorn's attack frames are stretched over its charge, and the ten
@@ -2364,7 +2374,8 @@ is authored at the moment, so the machinery waits on `boss_entries`.
 
 THE ARENA HAS A FLOOR, one of eight picked when the run starts - white_sand,
 sandstone, ash, basalt, oasis, moon_ruins, fossil_bed and amethyst, all dark so the HUD's white text and the pale robot
-read over them. `WorldData.floors` is the authored list and `pick_floor()`
+read over them. `WorldData.floors` is the authored list of `FloorData` - a
+texture and the mounds dug out of it - and `pick_floor()`
 rolls on the VISUALS stream, so a fixed `run_seed` replays the same floor. `run_seed` is 0, so every run -
 and every capture - draws a new seed and with it a new floor; it was a fixed
 20260804, which put every run on white_sand. `Arena` stretches the image over the arena rectangle (a round arena

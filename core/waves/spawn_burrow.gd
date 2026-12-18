@@ -16,9 +16,10 @@ extends SpawnPattern
 ## the clearance is enforced against EVERY player, on every member - see
 ## SpawnPattern._push_clear_of_players.
 ##
-## The warning is ART, not code: `marks` is a list of mound clips, one picked at
-## random per creature on the VISUALS stream, and the creature is born on
-## `release_frame`. The clock that counts it down is BurrowArrival, in core/,
+## The warning is ART, not code: the mound clips belong to the run's FLOOR
+## (FloorData.mounds, one picked per creature on the VISUALS stream), because a
+## mound is made of the ground it bursts out of. This pattern only says WHEN:
+## the creature is born on `release_frame` of whichever clip was picked. The clock that counts it down is BurrowArrival, in core/,
 ## so a dropped frame cannot skip the release and pausing pauses it.
 
 ## Distance band from the player whose turn it is. The floor is what keeps
@@ -30,9 +31,6 @@ extends SpawnPattern
 @export var cluster_radius: float = 80.0
 
 @export_group("Warning")
-## The mounds a creature may dig out of, all equally likely. Empty means no
-## warning at all: the creature is simply there, as with the other patterns.
-@export var marks: Array[FlipbookData] = []
 ## The frame of the mound clip on which the creature is born. The clip plays on
 ## after it - the mound collapsing round the newcomer - and is removed once it
 ## has played out.
@@ -72,15 +70,3 @@ func positions(context: SpawnContext, count: int, rng: RunRandom) -> PackedVecto
 			break
 
 	return _push_clear_of_players(_scatter(anchor, count, cluster_radius, context, rng), low, context)
-
-## The mound one creature digs out of, or null when none is authored.
-func pick_mark(rng: RunRandom) -> FlipbookData:
-	if marks.is_empty():
-		return null
-	if rng == null:
-		return marks[0]
-	return marks[rng.randi_in(RunRandom.Stream.VISUALS, 0, marks.size() - 1)]
-
-## Whether arrivals here wait for a mound at all.
-func warns() -> bool:
-	return not marks.is_empty()
