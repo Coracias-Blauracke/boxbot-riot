@@ -224,10 +224,27 @@ func _validate(path: String) -> void:
 		_validate_flipbook(path, resource)
 	elif resource is CharacterData:
 		_validate_character(path, resource)
+	elif resource is WorldData:
+		_validate_entity(path, resource)
+		_validate_world(path, resource)
 	elif resource is EntityData:
 		_validate_entity(path, resource)
 	else:
 		_warnings.append("%s : unrecognised resource type (%s)" % [path, resource.get_class()])
+
+## A floor is stretched over the arena, so a missing one draws nothing and one
+## of another shape draws squashed - both load without a word.
+func _validate_world(path: String, world: WorldData) -> void:
+	for i in world.floors.size():
+		var texture := world.floors[i]
+		if texture == null:
+			_errors.append("%s : floors[%d] is empty" % [path, i])
+			continue
+		var image_aspect := float(texture.get_width()) / float(texture.get_height())
+		var arena_aspect := world.base_extents.x / world.base_extents.y
+		if absf(image_aspect - arena_aspect) > 0.01:
+			_warnings.append("%s : floors[%d] is %dx%d, not the arena's shape, so it draws stretched"
+				% [path, i, texture.get_width(), texture.get_height()])
 
 ## Catches weapons that load fine and then silently do nothing - the delivery
 ## kind and its payload have to agree.
@@ -1314,7 +1331,9 @@ func _validate_movement(path: String, creature: EnemyData) -> void:
 			_errors.append("%s : side_distance, lead_time and max_lead may not be negative" % path)
 		# Beside the player must not mean touching them: inside the two
 		# colliders a standing player takes contact damage from a bug at rest.
-		if cut.side_distance <= creature.collider_radius + 24.0:
+		# A side_distance of exactly 0 is the other intent, stated outright:
+		# a spot ON the player, run ahead of them - the Stiltfang's.
+		if cut.side_distance > 0.0 and cut.side_distance <= creature.collider_radius + 24.0:
 			_warnings.append(
 				"%s : side_distance %.0f is within touching distance (%.0f + a player's 24) - it parks ON the player"
 				% [path, cut.side_distance, creature.collider_radius])
@@ -1353,6 +1372,8 @@ func _validate_charge(path: String, charge: ChargeBehavior) -> void:
 		_errors.append("%s : approach_speed_share must be above 0 - it never walks in" % path)
 	if charge.windup_time < 0.0:
 		_errors.append("%s : negative windup_time" % path)
+	if charge.recovery_time < 0.0:
+		_errors.append("%s : negative recovery_time" % path)
 	elif charge.windup_time <= 0.0:
 		_warnings.append("%s : no wind-up - the stop is the only warning a charge gives" % path)
 

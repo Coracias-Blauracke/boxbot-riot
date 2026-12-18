@@ -89,6 +89,9 @@ msgstr "Silkpod"
 msgid "ENEMY_SILKFANG"
 msgstr "Silkfang"
 
+msgid "ENEMY_STILTFANG"
+msgstr "Stiltfang"
+
 msgid "ENEMY_ARCHBACK"
 msgstr "Archback"
 
@@ -544,6 +547,9 @@ msgstr "Spine Volley"
 
 msgid "WEAPON_SCYTHE_MARKS"
 msgstr "Scythe Marks"
+
+msgid "WEAPON_STILT_MARKS"
+msgstr "Stilt Marks"
 
 msgid "WEAPON_HYDRAULIC_SHEARS_I"
 msgstr "Hydraulic Shears I"

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://core/weapons/firing_burst.gd" id="3_burst"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="4_single"]
+[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="5_nearest"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="6_blast"]
+
+[sub_resource type="Resource" id="mod_range"]
+script = ExtResource("2_mod")
+stat = 11
+modifier_type = 0
+value = 550.0
+
+[sub_resource type="Resource" id="fire"]
+script = ExtResource("3_burst")
+base_interval = 1.5
+shots_per_burst = 4
+shot_interval = 0.35
+
+[sub_resource type="Resource" id="spread"]
+script = ExtResource("4_single")
+
+[sub_resource type="Resource" id="target"]
+script = ExtResource("5_nearest")
+
+[sub_resource type="Resource" id="wave"]
+script = ExtResource("6_blast")
+radius = 1.0
+strokes = Array[PackedVector2Array]([PackedVector2Array(-190.0, -25.6, -180.0, -17.9, -170.0, -7.6, -160.0, 3.9, -150.0, 14.7, -140.0, 23.5, -130.0, 28.8, -120.0, 29.9, -110.0, 26.6, -100.0, 19.4, -90.0, 9.4, -80.0, -1.9, -70.0, -13.0, -60.0, -22.2, -50.0, -28.2, -40.0, -30.0, -30.0, -27.4, -20.0, -20.9, -10.0, -11.3, 0.0, 0.0, 10.0, 11.3, 20.0, 20.9, 30.0, 27.4, 40.0, 30.0, 50.0, 28.2, 60.0, 22.2, 70.0, 13.0, 80.0, 1.9, 90.0, -9.4, 100.0, -19.4, 110.0, -26.6, 120.0, -29.9, 130.0, -28.8, 140.0, -23.5, 150.0, -14.7, 160.0, -3.9, 170.0, 7.6, 180.0, 17.9, 190.0, 25.6)])
+stroke_width = 36.0
+stroke_taper = 1.0
+random_turn = true
+base_damage = 10.0
+damage_type = 1
+reach = 0
+fuse_time = 0.7
+flash_color = Color(0.937255, 0.192157, 0.211765, 1)
+
+[resource]
+script = ExtResource("1_weapon")
+display_key = "WEAPON_STILT_MARKS"
+tier = 1
+base_price = 0
+collider_radius = 14.0
+base_stats = Array[ExtResource("2_mod")]([SubResource("mod_range")])
+tags = Array[StringName]([])
+firing = SubResource("fire")
+spread = SubResource("spread")
+targeting = SubResource("target")
+delivery = 4
+strikes = Array[ExtResource("6_blast")]([SubResource("wave")])
+heat_per_shot = 0
+falloff_multiplier = 1.0

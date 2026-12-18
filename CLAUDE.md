@@ -43,7 +43,7 @@ ordinary repo file, and a generator committed without them does not run on a
 clone. Commit them together.
 
 ```bash
-# tests — 1434 assertions across three suites, no editor, no game window
+# tests — 1508 assertions across three suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -367,9 +367,12 @@ art/         game-ready textures, made from generated sources by
              enemies/broodweaver: one 32-frame walk,
              enemies/silkpod: a 64-frame idle and a 24-frame hatch clip,
              enemies/silkfang: one 16-frame walk,
-             all fourteen rendered there directly by output/enemies/<species>/draw.cjs;
+             enemies/stiltfang: one 24-frame walk,
+             all fifteen rendered there directly by output/enemies/<species>/draw.cjs;
              enemies/spawn_mounds: five 30-frame mound clips, by
-             output/enemies/spawn_mounds/draw.cjs)
+             output/enemies/spawn_mounds/draw.cjs;
+             floors: eight arena floors, one image each, by
+             output/floors/desert/draw.cjs [palette])
 output/      art SOURCES and previews: generators, full drawings, GIFs,
              palettes. Holds a .gdignore, so Godot never imports it and it
              never ships. package.json pins the generators' Node packages;
@@ -384,7 +387,7 @@ output/      art SOURCES and previews: generators, full drawings, GIFs,
 content/     authored .tres: appearances/ (robot_base, worn by every
              character), characters/ (eight + the set that lists them,
              plus test_character, which is main.tscn's own fallback),
-             enemies/ (fifteen species, one shared base), weapons/ (13 families x 4
+             enemies/ (sixteen species, one shared base), weapons/ (13 families x 4
              tiers, + classes/), items, projectiles, pickups/ (three tiers of
              scrap), waves, worlds, spawn/ (patterns), shop/ (pool and rules),
              locale/en.po (every authored key, loaded by project.godot),
@@ -1484,9 +1487,13 @@ keeping them on the resource would look like.
 
 **`ChargeBehavior` is the Shieldbrow's**: it chases at `approach_speed_share`
 of its speed, and once within `trigger_distance` it STOPS for `windup_time`,
-then dashes straight for `charge_length` units at full speed, then chases again
-AT ONCE - no recovery, the user's spec, so a target still near is simply the
-next wind-up. Its phase, clock and committed aim live in `MovementState`.
+then dashes straight for `charge_length` units at full speed, then CHASES for
+`recovery_time` (3 s, the user raised it from 1.5) before it may wind up again, however near the player
+is. It first went straight into the next wind-up, the user's first spec; play-
+testing found a player still in range met stop after stop on the spot, so it now
+walks at them in between. Measured, --capture-still: `charge=` reads 3/0/0 for
+about a second after each dash before the next 3/1/0. Its phase, clock and
+committed aim live in `MovementState`.
 
 - **A committed behaviour is not steered by the crowd.** `MovementState.committed`
   makes `Enemy` take the behaviour's direction as given: separation steering
@@ -1842,8 +1849,7 @@ THE GRUB HATCHES, the twelfth species and the first that is DIFFERENT NUMBERS
 on purpose: a larva that crawls at 40 instead of 300 and cannot get away. Killed
 in time it dies like anything else and drops its scrap; left alive for
 `hatch_time` (10 s, a placeholder) it hatches into `hatches_into` - a
-Scuttleback stands in for the creature it is meant to release until that one is
-drawn. The user's spec, with the numbers still open.
+Stiltfang (below). The user's spec, with the numbers still open.
 
 IT KEEPS TO ITSELF (`SkittishBehavior`): it never walks at the player. It
 rests 1-3 s, strolls to a random point up to 160 away inside the arena, rests
@@ -2017,6 +2023,50 @@ longer than the straight line (the first numbers: 2.0-4.1 s, 4-9 stops,
 longer and never stops. Its stride grew with its body (`cycle_length` 120 ->
 180), so its legs play 27 frames a second at 300.
 
+THE STILTFANG IS WHAT A GRUB HATCHES INTO, the sixteenth species: a spider
+on long stilted legs, drawn 192 tall (collider 72) - twice its first size,
+the user's call: it is meant to be the STRONGEST ordinary enemy - in 24
+frames. Its `cycle_length` is 240 (30 frames a second at 300): doubled
+with the body to 480 it swung its legs too little, the user's call. Still on the shared base numbers.
+
+IT LAYS THE WAVE FOUR TIMES OVER YOU (`content/weapons/stilt_marks.tres`): the
+Reaperclaw's long wave, moved so its middle is the strike point, laid on the
+player four times 0.35 s apart - each where they are at that moment and each
+at a RANDOM turn - then 1.5 s before the next series. Same fuse (0.7 s),
+damage (10) and look as the Reaperclaw's. The user's pick from a preview drawn
+by the game's FuseWarning and BlastFlash, after a plus and a cross of four
+blades were built, measured and turned down.
+
+- **A series is `FiringBurst`**, which already lays one strike per shot with
+  GROUND_STRIKE; nothing new was needed for it.
+- **A strike can be laid at a random turn** (`BlastData.random_turn`, through
+  `laid_aim()`, rolled on the COMBAT stream) instead of along the
+  wielder-to-target line. In core/ so it is asserted headless.
+- Measured, debug waves, the player at a temporary 100,000 HP, 15 s: standing
+  (--capture-still) `blasts=157/157`, every wave catches a player who does
+  not move; kiting (--capture-circle) 146/0. Shots 0.12 s apart show
+  `fuses=` rising by three per lay across a series, and the screenshots the
+  waves crossing under the player at different turns.
+
+IT GETS IN THE WAY AND WALKS ONTO YOU - the user's spec, "like the
+Reaperclaw, but it also wants to step on the player". It is the Reaperclaw's
+`InterceptBehavior` with `side_distance` 0: its spot is the player
+themselves, 0.6 s of their movement ahead (at most 260). Standing, it walks
+straight onto them, into contact; running, it cuts in front of them, into
+their path. The validator's "parks ON the player" warning skips exactly 0,
+which states that intent outright; anything between 0 and touching still
+warns. `INTERCEPTS` in core_test lists it, and
+`_test_the_stiltfang_walks_into_the_player` asserts both halves.
+
+Measured, debug waves of Grubs and Stiltfangs, the unarmed player at a
+temporary 100,000 HP (at 1,000,000 a hit of 8 is lost: `set_hp` compares with
+`is_equal_approx`, whose tolerance there is 10): standing (--capture-still)
+it took 752 damage in 24 s with the Stiltfangs piled on it; kiting
+(--capture-circle) 544, because they keep stepping into its path. At the
+first, half size the same runs read 1744 and 392: bigger bodies keep each
+other further apart, so fewer touch a standing player at once. Three Grubs
+hatched at 18 s (`hatched=3/0`) and the enemy count did not drop.
+
 IT EDGES CLOSER (`MeanderBehavior`): straight legs of 120-260 units, each
 aimed at the player and turned aside by up to 1.1 rad either way, sometimes
 followed by a 0.4-1.2 s pause (half the legs) and sometimes (one in five)
@@ -2084,7 +2134,8 @@ anything else (weight 1, alone rather than in threes).
   0.2 s, and with the wave temporarily blue: the core appears on the frame the
   hit lands, the wave's tip stays whole, and the cross stayed red.
 - **The body CROUCHES AND STRETCHES as it attacks** (`EnemyData.cast_squash`,
-  0.1 on the Reaperclaw, 0 on everything else): 0.18 s lower and wider before
+  0.1 on the Reaperclaw and the Stiltfang - whose body reacts to each
+  strike of its burst - 0 on everything else): 0.18 s lower and wider before
   the attack, then tall and thin as it leaves, settling with a damped wobble
   over 0.9 s, pivoted at the feet. The user picked 0.1 from a GIF preview of
   0, 0.1 and 0.18. It ties a mark laid under the player back to the creature
@@ -2214,7 +2265,10 @@ facing either way, `shots=` counts the charges, and the screenshots show the
 red horns with the orb growing between them while the body walks.
 
 THE SICKLEWING WANDERS (`WanderBehavior`, above): it never follows anybody,
-crossing the arena in straight legs and turning near the edges.
+crossing the arena in straight legs and turning near the edges. It flies at
+450, the one species FASTER than the shared 300 (play-testing: too slow), with
+its `cycle_length` scaled 120 -> 180 so its wings beat at the same 40 frames a
+second. `FASTER` in core_test is where that is written down.
 
 TEN SPECIES' ROLES ARE DECIDED, and written down in `docs/enemy_list.md`
 under *The roster as decided*; the Ironbloom is drawn and waits for its role,
@@ -2307,6 +2361,20 @@ a wave that was not going to have one. The boss arrives on the FIRST frame of
 its wave and costs no budget: a boss wave should be harder than the wave it
 replaces, and charging the budget for it would quietly empty the rest. No boss
 is authored at the moment, so the machinery waits on `boss_entries`.
+
+THE ARENA HAS A FLOOR, one of eight picked when the run starts - white_sand,
+sandstone, ash, basalt, oasis, moon_ruins, fossil_bed and amethyst, all dark so the HUD's white text and the pale robot
+read over them. `WorldData.floors` is the authored list and `pick_floor()`
+rolls on the VISUALS stream, so a fixed `run_seed` replays the same floor. `run_seed` is 0, so every run -
+and every capture - draws a new seed and with it a new floor; it was a fixed
+20260804, which put every run on white_sand. `Arena` stretches the image over the arena rectangle (a round arena
+keeps the flat colour), and the validator warns about a floor not of the
+arena's shape, verified by pointing one at a walk sheet. Changing a floor's
+colours or decorations is re-running its generator, then `--import` - the
+game reads the IMPORTED copy, so without it the old picture stays; a new
+palette is also a line in `test_arena.tres`. Measured with all eight: seeds 1-10
+drew moon_ruins, oasis, moon_ruins, sandstone, oasis, amethyst, sandstone,
+fossil_bed, amethyst, ash.
 
 A run can be PAUSED and RESTARTED: any device opens one shared menu with resume,
 restart and quit, and the same menu opens itself when the run ends, so a wipe no
@@ -2431,8 +2499,11 @@ of them together once that is done:
   warns that test_character is unreachable. That warning is
   expected until reverted.
 - `main.tscn`'s `wave_table` is `content/waves/debug_waves.tres` - a copy of
-  `default_waves.tres` holding only the species being judged, Scuttlebacks
-  and Silkpods now, in threes, in a 999 s wave with a batch about every 4 s, for judging how a crowd faces (before them the Broodweaver, the Grub, the Lyrehorn, the Spinecaster and the Ironbloom) - instead of `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
+  `default_waves.tres` holding the species being judged - now EVERY species that arrives on its
+  own (the default waves' eleven plus the Grub and the Broodweaver, leaving out
+  what only hatches or is laid: Silkpod, Silkfang, Stiltfang), to see them all
+  at once - in a 999 s wave with a batch about every 4 s (before them Grubs and
+  Stiltfangs, Scuttlebacks and Silkpods, the Broodweaver, the Grub, the Lyrehorn, the Spinecaster and the Ironbloom) - instead of `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
   started from there too. Delete the file when reverting.
 
 The archback is drawn 1.5x the scuttleback (height 72, collider 36) - enemy
@@ -2474,8 +2545,8 @@ validator refuses a weapon using one and `Weapon` reports it once by name, so
 the failure is loud instead of a weapon that loads, sells and never fires -
 no LINGERING areas (an explosion is an instant; a puddle that keeps hurting
 whatever stands in it is a duration and needs its own state), no save system, no
-item icons, art for the players and all eleven enemy species only (weapons,
-pickups and the arena are still placeholder circles and lines), every enemy
+item icons, art for the players, the enemy species and the arena floor only
+(weapons, pickups and the arena wall are still placeholder circles and lines), every enemy
 still on the same base NUMBERS, no rendering of bought items on the robot,
 and no buffs authored — the status machinery is valence-neutral and
 ready for them, but nothing positive exists yet.
@@ -2621,7 +2692,7 @@ and extend it rather than starting a new one:
 |---|---|
 | `docs/weapon_list.md` | 12 families x 4 tiers, all authored |
 | `docs/character_list.md` | 8 chassis, all authored |
-| `docs/enemy_list.md` | 15 species, fourteen roles decided; ten have a mechanic |
+| `docs/enemy_list.md` | 16 species, fifteen roles decided; eleven have a mechanic |
 
 Each ends with a section naming what it could NOT express, and those sections
 are the real backlog - every one of them has turned into a commit. The enemy

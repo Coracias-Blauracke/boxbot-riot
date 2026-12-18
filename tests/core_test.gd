@@ -107,6 +107,7 @@ func _initialize() -> void:
 	_test_census_caches_within_a_generation()
 	_test_census_finds_what_is_nearby()
 	_test_stat_per_world_count_tracks_a_live_number()
+	_test_a_run_picks_one_of_its_floors()
 	_test_burn_spreads_off_a_corpse()
 	_test_authored_statuses_load_and_differ()
 	_test_outgoing_damage_sees_the_target()
@@ -172,6 +173,7 @@ func _initialize() -> void:
 	_test_burstback_death_blast()
 	_test_a_fused_blast_waits_and_goes_off_once()
 	_test_a_stroked_blast_cuts_along_its_aim()
+	_test_the_stilt_marks_lay_four_waves_at_random_turns()
 	_test_a_tapered_stroke_ends_in_a_point()
 	_test_the_cast_squash_crouches_then_stretches()
 	_test_the_scythe_marks_alternate_two_fused_cuts()
@@ -206,11 +208,13 @@ func _initialize() -> void:
 	_test_a_larva_hatches_on_its_clock()
 	_test_leaving_is_not_dying()
 	_test_a_charger_stops_then_dashes_then_chases()
+	_test_a_charger_recovers_by_chasing()
 	_test_chargers_keep_their_own_phase()
 	_test_a_wanderer_crosses_the_arena_ignoring_the_player()
 	_test_a_skittish_creature_strolls_rests_and_flees()
 	_test_a_meanderer_edges_closer_off_the_line()
 	_test_an_interceptor_heads_the_player_off()
+	_test_the_stiltfang_walks_into_the_player()
 	_test_wanderers_fly_their_own_legs()
 	_test_a_charged_shot_grows_then_holds()
 	_test_an_armament_point_mirrors_with_the_creature()
@@ -1305,6 +1309,27 @@ func _test_census_finds_what_is_nearby() -> void:
 	_hit(near, 500.0)
 	census.invalidate()
 	_check_int("a corpse is not nearby", census.entities_within(Vector2.ZERO, 100.0, centre).size(), 0)
+
+## The authored arena offers its floors, and a run picks one on the VISUALS
+## stream: the same seed the same floor, and an empty list the flat colour.
+func _test_a_run_picks_one_of_its_floors() -> void:
+	var arena := load("res://content/worlds/test_arena.tres") as WorldData
+	_check_bool("the arena offers several floors", arena.floors.size() > 1, true)
+	var seen := {}
+	for n in range(1, 41):
+		var picked := arena.pick_floor(RunRandom.new(n))
+		_check_bool("a pick is one of the list", arena.floors.has(picked), true)
+		seen[picked] = true
+	_check_bool("every floor comes up", seen.size() == arena.floors.size(), true)
+	_check_bool("the same seed, the same floor",
+		arena.pick_floor(RunRandom.new(7)) == arena.pick_floor(RunRandom.new(7)), true)
+	var bare := WorldData.new()
+	_check_bool("no floors, no texture", bare.pick_floor(RunRandom.new(7)) == null, true)
+	var rng := RunRandom.new(7)
+	var combat := RunRandom.new(7)
+	arena.pick_floor(rng)
+	_check("a floor never moves a combat roll", rng.randf_in(RunRandom.Stream.COMBAT, 0.0, 1.0),
+		combat.randf_in(RunRandom.Stream.COMBAT, 0.0, 1.0))
 
 func _test_stat_per_world_count_tracks_a_live_number() -> void:
 	# The distinguishing property against EffectStatPerCounter: this number goes
@@ -3394,6 +3419,32 @@ func _test_a_stroked_blast_cuts_along_its_aim() -> void:
 	_check("leaving the other line alone", on_line.current_hp, 90.0)
 	_check_int("the census saw it", census.count_alive(), 3)
 
+## The Stiltfang's attack: the Reaperclaw's wave, centred on the strike point,
+## laid four times in quick succession, each at a random turn.
+func _test_the_stilt_marks_lay_four_waves_at_random_turns() -> void:
+	var marks := load("res://content/weapons/stilt_marks.tres") as WeaponData
+	var burst := marks.firing as FiringBurst
+	_check_bool("it fires in bursts", burst != null, true)
+	_check_int("of four", burst.shots_per_burst, 4)
+	_check("a short interval apart", burst.shot_interval, 0.35)
+	_check_int("one strike", marks.strikes.size(), 1)
+	var wave := marks.strikes[0]
+	_check_bool("turned at random", wave.random_turn, true)
+	_check_bool("on a fuse", wave.fuse_time > 0.0, true)
+	var lo := Vector2.INF
+	var hi := -Vector2.INF
+	for p in wave.strokes[0]:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	_check_bool("centred on the strike point", ((lo + hi) * 0.5).length() < 1.0, true)
+	var rng := RunRandom.new(31)
+	var first := wave.laid_aim(Vector2.RIGHT, rng)
+	var second := wave.laid_aim(Vector2.RIGHT, rng)
+	_check_bool("each lay its own turn", absf(first.angle_to(second)) > 0.01, true)
+	_check("a unit direction", first.length(), 1.0)
+	var scythe := (load("res://content/weapons/scythe_marks.tres") as WeaponData).strikes[0]
+	_check_bool("a scythe still turns along its line", scythe.laid_aim(Vector2.DOWN, rng) == Vector2.DOWN, true)
+
 ## The authored scythe marks: a cross then a wave, each on a fuse.
 func _test_the_scythe_marks_alternate_two_fused_cuts() -> void:
 	var marks := load("res://content/weapons/scythe_marks.tres") as WeaponData
@@ -3878,7 +3929,7 @@ func _test_every_authored_enemy_is_the_same_base() -> void:
 		var walk := model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)
 		if bug.movement is ChargeBehavior:
 			walk *= (bug.movement as ChargeBehavior).approach_speed_share
-		var pace: float = CRAWLS.get(label, reference.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED))
+		var pace: float = CRAWLS.get(label, FASTER.get(label, reference.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)))
 		_check("%s walks at its speed" % label, walk, pace)
 		_check_bool("%s hatches only if HATCHES says so" % label, bug.hatches(), HATCHES.has(label))
 		if HATCHES.has(label):
@@ -3916,11 +3967,15 @@ func _test_every_authored_enemy_is_the_same_base() -> void:
 const ARMED := {
 	"lyrehorn": ["res://content/weapons/horn_orb.tres"],
 	"reaperclaw": ["res://content/weapons/scythe_marks.tres"],
+	"stiltfang": ["res://content/weapons/stilt_marks.tres"],
 	"spinecaster": ["res://content/weapons/spine_volley.tres", "res://content/weapons/spine_burst.tres"],
 }
 
 ## The species slower than everybody else's shared pace, and their speed.
 const CRAWLS := {"grub": 40.0, "broodweaver": 90.0, "silkpod": 0.0}
+
+## The species FASTER than the shared base, and at what speed.
+const FASTER := {"sicklewing": 450.0}
 
 ## The species tougher than the shared base, and in what. Placeholders until
 ## every species' numbers are set together with the damage scale.
@@ -3930,10 +3985,10 @@ const TOUGHER := {"silkpod": {StatTypes.Stat.MAX_HP: 40.0, StatTypes.Stat.ARMOR:
 const STILL := ["silkpod"]
 
 ## The larvae and eggs that turn into something else if nobody kills them in
-## time, and what they turn into. The Scuttleback stands in for what the Grub
-## is meant to release, until that one is drawn; a Silkpod hatches a Silkfang.
+## time, and what they turn into. A Grub hatches a Stiltfang; a Silkpod hatches
+## a Silkfang.
 const HATCHES := {
-	"grub": "res://content/enemies/scuttleback.tres",
+	"grub": "res://content/enemies/stiltfang.tres",
 	"silkpod": "res://content/enemies/silkfang.tres",
 }
 
@@ -3949,8 +4004,9 @@ const SKITTISH := ["grub"]
 ## The species that ignore the player and cross the arena.
 const WANDERS := ["sicklewing"]
 
-## The species that make for a spot beside the player, run ahead of them.
-const INTERCEPTS := ["reaperclaw"]
+## The species that make for a spot beside the player, run ahead of them - or,
+## at a side_distance of 0, ON the player, so it gets in their way and touches.
+const INTERCEPTS := ["reaperclaw", "stiltfang"]
 
 ## The species that drift towards the player in straight, veering legs.
 const MEANDERS := ["broodweaver", "silkfang"]
@@ -3999,6 +4055,31 @@ func _test_an_interceptor_heads_the_player_off() -> void:
 	# A sprint cannot send the spot off the screen.
 	state.target_velocity = Vector2(0.0, -5000.0)
 	_check_bool("the lead is capped", cut.spot_offset(state).length() <= cut.max_lead + cut.side_distance + 0.01, true)
+
+## The Stiltfang intercepts with no side at all: its spot is the player
+## themselves, run ahead of them. Standing, it walks right onto them - into
+## contact; running, it cuts in front, into their path.
+func _test_the_stiltfang_walks_into_the_player() -> void:
+	var data := load("res://content/enemies/stiltfang.tres") as EnemyData
+	var cut := data.movement as InterceptBehavior
+	_check("the stiltfang wants no side", cut.side_distance, 0.0)
+	var host := EntityModel.new()
+	host.rng = RunRandom.new(77)
+	var state := MovementState.new()
+	var player := Vector2.ZERO
+	var me := Vector2(0.0, 500.0)
+	var going := cut.get_direction(host, state, me, player, 1.0 / 60.0)
+	_check_bool("it walks straight at a standing player", going.y < -0.99, true)
+	# Walked in at its speed, it ends up overlapping them: contact.
+	for i in 180:
+		me += cut.get_direction(host, state, me, player, 1.0 / 60.0) * 300.0 / 60.0
+	_check_bool("it ends up touching a standing player", me.distance_to(player) < data.collider_radius + 24.0, true)
+	# The player runs RIGHT at 440; the spot runs out in front of them.
+	for i in 60:
+		player += Vector2(440.0 / 60.0, 0.0)
+		cut.get_direction(host, state, me, player, 1.0 / 60.0)
+	var spot := player + cut.spot_offset(state)
+	_check_bool("its spot is in the running player's path", spot.x > player.x + 150.0 and absf(spot.y - player.y) < 1.0, true)
 
 ## A wanderer in Brotato's arena, 2048 x 1536 round the origin.
 func _wanderer_state() -> MovementState:
@@ -4219,6 +4300,35 @@ func _test_a_charger_stops_then_dashes_then_chases() -> void:
 
 	var after := charge.get_direction(host, state, Vector2(300.0, 30.0), Vector2(300.0, -900.0), step)
 	_check("with no recovery - it walks at once", after.length(), 0.5)
+
+## With a recovery it walks at the target after a dash, however near, and only
+## winds up again once the recovery has run out.
+func _test_a_charger_recovers_by_chasing() -> void:
+	var charge := _charger()
+	charge.recovery_time = 1.0
+	var state := MovementState.new()
+	var host := _dasher(600.0)
+	var step := 0.05
+	charge.get_direction(host, state, Vector2(300.0, 0.0), Vector2.ZERO, step)
+	for i in 200:
+		charge.get_direction(host, state, Vector2(300.0, 0.0), Vector2.ZERO, step)
+		if state.zone == ChargeBehavior.Phase.CHASE:
+			break
+	_check_int("the dash ended", state.zone, ChargeBehavior.Phase.CHASE)
+	var walked := 0.0
+	var first := Vector2.ZERO
+	for i in 100:
+		var going := charge.get_direction(host, state, Vector2(100.0, 0.0), Vector2.ZERO, step)
+		if i == 0:
+			first = going
+		if state.zone != ChargeBehavior.Phase.CHASE:
+			break
+		walked += step
+	_check("right beside the target it walks at it", first.normalized().x, -1.0)
+	_check("at its approach share", first.length(), 0.5)
+	# The frame the dash ends already spends one step of it.
+	_check_bool("for the recovery, to within two frames", absf(walked - charge.recovery_time) <= 2.0 * step + 0.0001, true)
+	_check_int("then winds up again", state.zone, ChargeBehavior.Phase.WINDUP)
 
 ## Two chargers sharing one .tres keep their own phase - it lives on the enemy.
 func _test_chargers_keep_their_own_phase() -> void:
