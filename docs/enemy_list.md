@@ -10,18 +10,38 @@ are.
 
 ---
 
-## Today: one base, eleven species
+## The numbers
 
-Every enemy is the SAME enemy underneath - 30 HP, speed 300, 8 contact damage,
-`ChaseBehavior`, one small scrap on death - and differs only in its art and its
-size, apart from the roles listed below. That is deliberate and asserted (`_test_every_authored_enemy_is_the_same_base`):
-the art comes first, and a ROLE (the armoured one, the one that shoots, the
-one that charges) is decided per species afterwards, by changing that one file
-on purpose. Until then no silhouette promises a mechanic.
+A basic weapon is a Bolt Driver I: 5 damage, and a Rivet Repeater I does 3 four
+times a second. The weakest species die to one hit of either; what grows over a
+run is the CROWD and the kinds in it, never the HP of a species. Armour takes
+`armor / (armor + 15)`, so 15 halves a blow - and because damage is floored to
+at least 1, a fast weapon with small hits loses far more to it than a slow one.
 
-All eleven appear from wave one in `default_waves.tres`. Reaperclaw appears alone and the others in groups of three.
-Burstback has a lower weight than the established species to keep its death
-blasts from dominating the earliest waves.
+| species | HP | armour | walks at | contact | in the waves |
+|---|---|---|---|---|---|
+| Scuttleback | 2 | - | 300 | 4 | 1-14, 19 |
+| Archback | 6 | - | 270 | 6 | 2-15, 19 |
+| Sicklewing | 5 | - | 420 | 6 | 3 on |
+| Vaultshell | 14 | - | 230 | 8 | 4 on |
+| Burstback | 8 | - | 290 | 6 | 5 on |
+| Lyrehorn | 9 | - | 270 | 5 | 5 on |
+| Grub | 12 | - | 40 | 3 | 6 on |
+| Shinglehide | 10 | 15 | 240 | 8 | 7 on, most of wave 15 |
+| Shieldbrow | 32 | - | 300, dash 900 | 14 | 8 on |
+| Spinecaster | 12 | - | 260 | 5 | 10 on |
+| Broodweaver | 36 | - | 90 | 8 | 11 on |
+| Reaperclaw | 55 | - | 300 | 10 | 12 on |
+| Ironbloom | 26 | 20 | 200 | 10 | 13 on, most of wave 15 |
+| Silkfang | 3 | - | 330 | 4 | 14 on, and out of every Silkpod |
+| Silkpod | 6 | 5 | 0 | 3 | laid by a Broodweaver |
+| Stiltfang | 110 | - | 290 | 14 | boss of 10, three on 20, rare from 18, and out of every Grub |
+
+Players walk at 440, so only the Sicklewing - which ignores them - and the
+Shieldbrow's dash come close. Waves 9, 14 and 19 are HORDES: many weak bodies,
+which is the money wave of each stretch.
+
+## The species
 
 | species | file | collider / visual | look |
 |---|---|---|---|
@@ -42,39 +62,36 @@ blasts from dominating the earliest waves.
 | Ironbloom | `ironbloom.tres` | 52 / 72 | six hooked legs, overlapping pointed plates and a stone crown around two eyes |
 | Reaperclaw | `reaperclaw.tres` | 64 / 80 | a mantis with paired serrated scythes and a legless abdomen that curls upward at the tip |
 
-`output/enemies/lineup.png` shows all eleven species beside the robot.
+`output/enemies/lineup.png` shows every species beside the robot.
 
 ## The roster as decided
 
 The user's decisions, species by species, so they outlive the session they
-were made in. **Done** means the behaviour is in the game; **decided** means it
-is settled and waiting on numbers, which the user sets once every behaviour
-exists.
+were made in. **Done** means the behaviour is in the game. Numbers
+are in the table above; any HP or armour below is from before they were set.
 
 | species | role | state |
 |---|---|---|
-| Scuttleback | ordinary - chases, no mechanic | decided: dies to a basic weapon in **1** hit |
-| Archback | ordinary - chases, no mechanic | decided: dies to a basic weapon in **2** hits |
-| Vaultshell | ordinary - chases, no mechanic | decided: dies to a basic weapon in **3** hits |
-| Shinglehide | the ARMOURED one | decided: **50%** armour - ARMOR 15, since armour takes `armor / (armor + 15)` - and slightly more HP; drawn 1.5x larger (done) |
+| Scuttleback | ordinary - chases, no mechanic | done: dies to a basic weapon in **1** hit |
+| Archback | ordinary - chases, no mechanic | done: dies to a basic weapon in **2** hits |
+| Vaultshell | ordinary - chases, no mechanic | done: dies to a basic weapon in **3** hits |
+| Shinglehide | the ARMOURED one | done: **50%** armour - ARMOR 15, since armour takes `armor / (armor + 15)` - and slightly more HP; drawn 1.5x larger (done) |
 | Sicklewing | wanders - ignores the player | done: `WanderBehavior`, below |
 | Lyrehorn | shoots and keeps its distance | done |
 | Shieldbrow | charges | done |
 | Spinecaster | the second SHOOTER: keeps its distance like the Lyrehorn and picks one of two attacks at random each time | done: a VOLLEY - three spines at once, each at a random angle in a +/-25 degree cone centred on the player - or a BURST - three spines one after another, each aimed at the player as they are then. It STANDS STILL while an attack clip plays, because the clips' legs do not walk. The warning is the clips' own red glow up the neck into the spines and nothing drawn on top - a gathering of streaks in front of the bell was previewed and dropped. The clips are `spinecaster_volley` and `spinecaster_burst`, played once and scaled with attack speed, releases on the frames `ENEMY_ART_GUIDE.md` lists. 8 ranged damage a spine, 3 s between attacks, spines at 600; it holds 280-530 off like the Lyrehorn |
-| Ironbloom | chases and deals contact damage | base stats pending a role |
+| Ironbloom | chases and deals contact damage | done: the second ARMOURED one, slow and heavy |
 | Reaperclaw | lays slash marks under the player and heads them off | done: makes for a spot 140 beside the player that runs 0.8 s ahead of them (`InterceptBehavior`) - stands beside a standing player, cuts across a running one; strikes from up to 550, every 2.5 s, up to 70 units off target, turned away from itself; crossed scythe crescents, then a long wave of over two crests, each wide at the heel and ending in a point, each a flat red mark whose fill grows from the centreline over 0.7 s, then 10 damage; the body crouches and stretches as it lays one; rarest in the waves |
-| Grub | a larva that HATCHES into another enemy if it is not killed in time | done: never walks at the player - rests, strolls about at random and flees when a player comes within 260 (`SkittishBehavior`); crawls at 40 wearing one of three idles, picked at birth and kept for life, each played on a clock (20 fps) rather than by distance; at 10 s alive (placeholder) it stands, swells and tears open, and a Stiltfang is born on the release frame. Killed in time it drops its scrap; hatched it drops nothing. In no wave table yet |
+| Grub | a larva that HATCHES into another enemy if it is not killed in time | done: never walks at the player - rests, strolls about at random and flees when a player comes within 260 (`SkittishBehavior`); crawls at 40 wearing one of three idles, picked at birth and kept for life, each played on a clock (20 fps) rather than by distance; at 14 s alive it stands, swells and tears open, and a Stiltfang is born on the release frame. Killed in time it drops its scrap; hatched it drops nothing. |
 | Broodweaver | releases six young when it dies; slow and easy to kill | done: edges towards the player in straight legs that veer up to 1.1 rad off the line, pauses after half of them and strays on one in five (`MeanderBehavior`); walks at 90; on death it throws six Silkpods out of itself along arcs (`SpawnToss`: 0.55 s, 90 high, one 14-high hop), landing round where it died, beside its scrap |
-| Silkpod | an EGG: hatches if it is not broken in time, never moves | done: thrown six at a time by a dying Broodweaver, and exists only once it has landed; stands where it lands, hurts on contact, 40 HP and ARMOR 5 (placeholders), drops scrap when broken; each hatches on its own moment between 2 and 4 s (`hatch_time_max`), playing its hatch clip, into a Silkfang |
-| Silkfang | the Broodweaver's young: comes at the player in darts, never in a straight line | done: `MeanderBehavior` with legs of 90-160 at full speed, each up to 0.6 rad off the line to the player, a 0.1-0.3 s stop after every one and no strays; shared base numbers; only hatches from a Silkpod, in no wave table |
+| Silkpod | an EGG: hatches if it is not broken in time, never moves | done: thrown six at a time by a dying Broodweaver, and exists only once it has landed; stands where it lands, hurts on contact, drops scrap when broken; each hatches on its own moment between 2 and 4 s (`hatch_time_max`), playing its hatch clip, into a Silkfang |
+| Silkfang | the Broodweaver's young: comes at the player in darts, never in a straight line | done: `MeanderBehavior` with legs of 90-160 at full speed, each up to 0.6 rad off the line to the player, a 0.1-0.3 s stop after every one and no strays; hatches from a Silkpod, and comes in packs from wave 14 |
 | Stiltfang | what a Grub hatches into, the strongest ordinary enemy: gets in the player's way and walks onto them | done: `InterceptBehavior` with `side_distance` 0 - its spot is the player, 0.6 s of their movement ahead (at most 260), so it walks onto a standing player and cuts into a running one's path; lays the Reaperclaw's wave under the player four times 0.35 s apart, centred on them and each at a random turn, a series every 1.5 s (`stilt_marks.tres`), its body crouching and stretching with each strike as the Reaperclaw's does |
 | Burstback | chases and bursts on death, after a 0.6 s fuse | done: its sac reddens and a flame climbs from its vent (the pressure clip, stretched over the fuse), then it detonates into falling sparks (the embers clip); 120 radius, 12 base elemental damage; hurts only players for now |
 
 "Ordinary" is a choice, not a gap: three plain chasers whose only difference
 is how many hits they take are what make the four with a mechanic read as
-special. Their hit counts are against "a basic weapon", so they are set with
-the damage scale (see CLAUDE.md, DAMAGE LANDS IN WHOLE POINTS) rather than
-before it.
+special. Their hit counts are against "a basic weapon", the Bolt Driver I.
 
 - **Sicklewing wanders** (`WanderBehavior`), at 450 - faster than the rest.
   It does not follow the player at

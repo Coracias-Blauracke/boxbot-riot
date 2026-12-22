@@ -125,6 +125,9 @@ var _capture_start_wave: int = 1
 var _blasts: int = 0
 var _blast_victims: int = 0
 var _fuses_lit: int = 0
+## Lingering patches laid, and times lightning jumped.
+var _zones_laid: int = 0
+var _arcs: int = 0
 
 ## And how many spawn REQUESTS were drained, against how many entities they put
 ## down. A hive is otherwise indistinguishable from an ordinary wave arrival:
@@ -353,6 +356,10 @@ func _on_wave_ended(_wave_number: int) -> void:
 	# would stand in the shop phase with nothing clearing it.
 	for node in get_tree().get_nodes_in_group(BurrowMark.GROUP):
 		(node as Node).queue_free()
+	# The players' own turrets and puddles go with the wave they were laid in.
+	for group: StringName in [Summon.GROUP, ZoneMark.GROUP]:
+		for node in get_tree().get_nodes_in_group(group):
+			(node as Node).queue_free()
 	# And whatever is still in the air, for the same reason.
 	for node in get_tree().get_nodes_in_group(TossMark.GROUP):
 		(node as Node).queue_free()
@@ -570,6 +577,8 @@ func _watch(model: EntityModel) -> void:
 	model.blast_resolved.connect(_on_blast_resolved)
 	model.fuse_lit.connect(_on_fuse_lit)
 	model.spawn_requested.connect(_on_spawn_requested)
+	model.zone_laid.connect(_on_zone_laid)
+	model.arc_struck.connect(_on_arc_struck)
 
 ## Parented to the actor layer rather than to whoever set it off: a flash must
 ## outlive the bug that burst, and a bug that bursts is freed the same frame.
@@ -585,6 +594,20 @@ func _on_blast_resolved(event: BlastEvent) -> void:
 
 	var flash := BlastFlash.new()
 	flash.setup(event)
+	_actors.add_child(flash)
+
+## A blast that lingers: the patch on the floor, which also burns its clock down.
+func _on_zone_laid(zone: BlastZone) -> void:
+	_zones_laid += 1
+	var mark := ZoneMark.new()
+	mark.setup(zone)
+	_actors.add_child(mark)
+
+## Lightning that has already jumped.
+func _on_arc_struck(path: PackedVector2Array, tint: Color) -> void:
+	_arcs += 1
+	var flash := BeamFlash.new()
+	flash.setup(path, 6.0, tint, true, 0.14)
 	_actors.add_child(flash)
 
 ## A blast with a fuse: the warning, which also burns the fuse down. Without
@@ -1158,7 +1181,7 @@ func _describe_state() -> String:
 		]
 
 	return (
-		"w%d %s t-%.0fs alive=%d/%d enemies=%d/%d gun=%.0f drift=%.0f blasts=%d/%d fuses=%d/%d"
+		"w%d %s t-%.0fs alive=%d/%d enemies=%d/%d gun=%.0f drift=%.0f blasts=%d/%d fuses=%d/%d zones=%d/%d arcs=%d summons=%d"
 		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s clips=%s hatched=%d/%d idles=%s shy=%s drift=%s burrows=%d/%d/%d/%d tossed=%d/%d/%d"
 		+ " zoom=%.2f%s"
 	) % [
@@ -1175,6 +1198,10 @@ func _describe_state() -> String:
 		_blast_victims,
 		_fuses_lit,
 		_count_burning_fuses(),
+		_zones_laid,
+		get_tree().get_nodes_in_group(ZoneMark.GROUP).size(),
+		_arcs,
+		get_tree().get_nodes_in_group(Summon.GROUP).size(),
 		# The smallest distance between any two enemies. Without the crowd push a
 		# crowd converges until this reads 0 and a swarm draws as one dark blob.
 		_min_enemy_gap(),

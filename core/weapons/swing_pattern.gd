@@ -26,6 +26,8 @@ enum Motion {
 	SWEEP,
 	## Stabs straight out to full reach and back - spears, drills, fists.
 	THRUST,
+	## Once all the way round the wielder at full reach.
+	SPIN,
 }
 
 enum Phase { WINDUP, STRIKE, RETURN, DONE }
@@ -149,7 +151,7 @@ func tilt_at(s: float, mirrored: bool) -> float:
 ## How far ahead of the mount the blade can actually connect, before RANGE and
 ## before the hitbox radius. A sweep's furthest point is its tip, not its reach.
 func forward_reach() -> float:
-	if motion == Motion.THRUST:
+	if motion != Motion.SWEEP:
 		return reach
 	return reach * sweep_forward_share
 
@@ -170,6 +172,19 @@ func _pose_at(s: float) -> Vector3:
 				return drawn.lerp(tip, _expo_out(progress))
 			Phase.RETURN:
 				return tip.lerp(rest, _expo_out(progress))
+		return rest
+
+	if motion == Motion.SPIN:
+		# Starts and ends behind the wielder, so the front is cut in the middle.
+		var angle := lerpf(-PI, PI, progress)
+		var behind := Vector3(-reach, 0.0, -PI)
+		match phase_of(s):
+			Phase.WINDUP:
+				return rest.lerp(behind, _expo_out(progress))
+			Phase.STRIKE:
+				return Vector3(cos(angle) * reach, sin(angle) * reach, angle)
+			Phase.RETURN:
+				return Vector3(-reach, 0.0, PI).lerp(rest, _expo_out(progress))
 		return rest
 
 	# SWEEP: side -> straight ahead -> other side, the blade spinning through the

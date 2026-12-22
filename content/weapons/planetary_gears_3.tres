@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_3"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_5"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_6"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_7"]
+[ext_resource type="Script" path="res://core/data/orbit_data.gd" id="ext_8"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_9"]
+[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_10"]
+[ext_resource type="Resource" path="res://content/weapons/planetary_gears_4.tres" id="ext_11"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("ext_1")
+stat = 6
+value = 12.0
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("ext_1")
+stat = 11
+value = 200.0
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("ext_1")
+stat = 9
+value = 0.05
+
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("ext_3")
+base_interval = 0.32
+
+[sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_8")
+count = 5
+radius = 105.0
+turns_per_second = 0.55
+blade_radius = 30.0
+knockback = 160.0
+tint = Color(0.7882353, 0.64705884, 0.3529412, 1)
+
+[sub_resource type="Resource" id="sub_6"]
+script = ExtResource("ext_7")
+
+[sub_resource type="Resource" id="sub_7"]
+script = ExtResource("ext_10")
+
+[resource]
+script = ExtResource("ext_6")
+firing = SubResource("sub_4")
+spread = SubResource("sub_6")
+targeting = SubResource("sub_7")
+delivery = 5
+orbit = SubResource("sub_5")
+upgrades_into = ExtResource("ext_11")
+tags = Array[StringName]([&"blade"])
+collider_radius = 13.0
+base_stats = Array[ExtResource("ext_1")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
+display_key = "WEAPON_PLANETARY_GEARS_III"
+tier = 3
+base_price = 116

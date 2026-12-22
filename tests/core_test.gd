@@ -122,6 +122,7 @@ func _initialize() -> void:
 	_test_weapon_slots_cap_what_is_carried()
 	_test_buying_a_weapon_takes_a_slot_and_selling_frees_it()
 	_test_a_full_rack_refuses_the_purchase_and_keeps_the_money()
+	_test_a_weapon_family_already_carried_is_offered_more_often()
 	_test_the_offer_mix_comes_from_the_chance_not_the_pool_sizes()
 	_test_every_purchasable_describes_itself_the_same_way()
 	_test_weapon_and_item_purchases_are_tallied_apart()
@@ -195,7 +196,7 @@ func _initialize() -> void:
 	_test_a_flipbook_steps_through_its_frames_by_distance()
 	_test_a_flipbook_frame_is_one_cell_of_the_sheet()
 	_test_the_authored_scuttleback_is_drawable()
-	_test_every_authored_enemy_is_the_same_base()
+	_test_every_authored_enemy_has_its_written_numbers()
 	_test_a_clutch_hatches_at_its_own_moments()
 	_test_armaments_that_take_turns_pick_at_random()
 	_test_the_spinecaster_is_what_was_decided()
@@ -455,16 +456,17 @@ func _test_authored_tres() -> void:
 		return
 
 	var entity := EntityModel.new()
+	entity.stats.add_modifier(StatTypes.Stat.MOVEMENT_SPEED, StatTypes.Modifier.BASE, 100.0, &"legs")
 	entity.add_item(item, 2)
 
-	# 2x (flat +200), 2x (percent +50%)  ->  (0 + 400) * (1 + 1.0)
-	_check("tres: stats loaded from file", entity.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED), 800.0)
+	# Two copies of +6%.
+	_check("tres: stats loaded from file", entity.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED), 112.0)
 
 	entity.notify(Hooks.Hook.ON_WAVE_ENDED, WaveEvent.new())
-	_check_int("tres: dynamic effect from file", entity.get_currency(), 50)
+	_check_int("tres: dynamic effect from file", entity.get_currency(), 8)
 
 	entity.remove_item(item, 2)
-	_check("tres: full teardown", entity.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED), 0.0)
+	_check("tres: full teardown", entity.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED), 100.0)
 
 # --- statuses --------------------------------------------------------------
 
@@ -988,7 +990,7 @@ func _test_buying_an_authored_item_actually_changes_the_stat() -> void:
 
 	var hp_before := buyer.get_max_hp()
 	_check_bool("scrap plating is bought", shop.buy(buyer, 0), true)
-	_check("and max HP actually moves by the authored +10", buyer.get_max_hp(), hp_before + 10.0)
+	_check("and max HP actually moves by the authored +8", buyer.get_max_hp(), hp_before + 8.0)
 
 	# The other direction: an item whose whole point is a NEGATIVE modifier on a
 	# stat where less is better.
@@ -1004,8 +1006,8 @@ func _test_buying_an_authored_item_actually_changes_the_stat() -> void:
 		buyer.stats.get_stat(StatTypes.Stat.SPREAD_ANGLE) < spread_before, true
 	)
 	_check(
-		"ranged damage moves by the authored +3",
-		buyer.stats.get_stat(StatTypes.Stat.RANGED_DAMAGE), 3.0
+		"ranged damage moves by the authored +1",
+		buyer.stats.get_stat(StatTypes.Stat.RANGED_DAMAGE), 1.0
 	)
 
 	# Selling has to hand the stat back, or an item is a one-way purchase that
@@ -1447,9 +1449,86 @@ func _test_authored_statuses_load_and_differ() -> void:
 	_check_bool("burn is the one that spreads", burn is StatusSpreadOnDeath, true)
 	_check("slow never ticks", slow.tick_interval, 0.0)
 
-	# Five ticks for everything that ticks, which is the authored rule.
 	_check_int("bleed gives five ticks", bleed.tick_count, 5)
 	_check_int("and so does burn", burn.tick_count, 5)
+
+	# Poison is weak and never wears off.
+	var chemist := _living()
+	var poisoned := _living(200.0)
+	poisoned.statuses.apply(poisoned, poison, chemist)
+	for i in 60:
+		poisoned.statuses.tick(poisoned, 1.0)
+	_check("one poison deals a point a second, for ever", 200.0 - poisoned.current_hp, 60.0)
+	_check_bool("and is still there after a minute", poisoned.statuses.has(&"poison"), true)
+	poisoned.statuses.apply(poisoned, poison, chemist)
+	poisoned.statuses.tick(poisoned, 1.0)
+	_check("a second one piles on top", 200.0 - poisoned.current_hp, 62.0)
+
+	# Burn cannot pile up; elemental damage is how it grows.
+	chemist.stats.add_modifier(StatTypes.Stat.ELEMENTAL_DAMAGE, StatTypes.Modifier.FLAT, 4.0, &"item")
+	var burned := _living(200.0)
+	burned.statuses.apply(burned, burn, chemist)
+	burned.statuses.apply(burned, burn, chemist)
+	burned.statuses.tick(burned, 0.5)
+	_check("one burn, fed by elemental damage", 200.0 - burned.current_hp, 7.0)
+
+	_check_int("fire passes to one", _burning_after_a_death(burn, _living()), 1)
+	var arsonist := _living()
+	arsonist.stats.add_modifier(StatTypes.Stat.BURN_SPREAD_TARGETS, StatTypes.Modifier.FLAT, 2.0, &"item")
+	_check_int("and to more for whoever built for it", _burning_after_a_death(burn, arsonist), 3)
+
+	# The authored files name their axis by NUMBER. Both of these pointed one
+	# axis short for as long as they existed, so two stats on sale did nothing.
+	_check_int("the burn file's reach stat is on the reach axis",
+		_axis_of(burn, StatTypes.Stat.BURN_SPREAD_RADIUS), StatusScaling.Axis.SPREAD_RADIUS)
+	_check_int("the slow file's power stat is on the power axis",
+		_axis_of(load("res://content/statuses/slow.tres"), StatTypes.Stat.SLOW_POWER), StatusScaling.Axis.POWER)
+
+	_test_poison_is_rare_and_bleed_is_not()
+
+func _axis_of(status: StatusEffect, stat: StatTypes.Stat) -> int:
+	for entry in status.scaling:
+		if entry.stat == stat:
+			return entry.axis
+	return -1
+
+func _burning_after_a_death(burn: StatusEffect, applier: EntityModel) -> int:
+	var census := WorldCensus.new()
+	var victim := _at(Vector2.ZERO, 1.0)
+	census.register(victim)
+	var crowd: Array[EntityModel] = []
+	for i in 5:
+		crowd.append(_at(Vector2(20.0 * float(i + 1), 0.0)))
+		census.register(crowd[i])
+	victim.statuses.apply(victim, burn, applier)
+	victim.tick_statuses(0.5)
+	var burning := 0
+	for entity in crowd:
+		if entity.statuses.has(&"burn"):
+			burning += 1
+	return burning
+
+## Every item's own chance, its stat line included: poison stays a rare find
+## unless a character is built on it, and bleed lands easily.
+func _test_poison_is_rare_and_bleed_is_not() -> void:
+	var shop := load("res://content/shop/default_shop.tres") as ShopData
+	var worst := 0.0
+	var weakest := 1.0
+	for entry in shop.pool:
+		for effect in entry.effects():
+			var on_hit := effect as EffectApplyStatusOnHit
+			if on_hit == null or on_hit.status == null:
+				continue
+			var chance := on_hit.base_chance
+			for modifier in entry.modifiers():
+				if modifier.stat == StatTypes.Stat.POISON_CHANCE or modifier.stat == StatTypes.Stat.BLEED_CHANCE:
+					chance += modifier.value
+			if on_hit.status.status_id == &"poison":
+				worst = maxf(worst, chance)
+			elif on_hit.status.status_id == &"bleed":
+				weakest = minf(weakest, chance)
+	_check_bool("no item poisons more than one hit in twenty", worst > 0.0 and worst <= 0.0501, true)
+	_check_bool("every bleed item bleeds at least one in four", weakest < 1.0 and weakest >= 0.25, true)
 
 # --- the effect archetypes the authored items needed ------------------------
 
@@ -2958,6 +3037,55 @@ func _test_a_full_rack_refuses_the_purchase_and_keeps_the_money() -> void:
 	_check_int("the rack is still one weapon", buyer.weapons.size(), 1)
 	_check_bool("the offer was not marked sold", shop.offers[1].sold, false)
 
+func _test_a_weapon_family_already_carried_is_offered_more_often() -> void:
+	print("\n-- an owned family is offered more often --")
+	var gun_2 := _make_weapon("GUN_II", 2, 50)
+	var gun_1 := _make_weapon("GUN_I", 1, 25)
+	gun_1.upgrades_into = gun_2
+	var other := _make_weapon("OTHER_I", 1, 25)
+	var other_2 := _make_weapon("OTHER_II", 2, 50)
+	other.upgrades_into = other_2
+
+	_check_bool("tier I shares a family with its tier II", gun_1.shares_family_with(gun_2), true)
+	_check_bool("and the other way round", gun_2.shares_family_with(gun_1), true)
+	_check_bool("two chains are not one family", gun_1.shares_family_with(other_2), false)
+
+	var shop := _make_weapon_shop()
+	shop.data.weapon_pool = [gun_1, other]
+	shop.data.weapon_offer_chance = 1.0
+	shop.data.offer_count = 1
+	_check("the authored default is x2", ShopData.new().owned_family_weight, 2.0)
+
+	# Counted over many single-slot shops, the share of GUN_I among two
+	# tier I weapons: half with nothing owned, two thirds at x2.
+	var share := func(buyer: EntityModel, weight: float) -> float:
+		shop.data.owned_family_weight = weight
+		var rng := RunRandom.new(31337)
+		var hits := 0
+		for attempt in 3000:
+			shop.open(buyer, 1, rng)
+			if shop.offers[0].entry == gun_1:
+				hits += 1
+		return hits / 3000.0
+
+	var empty := _make_wielder(6, 0)
+	_check_bool("nothing owned: an even draw", absf(share.call(empty, 2.0) - 0.5) < 0.04, true)
+
+	# Owning the TIER II counts: the family, not the exact weapon.
+	var holder := _make_wielder(6, 0)
+	holder.add_weapon(gun_2)
+	_check_bool("its family owned: about two thirds", absf(share.call(holder, 2.0) - 2.0 / 3.0) < 0.04, true)
+	_check_bool("x1 switches the preference off", absf(share.call(holder, 1.0) - 0.5) < 0.04, true)
+
+	# Once per family: a second copy does not make a third likelier still.
+	holder.add_weapon(gun_2)
+	_check_bool("two copies weigh what one does", absf(share.call(holder, 2.0) - 2.0 / 3.0) < 0.04, true)
+
+	# Selling the last copy removes the preference.
+	holder.remove_weapon(gun_2)
+	holder.remove_weapon(gun_2)
+	_check_bool("sold out: an even draw again", absf(share.call(holder, 2.0) - 0.5) < 0.04, true)
+
 ## THE SCALABILITY GUARANTEE. The mix comes from an authored chance, never from
 ## how much content happens to exist - so authoring ninety more weapons must not
 ## quietly make items rarer and invalidate every balance judgement made before.
@@ -3601,10 +3729,13 @@ func _test_the_authored_mortar_explodes_where_it_lands() -> void:
 	var effect := charge.innate_effects[0]
 	effect.execute(gunner, EffectInstance.new(effect, charge), impact)
 
-	# 60% of the weapon's 14 ranged damage, at the centre of an 80 radius. The
-	# tier scaling comes free: the share reads the WEAPON's damage, so tier IV
-	# explodes for its own 52 with not one number authored twice. 8.4 lands as 8.
-	_check("the explosion landed on the bug", bug.current_hp, 100.0 - 8.0)
+	# 60% of the weapon's own damage at the centre, in whole points - read off
+	# the shot, so retuning the mortar does not break a test about explosions.
+	# The tier scaling comes free: the share reads the WEAPON's damage, so every
+	# tier explodes for its own with not one number authored twice.
+	var expected := floorf(impact.snapshot.amount * 0.6)
+	_check_bool("the mortar's explosion is worth something", expected >= 1.0, true)
+	_check("the explosion landed on the bug", bug.current_hp, 100.0 - expected)
 	_check_int("nothing died", census.count_alive(), 2)
 
 # --- spawn requests ---------------------------------------------------------
@@ -3915,32 +4046,31 @@ func _test_the_authored_scuttleback_is_drawable() -> void:
 		_check("of sixteen frames", bug.flipbook.frames, 16.0)
 		_check_bool("its own sheet", bug.flipbook.sheet == load("res://art/enemies/scuttleback/walk.png"), true)
 
-## Every authored enemy is ONE enemy underneath, wearing different art: the same
-## health, speed and bite, the same chase and the same drop. Only the size and
-## the look may differ - and the roles listed in ARMED, which is where giving a
-## species a role is written down. A role that is not listed fails here, so this
-## is the place to say so.
-func _test_every_authored_enemy_is_the_same_base() -> void:
+## Every species against the table in docs/enemy_list.md: health, armor, walking
+## speed and bite, and which behaviour it has. Health does NOT grow with the
+## wave, so a change here moves the difficulty of every wave the species is in.
+func _test_every_authored_enemy_has_its_written_numbers() -> void:
 	var dir := DirAccess.open("res://content/enemies")
 	var files := Array(dir.get_files()).filter(func(f: String) -> bool: return f.ends_with(".tres"))
 	_check_bool("there are enemies to compare", files.size() >= 2, true)
-	var base := load("res://content/enemies/scuttleback.tres") as EnemyData
 	for file in files:
 		var bug := load("res://content/enemies/" + file) as EnemyData
 		var label: String = file.get_basename()
 		var model := EntityModel.new(bug)
-		var reference := EntityModel.new(base)
-		var tougher: Dictionary = TOUGHER.get(label, {})
-		for stat in [StatTypes.Stat.MAX_HP, StatTypes.Stat.MELEE_DAMAGE, StatTypes.Stat.ARMOR]:
-			var expected_value: float = tougher.get(stat, reference.stats.get_stat(stat))
-			_check("%s: %s as the base" % [label, StatTypes.Stat.keys()[stat]], model.stats.get_stat(stat), expected_value)
-		# A charger's MOVEMENT_SPEED is its DASH; it WALKS at a share of it, and
-		# the walk is what has to match everybody else's.
+		_check_bool("%s has its numbers written down" % label, NUMBERS.has(label), true)
+		if not NUMBERS.has(label):
+			continue
+		var numbers: Array = NUMBERS[label]
+		_check("%s: health" % label, model.stats.get_stat(StatTypes.Stat.MAX_HP), numbers[0])
+		_check("%s: armor" % label, model.stats.get_stat(StatTypes.Stat.ARMOR), numbers[1])
+		_check("%s: contact damage" % label, model.stats.get_stat(StatTypes.Stat.MELEE_DAMAGE), numbers[3])
+		# A charger's MOVEMENT_SPEED is its DASH; it WALKS at a share of it.
 		var walk := model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)
 		if bug.movement is ChargeBehavior:
 			walk *= (bug.movement as ChargeBehavior).approach_speed_share
-		var pace: float = CRAWLS.get(label, FASTER.get(label, reference.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)))
-		_check("%s walks at its speed" % label, walk, pace)
+		_check("%s walks at its speed" % label, walk, numbers[2])
+		# Nobody has to buy movement speed to get away from anything on foot.
+		_check_bool("%s is slower on foot than an unimproved player" % label, walk < 440.0, true)
 		_check_bool("%s hatches only if HATCHES says so" % label, bug.hatches(), HATCHES.has(label))
 		if HATCHES.has(label):
 			_check_bool("%s hatches into what HATCHES says" % label, bug.hatches_into == load(HATCHES[label]), true)
@@ -3981,15 +4111,25 @@ const ARMED := {
 	"spinecaster": ["res://content/weapons/spine_volley.tres", "res://content/weapons/spine_burst.tres"],
 }
 
-## The species slower than everybody else's shared pace, and their speed.
-const CRAWLS := {"grub": 40.0, "broodweaver": 90.0, "silkpod": 0.0}
-
-## The species FASTER than the shared base, and at what speed.
-const FASTER := {"sicklewing": 450.0}
-
-## The species tougher than the shared base, and in what. Placeholders until
-## every species' numbers are set together with the damage scale.
-const TOUGHER := {"silkpod": {StatTypes.Stat.MAX_HP: 40.0, StatTypes.Stat.ARMOR: 5.0}}
+## Health, armor, walking speed, contact damage.
+const NUMBERS := {
+	"scuttleback": [2.0, 0.0, 300.0, 4.0],
+	"silkfang": [3.0, 0.0, 330.0, 4.0],
+	"sicklewing": [5.0, 0.0, 420.0, 6.0],
+	"archback": [6.0, 0.0, 270.0, 6.0],
+	"silkpod": [6.0, 5.0, 0.0, 3.0],
+	"burstback": [8.0, 0.0, 290.0, 6.0],
+	"lyrehorn": [9.0, 0.0, 270.0, 5.0],
+	"shinglehide": [10.0, 15.0, 240.0, 8.0],
+	"spinecaster": [12.0, 0.0, 260.0, 5.0],
+	"grub": [12.0, 0.0, 40.0, 3.0],
+	"vaultshell": [14.0, 0.0, 230.0, 8.0],
+	"ironbloom": [26.0, 20.0, 200.0, 10.0],
+	"shieldbrow": [32.0, 0.0, 300.0, 14.0],
+	"broodweaver": [36.0, 0.0, 90.0, 8.0],
+	"reaperclaw": [55.0, 0.0, 300.0, 10.0],
+	"stiltfang": [110.0, 0.0, 290.0, 14.0],
+}
 
 ## The species that never move - an egg sits where it was laid.
 const STILL := ["silkpod"]

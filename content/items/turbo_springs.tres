@@ -1,37 +1,25 @@
-[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bt8rqx2vspr1n"]
+[gd_resource type="Resource" script_class="ItemData" format=3]
 
-[ext_resource type="Script" uid="uid://ccebrk75enmsw" path="res://core/data/item_data.gd" id="1_item"]
-[ext_resource type="Script" uid="uid://cw0bsrnmc76fk" path="res://core/data/stat_modifier.gd" id="2_mod"]
-[ext_resource type="Script" uid="uid://bkjoehce5vknb" path="res://core/effects/dynamic_effect.gd" id="3_effect_base"]
-[ext_resource type="Script" uid="uid://b4fxabdntpsye" path="res://core/effects/library/effect_currency_on_wave_end.gd" id="4_currency"]
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="1_item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="3_dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_currency_on_wave_end.gd" id="4_effect_currency_on_wave_end"]
 
-[sub_resource type="Resource" id="Resource_speed_flat"]
-script = ExtResource("2_mod")
-stat = 14
-modifier_type = 1
-value = 200.0
-metadata/_custom_type_script = "uid://cw0bsrnmc76fk"
-
-[sub_resource type="Resource" id="Resource_speed_pct"]
-script = ExtResource("2_mod")
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("2_stat_modifier")
 stat = 14
 modifier_type = 2
-value = 0.5
-metadata/_custom_type_script = "uid://cw0bsrnmc76fk"
+value = 0.06
 
-[sub_resource type="Resource" id="Resource_currency"]
-script = ExtResource("4_currency")
-priority = 0
-scope = 0
-currency_per_stack = 25
-metadata/_custom_type_script = "uid://b4fxabdntpsye"
+[sub_resource type="Resource" id="currency_on_wave_end_2"]
+script = ExtResource("4_effect_currency_on_wave_end")
+currency_per_stack = 4
 
 [resource]
-script = ExtResource("1_item")
+script = ExtResource("1_item_data")
 display_key = "ITEM_TURBO_SPRINGS"
 tier = 2
-base_price = 22
-static_stats = Array[ExtResource("2_mod")]([SubResource("Resource_speed_flat"), SubResource("Resource_speed_pct")])
-dynamic_effects = Array[ExtResource("3_effect_base")]([SubResource("Resource_currency")])
+base_price = 30
+static_stats = Array[ExtResource("2_stat_modifier")]([SubResource("stat_modifier_1")])
+dynamic_effects = Array[ExtResource("3_dynamic_effect")]([SubResource("currency_on_wave_end_2")])
 body_slot = &"legs"
-metadata/_custom_type_script = "uid://ccebrk75enmsw"

@@ -32,6 +32,19 @@ extends Resource
 ## here, it belongs beside tier_weight_per_wave below rather than in the shop.
 @export_range(0.0, 1.0) var weapon_offer_chance: float = 0.35
 
+## How much likelier a weapon is to be drawn when the buyer already carries its
+## FAMILY, at any tier. 1 is no preference; 2 (the user's pick, from a shop
+## simulation of x1, x1.5, x2 and x3) doubles it.
+##
+## Applied INSIDE the tier already rolled, so it never changes how often a
+## weapon or a tier is offered - only which weapon of that tier. Once per
+## family, however many copies are carried: a second copy does not make a
+## third likelier still. It exists so a player who has committed to a weapon
+## sees it again, which is what opens a merge and raises a class count; too
+## high and the shop shows the same thing every visit, which removes the choice
+## of changing direction.
+@export_range(1.0, 10.0) var owned_family_weight: float = 2.0
+
 ## Whether one roll may show the same item twice.
 ##
 ## Off by default. Items stack, so a repeat is not meaningless - but with a
@@ -43,6 +56,12 @@ extends Resource
 ## Fraction added to every price per wave beyond the first. Keeps late-run
 ## currency from trivialising the shop.
 @export var price_per_wave: float = 0.12
+
+## Compounding on top of that, as WaveTable.budget_growth is on the budget. A
+## late wave pays by the crowd, and the crowd compounds: with prices only rising
+## in a line, a player past wave fifteen buys ten items a shop and nothing can
+## touch them. 1.0 disables it.
+@export var price_growth: float = 1.0
 
 @export_group("Reroll")
 @export var reroll_base_cost: int = 5
@@ -67,13 +86,16 @@ extends Resource
 ## buying early and selling late print money.
 @export var sell_ratio: float = 0.5
 
+## Common, uncommon, rare, epic and legendary. Weapons stop at four.
+const TIERS := 5
+
 @export_group("Tier odds")
 ## Weight of tiers 1-4 on wave one. Index 0 is tier 1.
-@export var base_tier_weights: PackedFloat32Array = PackedFloat32Array([100.0, 24.0, 4.0, 0.0])
+@export var base_tier_weights: PackedFloat32Array = PackedFloat32Array([100.0, 24.0, 4.0, 0.0, 0.0])
 ## How much each tier's weight moves per wave. Negative for tier 1, positive for
 ## the rest, so the shop drifts from junk towards the good stuff on its own
 ## instead of needing a table per wave.
-@export var tier_weight_per_wave: PackedFloat32Array = PackedFloat32Array([-3.0, 1.0, 1.2, 0.9])
+@export var tier_weight_per_wave: PackedFloat32Array = PackedFloat32Array([-3.0, 1.0, 1.2, 0.9, 0.0])
 
 ## Weights for this wave, floored at zero so a declining tier drops out rather
 ## than going negative and inverting the pick.
@@ -81,7 +103,7 @@ func tier_weights_for(wave_number: int) -> PackedFloat32Array:
 	var result := PackedFloat32Array()
 	var waves_in := float(maxi(1, wave_number) - 1)
 
-	for index in 4:
+	for index in TIERS:
 		var base := base_tier_weights[index] if index < base_tier_weights.size() else 0.0
 		var slope := tier_weight_per_wave[index] if index < tier_weight_per_wave.size() else 0.0
 		result.append(maxf(0.0, base + slope * waves_in))
@@ -91,7 +113,8 @@ func tier_weights_for(wave_number: int) -> PackedFloat32Array:
 func price_for(entry: ShopEntryData, wave_number: int) -> int:
 	if entry == null:
 		return 0
-	var scale := 1.0 + price_per_wave * float(maxi(1, wave_number) - 1)
+	var waves := float(maxi(1, wave_number) - 1)
+	var scale := (1.0 + price_per_wave * waves) * pow(price_growth, waves)
 	return maxi(0, roundi(float(entry.base_price) * scale))
 
 func sell_price_for(entry: ShopEntryData) -> int:

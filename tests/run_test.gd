@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_test_intermission_starts_the_next_wave()
 	_test_one_death_does_not_end_a_co_op_run()
 	_test_revive_rule_stands_players_up_at_the_shop()
+	_test_every_wave_starts_on_full_health()
 	_test_permanent_rule_leaves_them_down()
 	_test_shared_fate_ends_on_the_first_death()
 	_test_victory_on_the_last_wave()
@@ -64,6 +65,9 @@ func _initialize() -> void:
 	_test_ready_up_closes_the_shop()
 	_test_a_downed_player_does_not_hold_the_shop_open()
 	_test_shop_layout_divides_the_screen()
+	_test_a_shop_panel_holds_its_parts()
+	_test_owned_tiles_shrink_before_they_scroll()
+	_test_a_nudge_lands_on_the_nearest_thing_that_way()
 	_test_readiness_only_counts_when_it_goes_through_the_run()
 	_test_the_shop_waits_by_default()
 	_test_a_pickup_pays_the_players_in_turn()
@@ -577,6 +581,32 @@ func _test_revive_rule_stands_players_up_at_the_shop() -> void:
 	# Standing up must not cost the survivor anything either.
 	_check("the survivor is untouched", run.players[1].current_hp, 100.0)
 
+## Full health at the START of a wave, for everybody standing - including one
+## who was revived on half a bar - and never for a corpse.
+func _test_every_wave_starts_on_full_health() -> void:
+	var run := _run_with_players(2, RunTypes.DeathRule.REVIVE_NEXT_WAVE)
+	run.start_wave()
+	run.players[1].set_hp(20.0)
+	_kill(run.players[0])
+
+	var heals := [0]
+	run.players[1].hp_changed.connect(func(_current: float, _maximum: float) -> void: heals[0] += 1)
+
+	run.end_wave()
+	_check("the shop does not heal the wounded", run.players[1].current_hp, 20.0)
+	run.start_wave()
+	_check("the next wave starts them full", run.players[1].current_hp, 100.0)
+	_check_int("in one step", heals[0], 1)
+	_check("and the revived one too", run.players[0].current_hp, 100.0)
+
+	var harsh := _run_with_players(2, RunTypes.DeathRule.PERMANENT)
+	harsh.start_wave()
+	_kill(harsh.players[0])
+	harsh.end_wave()
+	harsh.start_wave()
+	_check_bool("a corpse stays a corpse", harsh.players[0].is_alive, false)
+	_check("with no health", harsh.players[0].current_hp, 0.0)
+
 func _test_permanent_rule_leaves_them_down() -> void:
 	var run := _run_with_players(2, RunTypes.DeathRule.PERMANENT)
 	run.start_wave()
@@ -1048,7 +1078,7 @@ func _test_the_broodweaver_tosses_its_eggs() -> void:
 	_check_bool("the Broodweaver's eggs fly", thrown, true)
 
 func _test_the_authored_waves_dig() -> void:
-	for path in ["res://content/waves/default_waves.tres", "res://content/waves/debug_waves.tres"]:
+	for path in ["res://content/waves/default_waves.tres"]:
 		var table := load(path) as WaveTable
 		var burrow := table.default_pattern as SpawnBurrow
 		_check_bool("%s digs by default" % path.get_file(), burrow != null, true)
@@ -1277,7 +1307,69 @@ func _test_shop_layout_divides_the_screen() -> void:
 	)
 	_check_bool("with none spare at four", ShopLayout.free_rect(4, screen) == Rect2(), true)
 
-	_check_bool("a quarter screen is not compact", ShopLayout.is_compact(ShopLayout.rect_for(0, 4, screen)), false)
+## The same cards at every player count, and nothing outside its panel or on top
+## of something else.
+func _test_a_shop_panel_holds_its_parts() -> void:
+	var screen := Vector2(1920.0, 1080.0)
+	for count in [1, 2, 4]:
+		for offers in [3, 4, 5]:
+			var panel := ShopLayout.rect_for(0, count, screen).size
+			var parts := ShopLayout.regions(panel, offers)
+			var cards := ShopLayout.cells(parts.offers, offers, parts.offer_columns)
+			_check_int("%d players, %d offers: a card each" % [count, offers], cards.size(), offers)
+
+			var rects: Array[Rect2] = [parts.header, parts.items, parts.weapons]
+			rects.append_array(cards)
+			if parts.stats.size != Vector2.ZERO:
+				rects.append_array([parts.stats, parts.ready])
+			var clean := true
+			for i in rects.size():
+				if not Rect2(Vector2.ZERO, panel).encloses(rects[i]):
+					clean = false
+				for j in range(i + 1, rects.size()):
+					if rects[i].intersects(rects[j]):
+						clean = false
+			_check_bool("inside the panel and apart", clean, true)
+
+func _test_owned_tiles_shrink_before_they_scroll() -> void:
+	var area := Rect2(0.0, 0.0, 900.0, 130.0)
+	_check("a few stay large", ShopLayout.tiles(area, 10, 48.0)[0].size.x, 48.0)
+	var many := ShopLayout.tiles(area, 60, 48.0)
+	_check_bool("many shrink", many[0].size.x < 48.0, true)
+	_check_bool("until all of them fit", many[59].end.y <= area.end.y and many[59].end.x <= area.end.x, true)
+	_check_bool("never past half", ShopLayout.tiles(area, 900, 48.0)[0].size.x >= 24.0, true)
+
+## The cursor goes where the eye goes: to the nearest thing that way.
+func _test_a_nudge_lands_on_the_nearest_thing_that_way() -> void:
+	var parts := ShopLayout.regions(Vector2(960.0, 540.0), 4)
+	var rects := ShopLayout.cells(parts.offers, 4, 4)
+	rects.append(Rect2(parts.header.end.x - 120.0, parts.header.position.y, 120.0, 30.0))
+	rects.append_array(ShopLayout.tiles(parts.weapons, 2, 48.0))
+	rects.append_array(ShopLayout.tiles(parts.items, 20, 48.0))
+	const REROLL := 4
+	const WEAPON := 5
+	const ITEM := 7
+
+	_check_int("right is the next card", ShopLayout.step(rects, 0, Vector2.RIGHT), 1)
+	_check_int("and wraps at the end of the row", ShopLayout.step(rects, 3, Vector2.RIGHT), 0)
+	_check_int("up from any card is reroll", ShopLayout.step(rects, 0, Vector2.UP), REROLL)
+	_check_int("and down from it is the card below", ShopLayout.step(rects, REROLL, Vector2.DOWN), 3)
+	_check_int("nothing is above reroll", ShopLayout.step(rects, REROLL, Vector2.UP), REROLL)
+	_check_bool("down from the first card is an item", ShopLayout.step(rects, 0, Vector2.DOWN) >= ITEM, true)
+	_check_bool("down from the last is a weapon", ShopLayout.step(rects, 3, Vector2.DOWN) in [WEAPON, WEAPON + 1], true)
+	_check_bool("left of the weapons are the items", ShopLayout.step(rects, WEAPON, Vector2.LEFT) >= ITEM, true)
+	_check_int("a lone rectangle stays put", ShopLayout.step([Rect2(0, 0, 9, 9)], 0, Vector2.RIGHT), 0)
+
+	var reached := {0: true}
+	var open: Array[int] = [0]
+	while not open.is_empty():
+		var from: int = open.pop_back()
+		for direction: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			var to := ShopLayout.step(rects, from, direction)
+			if not reached.has(to):
+				reached[to] = true
+				open.append(to)
+	_check_int("and everything can be reached", reached.size(), rects.size())
 
 # --- assertions ------------------------------------------------------------
 

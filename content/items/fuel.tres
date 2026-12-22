@@ -1,18 +1,26 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
-[ext_resource type="Script" path="res://core/data/item_data.gd" id="1_item"]
-[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="3_base"]
-[ext_resource type="Script" path="res://core/effects/library/effect_damage_versus_status.gd" id="4_vs"]
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="1_item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="3_dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_damage_versus_status.gd" id="4_effect_damage_versus_status"]
 
-[sub_resource type="Resource" id="e_vs"]
-script = ExtResource("4_vs")
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("2_stat_modifier")
+stat = 35
+modifier_type = 1
+value = 0.05
+
+[sub_resource type="Resource" id="damage_versus_status_2"]
+script = ExtResource("4_effect_damage_versus_status")
 status_id = &"burn"
 minimum_status_count = 0
-bonus = 0.1
+bonus = 0.25
 
 [resource]
-script = ExtResource("1_item")
+script = ExtResource("1_item_data")
 display_key = "ITEM_FUEL"
 tier = 3
-base_price = 120
-dynamic_effects = Array[ExtResource("3_base")]([SubResource("e_vs")])
+base_price = 55
+static_stats = Array[ExtResource("2_stat_modifier")]([SubResource("stat_modifier_1")])
+dynamic_effects = Array[ExtResource("3_dynamic_effect")]([SubResource("damage_versus_status_2")])

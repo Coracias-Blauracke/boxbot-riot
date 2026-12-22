@@ -10,4 +10,4 @@ frames = 16
 art_faces_left = true
 height = 45.0
 offset = Vector2(0, 2.1)
-cycle_length = 180.0
+cycle_length = 198.0

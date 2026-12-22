@@ -63,6 +63,13 @@ func get_quantity(item: ItemData) -> int:
 func get_all() -> Dictionary:
 	return _quantities.duplicate()
 
+## Every copy of everything held.
+func count() -> int:
+	var total := 0
+	for item in _quantities:
+		total += _quantities[item]
+	return total
+
 ## For effects such as "gain +X for every tier 4 item you own".
 func count_by_tier(tier: int) -> int:
 	var total := 0

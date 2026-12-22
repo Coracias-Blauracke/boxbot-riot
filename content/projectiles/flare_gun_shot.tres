@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/data/projectile_data.gd" id="ext_3"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/effects/library/effect_blast.gd" id="ext_5"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_6"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("ext_2")
+stat = 7
+coefficient = 0.5
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("ext_6")
+radius = 90.0
+damage_scaling = Array[ExtResource("ext_2")]([SubResource("sub_1")])
+flash_color = Color(1, 0.30980393, 0.41568628, 1)
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("ext_5")
+blast = SubResource("sub_2")
+trigger = 2
+
+[resource]
+script = ExtResource("ext_3")
+speed = 1100.0
+lifetime = 1.6
+expires_at_range = true
+tint = Color(1, 0.30980393, 0.41568628, 1)
+damage_retained_on_pierce = 0.8
+collider_radius = 8.0
+innate_effects = Array[ExtResource("ext_4")]([SubResource("sub_3")])
+display_key = "PROJ_FLARE_GUN_SHOT"

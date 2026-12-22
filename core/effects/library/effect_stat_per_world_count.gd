@@ -31,29 +31,28 @@ func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 	if tick == null or tick.census == null:
 		return
 
-	var count := (
-		tick.census.count_with_at_least(minimum_status_count)
-		if minimum_status_count > 0
-		else tick.census.count_with_status(status_id)
-	)
+	var count := 0
+	if minimum_status_count > 0:
+		count = tick.census.count_with_at_least(minimum_status_count)
+	elif status_id.is_empty():
+		count = tick.census.count_alive()
+	else:
+		count = tick.census.count_with_status(status_id)
 
-	# Idempotent, exactly like EffectStatPerCounter: strip this effect's whole
-	# contribution and reapply it. Nothing accumulates, and a missed frame or a
-	# count that goes DOWN both self-correct on the next tick.
-	if count == inst.get_state(&"applied", -1):
+	# Idempotent, exactly like EffectStatPerCounter: the whole contribution is
+	# replaced, so a missed frame or a count that goes DOWN both self-correct.
+	var value := value_per_target * float(count) * float(inst.stacks)
+	if is_equal_approx(value, inst.get_state(&"applied", 0.0)):
 		return
-
-	host.stats.remove_all_from_source(inst)
-	if count > 0:
-		host.stats.add_modifier(
-			stat, modifier_type, value_per_target * float(count) * float(inst.stacks), inst
-		)
-	inst.set_state(&"applied", count)
+	host.stats.replace_from_source(stat, modifier_type, value, inst)
+	inst.set_state(&"applied", value)
 
 func describe(inst: EffectInstance) -> String:
-	var subject := (
-		"enemy with %d+ statuses" % minimum_status_count
-		if minimum_status_count > 0
-		else "%s enemy" % status_id
-	)
-	return "+%s per %s (x%d)" % [str(value_per_target), subject, inst.stacks]
+	var subject := "living creature"
+	if minimum_status_count > 0:
+		subject = "enemy with %d+ statuses" % minimum_status_count
+	elif not status_id.is_empty():
+		subject = "enemy with %s" % status_id
+	return "%s for every %s" % [
+		stat_text(stat, modifier_type, value_per_target * inst.stacks), subject
+	]

@@ -31,19 +31,18 @@ func execute(host: Variant, inst: EffectInstance, _event: EventPayload) -> void:
 	@warning_ignore("integer_division")
 	var reached: int = int(total / step) if step > 0 else 0
 
-	if reached == inst.get_state(&"applied", 0):
+	# The total, not the step count, is what is remembered: buying a second copy
+	# changes what the same count is worth.
+	var value := value_per_step * reached * inst.stacks
+	if is_equal_approx(value, inst.get_state(&"applied", 0.0)):
 		return
 
-	# Idempotent: strip this effect's entire contribution and reapply it.
-	# Robust against a missed event and against the counter being reset after a
-	# wave - the state always mirrors the current counter value rather than the
-	# history of calls.
-	host.stats.remove_all_from_source(inst)
-	if reached > 0:
-		host.stats.add_modifier(
-			stat, modifier_type, value_per_step * reached * inst.stacks, inst
-		)
-	inst.set_state(&"applied", reached)
+	# Idempotent: the whole contribution is replaced, so nothing accumulates and
+	# a counter that starts again takes its bonus with it.
+	host.stats.replace_from_source(stat, modifier_type, value, inst)
+	inst.set_state(&"applied", value)
 
 func describe(inst: EffectInstance) -> String:
-	return "every %d: +%s (x%d)" % [step, str(value_per_step), inst.stacks]
+	return "%s for every %d %s" % [
+		stat_text(stat, modifier_type, value_per_step * inst.stacks), step, counter_text(counter)
+	]

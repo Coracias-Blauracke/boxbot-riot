@@ -259,6 +259,8 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 	_validate_entity(path, weapon)
 
 	_validate_upgrade_chain(path, weapon)
+	if weapon.kick < 0.0:
+		_errors.append("%s : negative kick throws the gun forwards" % path)
 
 	for tag in weapon.tags:
 		if tag == &"":
@@ -362,18 +364,50 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 				_validate_blast(path, "strikes[%d]" % i, strike)
 				# A strike with no fuse hurts the frame it is laid, under the
 				# player's feet, with nothing on the floor to read first.
-				if strike != null and strike.fuse_time <= 0.0:
+				# A player's own pulse warns nobody, so only what has no price is asked.
+				if strike != null and strike.fuse_time <= 0.0 and weapon.base_price <= 0:
 					_warnings.append("%s : strikes[%d] has no fuse, so it lands with no warning" % [path, i])
-		_:
-			# BEAM and SUMMON are enum values with no code behind them. Caught
-			# HERE rather than left to the runtime guard, because the runtime
-			# symptom is a weapon that loads, prices, sells, sits in the hands
-			# and never fires - which reads as a mistake in the author's own
-			# file. The enum value existing is what makes it look supported.
-			_errors.append(
-				"%s : delivery kind %d has no implementation, this weapon can never attack"
-				% [path, weapon.delivery]
-			)
+		WeaponData.DeliveryKind.BEAM:
+			if weapon.beam == null or weapon.beam.width <= 0.0:
+				_errors.append("%s : BEAM delivery with no beam, or one of no width" % path)
+		WeaponData.DeliveryKind.ORBIT:
+			if weapon.orbit == null or weapon.orbit.count <= 0 or weapon.orbit.blade_radius <= 0.0:
+				_errors.append("%s : ORBIT delivery with nothing to put round the wielder" % path)
+		WeaponData.DeliveryKind.SUMMON:
+			_validate_summon(path, weapon)
+	if weapon.delivery == WeaponData.DeliveryKind.MELEE_SWEEP:
+		for i in weapon.strikes.size():
+			_validate_blast(path, "strikes[%d]" % i, weapon.strikes[i])
+	if weapon.projectile != null:
+		_validate_flight(path, weapon.projectile)
+
+func _validate_summon(path: String, weapon: WeaponData) -> void:
+	var summon := weapon.summon
+	if summon == null or summon.weapon == null:
+		_errors.append("%s : SUMMON delivery with no machine, or an unarmed one" % path)
+		return
+	if summon.lifetime <= 0.0:
+		_errors.append("%s : its machine has no lifetime, it is gone the frame it lands" % path)
+	if summon.motion != SummonData.Motion.STANDS and summon.speed <= 0.0:
+		_errors.append("%s : its machine moves at speed 0" % path)
+	if summon.weapon.delivery == WeaponData.DeliveryKind.SUMMON:
+		_errors.append("%s : a machine that sets down machines never stops" % path)
+	else:
+		_validate_weapon(path + " (its machine)", summon.weapon)
+
+## Shots whose flight cannot end, or whose ending does nothing.
+func _validate_flight(path: String, shot: ProjectileData) -> void:
+	if shot.lifetime <= 0.0 and (shot.returns or shot.wall_bounces > 0 or shot.rest_time > 0.0):
+		_errors.append("%s : its shot has no lifetime and may never leave the field" % path)
+	if shot.rest_time > 0.0 and not shot.expires_at_range:
+		_errors.append("%s : its shot lies in wait at the end of its range, and its range does not end it" % path)
+	if (shot.bursts_at_end or shot.pulse_interval > 0.0) and shot.innate_effects.is_empty() and shot.split_into == null:
+		_warnings.append("%s : its shot bursts or pulses with no impact effect to run" % path)
+	if (shot.split_into == null) != (shot.split_count <= 0):
+		_errors.append("%s : fragments need both what they are and how many" % path)
+	if shot.split_into != null:
+		if shot.split_into.lifetime <= 0.0 or shot.split_into.split_into != null:
+			_errors.append("%s : a fragment needs a lifetime and may not break up again" % path)
 
 func _validate_wave_table(path: String, table: WaveTable) -> void:
 	if table.entries.is_empty():
@@ -570,10 +604,10 @@ func _validate_status(path: String, status: StatusEffect) -> void:
 		_errors.append("%s : max_stacks below 1 means it can never apply" % path)
 	if status.tick_interval < 0.0:
 		_errors.append("%s : tick_interval cannot be negative" % path)
-	# A ticking status lives by its tick COUNT, so that is what has to be
-	# positive; base_duration governs only statuses that never tick.
-	if status.tick_interval > 0.0 and status.tick_count < 1:
-		_errors.append("%s : ticks but has no ticks to give, so it does nothing" % path)
+	# A ticking status lives by its tick COUNT, where 0 is endless; base_duration
+	# governs only statuses that never tick.
+	if status.tick_interval > 0.0 and status.tick_count < 0:
+		_errors.append("%s : negative tick_count - 0 is what never runs out" % path)
 
 	var valid_stats := StatTypes.Stat.values()
 	for i in status.scaling.size():
@@ -598,6 +632,8 @@ func _validate_shop(path: String, shop: ShopData) -> void:
 	# free and the whole economy stops mattering.
 	if shop.sell_ratio >= 1.0:
 		_errors.append("%s : sell_ratio at or above 1.0 makes selling a free undo" % path)
+	if shop.price_growth < 1.0:
+		_warnings.append("%s : price_growth below 1.0 makes the shop cheaper every wave" % path)
 	if shop.reroll_cost_growth < 1.0:
 		_warnings.append("%s : reroll_cost_growth below 1.0 makes rerolling cheaper each time" % path)
 
@@ -660,8 +696,8 @@ func _validate_shop(path: String, shop: ShopData) -> void:
 func _validate_item(path: String, item: ItemData) -> void:
 	if item.display_key.is_empty():
 		_errors.append("%s : empty display_key (translation key)" % path)
-	if item.tier < 1 or item.tier > 4:
-		_errors.append("%s : tier out of range 1-4 (%d)" % [path, item.tier])
+	if item.tier < 1 or item.tier > ShopData.TIERS:
+		_errors.append("%s : tier out of range 1-%d (%d)" % [path, ShopData.TIERS, item.tier])
 	if item.base_price < 0:
 		_errors.append("%s : base_price cannot be negative" % path)
 	if item.static_stats.is_empty() and item.dynamic_effects.is_empty():
@@ -1003,6 +1039,8 @@ func _validate_entity(path: String, entity: EntityData) -> void:
 		# remove it - legal, but a stray shot then crosses the whole map.
 		if shot.lifetime <= 0.0 and not shot.expires_off_screen:
 			_warnings.append("%s : has no lifetime and does not expire off screen - only the arena wall removes it" % path)
+		if shot.shape == ProjectileData.Shape.TRACER and shot.length <= 0.0:
+			_errors.append("%s : a TRACER with no length is drawn as a dot" % path)
 		if shot.charge_time < 0.0:
 			_errors.append("%s : negative charge_time" % path)
 
@@ -1160,6 +1198,19 @@ func _validate_effects(path: String, effects: Array) -> void:
 
 		if effect is EffectBlast:
 			_validate_blast(path, "effect[%d]" % i, (effect as EffectBlast).blast)
+		if effect is EffectOnEvent:
+			_validate_on_event(path, "effect[%d]" % i, effect as EffectOnEvent)
+
+		var live := effect as EffectStatPerValue
+		if live != null:
+			if live.step <= 0.0:
+				_errors.append("%s : effect[%d] counts in steps of %.2f" % [path, i, live.step])
+			if live.source == EffectStatPerValue.Source.STAT:
+				# Two such effects reading each other's stat climb on every tick.
+				if live.max_steps <= 0:
+					_errors.append("%s : effect[%d] reads a stat with no max_steps" % [path, i])
+				if live.read_stat == live.stat:
+					_errors.append("%s : effect[%d] feeds the very stat it reads" % [path, i])
 
 		var spawn := effect as EffectSpawn
 		if spawn != null:
@@ -1174,6 +1225,25 @@ func _validate_effects(path: String, effects: Array) -> void:
 					"%s : effect[%d] is on a timer of %.1fs, which never fires"
 					% [path, i, spawn.interval]
 				)
+
+## "When X, then Y" with a half missing: it loads, sells, describes itself and
+## never does a thing.
+func _validate_on_event(path: String, label: String, effect: EffectOnEvent) -> void:
+	if effect.chance <= 0.0:
+		_errors.append("%s : %s has no chance of ever happening" % [path, label])
+	if effect.every < 1:
+		_errors.append("%s : %s counts every %d occasions" % [path, label, effect.every])
+	if effect.occasion == EffectOnEvent.Occasion.INTERVAL and effect.interval <= 0.0:
+		_errors.append("%s : %s is on a timer of %.1fs" % [path, label, effect.interval])
+	if effect is EffectBlastOnEvent:
+		_validate_blast(path, label, (effect as EffectBlastOnEvent).blast)
+	if effect is EffectStatusOnEvent and (effect as EffectStatusOnEvent).status == null:
+		_errors.append("%s : %s puts no status on anybody" % [path, label])
+	if effect is EffectRandomStatOnEvent and (effect as EffectRandomStatOnEvent).options.is_empty():
+		_errors.append("%s : %s has nothing to pick from" % [path, label])
+	var buff := effect as EffectBuffOnEvent
+	if buff != null and buff.lasts == EffectBuffOnEvent.Lasts.SECONDS and buff.duration <= 0.0:
+		_errors.append("%s : %s is a buff of no length" % [path, label])
 
 ## An explosion that loads, prices, sells and goes off for nothing.
 ##
@@ -1211,6 +1281,9 @@ func _validate_blast(path: String, label: String, blast: BlastData) -> void:
 		if blast.stroke_taper < 0.0 or blast.stroke_taper > 1.0:
 			_errors.append("%s : %s has a stroke_taper of %.2f - it must be in [0, 1]"
 				% [path, label, blast.stroke_taper])
+
+	if blast.linger_time > 0.0 and blast.linger_interval <= 0.0:
+		_errors.append("%s : %s lingers with no interval between hits" % [path, label])
 
 	if blast.fuse_time < 0.0:
 		_errors.append("%s : %s has a negative fuse_time - 0 is an instant blast"

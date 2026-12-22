@@ -22,6 +22,12 @@ extends EntityData
 ## shot fired from there starts off screen and would be removed on launch.
 @export var expires_off_screen: bool = false
 
+## Vanishes at the end of the RANGE of the weapon that fired it, wherever that
+## is - every ordinary shot of the player's. Without it a miss crosses the whole
+## arena and kills something nobody was aiming at. A shot that has BOUNCED is let
+## off: flying on is what a ricochet is for, and `lifetime` ends it instead.
+@export var expires_at_range: bool = false
+
 ## Multiplies the wielder's PROJECTILE_SPEED, so a slow heavy shell and a fast
 ## bullet can share the same stat.
 @export var speed_scale: float = 1.0
@@ -34,11 +40,17 @@ extends EntityData
 ## What the shot is drawn as until projectiles have art. APPEND-ONLY: stored in
 ## .tres files as a bare integer.
 ##   ORB   - a disc of collider_radius, the default and every shot before SPINE.
+##   TRACER - a capsule `length` long trailing its flight, collider_radius wide
+##           either side: a round too fast to be followed as a dot.
 ##   SPINE - a thorn `length` long along its flight, collider_radius wide at the
 ##           waist: tip forward, blunt heel behind. The Spinecaster's.
-enum Shape { ORB, SPINE }
+##   PUFF   - a cloud that swells and thins out along its flight: flame, spray.
+##   SAW    - a toothed disc, spinning.
+##   ROCKET - a finned shell `length` long with a burning tail.
+##   WRENCH - a bent throwing iron `length` long, tumbling.
+enum Shape { ORB, SPINE, TRACER, PUFF, SAW, ROCKET, WRENCH }
 @export var shape: Shape = Shape.ORB
-## Drawn length of a SPINE, in world units. The HIT is still the collider's
+## Drawn length of a SPINE or a TRACER, in world units. The HIT is still the collider's
 ## circle at its centre - a long thin hitbox would need a shape of its own.
 @export var length: float = 0.0
 
@@ -54,11 +66,48 @@ enum Shape { ORB, SPINE }
 ## Size at the start of the charge, as a share of full size.
 @export_range(0.0, 1.0) var charge_start_scale: float = 0.2
 
+@export_group("Flight")
+## Degrees a second it may turn towards the nearest enemy it has not hit. 0 flies
+## straight.
+@export var homing_turn: float = 0.0
+## Comes back to whoever threw it from the end of its range, hitting again.
+@export var returns: bool = false
+## Times it rebounds off the arena wall. A shot with any of these does not end at
+## its range: `lifetime` does that.
+@export var wall_bounces: int = 0
+## Seconds it lies where its range ended, waiting to be stepped on. A mine.
+@export var rest_time: float = 0.0
+## Its impact effects also run at the end of its flight, hit or no hit: a grenade
+## against a rocket.
+@export var bursts_at_end: bool = false
+## Seconds between runs of its impact effects IN FLIGHT. 0 is never.
+@export var pulse_interval: float = 0.0
+## Speed given to whatever it hits, along its flight; negative pulls it back.
+@export var knockback: float = 0.0
+
+@export_group("Fragments")
+## What it breaks into, thrown all round, once it is spent.
+@export var split_into: ProjectileData
+@export var split_count: int = 0
+## Each fragment's share of the damage.
+@export var split_share: float = 0.5
+
 @export_group("Impact")
 ## Kept when the projectile passes through an enemy, so piercing shots taper off
 ## instead of mowing down a whole line at full power. 1.0 disables the taper.
 @export var damage_retained_on_pierce: float = 1.0
 @export var damage_retained_on_bounce: float = 1.0
+
+## How far this shot flies when fired by a weapon reaching `weapon_range`; INF
+## when its range is not what ends it.
+func flight_limit(weapon_range: float, has_bounced: bool = false) -> float:
+	return weapon_range if expires_at_range and not has_bounced and wall_bounces <= 0 else INF
+
+## How much of the path behind it one physics step's hit has to cover: whatever
+## the shot moved that its own circle does not, never reaching back past where it
+## was fired from. Without it a fast shot steps over a small creature.
+func sweep_length(step: float, travelled: float) -> float:
+	return clampf(step, 0.0, maxf(0.0, travelled))
 
 ## How long the charge lasts for a weapon at this attack speed. Attack speed
 ## shortens it exactly as it shortens the firing interval, so a charge that fits

@@ -116,12 +116,13 @@ func tick(host: EntityModel, delta: float) -> void:
 		# per-player property rather than an edit to a shared resource.
 		if status.tick_interval > 0.0:
 			status.tick_accumulator += delta
-			while status.tick_accumulator >= status.tick_interval and status.ticks_left > 0:
+			while status.tick_accumulator >= status.tick_interval and (status.is_endless() or status.ticks_left > 0):
 				status.tick_accumulator -= status.tick_interval
-				status.ticks_left -= 1
+				if not status.is_endless():
+					status.ticks_left -= 1
 				definition.on_tick(host, status)
 				host.notify(Hooks.Hook.ON_STATUS_TICK, _describe(host, status))
-			if status.ticks_left <= 0:
+			if status.ticks_left <= 0 and not status.is_endless():
 				_expire(host, status)
 			continue
 

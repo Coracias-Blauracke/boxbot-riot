@@ -31,9 +31,13 @@ enum Applies {
 	ANY,
 	ITEMS,
 	WEAPONS,
+	REROLLS,
 }
 
 @export var applies_to: Applies = Applies.ANY
+
+## Only the first few rerolls of a visit, per copy. 0 is all of them.
+@export var first_rerolls: int = 0
 
 @export_group("Payment")
 ## Switches this buyer onto paying with a STAT instead of currency. The shop
@@ -56,7 +60,7 @@ func get_hooks() -> Array:
 
 func execute(_host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 	var price := event as PriceEvent
-	if price == null or not _matches(price):
+	if price == null or not _matches(price, inst.stacks):
 		return
 
 	# Stacks multiply, so two copies of a 0.8 discount give 0.64 rather than 0.6.
@@ -78,9 +82,13 @@ func execute(_host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 ## everything in blood" would leave the one price on the screen that is still
 ## money. A kind filter is a statement about what is being BOUGHT, and a reroll
 ## is not one of the kinds.
-func _matches(event: PriceEvent) -> bool:
+func _matches(event: PriceEvent, stacks: int) -> bool:
 	if event.is_reroll:
-		return applies_to == Applies.ANY
+		if first_rerolls > 0 and event.rerolls_used >= first_rerolls * stacks:
+			return false
+		return applies_to == Applies.ANY or applies_to == Applies.REROLLS
+	if applies_to == Applies.REROLLS:
+		return false
 	if event.entry == null:
 		return false
 
@@ -93,25 +101,39 @@ func _matches(event: PriceEvent) -> bool:
 			return true
 
 func describe(inst: EffectInstance) -> String:
-	var subject := "everything"
+	var subject := "Everything"
+	# "Everything costs", "Items cost".
+	var single := true
 	match applies_to:
 		Applies.ITEMS:
-			subject = "items"
+			subject = "Items"
+			single = false
 		Applies.WEAPONS:
-			subject = "weapons"
+			subject = "Weapons"
+			single = false
+		Applies.REROLLS:
+			subject = "Rerolls"
+			single = false
+			if first_rerolls > 0:
+				var first := first_rerolls * inst.stacks
+				single = first == 1
+				subject = "The first reroll of a visit" if single else "The first %d rerolls of a visit" % first
 
 	var lines: Array[String] = []
 	var share := pow(price_share, float(inst.stacks))
-	if not is_equal_approx(share, 1.0):
-		lines.append("%s costs %d%% %s" % [
-			subject, roundi(absf(1.0 - share) * 100.0), "less" if share < 1.0 else "more"
+	if is_zero_approx(share):
+		lines.append("%s %s free" % [subject, "is" if single else "are"])
+	elif not is_equal_approx(share, 1.0):
+		lines.append("%s %s %d%% %s" % [
+			subject, "costs" if single else "cost",
+			roundi(absf(1.0 - share) * 100.0), "less" if share < 1.0 else "more"
 		])
 	if uses_stat_payment:
 		# The same key the stat sheet shows, translated here for the same reason
-		# WeaponData.detail_notes() translates its own: a caller handed a whole
+		# every sentence with a name in it is: a caller handed a whole
 		# sentence can only translate all of it or none of it.
-		lines.append("%s is paid for with %s" % [
-			subject, tr("STAT_%s" % StatTypes.Stat.keys()[payment_stat])
+		lines.append("%s %s paid for with %s" % [
+			subject, "is" if single else "are", tr("STAT_%s" % StatTypes.Stat.keys()[payment_stat])
 		])
 
 	return ", ".join(lines)

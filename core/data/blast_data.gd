@@ -96,6 +96,10 @@ enum Reach {
 
 @export var reach: Reach = Reach.HOSTILE
 
+## Speed given to whatever it catches, straight away from the centre. Negative
+## PULLS it in.
+@export var push: float = 0.0
+
 @export_group("Timing")
 
 ## Seconds between being set off and going off. 0 is an instant, which is what
@@ -108,6 +112,11 @@ enum Reach {
 ## and an instant burst right beside them would be damage with no move that
 ## helps, the same unfairness the spawn clearance rule exists to prevent.
 @export var fuse_time: float = 0.0
+
+## Seconds the blast STAYS where it went off, hurting whoever stands in it every
+## `linger_interval`: a puddle, a cloud, a patch of fire. 0 is over at once.
+@export var linger_time: float = 0.0
+@export var linger_interval: float = 0.5
 
 @export_group("Presentation")
 
@@ -264,6 +273,8 @@ func resolve(
 		elif not covers(target.world_position - at, event.area_scale, aim):
 			continue
 		event.damage_dealt += target.apply_damage(shot.to_damage_event(0.0, share))
+		if not is_zero_approx(push):
+			target.shove((target.world_position - at).normalized() * push)
 		event.victims.append(target)
 
 	return event
@@ -382,8 +393,19 @@ func _stat(source: EntityModel, weapon: WeaponModel, stat: StatTypes.Stat) -> fl
 		return weapon.combined_stat(stat)
 	return source.stats.get_stat(stat)
 
-## For the shop's derived detail block. Deliberately says the RADIUS rather than
-## the damage: the damage is already on the entry's own stat lines, and repeating
-## it there would be one number in two places.
-func describe() -> String:
-	return "%d damage in a %d radius" % [roundi(base_damage), roundi(radius)]
+## "20 damage in a 260 radius", or "60% of Ranged Damage in a 160 radius" for a
+## blast with no damage of its own, which would otherwise promise a flat 0.
+func describe(stacks: int = 1) -> String:
+	var shares := PackedStringArray()
+	if base_damage > 0.0 or damage_scaling.is_empty():
+		shares.append("%d damage" % roundi(base_damage * stacks))
+	for scaling in damage_scaling:
+		if scaling != null:
+			shares.append("%d%% of %s" % [
+				roundi(scaling.coefficient * 100.0),
+				tr("STAT_%s" % StatTypes.Stat.keys()[scaling.stat])
+			])
+	var text := "%s in a %d radius" % [" + ".join(shares), roundi(radius)]
+	if linger_time > 0.0:
+		text += ", again every %.1fs for %.1fs" % [linger_interval, linger_time]
+	return text

@@ -25,6 +25,8 @@ var distance_travelled: float = 0.0
 ## one extra pierce" needs nothing more than writing here.
 var pierce_left: int = 0
 var bounce_left: int = 0
+## Ricochets already behind it.
+var bounces: int = 0
 
 ## Damage actually dealt to this target, filled in after the target's pipeline.
 var damage_dealt: float = 0.0

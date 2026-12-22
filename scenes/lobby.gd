@@ -42,8 +42,8 @@ const RUN_SCENE := preload("res://scenes/main.tscn")
 ## readable at a glance is a layout decision that wants a person's eye. Tile
 ## size follows from these, so raising the column count shrinks the tiles rather
 ## than running the row off the screen.
-@export_range(1, 12) var grid_columns: int = 4
-@export_range(1, 8) var grid_rows: int = 2
+@export_range(1, 24) var grid_columns: int = 16
+@export_range(1, 8) var grid_rows: int = 4
 
 @onready var _join_view: JoinView = $Ui/JoinView
 
@@ -98,7 +98,6 @@ func _process(_delta: float) -> void:
 			return
 
 		_move_cursor(index, input)
-		_advance_scroll(index, input, _delta)
 
 ## Anybody may press it, but not until EVERY joined player has locked a chassis
 ## in. That reverses the earlier "any joined player may start it", and the
@@ -188,56 +187,14 @@ func _follow_cursor(index: int) -> void:
 		index, _join_view.columns, _join_view.grid_top, _join_view.visible_rows
 	)
 
-## How many description lines a second the stick scrolls at full push. Slow
-## enough to read while moving, which is the only speed that matters here.
-const SCROLL_LINES_PER_SECOND := 7.0
-
-## Where each player has scrolled their own panel, in fractional LINES so the
-## stick reads as a rate rather than a staircase. The view takes the whole part.
-var _scroll: Array[float] = []
-
-## What each player's cursor was on last frame, so scrolling can reset when they
-## move to a different chassis - carrying somebody's scroll position onto a
-## shorter description would open it halfway down for no reason they can see.
-var _scrolled_pick: Array[int] = []
-
-func _advance_scroll(index: int, input: PlayerInput, delta: float) -> void:
-	if index >= _scroll.size():
-		return
-
-	if _scrolled_pick[index] != roster.pick_of(index):
-		_scrolled_pick[index] = roster.pick_of(index)
-		_scroll[index] = 0.0
-
-	var axis := input.scroll_axis()
-	if not is_zero_approx(axis):
-		# Clamped against what the panel can actually show, or a held stick
-		# banks scroll the player then has to unwind before anything moves.
-		_scroll[index] = clampf(
-			_scroll[index] + axis * delta * SCROLL_LINES_PER_SECOND,
-			0.0, float(_join_view.max_scroll_for(index))
-		)
-
-	var lines := int(_scroll[index])
-	if _join_view.scroll_lines[index] == lines:
-		return
-	_join_view.scroll_lines[index] = lines
-	_join_view.queue_redraw()
-
 func _on_roster_changed() -> void:
 	_inputs.clear()
-	_scroll.clear()
-	_scrolled_pick.clear()
-	_join_view.scroll_lines.clear()
 	for device in roster.devices:
 		# also_keyboard stays FALSE here. A device belongs to one player in the
 		# lobby by construction, and the keyboard-plus-pad-0 arrangement that
 		# flag exists for is precisely what could not express three pads and a
 		# keyboard. A solo toggle can hand it back later without changing this.
 		_inputs.append(PlayerInput.new(device, false))
-		_scroll.append(0.0)
-		_scrolled_pick.append(roster.pick_of(_scroll.size() - 1))
-		_join_view.scroll_lines.append(0)
 
 	# Size is NOT set here. The view is anchored to the full rect, and assigning
 	# a size to an anchored Control is overridden after _ready() anyway - Godot
@@ -279,8 +236,6 @@ func _apply_capture_args() -> void:
 	for arg in args:
 		if arg.begins_with("--capture-select="):
 			_apply_capture_selection(arg.substr("--capture-select=".length()))
-		elif arg.begins_with("--capture-scroll="):
-			_apply_capture_scroll(arg.substr("--capture-scroll=".length()))
 
 	if args.has("--capture-lobby"):
 		# Browsing by default, so the state a player actually spends time in is
@@ -361,21 +316,6 @@ func _apply_capture_selection(text: String) -> void:
 		# cursor on a row the rack is not showing and photographs a screen no
 		# player could ever produce.
 		_follow_cursor(roster.pick_of(index))
-
-## --capture-scroll=0,3 scrolls player N's panel down N lines. The right stick
-## is the same hole every selected, hovered or focused state falls into: nobody
-## is holding it during a capture, so without this the panel can only ever be
-## photographed at the top and a broken clamp would never show up.
-##
-## Set on the VIEW's line counter rather than on the accumulator, so a capture
-## cannot ask for a scroll the panel would refuse a player.
-func _apply_capture_scroll(text: String) -> void:
-	var wanted := text.split(",", false)
-	for index in mini(wanted.size(), roster.count()):
-		var lines := clampi(int(wanted[index]), 0, _join_view.max_scroll_for(index))
-		_scroll[index] = float(lines)
-		_join_view.scroll_lines[index] = lines
-	_join_view.queue_redraw()
 
 func _start_lobby_capture(args: PackedStringArray) -> void:
 	var output_dir := ""

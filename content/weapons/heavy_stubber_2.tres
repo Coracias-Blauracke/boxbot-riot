@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_3"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_5"]
+[ext_resource type="Resource" path="res://content/projectiles/bullet.tres" id="ext_6"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_7"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_8"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_9"]
+[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_10"]
+[ext_resource type="Resource" path="res://content/weapons/heavy_stubber_3.tres" id="ext_11"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("ext_1")
+stat = 6
+value = 8.0
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("ext_1")
+stat = 11
+value = 580.0
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("ext_1")
+stat = 9
+value = 0.05
+
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("ext_1")
+stat = 26
+value = 7.0
+
+[sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_1")
+stat = 28
+value = 80.0
+
+[sub_resource type="Resource" id="sub_6"]
+script = ExtResource("ext_1")
+stat = 29
+value = 9.32
+
+[sub_resource type="Resource" id="sub_7"]
+script = ExtResource("ext_2")
+coefficient = 0.5
+
+[sub_resource type="Resource" id="sub_8"]
+script = ExtResource("ext_3")
+base_interval = 0.27
+
+[sub_resource type="Resource" id="sub_9"]
+script = ExtResource("ext_8")
+
+[sub_resource type="Resource" id="sub_10"]
+script = ExtResource("ext_10")
+
+[resource]
+script = ExtResource("ext_7")
+firing = SubResource("sub_8")
+spread = SubResource("sub_9")
+targeting = SubResource("sub_10")
+projectile = ExtResource("ext_6")
+heat_per_shot = 4.0
+upgrades_into = ExtResource("ext_11")
+tags = Array[StringName]([&"gun", &"rapid"])
+damage_scaling = Array[ExtResource("ext_2")]([SubResource("sub_7")])
+kick = 11.0
+collider_radius = 13.0
+base_stats = Array[ExtResource("ext_1")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4"), SubResource("sub_5"), SubResource("sub_6")])
+display_key = "WEAPON_HEAVY_STUBBER_II"
+tier = 2
+base_price = 53

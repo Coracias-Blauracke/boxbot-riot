@@ -1,0 +1,493 @@
+extends SceneTree
+
+## Writes every weapon from tools/weapon_families.gd - see the head of that file.
+##
+##   Godot --headless --path . --script res://tools/build_weapons.gd
+##   ... -- --check    writes nothing; fails when a file is not what the table says
+##
+## It owns content/weapons/<family>_<1-4>.tres, content/projectiles/*_shot.tres,
+## the shop's weapon pool, the weapon names in en.po and the table in
+## docs/weapon_list.md. A family taken out of the table takes its files with it.
+
+const WEAPONS := "res://content/weapons/"
+const SHOTS := "res://content/projectiles/"
+const SHOP := "res://content/shop/default_shop.tres"
+const NAMES := "res://content/locale/en.po"
+const LIST := "res://docs/weapon_list.md"
+const SCRATCH := "user://build_weapons.tres"
+const LIST_START := "<!-- families: written by tools/build_weapons.gd -->"
+const LIST_END := "<!-- end of families -->"
+
+const TIERS := 4
+const ROMAN: Array[String] = ["I", "II", "III", "IV"]
+const DAMAGE_STEP := 1.55
+const PRICE_STEP := 2.2
+
+## A swing and an orbit read RANGE as a multiplier, and this is x1.
+const NEUTRAL_REACH := 200.0
+
+const KNOWN: Array[StringName] = [
+	&"id", &"note", &"tags", &"dmg", &"every", &"price", &"range", &"crit", &"crit_x", &"el", &"share", &"also",
+	&"cone", &"fan", &"ring", &"spread", &"pierce", &"bounce", &"burst", &"windup", &"lead", &"heat", &"target",
+	&"shot", &"shot_id", &"beam", &"swing", &"orbit", &"machine", &"strike", &"at_self", &"pulses", &"scatter",
+	&"fx", &"stats", &"falloff", &"recoil", &"kick",
+]
+
+var _check_only := false
+var _changed: Array[String] = []
+var _problems: Array[String] = []
+
+func _initialize() -> void:
+	_check_only = OS.get_cmdline_user_args().has("--check")
+	var pool: Array[WeaponData] = []
+	var names := {}
+	var kept := {}
+	for family in WeaponFamilies.all():
+		for key: String in family:
+			if not KNOWN.has(StringName(key)):
+				_problems.append("%s : no such column '%s'" % [family["id"], key])
+		var shot := _shot_of(family, names, kept)
+		var next: WeaponData = null
+		var chain: Array[WeaponData] = []
+		for tier in range(TIERS, 0, -1):
+			var weapon := _weapon(family, tier, shot)
+			weapon.upgrades_into = next
+			var path := WEAPONS + "%s_%d.tres" % [family["id"], tier]
+			_write_resource(weapon, path)
+			kept[path] = true
+			names[weapon.display_key] = "%s %s" % [_title(family["id"]), ROMAN[tier - 1]]
+			chain.push_front(weapon)
+			next = weapon
+		pool.append_array(chain)
+
+	_drop_stale(WEAPONS, RegEx.create_from_string("_[1-4]\\.tres$"), kept)
+	_drop_stale(SHOTS, RegEx.create_from_string("_shot\\.tres$"), kept)
+	var shop := load(SHOP) as ShopData
+	shop.weapon_pool = pool
+	_write_resource(shop, SHOP)
+	_write_names(names)
+	_write_list()
+
+	for problem in _problems:
+		printerr("  ERROR  " + problem)
+	print("%d families, %d weapons, %d files %s" % [
+		WeaponFamilies.all().size(), pool.size(), _changed.size(), "out of date" if _check_only else "written",
+	])
+	quit(1 if not _problems.is_empty() or (_check_only and not _changed.is_empty()) else 0)
+
+# --- one weapon ----------------------------------------------------------------
+
+static func damage_at(family: Dictionary, tier: int) -> int:
+	return maxi(roundi(float(family["dmg"]) * pow(DAMAGE_STEP, tier - 1)), int(family["dmg"]) + tier - 1)
+
+static func price_at(family: Dictionary, tier: int) -> int:
+	return roundi(float(family["price"]) * pow(PRICE_STEP, tier - 1))
+
+func _title(id: String) -> String:
+	return id.capitalize()
+
+func _weapon(family: Dictionary, tier: int, shot: ProjectileData) -> WeaponData:
+	var weapon := _armed(family, damage_at(family, tier), shot)
+	weapon.display_key = "WEAPON_%s_%s" % [String(family["id"]).to_upper(), ROMAN[tier - 1]]
+	weapon.tier = tier
+	weapon.base_price = price_at(family, tier)
+	weapon.tags.assign(family.get("tags", []))
+	if family.has("machine"):
+		var machine: Dictionary = family["machine"]
+		var summon := SummonData.new()
+		summon.motion = SummonData.Motion[machine["moves"]]
+		summon.max_alive = machine.get("alive", 1)
+		summon.lifetime = machine["lasts"]
+		summon.speed = machine.get("speed", 0)
+		summon.size = machine.get("size", 24)
+		summon.tint = Color(machine["tint"])
+		summon.weapon = _armed(machine["weapon"], damage_at(family, tier), shot)
+		summon.weapon.display_key = weapon.display_key
+		summon.weapon.tier = tier
+		summon.weapon.base_price = weapon.base_price
+		weapon.summon = summon
+	return weapon
+
+## A weapon as its row describes it, before it has a name, a tier or a price.
+func _armed(row: Dictionary, damage: int, shot: ProjectileData) -> WeaponData:
+	var weapon := WeaponData.new()
+	weapon.collider_radius = 13.0
+	weapon.elemental = row.get("el", false)
+	weapon.delivery = _delivery(row)
+	var own := weapon.own_damage_stat()
+	var melee := weapon.delivery in [WeaponData.DeliveryKind.MELEE_SWEEP, WeaponData.DeliveryKind.ORBIT]
+
+	_stat(weapon, own, damage)
+	_stat(weapon, StatTypes.Stat.RANGE, row.get("range", NEUTRAL_REACH if melee else 0.0))
+	_stat(weapon, StatTypes.Stat.CRIT_CHANCE, row.get("crit", 0.05))
+	_stat(weapon, StatTypes.Stat.SPREAD_ANGLE, row.get("spread", 0.0))
+	_stat(weapon, StatTypes.Stat.PIERCING, row.get("pierce", 0))
+	_stat(weapon, StatTypes.Stat.BOUNCING, row.get("bounce", 0))
+	_stat(weapon, StatTypes.Stat.CRIT_MULTIPLIER, row.get("crit_x", 0.0))
+	if row.has("heat"):
+		weapon.heat_per_shot = row["heat"][0]
+		_stat(weapon, StatTypes.Stat.HEAT_CAPACITY, row["heat"][1])
+		_stat(weapon, StatTypes.Stat.HEAT_DISSIPATION, row["heat"][2])
+	for name: String in row.get("stats", {}):
+		_stat(weapon, StatTypes.Stat[name], row["stats"][name])
+
+	if row.has("share") or row.has("also"):
+		weapon.damage_scaling.append(_scaling(own, row.get("share", 1.0)))
+		for name: String in row.get("also", {}):
+			weapon.damage_scaling.append(_scaling(StatTypes.Stat[name], row["also"][name]))
+
+	weapon.firing = _firing(row)
+	weapon.spread = _spread(row)
+	weapon.targeting = _targeting(row.get("target", "near"))
+	weapon.attack_lead = row.get("lead", 0.0)
+	weapon.recoil = row.get("recoil", 0.0)
+	weapon.kick = row.get("kick", 0.0)
+	if row.has("falloff"):
+		weapon.falloff_start = row["falloff"][0]
+		weapon.falloff_end = row["falloff"][1]
+		weapon.falloff_multiplier = row["falloff"][2]
+
+	match weapon.delivery:
+		WeaponData.DeliveryKind.PROJECTILE:
+			weapon.projectile = shot
+		WeaponData.DeliveryKind.BEAM:
+			var line: Dictionary = row["beam"]
+			weapon.beam = BeamData.new()
+			weapon.beam.width = line["width"]
+			weapon.beam.tint = Color(line["tint"])
+			weapon.beam.jagged = line.get("jagged", false)
+			weapon.beam.show_time = line.get("show", 0.12)
+		WeaponData.DeliveryKind.MELEE_SWEEP:
+			for blow: Dictionary in row["swing"]:
+				weapon.melee_combo.append(_swing(blow))
+		WeaponData.DeliveryKind.ORBIT:
+			var ring: Dictionary = row["orbit"]
+			weapon.orbit = OrbitData.new()
+			weapon.orbit.count = ring["count"]
+			weapon.orbit.radius = ring["radius"]
+			weapon.orbit.turns_per_second = ring["turns"]
+			weapon.orbit.blade_radius = ring["size"]
+			weapon.orbit.knockback = ring.get("knock", 0)
+			weapon.orbit.tint = Color(ring.get("tint", "d8dde3"))
+	if row.has("strike"):
+		weapon.strikes.append(_blast(row["strike"], own, weapon.own_damage_type()))
+		weapon.strikes_at_self = row.get("at_self", false)
+		weapon.strike_scatter = row.get("scatter", 0.0)
+	for entry: Array in row.get("fx", []):
+		weapon.innate_effects.append(_effect(entry, own))
+	return weapon
+
+func _delivery(row: Dictionary) -> WeaponData.DeliveryKind:
+	if row.has("swing"):
+		return WeaponData.DeliveryKind.MELEE_SWEEP
+	if row.has("beam"):
+		return WeaponData.DeliveryKind.BEAM
+	if row.has("orbit"):
+		return WeaponData.DeliveryKind.ORBIT
+	if row.has("machine"):
+		return WeaponData.DeliveryKind.SUMMON
+	if row.has("strike"):
+		return WeaponData.DeliveryKind.GROUND_STRIKE
+	return WeaponData.DeliveryKind.PROJECTILE
+
+## Nothing is written for a stat the row leaves at nothing.
+func _stat(weapon: WeaponData, stat: StatTypes.Stat, value: float) -> void:
+	if is_zero_approx(value):
+		return
+	var modifier := StatModifier.new()
+	modifier.stat = stat
+	modifier.value = value
+	weapon.base_stats.append(modifier)
+
+func _scaling(stat: StatTypes.Stat, coefficient: float) -> StatScaling:
+	var scaling := StatScaling.new()
+	scaling.stat = stat
+	scaling.coefficient = coefficient
+	return scaling
+
+func _firing(row: Dictionary) -> FiringPattern:
+	var firing: FiringPattern
+	if row.has("burst"):
+		var burst := FiringBurst.new()
+		burst.shots_per_burst = row["burst"][0]
+		burst.shot_interval = row["burst"][1]
+		firing = burst
+	elif row.has("windup"):
+		var windup := FiringWindup.new()
+		windup.spin_up_time = row["windup"][0]
+		windup.spin_down_time = row["windup"][1]
+		windup.min_spin_to_fire = row["windup"][2]
+		windup.rate_at_full_spin = row["windup"][3]
+		firing = windup
+	else:
+		firing = FiringInstant.new()
+	firing.base_interval = row["every"]
+	return firing
+
+func _spread(row: Dictionary) -> SpreadPattern:
+	if row.has("cone"):
+		var cone := SpreadCone.new()
+		cone.count = row["cone"]
+		return cone
+	if row.has("fan"):
+		var fan := SpreadFan.new()
+		fan.count = row["fan"]
+		return fan
+	if row.has("ring"):
+		var ring := SpreadRing.new()
+		ring.count = row["ring"]
+		return ring
+	return SpreadSingle.new()
+
+func _targeting(at: String) -> TargetSelector:
+	match at:
+		"weak", "tough":
+			var health := TargetByHealth.new()
+			health.mode = TargetByHealth.Mode.LOWEST if at == "weak" else TargetByHealth.Mode.HIGHEST
+			return health
+		"far", "crowd":
+			var place := TargetByPlace.new()
+			place.mode = TargetByPlace.Mode.FARTHEST if at == "far" else TargetByPlace.Mode.CROWDED
+			return place
+		"near":
+			return TargetNearest.new()
+	_problems.append("no such target '%s'" % at)
+	return TargetNearest.new()
+
+func _swing(blow: Dictionary) -> SwingPattern:
+	var swing := SwingPattern.new()
+	swing.motion = SwingPattern.Motion[String(blow["m"]).to_upper()]
+	swing.reach = blow["reach"]
+	swing.hitbox_radius = blow["size"]
+	swing.windup_time = blow["t"][0]
+	swing.strike_time = blow["t"][1]
+	swing.return_time = blow["t"][2]
+	swing.knockback = blow.get("knock", 0)
+	swing.damage_on_return = blow.get("back", false)
+	swing.cleave_retained = blow.get("cleave", 1.0)
+	return swing
+
+func _blast(row: Dictionary, own: StatTypes.Stat, type: StatTypes.DamageType) -> BlastData:
+	var blast := BlastData.new()
+	blast.radius = row["r"]
+	blast.damage_type = type
+	blast.damage_scaling.append(_scaling(own, row["share"]))
+	blast.edge_damage_share = row.get("edge", 0.5)
+	blast.fuse_time = row.get("fuse", 0.0)
+	blast.push = row.get("push", 0.0)
+	if row.has("linger"):
+		blast.linger_time = row["linger"][0]
+		blast.linger_interval = row["linger"][1]
+		# The patch is the picture.
+		blast.shows_flash = false
+	if row.has("tint"):
+		blast.flash_color = Color(row["tint"])
+	return blast
+
+func _effect(row: Array, own: StatTypes.Stat) -> DynamicEffect:
+	match row[0]:
+		"status":
+			var status := EffectApplyStatusOnHit.new()
+			status.status = load("res://content/statuses/%s.tres" % row[1])
+			status.base_chance = row[2]
+			status.stacks = row[3] if row.size() > 3 else 1
+			return status
+		"vs":
+			var versus := EffectDamageVersusStatus.new()
+			versus.status_id = row[1]
+			versus.bonus = row[2]
+			return versus
+		"drink":
+			var drink := EffectHealWhenHittingStatus.new()
+			drink.status_id = row[1]
+			drink.chance = row[2]
+			drink.heal_amount = row[3]
+			return drink
+		"chain":
+			var chain := EffectChain.new()
+			chain.jumps = row[1]
+			chain.radius = row[2]
+			chain.share = row[3]
+			return chain
+		"nth":
+			var nth := EffectNthShot.new()
+			nth.every = row[1]
+			nth.multiplier = row[2]
+			return nth
+		"if":
+			var condition := EffectConditionalDamage.new()
+			condition.condition = EffectConditionalDamage.Condition[row[1]]
+			condition.threshold = row[2]
+			condition.bonus = row[3]
+			return condition
+		"armor":
+			var opener := EffectConditionalDamage.new()
+			opener.armor_ignored = row[1]
+			return opener
+		"buff":
+			var buff := EffectBuffOnEvent.new()
+			buff.occasion = EffectOnEvent.Occasion[row[1]]
+			buff.stat = StatTypes.Stat[row[2]]
+			buff.value = row[3]
+			buff.duration = row[4]
+			buff.max_stacks = row[5]
+			buff.weapon_only = true
+			return buff
+		"reload":
+			var reload := EffectReloadOnEvent.new()
+			reload.occasion = EffectOnEvent.Occasion[row[1]]
+			reload.chance = row[2]
+			return reload
+		"heal":
+			var heal := EffectHealOnEvent.new()
+			heal.occasion = EffectOnEvent.Occasion[row[1]]
+			heal.chance = row[2]
+			heal.amount = row[3]
+			return heal
+		"scrap":
+			var scrap := EffectCurrencyOnEvent.new()
+			scrap.occasion = EffectOnEvent.Occasion[row[1]]
+			scrap.chance = row[2]
+			scrap.amount = row[3]
+			return scrap
+		"blast", "blast_nth":
+			var burst := EffectBlastOnEvent.new()
+			burst.occasion = EffectOnEvent.Occasion[row[1]]
+			if row[0] == "blast":
+				burst.chance = row[2]
+			else:
+				burst.every = row[2]
+			burst.blast = _blast(row[3], own, StatTypes.DamageType.ELEMENTAL)
+			burst.on_the_other = true
+			return burst
+	_problems.append("no such effect '%s'" % row[0])
+	return null
+
+# --- its shot --------------------------------------------------------------------
+
+## One file for the whole family; a machine's shot is its owner's.
+func _shot_of(family: Dictionary, names: Dictionary, kept: Dictionary) -> ProjectileData:
+	var row: Dictionary = family["machine"]["weapon"] if family.has("machine") else family
+	if not row.has("shot"):
+		return load(SHOTS + "bullet.tres")
+	var own := StatTypes.Stat.ELEMENTAL_DAMAGE if row.get("el", false) else StatTypes.Stat.RANGED_DAMAGE
+	var id: String = family.get("shot_id", "%s_shot" % family["id"])
+	var shot := _shot(row["shot"], own, "PROJ_%s" % id.to_upper(), row.get("range", 500.0))
+	names[shot.display_key] = _title(id)
+	_write_resource(shot, SHOTS + id + ".tres")
+	kept[SHOTS + id + ".tres"] = true
+	return shot
+
+func _shot(row: Dictionary, own: StatTypes.Stat, key: String, reach: float) -> ProjectileData:
+	var shot := ProjectileData.new()
+	shot.display_key = key
+	shot.collider_radius = row["size"]
+	shot.speed = row["speed"]
+	shot.tint = Color(row.get("tint", "ffc070"))
+	shot.shape = ProjectileData.Shape[row.get("shape", "TRACER" if row.get("length", 0) > 0 else "ORB")]
+	shot.length = row.get("length", 0)
+	shot.homing_turn = row.get("homing", 0)
+	shot.returns = row.get("back", false)
+	shot.wall_bounces = row.get("walls", 0)
+	shot.rest_time = row.get("rest", 0.0)
+	shot.bursts_at_end = row.get("end", false)
+	shot.pulse_interval = row.get("pulse", 0.0)
+	shot.knockback = row.get("knock", 0)
+	shot.charge_time = row.get("charge", 0.0)
+	shot.damage_retained_on_pierce = row.get("keep_pierce", 0.8)
+	shot.damage_retained_on_bounce = row.get("keep_bounce", 1.0)
+	shot.expires_at_range = shot.homing_turn <= 0.0 and shot.wall_bounces <= 0
+	# Twice its range is room for items that lengthen it.
+	shot.lifetime = row.get("life", snappedf(reach * 2.0 / shot.speed + 0.5, 0.1))
+	if row.has("blast"):
+		var burst := EffectBlast.new()
+		burst.trigger = EffectBlast.Trigger.ON_IMPACT
+		burst.blast = _blast(row["blast"], own, StatTypes.DamageType.ELEMENTAL)
+		shot.innate_effects.append(burst)
+	if row.has("split"):
+		shot.split_count = row["split"][0]
+		shot.split_share = row["split"][1]
+		shot.split_into = _shot(row["split"][2], own, key, reach)
+	return shot
+
+# --- files -----------------------------------------------------------------------
+
+func _write_resource(resource: Resource, path: String) -> void:
+	resource.take_over_path(path)
+	var failed := ResourceSaver.save(resource, SCRATCH)
+	if failed != OK:
+		_problems.append("%s : cannot be saved, error %d" % [path, failed])
+		return
+	_write(path, _tidy(FileAccess.get_file_as_string(SCRATCH)))
+
+## The engine gives every part a random id and every file a random uid, which
+## would make each run rewrite each file.
+func _tidy(text: String) -> String:
+	text = text.replace("\r\n", "\n")
+	text = RegEx.create_from_string(" uid=\"uid://[^\"]*\"").sub(text, "", true)
+	var counts := {}
+	for found in RegEx.create_from_string("\\[(ext|sub)_resource [^\\n]* ?id=\"([^\"]+)\"\\]").search_all(text):
+		var kind := found.get_string(1)
+		counts[kind] = int(counts.get(kind, 0)) + 1
+		var old := found.get_string(2)
+		var fresh := "%s_%d" % [kind, counts[kind]]
+		var call_name := "ExtResource" if kind == "ext" else "SubResource"
+		text = text.replace("id=\"%s\"]" % old, "id=\"%s\"]" % fresh)
+		text = text.replace("%s(\"%s\")" % [call_name, old], "%s(\"%s\")" % [call_name, fresh])
+	return text
+
+func _write(path: String, text: String) -> void:
+	if FileAccess.file_exists(path) and FileAccess.get_file_as_string(path) == text:
+		return
+	_changed.append(path)
+	if _check_only:
+		print("  out of date: " + path)
+		return
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+func _drop_stale(folder: String, ours: RegEx, kept: Dictionary) -> void:
+	for name in DirAccess.get_files_at(folder):
+		if ours.search(name) == null or kept.has(folder + name):
+			continue
+		_changed.append(folder + name)
+		print("  not in the table: " + folder + name)
+		if not _check_only:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(folder + name))
+
+## Tier names end in a numeral, which is how the old ones are found.
+func _write_names(names: Dictionary) -> void:
+	var text := FileAccess.get_file_as_string(NAMES)
+	var old := RegEx.create_from_string(
+		"msgid \"(WEAPON_[A-Z0-9_]+_(?:I|II|III|IV)|PROJ_[A-Z0-9_]+_SHOT|PROJ_SLAG_CHARGE)\"\\nmsgstr \"[^\"]*\"\\n\\n?"
+	)
+	text = old.sub(text, "", true).strip_edges(false, true) + "\n"
+	for key: String in names:
+		text += "\nmsgid \"%s\"\nmsgstr \"%s\"\n" % [key, names[key]]
+	_write(NAMES, text)
+
+func _write_list() -> void:
+	var text := FileAccess.get_file_as_string(LIST)
+	var from := text.find(LIST_START)
+	var to := text.find(LIST_END)
+	if from < 0 or to < 0:
+		_problems.append(LIST + " : the markers round the table are gone")
+		return
+	var rows := LIST_START + "\n"
+	for theme in WeaponFamilies.THEMES:
+		rows += "\n### %s (%d)\n\n| family | damage, tiers I-IV | every | price I | what it is |\n|---|---|---|---|---|\n" % [
+			theme[0], (theme[1] as Array).size(),
+		]
+		for family: Dictionary in theme[1]:
+			var damage: Array[String] = []
+			for tier in range(1, TIERS + 1):
+				damage.append(str(damage_at(family, tier)))
+			rows += "| %s | %s | %s s | %d | %s |\n" % [
+				_title(family["id"]), " / ".join(damage), _pace(family), family["price"], family["note"],
+			]
+	_write(LIST, text.substr(0, from) + rows + "\n" + text.substr(to))
+
+func _pace(family: Dictionary) -> String:
+	var row: Dictionary = family["machine"]["weapon"] if family.has("machine") else family
+	return EntryLines.number(row["every"])

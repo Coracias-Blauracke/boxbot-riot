@@ -43,6 +43,16 @@ var dodged: bool = false
 ## Whether this is a HIT rather than damage over time. Dodge applies only to
 ## hits: dodging a tick of bleeding reads as nonsense and would quietly make
 ## every status scale with the dodge stat.
+## Landed by an effect of the hit before it - a jump of lightning - and not by
+## the weapon itself. Whatever turns one hit into several leaves an echo alone.
+var echoed: bool = false
+
+## How many times the shot had ricocheted when it landed.
+var bounces: int = 0
+
+## The amount as it was sent, before either side's effects had their say.
+var sent: float = 0.0
+
 func is_hit() -> bool:
 	return damage_type in [
 		StatTypes.DamageType.MELEE,

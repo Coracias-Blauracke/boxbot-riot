@@ -234,11 +234,7 @@ func build_shot(data: WeaponData) -> ShotSnapshot:
 	var shot := ShotSnapshot.new()
 	shot.source = holder
 	shot.weapon = self
-	shot.damage_type = (
-		StatTypes.DamageType.MELEE
-		if data != null and data.delivery == WeaponData.DeliveryKind.MELEE_SWEEP
-		else StatTypes.DamageType.RANGED
-	)
+	shot.damage_type = data.own_damage_type() if data != null else StatTypes.DamageType.RANGED
 	shot.amount = _base_damage(holder, shot.damage_type, data) * damage_scale
 	shot.crit_chance = combined_stat(StatTypes.Stat.CRIT_CHANCE)
 	shot.crit_multiplier = combined_stat(StatTypes.Stat.CRIT_MULTIPLIER)
@@ -273,11 +269,7 @@ func build_shot(data: WeaponData) -> ShotSnapshot:
 func _base_damage(
 	holder: EntityModel, damage_type: StatTypes.DamageType, data: WeaponData = null
 ) -> float:
-	var own_stat := (
-		StatTypes.Stat.MELEE_DAMAGE
-		if damage_type == StatTypes.DamageType.MELEE
-		else StatTypes.Stat.RANGED_DAMAGE
-	)
+	var own_stat: StatTypes.Stat = BlastData.OWN_DAMAGE_STAT[damage_type]
 	if holder == null:
 		return stats.get_stat(own_stat)
 

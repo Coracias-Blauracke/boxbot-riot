@@ -10,7 +10,7 @@ stat = 41
 
 [sub_resource type="Resource" id="s_power"]
 script = ExtResource("2_scale")
-axis = 6
+axis = 7
 stat = 42
 
 [sub_resource type="Resource" id="s_duration"]

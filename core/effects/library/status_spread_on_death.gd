@@ -14,7 +14,10 @@ extends StatusDamageOverTime
 
 ## How many neighbours catch it. 0 is unlimited, which with a big radius is how
 ## a wipe turns into a chain reaction.
-@export var max_targets: int = 3
+##
+## One by default: a fire that passes on is what burn IS, a fire that
+## multiplies is a build. The SPREAD_TARGETS axis adds the rest.
+@export var max_targets: int = 1
 
 func get_hooks() -> Array:
 	return [Hooks.Hook.ON_DEATH]
@@ -38,8 +41,12 @@ func execute(host: Variant, inst: EffectInstance, _event: EventPayload) -> void:
 	# reach belongs to whoever lit the fire, and they are still around to ask.
 	var reach := spread_radius * (1.0 + bonus_for(StatusScaling.Axis.SPREAD_RADIUS, applier))
 
+	var limit := max_targets
+	if limit > 0:
+		limit += maxi(0, roundi(bonus_for(StatusScaling.Axis.SPREAD_TARGETS, applier)))
+
 	for neighbour in census.entities_within(carrier.world_position, reach, carrier):
-		if max_targets > 0 and caught >= max_targets:
+		if limit > 0 and caught >= limit:
 			break
 		# Never re-light something already burning: that would let one death
 		# refresh an entire screen and make the status effectively permanent.

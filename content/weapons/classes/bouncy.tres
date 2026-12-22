@@ -19,7 +19,7 @@ modifiers = Array[ExtResource("3_mod")]([SubResource("m0_0")])
 script = ExtResource("3_mod")
 stat = 13
 modifier_type = 1
-value = 2
+value = 1
 
 [sub_resource type="Resource" id="t1"]
 script = ExtResource("2_tier")

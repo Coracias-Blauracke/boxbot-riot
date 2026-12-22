@@ -30,6 +30,6 @@ func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 	status.stacks *= multiplier
 
 func describe(inst: EffectInstance) -> String:
-	return "%d%% to apply %dx status stacks (x%d)" % [
-		roundi(chance * 100.0), multiplier, inst.stacks
+	return "%d%% chance to apply x%d status stacks" % [
+		roundi(chance * 100.0 * inst.stacks), multiplier
 	]

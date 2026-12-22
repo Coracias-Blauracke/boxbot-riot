@@ -211,6 +211,7 @@ func _physics_process(delta: float) -> void:
 
 	# Speed is read from the model every frame rather than cached, so a slow
 	# status or a speed item takes effect immediately with no wiring.
+	impulse += model.take_shove()
 	var direction := _get_move_direction(delta)
 	velocity = direction * model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED) + impulse + _crowd_push()
 	impulse = impulse.lerp(Vector2.ZERO, clampf(impulse_decay * delta, 0.0, 1.0))
@@ -355,36 +356,21 @@ func _draw_health_bar(half_width: float, bar_top: float) -> void:
 ## the body's colour belongs to the CHASSIS (AppearanceData.tint), and two
 ## players on the same chassis must still be told apart.
 func _draw_parts(look: AppearanceData) -> void:
-	var floor_y := look.foot_y + look.foot_size().y * 0.35
-	draw_set_transform(Vector2(0.0, floor_y), 0.0, Vector2(1.0, 0.32))
-	draw_circle(Vector2.ZERO, data.drawn_radius(), Color(placeholder_color, 0.55))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-	var body_size := look.body_size()
+	RobotFigure.draw_disc(
+		self, look, Transform2D.IDENTITY, data.drawn_radius(), Color(placeholder_color, 0.55)
+	)
 
 	# Downed: the torso lies on its side, drained of colour, feet gone.
 	if model != null and not model.is_alive:
-		draw_set_transform(Vector2(0.0, floor_y - body_size.x * 0.5), PI * 0.5 * _facing, Vector2.ONE)
+		var body_size := look.body_size()
+		draw_set_transform(
+			Vector2(0.0, RobotFigure.floor_y(look) - body_size.x * 0.5), PI * 0.5 * _facing, Vector2.ONE
+		)
 		draw_texture_rect(look.body, Rect2(-body_size * 0.5, body_size), false, look.tint.darkened(0.6))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 
-	var foot_size := look.foot_size()
-	var toe := -_facing if look.foot_art_faces_left else _facing
-	for index in 2:
-		var at := look.foot_offset(index, _gait_phase, _gait_motion)
-		at.x *= _facing
-		draw_set_transform(at, 0.0, Vector2(toe, 1.0))
-		draw_texture_rect(look.foot, Rect2(-foot_size * 0.5, foot_size), false)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-	# Pivoted at the BOTTOM of the body, so a squash settles the torso onto its
-	# base instead of shrinking it about its middle.
-	var base := look.body_offset + Vector2(0.0, body_size.y * 0.5 + look.body_bob(_gait_phase, _gait_motion))
-	var squashed := look.body_scale(_gait_phase, _gait_motion)
-	draw_set_transform(base, 0.0, Vector2(_facing * squashed.x, squashed.y))
-	draw_texture_rect(look.body, Rect2(Vector2(-body_size.x * 0.5, -body_size.y), body_size), false, look.tint)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	RobotFigure.draw(self, look, Transform2D.IDENTITY, _facing, _gait_phase, _gait_motion)
 
 	if model != null:
 		_draw_health_bar(data.drawn_radius(), look.top() - 14.0)

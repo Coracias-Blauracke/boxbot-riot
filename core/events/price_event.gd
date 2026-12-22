@@ -26,3 +26,7 @@ var is_reroll: bool = false
 ## and format from that stat's StatMetadata instead of the currency icon.
 var pay_with_stat: StatTypes.Stat = StatTypes.Stat.MAX_HP
 var uses_stat_payment: bool = false
+
+## How many times this visit has already been rerolled, so an effect can make
+## only the first one cheaper.
+var rerolls_used: int = 0

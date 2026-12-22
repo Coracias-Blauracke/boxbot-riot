@@ -36,7 +36,7 @@ value = 0.15
 script = ExtResource("3_mod")
 stat = 22
 modifier_type = 1
-value = 2
+value = 1
 
 [sub_resource type="Resource" id="t2"]
 script = ExtResource("2_tier")

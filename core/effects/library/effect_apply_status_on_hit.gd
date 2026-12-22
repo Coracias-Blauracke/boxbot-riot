@@ -53,4 +53,7 @@ func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 
 func describe(inst: EffectInstance) -> String:
 	var name := status.status_id if status != null else &"nothing"
-	return "hits may cause %s (x%d)" % [name, inst.stacks]
+	# Only a stat raises it from nothing, so "a 0% chance" would read as broken.
+	if is_zero_approx(base_chance):
+		return "Hits can cause %d %s" % [stacks * inst.stacks, name]
+	return "Hits have a %d%% base chance to cause %d %s" % [roundi(base_chance * 100.0), stacks * inst.stacks, name]

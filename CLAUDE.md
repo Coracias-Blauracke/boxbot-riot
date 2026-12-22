@@ -43,16 +43,20 @@ ordinary repo file, and a generator committed without them does not run on a
 clone. Commit them together.
 
 ```bash
-# tests — 1508 assertions across three suites, no editor, no game window
+# tests — 2589 assertions across four suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
+"C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/effect_test.gd
 
 # content validator — catches broken .tres references, exits non-zero
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tools/validate_content.gd
 
 # import after adding scripts (builds the global class cache; .godot/ is gitignored)
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --import
+
+# balance simulations - whole runs played by a bot, ranked; --list only counts them
+"C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tools/simulate.gd -- --group=weapons --seeds=10
 
 # play it
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --path .
@@ -119,7 +123,6 @@ accident:
 | `--capture-lobby` | holds the lobby open with the roster filled, instead of starting the run |
 | `--capture-select=a,b,c` | puts player N on catalogue entry N, in the lobby and therefore in the run |
 | `--capture-confirmed` | locks every lobby player in, which is the only way the confirmed cursors and the START line are photographed |
-| `--capture-scroll=a,b,c` | scrolls player N's seat panel down N lines |
 | `--capture-grid=CxR` | overrides the rack's columns and visible rows, so M x N is A/B-able one variable at a time |
 | `--capture-roster=N` | builds N throwaway characters, so the rack can be photographed at fifty before fifty are authored |
 | `--capture-shop-menu` | parks the cursor on the owned strip AND opens the tile menu on it |
@@ -150,7 +153,7 @@ to a capture run until something can put the cursor there.
 `--capture-item` and `--capture-wave` close the same hole one layer down, and
 both were added because area damage could not otherwise be photographed at all:
 
-- Twenty-six items are authored and NOT ONE of their behaviours was observable
+- When twenty-six items were authored, NOT ONE of their behaviours was observable
   in a run, because the only way to hold an item is to buy it and a scripted
   player never presses anything. `--capture-item` grants it through
   `model.add_item`, the same door the shop uses, so what is photographed is an
@@ -306,7 +309,8 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
              head swapping to an attack sheet while it fires), Armament (one
              weapon a creature carries and the point on its body it sits
              at), BlastData (one area attack: how far, how hard,
-             whose side), PickupData (what a corpse leaves on the floor),
+             whose side), BeamData, OrbitData, SummonData (what a weapon is
+             when it is not a gun), PickupData (what a corpse leaves on the floor),
              ShopEntryData (the base every purchasable shares),
              EntityData, CharacterData, CharacterSet (the roster a lobby offers),
              EnemyData, WeaponData, ItemData,
@@ -320,7 +324,8 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
              ShopManager (+ ShopOffer), WorldCensus
   models/    EntityModel, WorldModel, WeaponModel, RunModel, PlayerRoster,
              GridCursor (where a nudge lands in an M x N rack),
-             BlastFuse (a blast lit and not yet gone off)
+             BlastFuse (a blast lit and not yet gone off), BlastZone (one
+             that stays: a puddle, a cloud)
   weapons/   FiringPattern*, SpreadPattern*, TargetSelector*, SwingPattern
   waves/     WaveTable, WaveEntry, WaveModifier, SpawnPattern* + SpawnGroup,
              SpawnRequest (core/ asking the world for entities it cannot build),
@@ -335,16 +340,24 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
              MovementState (what ONE enemy's movement remembers)
 scenes/      the view — nodes, physics, rendering
   lobby.gd   the scene the game STARTS on; owns the roster and builds the run
-  ui/        Hud, PlayerPanel, PlayerPalette, ShopScreen, ShopPanel, ShopLayout,
-             PauseScreen, JoinView
+  ui/        Hud, PlayerPanel, PlayerPalette, ShopScreen, ShopPanel, ShopLayout
+             (where a panel puts things, and what a nudge lands on),
+             EntryLines (what a card says), StatIcons (what a stat looks
+             like), CardCanvas (the palette, font and card drawing the shop
+             and the lobby share), PauseScreen, JoinView
+  actors/    Actor, Character, Enemy, Weapon, WeaponMount, Summon (a turret, a
+             drone or a rover), RobotFigure (how a
+             chassis is drawn, in the arena and on a screen alike)
   input/     PlayerInput (device binding, movement + menus),
              DeviceJoiner (watches devices that have NOT joined)
-  effects/   BlastFlash - what an explosion is DRAWN as, and the only view-side
+  effects/   ImpactSpark - where a tracer landed; BlastFlash - what an explosion is DRAWN as, and the only view-side
              thing that knows a blast happened; FuseWarning - a lit fuse's
              warning (a corpse's death clips, a strike's mark) and the clock
              that burns it down; BurrowMark - the mound a creature digs
              out of, which lets it out on the release frame; TossMark -
-             a creature in the air, which lands it where its shadow is
+             a creature in the air, which lands it where its shadow is;
+             BeamFlash - a beam or an arc that has already hit; ZoneMark - a
+             puddle on the floor and the clock that dries it up
   pickups/   Pickup - scrap lying on the floor, magnetised by PICKUP_RANGE
 art/         game-ready textures, made from generated sources by
              tools/prepare_art.gd (robots/base: body, foot, hand_back;
@@ -386,18 +399,20 @@ output/      art SOURCES and previews: generators, full drawings, GIFs,
              <sheet>_lineup.png beside its drawing - the Silkpod's idle,
              64 frames already 15,360 px wide.
 content/     authored .tres: appearances/ (robot_base, worn by every
-             character), characters/ (eight + the set that lists them,
+             character), characters/ (61 + the set that lists them,
              plus test_character, which is main.tscn's own fallback),
-             enemies/ (sixteen species, one shared base), weapons/ (13 families x 4
-             tiers, + classes/), items, projectiles, pickups/ (three tiers of
+             enemies/ (sixteen species), weapons/ (179 families x 4
+             tiers, generated, + classes/), items, projectiles, pickups/ (three tiers of
              scrap), waves, worlds, spawn/ (patterns), shop/ (pool and rules),
              locale/en.po (every authored key, loaded by project.godot),
              stats/ (StatMetadata + the StatSheet reading order),
              statuses/ (bleed, poison, burn, slow)
 tests/       headless suites
-tools/       validate_content.gd, debug_capture.gd, prepare_art.gd (trim,
+tools/       simulate.gd (balance simulations) and simulated_run.gd (one run of
+             them), weapon_families.gd (every weapon for sale, one line each)
+             and build_weapons.gd (which writes them), validate_content.gd, debug_capture.gd, prepare_art.gd (trim,
              de-haze and downscale a generated image into art/)
-docs/        weapon_list.md, character_list.md, enemy_list.md - the prose lists
+docs/        weapon_list.md, item_list.md, character_list.md, enemy_list.md - the lists
              the .tres files were built from, and what each exposed as missing
 ```
 
@@ -418,10 +433,10 @@ spin, burst progress).
 **Hooks split into NOTIFICATION and PIPELINE.** Notifications say "this
 happened" (read-only payload, order irrelevant). Pipelines say "this is about to
 happen, change it" (mutable payload, ordered by `priority`). Armor, resistances
-and stat-based shop pricing are *not expressible* without pipelines. **30 of the
-31 hooks fire**; only `ON_STEP` waits on step detection.
+and stat-based shop pricing are *not expressible* without pipelines. **All 32
+hooks fire**; `ON_STEP` was the last to, and `ON_PICKUP` the last to be added.
 
-(This line previously read "23 of 31", which was wrong in both numbers. Count
+(An earlier version of this line was wrong in both numbers. Count
 the entries in `Hooks.KINDS` — it has to cover every hook — rather than trusting
 the figure written here.)
 
@@ -446,6 +461,47 @@ tally that "every 500 earned" effects hang on.
 `TargetSelector` (at whom). A pistol and a shotgun differ only by swapping
 `SpreadSingle` for `SpreadCone(8)`. Heat is an orthogonal layer on
 `WeaponModel`, available to every weapon; `heat_per_shot = 0` disables it.
+
+**A WEAPON'S OWN EFFECTS RUN WITH ITS HOLDER AS THE HOST**, through
+`EntityModel.notify_through(weapon, hook, event)`, before the holder's own. For
+a long time only the holder was told what a hit had caused, so an on-hit effect
+authored ON a weapon never fired: the Serrated Drill never made anything bleed
+and the Sanguine Sprayer never healed anybody, with every suite green. A new
+notification a weapon could care about goes through that door, and
+`_test_a_weapons_own_effects_fire` asserts it on the authored drill.
+
+**SIX DELIVERY KINDS, and everything else is a field.**
+
+| kind | what it is | its data |
+|---|---|---|
+| PROJECTILE | something that flies | `ProjectileData` |
+| MELEE_SWEEP | a swing, thrust or spin; with `strikes` it SLAMS where the blow ends | `SwingPattern` |
+| BEAM | hits along a line the instant it fires, as many as PIERCING allows | `BeamData` |
+| SUMMON | sets down a machine that stands, follows or hunts | `SummonData` |
+| GROUND_STRIKE | a blast at the target, or round the wielder (`strikes_at_self`) | `BlastData` |
+| ORBIT | blades circling the wielder; the interval is how soon ONE creature may be cut again | `OrbitData` |
+
+- **How a shot flies is on the shot**: homing, coming back, rebounding off the
+  arena walls, lying in wait, bursting at the end of its range, pulsing in
+  flight, breaking into fragments. They combine; none is a kind of weapon.
+- **Damage is kept or lost per creature pierced and per ricochet separately**
+  (`damage_retained_on_pierce`, `damage_retained_on_bounce`, above 1 it grows).
+  The second was a dead field: a ricochet lost what a pierce loses.
+- **Lightning is `EffectChain`**, on any weapon. What it jumps to is an ECHO
+  (`DamageEvent.echoed`): it carries statuses and never starts a chain.
+- **A blast can LINGER** (`BlastData.linger_time`): a `BlastZone` in core/ hurts
+  whoever stands in it on a clock, `ZoneMark` draws it and burns the clock.
+- **A push goes through `EntityModel.shove()`**, which the actor takes once a
+  frame - `world_position` in reverse. Negative pulls.
+- **A summoned machine holds an ordinary weapon whose wielder is the PLAYER**, so
+  its kills, crits and items are theirs. It goes when its owner falls, sells the
+  weapon or the wave ends.
+- **ELEMENTAL is a flag on the weapon** (`WeaponData.elemental`): its own damage
+  is ELEMENTAL_DAMAGE, whatever delivers it.
+- **`FiringChannel` ignores ATTACK_SPEED**, so nothing for sale uses it; a steady
+  jet is a very fast instant weapon.
+- Two statuses came with them: SHOCK (a 0.6 s near-stop, a multiplier so a
+  speed never reaches 0) and CORRODE (-5 armor a stack, five at most).
 
 **A player OWNS a device; it is not derived from their index.** The old rule
 gave player 0 the keyboard plus pad 0 and player N pad N, which cannot express
@@ -594,12 +650,17 @@ also confirm their default chassis on the same frame: it consumes the edge, and
 the next one needs a release first. The lobby's `PlayerInput` loop reads the
 same physical button and would see it go down on the join frame.
 
-**Scrolling is the RIGHT stick, and the panel scrolls by whole LINES.** A
-fractional offset would draw the top and bottom lines cut in half, and a single
-`Control` that draws every seat cannot clip per seat. Whole lines need no
-clipping at all - a line is either inside the window or it is not drawn.
-`PlayerInput.scroll_axis()` is deliberately not an `Action`: the four directions
-are discrete steps with a repeat, and reading wants a rate, not a staircase.
+**A seat never scrolls: its text SHRINKS to fit**, by the shop's own rule and
+code (`CardCanvas`). It used to scroll on the right stick, which hid the last
+lines of the busiest chassis from everybody who did not know. The suite measures
+every authored character against its seat (`_test_every_chassis_fits_its_seat`),
+because one that is too long is cut off with no error.
+
+**A chassis is shown STANDING, by the arena's own drawing.** `RobotFigure` draws
+the robot for `Actor`, for a seat, for a rack tile and for the shop's character
+tile, so a new `AppearanceData` appears in all of them with no screen touched.
+On a screen it carries nothing and its fists hang beside it; a
+`CharacterData.icon` replaces the figure if one is ever authored.
 
 **`CharacterData.description_key` is the ONE piece of authored player-facing
 prose in the game**, and it is deliberately not on `ShopEntryData` - that would
@@ -609,8 +670,7 @@ everything in blood" is a sentence no stat line can produce, and there are eight
 of these rather than hundreds. The numbers under it are still derived.
 
 It is the only prose in `content/locale/en.po` that could not have been
-generated from a key, and writing it is what finally made the panel's scroll do
-anything: with names alone nothing was ever long enough to overflow.
+generated from a key.
 
 **`CharacterData.slot_modifiers()` is where "a slot count IS a BASE modifier on
 its stat" lives.** That rule used to sit inside `EntityModel`, which meant any
@@ -704,10 +764,8 @@ that get expensive, never the content.
 
 `modifiers()` and `effects()` live there because the two shapes were ALREADY
 identical under different names, and `ShopPanel` was already flattening them by
-hand to put the character in the owned strip. Naming it means the detail block
-derives a weapon's description with no new code at all - a captured shop shows
-`WEAPON_PISTOL` listing `STAT_RANGED_DAMAGE +12` and `STAT_SPREAD_ANGLE +3` in
-red, because spread is a stat where lower is better and that was already known.
+hand to put the character in the owned strip. Naming it means one card describes
+all three kinds.
 
 `EntityData extends ShopEntryData`, so an enemy carries a `tier` and a
 `base_price` it never uses. That is the same trade as an arena carrying
@@ -843,14 +901,11 @@ Rendering a MODIFIER is not rendering a value: a `PERCENT` modifier of 0.5 is
 than a quantity of the stat, while a `FLAT` one is in the stat's unit so +0.08
 to `CRIT_CHANCE` reads "+8%".
 
-**The character is a TILE, not a panel.** It sits last in the owned strip and
-describes itself through the same block as any item, because from the player's
-side "what am I carrying" and "what did I start with" are one question.
-`EntityData` and `ItemData` carry the same shape under different names —
-`base_stats`/`innate_effects` against `static_stats`/`dynamic_effects` — so the
-strip flattens both into one entry type. The only real difference is that you
-cannot sell yourself, and that falls out of the entry having no item rather than
-out of a branch in the renderer.
+**The character is a TILE, not a panel.** It sits last among the items and
+describes itself through the same card as any of them, because from the player's
+side "what am I carrying" and "what did I start with" are one question. That you
+cannot sell yourself is the entry's own answer (`can_be_sold`), not a branch in
+the renderer.
 
 **The stat sheet enumerates `StatSheet`, never the enum.** A stat authored later
 appears without any screen being touched, and the validator asserts every value
@@ -915,9 +970,9 @@ number would make every price effect a hot path.
 **Every price on the shop screen is an ICON plus a number**, the icon to the
 left, as the genre does it. Currency takes its texture from `ShopData`, a stat
 from its `StatMetadata` — both authored, so changing what money looks like never
-edits a scene. There is no art yet, so it draws a placeholder: a CIRCLE for
-money and a SQUARE for a stat. Two shapes rather than two colours, because the
-difference has to survive a player who cannot tell the colours apart.
+edits a scene. Until there is art `StatIcons` draws both from plain shapes, one
+SHAPE per stat rather than one colour, because the difference has to survive a
+player who cannot tell the colours apart.
 
 **A refund is not earnings.** `ShopManager.sell` adds to `CURRENCY` directly
 rather than calling `add_currency()`, which also credits `CURRENCY_EARNED`.
@@ -989,7 +1044,7 @@ poison wears off, and a buff expiring mid-duration must not retroactively weaken
 something already ticking.
 
 **A ticking status lives for a COUNT of ticks, not a span of seconds.**
-`tick_count` defaults to 5 and a fresh application refreshes it. Seconds would
+`tick_count` defaults to 5 and a fresh application refreshes it; 0 is endless. Seconds would
 have been the same arithmetic right up until somebody modified the rate - at
 +10% faster a 2.5-second bleed delivers five and a half ticks, which quietly
 turns `BLEED_RATE` into a damage stat wearing a pacing stat's name. A faster
@@ -997,6 +1052,22 @@ status delivers its five ticks SOONER and no more of them, and the suite asserts
 the total is unchanged.
 
 `base_duration` governs only statuses that never tick, such as slow.
+
+**THE THREE DAMAGE STATUSES ARE THREE DIFFERENT DEALS**, the user's design, and
+they had drifted into one status with three stack caps:
+
+| | how often it lands | how it grows | how it ends |
+|---|---|---|---|
+| bleed | easily: 25-50% per item or weapon | up to 10 stacks of 1 | 5 ticks, refreshed |
+| burn | 20-35% | ONE, at 3 a tick; ELEMENTAL_DAMAGE and BURN_DAMAGE add to it | 5 ticks; jumps off a corpse to ONE other; BURN_SPREAD_TARGETS adds more (Cold Fire +1, Pyromaniac +2) |
+| poison | 2-5% per item, unless the character is built on it (Toxicologist, 40%) | no cap, 1 a stack | NEVER (`tick_count` 0), once a second |
+
+Poison's RATE is therefore a damage stat, the one exception to the rule above.
+A percentage off a small weapon is not what it says: damage floors, so -10% on
+a 3 is 2, a third. Status characters carry small penalties or none for it.
+
+A tick is 1 at least, so poison is weak through its pace and its rarity rather
+than through a fraction nobody would see.
 
 **`WorldCensus` is DERIVED, never maintained by signals.** "For each burning
 enemy" needs a live count, and an incremental counter that goes up on apply and
@@ -1249,8 +1320,9 @@ Enemy node. The shadow is sized by the look the creature WEARS rather than by
 a clip playing over it, so it does not jump when a hatch or an attack starts,
 and the validator warns when a variant's shadow differs from its base's.
 
-**EVERY ENEMY MOVES AT 300, and each cycle_length was scaled with it** (the
-user's call: one shared speed, 20% above the old chaser's 250). A creature's
+**A SPEED AND ITS cycle_length MOVE TOGETHER.** While the art was being judged
+every enemy moved at 300 (each species has its own speed now, and its
+cycle_length was scaled with it again). A creature's
 TEMPO - loops a second - is what the user judged by eye, so it was kept rather
 than the planted foot: scuttleback 144, archback 247.5 (was 66),
 shinglehide 80 (was 22.4, which planted its feet exactly). At 300 they play 33,
@@ -1506,7 +1578,7 @@ committed aim live in `MovementState`.
   than stretching it.
 - **The Shieldbrow's MOVEMENT_SPEED is 900** - the dash - and it walks at a
   third of it, 300, like everybody else. A faster or slower dash is that stat
-  and the share moved together. `_test_every_authored_enemy_is_the_same_base`
+  and the share moved together. `_test_every_authored_enemy_has_its_written_numbers`
   compares the WALK for a charger, so it still asserts one shared pace.
 - **Its picture grew by a third and then a quarter** (height 80 -> 133,
   collider 38 -> 63.2, visual 45 -> 74.8) and `cycle_length` grew with it to
@@ -1765,13 +1837,15 @@ BUILD.** The one thing on this list that no test can catch and no crash will
 announce.
 
 `core/` asks the world for things through SIGNALS on `EntityModel`, because it
-must not hold a reference to a scene. Three ride that channel today:
+must not hold a reference to a scene. Five ride that channel today:
 
 | signal | what is lost if nothing listens |
 |---|---|
 | `spawn_requested` | every drop and every hatched enemy - **the run's whole income** |
 | `blast_resolved` | the explosion's picture, though its damage still lands |
 | `fuse_lit` | **every explosion with a fuse, damage included** - the view's `FuseWarning` is what burns it down |
+| `zone_laid` | **every puddle and cloud after its first hit** - the view's `ZoneMark` burns its clock down |
+| `arc_struck` | the lightning's picture, though its damage still lands |
 
 `main.gd._watch(model)` is the ONE door that connects them, called from the
 player spawner and the enemy spawner. The realistic failure is not somebody
@@ -1833,24 +1907,72 @@ that ends in victory or defeat, a spawn system with swappable placement
 patterns, group arrivals, co-op scaling and authored per-wave modifiers, and a
 per-player shop — rolling by tier weight, pipeline pricing, buying, selling,
 rerolling, stat payment and ready-up — and a status system whose four statuses
-differ only by authored numbers. Twenty-six items authored.
+differ only by authored numbers. 146 items and 61
+characters authored.
 
-ONE ENEMY, ELEVEN SPECIES. Every enemy in the game has the same NUMBERS - 30 HP,
-walking at 300, 8 contact damage, one small scrap on death - as one of eleven
-species: Scuttleback, Sicklewing, Shinglehide, Lyrehorn, Vaultshell, Archback,
-Shieldbrow, Burstback, Ironbloom, Spinecaster and Reaperclaw. All eleven have walk sheets and
-core_test requires a flipbook for every species. Five of them now MOVE differently (the Spinecaster,
-Lyrehorn, Shieldbrow, Reaperclaw and Sicklewing, below); the rest chase. That is
-the user's call: behaviours first, then every species' numbers set together
-with the damage scale. `_test_every_authored_enemy_is_the_same_base` asserts it, so giving a
-species a role is a deliberate edit to that test as well. Verified to fail by
-giving one species 31 HP.
+A RUN IS TWENTY WAVES, about twenty minutes of fighting: 35 s for the first,
+5 s more each, 65 s at most. **It gets harder through the CROWD and the KINDS in
+it, never through code scaling HP** - the user's rule. `default_waves.tres` says
+which species comes in on which wave and which drops out (`docs/enemy_list.md`
+has the table): weak ones only until the Grub on 6, armour from 7, chargers
+from 8, the Broodweaver's eggs from 11, waves 9, 14 and 19 a horde of weak
+bodies for the money, a Stiltfang as the boss of 10 and three on 20.
+`WaveTable.events_per_wave` adds arrivals as the waves go, or a growing budget
+would come as ever bigger lumps at the same twelve moments.
 
-THE GRUB HATCHES, the twelfth species and the first that is DIFFERENT NUMBERS
-on purpose: a larva that crawls at 40 instead of 300 and cannot get away. Killed
+EVERY SPECIES HAS ITS OWN NUMBERS, and they are SMALL. The weakest have 2 HP, so
+anything kills them in one hit; Shinglehide (ARMOR 15) and Ironbloom (20) are
+the wall a fast weapon with small hits runs into. Players walk at 440 and
+nearly everything is slower than 300, so nobody NEEDS movement speed.
+`_test_every_authored_enemy_has_its_written_numbers` holds the table; retuning
+a species is an edit there as well.
+
+THE NUMBERS WERE SET WITH A BOT, not by feel: a headless script that kites with
+a human's reaction delay, collects, shops and plays a full run in half a
+minute. It is `tools/simulated_run.gd` now, and `tools/simulate.gd` plays groups
+of them, one thing changed per row: every weapon family as a whole rack, every
+class, every character, and a player who does not play - the last FAILS the
+command when such a player lives too long. The shop is really stocked with only
+the weapons under test, so prices and tiers count. It says whether a curve is sane and whether
+a character is broken; it does not say whether the game is fun.
+
+THE BOT MUST ALSO STAND STILL. It only ever kited and shopped, so it answered
+"can this be won" and never "can this be lost", and the first play-test found a
+player with three starter weapons standing on one spot to the end of wave 7.
+Two more modes ask it: stand still with a pistol, a shotgun and a saw and buy
+nothing, and kite with the same three. Before: standing died on waves 7, 8 and
+10. After, three seeds: untouched to wave 4, down to 5-32 HP on wave 5, dead by
+6. Kiting without buying (at a slightly gentler curve) died on 6-8. Kiting and
+shopping won 9 of 15, and those who win still coast from about wave 17. Early waves got the bigger budget (24 + 20 a wave,
+growth 1.11). Because more bodies also pay more, prices compound
+(`ShopData.price_growth`, 1.04): with a straight line a player ended on 140
+items and nothing past wave 15 touched them.
+
+A PLAYER'S SHOT IS A FAST CAPSULE THAT ENDS AT ITS RANGE (the user's call: it was
+a slow ball that crossed the arena and killed something nobody aimed at).
+`ProjectileData.expires_at_range` ends it, a BOUNCE lets it off, and gun ranges
+came down by a third with it. At 2800 a second it steps 47 units a frame, so its
+collider stretches back over the step (`sweep_length`) and what it hits is
+reported at the contact point, not at its nose.
+
+A GUN KICKS (`WeaponData.kick`): it jumps back in the fist and settles over
+0.14 s, flashes at the barrel for 0.05 s, and leaves an `ImpactSpark` where it
+lands, all sized by that one number. It is looks only - it moves and hurts
+nobody. There is no SOUND in the game yet, which is the missing half.
+
+EVERY WAVE STARTS ON FULL HEALTH, as in Brotato (the user's call): `start_wave`
+sets every living player to MAX_HP before ON_WAVE_STARTED, so an effect that
+costs health at the start still costs it. It is written, not healed - no
+CALCULATE_HEAL, no ON_HEAL for everybody at once. Nothing heals in the shop, a
+revived player stands up on half and starts the wave full, and HP_REGEN and
+healing now matter only DURING a wave. Measured with the bot, 20 runs of 20
+characters: 13 won, against 6 of 10 on a different mix without the refill; the
+early losses are one-weapon and melee starts.
+
+THE GRUB HATCHES: a larva that crawls at 40 and cannot get away. Killed
 in time it dies like anything else and drops its scrap; left alive for
-`hatch_time` (10 s, a placeholder) it hatches into `hatches_into` - a
-Stiltfang (below). The user's spec, with the numbers still open.
+`hatch_time` (14 s) it hatches into `hatches_into` - a
+Stiltfang (below).
 
 IT KEEPS TO ITSELF (`SkittishBehavior`): it never walks at the player. It
 rests 1-3 s, strolls to a random point up to 160 away inside the arena, rests
@@ -1890,7 +2012,7 @@ Measured, --capture-still against Grubs only: `hatched=` reads 0/15 for ten
 seconds and then rises by three a group as each one tears; the screenshots show
 the swelling, the Scuttlebacks standing where the larvae were and the skin
 falling away with no shadow under it, and `scrap=` does not move on a hatch.
-The Grub is in no real wave table yet.
+The Grub comes from wave 6.
 
 ENEMIES DIG OUT OF THE GROUND (`SpawnBurrow`, `content/spawn/burrow.tres`),
 the default for every entry of both wave tables. "Just off screen" stopped
@@ -2161,7 +2283,7 @@ anything else (weight 1, alone rather than in threes).
   weapon lays `WeaponData.strikes` in turn - the cycle index lives on
   `WeaponModel.strike_index` - at its target plus up to `strike_scatter`, and
   the fuse on each strike IS the telegraph. The validator refuses a strike
-  weapon with no strikes and warns about a strike with no fuse.
+  weapon with no strikes and warns about an ENEMY's strike with no fuse.
 - **A mark is turned along the WIELDER-TO-TARGET line, taken before the
   scatter**, and its shape is authored CENTRED on the strike point - the
   crossed blades cross there, and the wave's weight sits there rather than at
@@ -2369,8 +2491,8 @@ a boss unreachable in a real run whatever the director did. The run seeds the
 cadence BEFORE `CALCULATE_WAVE`, so an effect can still only ever add a boss to
 a wave that was not going to have one. The boss arrives on the FIRST frame of
 its wave and costs no budget: a boss wave should be harder than the wave it
-replaces, and charging the budget for it would quietly empty the rest. No boss
-is authored at the moment, so the machinery waits on `boss_entries`.
+replaces, and charging the budget for it would quietly empty the rest. The Stiltfang
+is the boss: one on wave 10, three on 20.
 
 THE ARENA HAS A FLOOR, one of eight picked when the run starts - white_sand,
 sandstone, ash, basalt, oasis, moon_ruins, fossil_bed and amethyst, all dark so the HUD's white text and the pale robot
@@ -2399,20 +2521,18 @@ exists, and this is the place that has them.
 CHARACTER SELECT IS IN IT, as a shared RACK with one cursor per player. Four
 seat panels sit along the top and every character in the roster sits in a grid
 below them, carrying a cursor per joined player in that player's own colour.
-The seat panel describes whatever its cursor is on - portrait, authored prose
-and the derived stat and ability lines - and scrolls on the right stick when
-there is more of it than fits. A confirms and FREEZES that player's cursor, B
+The seat panel describes whatever its cursor is on - the robot standing on a
+stage in the player's colour, its starting weapon, authored prose and the derived
+stat and ability lines. A confirms and FREEZES that player's cursor, B
 backs out (to browsing, then out of the lobby), and START begins the run only
 once every joined player has confirmed. The picks are injected into the run
 beside the devices - so a restart brings back both who was playing and what they
 were playing.
 
-The rack is M x N and scrolls, so the roster is no longer capped by the screen:
-photographed at 52 characters in an 8x4 rack and in a 4x3 one, with the view
-following the cursor that moved last. EIGHT
-characters are authored from `docs/character_list.md`: standard_unit, riveter,
-bulwark, skirmisher, bloodletter, furnace, prospector and blood_bank. Six are
-stat lines and nothing else. `furnace` is the first character with an ability
+The rack is 16 x 4 small tiles, so the whole roster is on screen at once; past
+64 characters it scrolls, following the cursor that moved last. SIXTY-ONE
+characters are authored (`docs/character_list.md`): eight originals, mostly stat
+lines, and fifty-three built around one effect each. `furnace` is the first character with an ability
 and needed no new effect class; `prospector` paid for wiring CURRENCY_GAIN; and
 `blood_bank` buys EVERYTHING — items, weapons and rerolls — with max HP at 0.3
 per unit of price, which is the content the shop's stat-payment path was built
@@ -2421,12 +2541,30 @@ for and never given.
 Weapons carry CLASS TAGS, and holding several of a class grants authored stat
 bonuses at authored thresholds, cumulative and authored per count.
 
-THIRTEEN WEAPON FAMILIES are authored, four tiers each, 52 files in all, drawn
-from `docs/weapon_list.md` and generated against its tier convention (damage
-x1.55, price x2.2 per step, every axis identical). Five classes exist - gun,
-blade, rapid, bouncy, bloody - with deliberately different threshold shapes:
-`rapid` grants something at every count from one to six, `bouncy` nothing until
-three. Not one of the twelve needed a new effect class.
+179 WEAPON FAMILIES are for sale, four tiers each, and THEY ARE GENERATED: one
+line per family in `tools/weapon_families.gd`, turned into 716 weapons, their
+shots, their names, the shop's pool and the list in `docs/weapon_list.md` by
+
+```bash
+"C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tools/build_weapons.gd
+```
+
+- **Edit the table, never those files** - the next run overwrites them, and
+  deletes what the table no longer names. `--check` writes nothing and fails
+  when a file is not what the table says. An enemy's weapon is not in the table
+  and is still authored by hand.
+- **A tier is damage x1.55 and price x2.2**, at least one point of damage a tier.
+- **Tune a weapon by its pace (`every`), not its damage.** Damage lands in whole
+  points, so on a 3 one step is a third, and it moves which bugs die in one hit.
+- **They were levelled by playing each one ALONE**: Standard Unit, a shop selling
+  that family and nothing else of its kind, class bonuses off -
+  `simulate.gd -- --group=weapons --bonuses=off`. Results are at the end of
+  `docs/weapon_list.md`.
+- **A slow weapon is levelled by how MANY it hits, not how hard**: against 2 HP
+  bugs more damage is wasted, and speeding it up makes a sniper into a rifle.
+  Give it piercing, a wider blast or a push.
+- **The five classes are unchanged** - gun, blade, rapid, bouncy, bloody - and
+  many families carry no tag at all. New classes are a decision for later.
 
 MONEY LIES ON THE FLOOR NOW. Killing something no longer pays anybody: it drops
 scrap through the spawn channel, and somebody has to walk out and collect it
@@ -2448,7 +2586,7 @@ AREA DAMAGE IS IN. `BlastData` (how far, how hard, whose side) plus
 `EffectBlast` (on death, on a kill, on impact) covers every family either prose
 list asked for: **Chain Detonator** detonates whatever you kill, **Shaped
 Charge** is +30% AREA_SIZE and +4 elemental damage with no code at all, and the
-**Slag Mortar** is the thirteenth weapon family - a lobbed charge whose
+**Slag Mortar** is a lobbed charge whose
 explosion is 60% of the gun's own damage, so all four tiers scale with one
 authored number. A bug that bursts on death is one more `.tres` away.
 
@@ -2470,52 +2608,34 @@ authored item is decorative any more.
 
 WEAPONS ARE BOUGHT AND SOLD like items. They roll from their own pool at an
 authored chance, take a WEAPON_SLOTS slot, appear in the hands the moment the
-model changes, sit in the owned strip ahead of the items, and describe
-themselves through the same derived block — a weapon needed no description code
-of its own, because its damage and range were already StatModifiers. A character
+model changes, sit in a rack of their own beside the items, and describe
+themselves on the same kind of card. A character
 now carries its own `starting_weapons`; `main.tscn` no longer holds a loadout.
 
-The shop UI is playable end to end: per-player panels laid out by player count,
-a cursor per player driven by that player's own device, offers, reroll, buying,
-selling from the owned strip, the character as the last tile, a derived detail
-block for whatever is highlighted, a stat sheet, on-screen control hints and
-ready-up. The cursor returns to the first offer on every entry.
+THE SHOP IS CARDS, the user's pick over a list with one description: every offer
+shows everything it does at once, in its tier's colour, with a green price
+button when it can be paid for and a red one when it cannot (`ShopManager.can_pay`,
+the rule the till itself uses). Under the cards are the items and the weapon
+rack, one tile per weapon SLOT; a player alone also has their stats beside it.
 
-**Deliberately NOT polished yet.** Colours, borders, spacing and the shape of
-the detail block wait for the art pass, because the layout constraints come from
-content that does not exist — how long names get, how many stat lines a complex
-item has. Tuning proportions against eight items means tuning them again at
-fifty.
-
-**Overflow is deferred with it, and that is a considered decision rather than an
-omission.** The detail block will become a floating tooltip near the cursor with
-its own maximum size and a stick-scroll for long descriptions, as the genre
-does. The overflow rule belongs to THAT window; writing one for the current
-inline block would be designing it twice. Nothing overflows today because no
-authored item has more than two stat lines - though a weapon scaling off many
-stats now can, which is the first content that will force the issue — which is exactly the sample size
-that makes polishing now a mistake.
-
-**DEBUG SETTINGS ARE ACTIVE, for the user to judge new enemy art.** Undo all
-of them together once that is done:
-
-- `project.godot` starts on `res://scenes/main.tscn` instead of
-  `lobby.tscn` - no join, no character select. Capture runs therefore start in
-  `main.tscn` too, which ignores `--capture-players` and the lobby flags; pass
-  `res://scenes/lobby.tscn` explicitly to reach them.
-- `main.tscn`'s `character_data` is `content/characters/unarmed.tres` -
-  Standard Unit with no weapons and 1,000,000 MAX_HP, so a crowd can be
-  watched without the player killing it or dying to it - instead of `test_character.tres`. It was `standard_unit.tres`
-  for a while, so Burstbacks could be killed and their fuse judged. The validator therefore
-  warns that test_character is unreachable. That warning is
-  expected until reverted.
-- `main.tscn`'s `wave_table` is `content/waves/debug_waves.tres` - a copy of
-  `default_waves.tres` holding the species being judged - now EVERY species that arrives on its
-  own (the default waves' eleven plus the Grub and the Broodweaver, leaving out
-  what only hatches or is laid: Silkpod, Silkfang, Stiltfang), to see them all
-  at once - in a 999 s wave with a batch about every 4 s (before them Grubs and
-  Stiltfangs, Scuttlebacks and Silkpods, the Broodweaver, the Grub, the Lyrehorn, the Spinecaster and the Ironbloom) - instead of `default_waves.tres`. The lobby instantiates main.tscn, so it affects a run
-  started from there too. Delete the file when reverting.
+- **The same cards at 1 to 4 players.** `ShopLayout.regions()` gives a row of
+  them in a full screen and in a quarter, and two rows in the tall half a
+  two-player screen leaves. Every size on a card is a multiple of the panel's
+  text size, so there is one card and not three.
+- **A weapon says which stat feeds it with that stat's ICON**: "Damage 3 [50%
+  (bullet)]", as Brotato does.
+- **`EntryLines` is WHAT a card says, `ShopPanel` how it is drawn.** The first
+  touches no Node, so the suite reads every weapon, item and character on sale
+  and fails on an empty line or a raw key.
+- **Overflow: the text shrinks**, to 62% at most, until a card holds it, and
+  owned tiles shrink to half before the rack scrolls. Nothing on a card scrolls.
+- **The cursor moves by GEOMETRY** (`ShopLayout.step`): the nearest thing in
+  that direction, read off the same rectangles that are drawn. The suite asserts
+  that everything can be reached.
+- An owned tile opens a card above itself, with Merge / Sell / Close inside it.
+  TAB swaps the cards for every stat and what it means.
+- The font is a system one (Bahnschrift, then Segoe UI), so nothing is shipped;
+  a machine with neither falls back to the engine's.
 
 The archback is drawn 1.5x the scuttleback (height 72, collider 36) - enemy
 kinds are not meant to share one size - and its `cycle_length` is 66, TWICE what
@@ -2524,11 +2644,9 @@ keeps its feet planted at that size (49.5) - the user found the arching too fast
 second.
 
 **Working but temporary:**
-- **The default waves include all eleven species from wave one**, in groups of three except for the solitary Reaperclaw, with
-  lower weights for Burstback and Reaperclaw and no boss (`boss_entries` empty, `boss_every = 0`). Every
-  enemy moves at 300, 20% above Brotato's baby alien at 250 (which also has
-  +/-50 per-spawn randomisation that this game has no field for yet). Pacing
-  by wave waits on the species getting roles.
+- `content/characters/unarmed.tres` - Standard Unit with no weapons and 1,000,000
+  MAX_HP, for looking at a crowd: point `main.tscn`'s `character_data` at it. No
+  scene names it otherwise, so the validator warns that it cannot be played.
 - `RunModel.auto_intermission` is now **0**: the shop waits for every living
   player to declare ready and does not close itself. Capture runs set it back,
   because a scripted player never presses anything and would sit in the shop
@@ -2550,40 +2668,46 @@ second.
   to live in a `RunRulesData.tres` alongside `revive_hp_fraction` and whatever
   else a challenge varies, so a mode is one authored resource.
 
-**Known gaps, worst first:** no `BEAM` or `SUMMON` delivery - both are enum
-values with no implementation, GUARDED now rather than merely absent: the
-validator refuses a weapon using one and `Weapon` reports it once by name, so
-the failure is loud instead of a weapon that loads, sells and never fires -
-no LINGERING areas (an explosion is an instant; a puddle that keeps hurting
-whatever stands in it is a duration and needs its own state), no save system, no
-item icons, art for the players, the enemy species and the arena floor only
-(weapons, pickups and the arena wall are still placeholder circles and lines), every enemy
-still on the same base NUMBERS, no rendering of bought items on the robot,
-and no buffs authored — the status machinery is valence-neutral and
-ready for them, but nothing positive exists yet.
+**Known gaps, worst first:** no save system, no item icons, art for the players,
+the enemy species and the arena floor only (weapons, their shots, turrets,
+pickups and the arena wall are still drawn from plain shapes), and no rendering
+of bought items on the robot.
 
-*(Explosions on `ON_IMPACT` were the head of this list and are done - see AREA
-DAMAGE under Current state. The puddle half of that old entry is what is left,
-and it is a different mechanic rather than the rest of the same one.)*
+The effect library is **thirty-two files** for 146 items and 61 characters, because
+each covers a FAMILY. Most of the newer half are one idea split in two: WHEN
+(`EffectOnEvent`, an abstract base with every occasion - a kill, a hit taken, a
+step, a pickup, a sale, a timer - plus every/chance/cooldown) and WHAT (its
+subclasses: a buff, healing, scrap, a blast, damage, a status, a random stat).
+A new "on X, do Y" is a `.tres`; a new X is one line in the base.
 
-The effect library is **fifteen classes**. It was four when the item list was
-written, and the eleven added since each cover a FAMILY rather than an item:
-apply-a-status-on-hit, damage-versus-status, heal-when-hitting-status,
-double-status-stacks, stat-per-world-count, price-modifier, blast, spawn, and
-the three status kinds. That ratio is the point - sixteen of the twenty-six authored items
-and six of the eight authored characters needed no new code at all.
+- **A live value is REPLACED, never adjusted**: `StatsManager.replace_from_source`
+  swaps an effect's whole contribution with ONE change signal. Stripping and
+  re-adding a MAX_HP bonus in two steps lowered and raised the ceiling every
+  tick, which healed the holder.
+- **An effect that reads a STAT needs `max_steps`** (`EffectStatPerValue`): two
+  of them reading each other would climb for ever. The validator refuses one
+  without it.
+- **A share of a bonus the holder does not have is nothing**, so currency keeps
+  the fraction it could not pay (`_currency_owed`): +5% on drops worth 1 pays
+  every twentieth.
+- **A step is 144 units walked** (`EntityModel.walk`), fired by the view for
+  players only.
+
+ITEMS HAVE FIVE TIERS, weapons four. A weapon family already carried is twice as
+likely to be offered (`ShopData.owned_family_weight`), so merging is a plan
+rather than luck.
 
 `EffectPriceModifier` closed the last gap the character list found — nothing in
 content had ever driven `CALCULATE_PRICE`, so "items cost 20% less" and "you pay
 in blood" were unauthorable despite the machinery being finished and only two
-test doubles had ever exercised it. `EffectBlast` is the newest, and covers
+test doubles had ever exercised it. `EffectBlast` covers
 three families with one class because the only thing separating them is where
 the centre is: a bug that bursts when it dies, an item that detonates whatever
 you kill, and a projectile that goes off where it lands.
 
-**The game reads in ENGLISH now.** `content/locale/en.po` translates all 212
-authored keys - every stat name and its description, every item, all 52 weapons,
-the classes, the enemies and the eight characters - and `project.godot` loads it
+**The game reads in ENGLISH now.** `content/locale/en.po` translates every
+authored key - every stat name and its description, every item, all 52 weapons,
+the classes, the enemies and the characters - and `project.godot` loads it
 directly by `res://` path. That last part is the reason it is a `.po` and not a
 CSV: a CSV imports into `.godot/imported/`, which is gitignored, so the project
 setting would point at a path that does not survive a move to another machine.
@@ -2596,7 +2720,7 @@ beside `ITEM_WHETSTONE` makes a playtest into a lookup exercise.
 
 **Names are mechanical, prose is written.** A name comes straight from its key
 (`WEAPON_BOLT_DRIVER_I` -> "Bolt Driver I"), so a new weapon needs one obvious
-line. The 45 stat descriptions and the 8 character descriptions are hand-written
+line. The stat descriptions and the character descriptions are hand-written
 and are the only authored player-facing prose in the game.
 
 **The validator refuses a pickup that pays nothing** and warns about one that
@@ -2621,7 +2745,7 @@ reports on the file in the repo rather than on whatever the engine loaded for
 the current locale. It was verified by blanking one entry and watching it fire.
 
 **A sentence with a name inside it is translated where it is BUILT.**
-`WeaponData.detail_notes()` and `EffectPriceModifier.describe()` call `tr()`
+`BlastData.describe()` and `EffectPriceModifier.describe()` call `tr()`
 themselves, because a caller handed the whole string can only translate all of
 it or none of it - which is why the shop used to read "scales 50% with
 STAT_RANGED_DAMAGE". That does not break the layer rule: `tr()` is an `Object`
@@ -2695,15 +2819,16 @@ classes are derived from it, never invented ahead of it.** Ten effects thought
 up in advance are ten solutions looking for a problem; a hundred items written
 down first group themselves, and the repeats are the classes worth writing.
 
-**THREE OF THESE LISTS ALREADY EXIST AND ARE LIVE DOCUMENTS**, not a record of
+**FOUR OF THESE LISTS ALREADY EXIST AND ARE LIVE DOCUMENTS**, not a record of
 work already done. Read the relevant one before authoring anything of that kind
 and extend it rather than starting a new one:
 
 | list | state |
 |---|---|
-| `docs/weapon_list.md` | 12 families x 4 tiers, all authored |
-| `docs/character_list.md` | 8 chassis, all authored |
-| `docs/enemy_list.md` | 16 species, fifteen roles decided; eleven have a mechanic |
+| `docs/weapon_list.md` | 179 families x 4 tiers, all authored; the table in it is generated |
+| `docs/item_list.md` | 146 items in five tiers, all authored |
+| `docs/character_list.md` | 61 characters, all authored |
+| `docs/enemy_list.md` | 16 species, their numbers and the waves they come in |
 
 Each ends with a section naming what it could NOT express, and those sections
 are the real backlog - every one of them has turned into a commit. The enemy
@@ -2724,11 +2849,11 @@ without a line of GDScript. `EffectStatPerCounter` already covers every "for
 every N of something, gain X" — when writing the list, mark which behaviours are
 that same pattern with different numbers.
 
-### Four of the 46 stats do nothing, and every one of them needs a SYSTEM
+### Four of the 47 stats do nothing, and every one of them needs a SYSTEM
 
 | state | stats |
 |---|---|
-| **read by something** | 43 of 46 |
+| **read by something** | 43 of 47 |
 | **needs a whole system** | LUCK, HARVESTING, ENGINEERING — no luck rolls, no harvesting, no turrets |
 
 PICKUP_RANGE left that list with the drop system: `Pickup` reads it off the
@@ -2738,7 +2863,7 @@ works with nothing else wired.
 ELEMENTAL_DAMAGE left that list with area damage, and it cost nothing to wire:
 `BlastData.damage_scaling` follows the rule `WeaponData` already had, where an
 empty table means "all of my own damage type" - and a blast's own type is
-ELEMENTAL by default. AREA_SIZE is the 46th stat and arrived wired.
+ELEMENTAL by default. AREA_SIZE is the 46th stat and arrived wired, as did BURN_SPREAD_TARGETS, the 47th.
 
 There is no longer a "cheap to wire" row. CURRENCY_GAIN was the last entry in it
 and is wired now, in `add_currency` — the ONE door currency comes through, so no
@@ -2819,17 +2944,15 @@ stats, the hook for state.
 **There is no cap on how many stats one weapon reads, and signs may be mixed.**
 Thirty entries with alternating signs are asserted in `weapon_test`, and a shot
 scaled below zero deals NOTHING rather than healing what it hits, because
-`DamageEvent.final_amount()` floors at zero. Two practical limits rather than
-rules: `inheritance_share` scans its list per read, so a very long table is
-linear work on a hot path, and the shop's detail block still has NO OVERFLOW
-handling - a weapon with thirty scaling lines draws thirty of them straight off
-the panel.
+`DamageEvent.final_amount()` floors at zero. One practical limit rather than
+a rule: `inheritance_share` scans its list per read, so a very long table is
+linear work on a hot path.
 
 `WeaponData.stat_inheritance` is the same shape for the other question: how much
 of the holder's attack speed, crit or range reaches this weapon at all. Unlisted
 stats transfer in FULL, so a weapon says only what it withholds.
 
-Both are DERIVED into the shop's detail block by `detail_notes()`, because a
+Both are DERIVED onto the weapon's card by `EntryLines`, because a
 mechanic the player cannot see reads as a bug - buy +50% ranged damage, watch
 half of it vanish, conclude the item is broken.
 
@@ -2864,8 +2987,8 @@ percent on a small weapon must not creep it up by tenths.
 
 Player-facing text never showed a computed per-hit figure - the shop lists
 modifiers, which are authored whole numbers - so nothing on screen had to change.
-The weapon and enemy NUMBERS themselves have not been rescaled to the small range
-yet; that is the next decision, and the user's.
+The weapon, item and enemy NUMBERS are on that
+small scale now: enemies first, then weapons from the breakpoints they make.
 
 **ARMOR and DODGE are done, and were settled together as that rule demands.**
 Dodge is rolled first, armor takes a share of what is left:
@@ -2900,8 +3023,8 @@ heal path already ran - nothing had to be built, only called:
 - HP_REGEN is HP PER SECOND, paid out once a second on the run's heartbeat.
   Sixty heals a second would fire CALCULATE_HEAL and ON_HEAL sixty times for
   fractions of a point, so every "when you are healed" effect would go off
-  constantly for nothing. It ticks in EVERY phase, because healing up between
-  waves is most of what the stat is for.
+  constantly for nothing. It ticks in every phase, though only a wave can use
+  it: each one starts on full health.
 - Regeneration goes through `heal()` rather than writing `current_hp`, so
   "healing is 50% less effective on you" reaches it like anything else. A
   corpse does not regenerate; standing up goes through `revive()` alone.
@@ -2909,18 +3032,11 @@ heal path already ran - nothing had to be built, only called:
 `riot_shield` and `bloodstone` therefore both work now, each asserted against
 its authored file. **No authored item is decorative any more.**
 
-NONE of the twenty-four authored items is decorative any more. `riot_shield`
-(ARMOR) and `bloodstone` (LIFESTEAL) were the last two and both work, asserted
-against their authored files. Two is the count again: the four that were
-decorative because their stat never crossed from holder to weapon now work,
-which was a bug rather than a deferral and is fixed above.
-
 **Weapons are cheaper than items.** They decompose onto four axes that already
 exist — `FiringPattern` × delivery × `SpreadPattern` × `TargetSelector` — so
 most new weapons are a new combination rather than new code. Naming those four
-per weapon immediately exposes what the engine is missing. One hole is already
-known: **`BEAM` delivery is not implemented**, so anything laser-shaped is
-blocked.
+per weapon immediately exposes what the engine is missing. All six
+delivery kinds are implemented.
 
 **The list wants a SCALING COLUMN** beside the four axes: which stats feed each
 weapon's damage and at what share, and how much attack speed or crit it
@@ -2928,10 +3044,9 @@ withholds. Both are authored tables now, so that column costs nothing but a
 decision - and a fast weapon without one is the balance hole the whole mechanism
 exists to close.
 
-Authoring one is a single `.tres` and three lines of bookkeeping: give it `tier`
-and `base_price` (they come from `ShopEntryData` now), list its `tags`, then add
-it to `default_shop.tres`'s `weapon_pool`. A new CLASS is its own `.tres` plus
-an entry in `default_classes.tres`. Nothing else — its stat lines are already
+Authoring one is ONE LINE in `tools/weapon_families.gd` and a run of
+`tools/build_weapons.gd` (see *Current state*). A new CLASS is its own `.tres`
+plus an entry in `default_classes.tres`. Nothing else — its stat lines are already
 `StatModifier`s, so the shop describes it, prices it, sells it and buys it back
 with no code. The validator fails a weapon in the pool priced at 0, warns when
 the pool and `weapon_offer_chance` disagree, and warns about a tier whose weight
@@ -2973,7 +3088,7 @@ What goes stale fastest, and what to do about it:
 - New content types get a check in `tools/validate_content.gd`. At the target
   scale a broken `.tres` loads as null and fails silently mid-wave.
 
-**Run all three suites plus the validator before committing.** They take a few
+**Run all four suites plus the validator before committing.** They take a few
 seconds and have caught regressions in layers that seemed unrelated to the
 change.
 

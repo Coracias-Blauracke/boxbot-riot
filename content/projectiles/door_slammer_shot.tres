@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/projectile_data.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_3"]
+
+[resource]
+script = ExtResource("ext_2")
+speed = 900.0
+lifetime = 1.3
+expires_at_range = true
+tint = Color(0.78431374, 0.83137256, 0.8627451, 1)
+shape = 3
+knockback = 520.0
+damage_retained_on_pierce = 0.9
+collider_radius = 18.0
+display_key = "PROJ_DOOR_SLAMMER_SHOT"

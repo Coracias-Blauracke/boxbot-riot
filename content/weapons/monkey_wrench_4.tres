@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_3"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_5"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_6"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_7"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_8"]
+[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_9"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("ext_1")
+stat = 5
+value = 26.0
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("ext_1")
+stat = 11
+value = 200.0
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("ext_1")
+stat = 9
+value = 0.12
+
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("ext_3")
+base_interval = 0.36
+
+[sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_5")
+reach = 175.0
+hitbox_radius = 32.0
+windup_time = 0.062
+strike_time = 0.148
+return_time = 0.123
+knockback = 200.0
+
+[sub_resource type="Resource" id="sub_6"]
+script = ExtResource("ext_7")
+
+[sub_resource type="Resource" id="sub_7"]
+script = ExtResource("ext_9")
+
+[resource]
+script = ExtResource("ext_6")
+firing = SubResource("sub_4")
+spread = SubResource("sub_6")
+targeting = SubResource("sub_7")
+delivery = 1
+melee_combo = Array[ExtResource("ext_5")]([SubResource("sub_5")])
+tags = Array[StringName]([&"blade"])
+collider_radius = 13.0
+base_stats = Array[ExtResource("ext_1")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
+display_key = "WEAPON_MONKEY_WRENCH_IV"
+tier = 4
+base_price = 149

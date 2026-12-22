@@ -1,0 +1,203 @@
+# Item list
+
+The passive items as authored, 146 of them, in five tiers. The tables are printed
+from `content/items/` with the same text the shop shows, so when a number
+changes the file is right and this page is out of date.
+
+Two kinds, and the split decides the cost of a new one: a bundle of stat lines
+is a `.tres` and no code; a behaviour is one of the classes in
+`core/effects/library/`, which cover families ("on X, do Y") rather than items.
+
+Numbers are small on purpose. Damage lands in whole points and the weakest
+enemies have 2 HP, so +1 damage on a fast weapon is a lot.
+
+| tier | items | weight on wave 1 | change per wave |
+|---|---|---|---|
+| 1 common | 39 | 100 | -3 |
+| 2 uncommon | 42 | 24 | +1 |
+| 3 rare | 36 | 4 | +1.2 |
+| 4 epic | 20 | 0 | +0.9 |
+| 5 legendary | 9 | -3 | +0.35 |
+
+A weight at or below zero means "not yet": legendaries start to appear on wave
+10. Weapons have four tiers and never roll the fifth.
+
+## Tier 1 - common
+
+| item | price | what it does |
+|---|---|---|
+| Scrap Plating | 12 | +8 Max HP |
+| Whetstone | 14 | +1 Melee Damage |
+| Machined Sights | 15 | +1 Ranged Damage; -20% Spread Angle |
+| Soldering Iron | 14 | +1 Elemental Damage |
+| Sharp Blade | 16 | +10% Bleed Chance; Hits have a 20% base chance to cause 1 bleed |
+| Serrated Rounds | 18 | +10% Bleed Chance; Hits have a 25% base chance to cause 1 bleed |
+| Incendiary Rounds | 18 | +10% Burn Chance; Hits have a 15% base chance to cause 1 burn |
+| Leaky Canister | 18 | +2% Poison Chance; Hits have a 3% base chance to cause 1 poison |
+| Damp Rag | 14 | +5% Slow Chance; Hits have a 12% base chance to cause 1 slow |
+| Blood Container | 18 | +1 Bleed Damage; -1 Melee Damage; -1 Ranged Damage |
+| Hot Coil | 18 | +2 Burn Damage; -4 Max HP |
+| Diverse Effect | 14 | +15% damage to targets with 2+ statuses |
+| Loose Bolts | 15 | +5% Attack Speed |
+| Overclock Chip | 16 | +10% Attack Speed; -6 Max HP |
+| Rubber Treads | 12 | +3% Movement Speed |
+| Light Frame | 13 | +6% Movement Speed; -6 Max HP |
+| Ballast | 14 | +14 Max HP; -3% Movement Speed |
+| Bent Antenna | 12 | +40 Range |
+| Tin Bucket | 14 | +1 Armor |
+| Drip Feed | 14 | +0.2 HP Regen |
+| Glass Eye | 14 | +4% Crit Chance |
+| Cracked Lens | 15 | +8% Crit Chance; -30 Range |
+| Coin Slot | 16 | +5% Currency Gain |
+| Fridge Magnet | 10 | +50 Pickup Range |
+| Short Fuse | 12 | +10% Area Size |
+| Spiked Bumper | 14 | Each hit you take: deal 4 damage to the enemy |
+| Duct Tape | 14 | Every 12 scrap you collect: heal 2 HP |
+| First Aid Kit | 14 | Every 3 hits you take: heal 6 HP |
+| Lunch Money | 16 | Each wave survived: +4 scrap |
+| Coupon Book | 18 | The first reroll of a visit is free |
+| Thrift Manual | 20 | Items cost 5% less |
+| Recycling Bin | 12 | Each sale: +3 scrap |
+| Warm Engine | 15 | +8% Attack Speed after moving for 2s |
+| Steady Base | 15 | +10% Crit Chance after standing still for 1s |
+| Bravado | 16 | +1 Armor for every 3 enemies within 220, up to +4 Armor |
+| Pedometer | 16 | +1% Attack Speed for every 15 steps this wave, up to +12% Attack Speed |
+| Tally Marks | 16 | +1% Crit Chance for every 15 kills this wave, up to +10% Crit Chance |
+| Fresh Paint | 15 | +6% Dodge after 5s without being hurt |
+| Opening Statement | 15 | +20% damage to unhurt enemies |
+
+## Tier 2 - uncommon
+
+| item | price | what it does |
+|---|---|---|
+| Barbed Edge | 32 | +15% Bleed Chance; Hits have a 35% base chance to cause 1 bleed |
+| Tinderbox | 32 | +15% Burn Chance; Hits have a 20% base chance to cause 1 burn |
+| Riot Shield | 28 | +3 Armor; -4% Movement Speed |
+| Turbo Springs | 30 | +6% Movement Speed; +4 scrap at the end of a wave |
+| Cold Fire | 28 | +40% Burn Rate; +30% Burn Spread Radius; +1 Burn Spread Targets |
+| Internal Furnace | 32 | +2 Burn Damage; +25% Burn Spread Radius |
+| Green Sandwich | 28 | +2% Poison Chance; 8% chance to heal 1 when hitting an enemy with poison |
+| Pacemaker | 26 | +25% Bleed Rate |
+| Shaped Charge | 32 | +20% Area Size; +2 Elemental Damage |
+| Long Barrel | 30 | +1 Ranged Damage; +70 Range |
+| Hydraulic Arm | 30 | +2 Melee Damage |
+| Belt Feed | 30 | +10% Attack Speed |
+| Reinforced Chassis | 28 | +18 Max HP |
+| Gyroscope | 28 | +5% Dodge |
+| Targeting Module | 30 | +8% Crit Chance |
+| Capacitor | 28 | +2 Elemental Damage |
+| Nano Paste | 30 | +0.5 HP Regen |
+| Leech Wire | 32 | +2% Lifesteal |
+| Golden Gear | 36 | +10% Currency Gain |
+| Ricochet Kit | 38 | +1 Bouncing; -1 Ranged Damage |
+| Adrenal Injector | 34 | Each kill: +3% Attack Speed for 3s, up to 5 times |
+| Bull Bar | 30 | +2 Melee Damage after moving for 1.5s |
+| Sniper Nest | 32 | +25% Ranged Damage after standing still for 1s |
+| Last Stand | 28 | +5 Armor while below 50% HP |
+| Piggy Bank | 36 | Each wave survived: 10% interest on scrap held (max 10) |
+| Tip Jar | 28 | Each scrap you collect, 6% chance: +2 scrap |
+| Finishing Move | 30 | +35% damage to enemies below 40% HP |
+| Close Quarters | 30 | +20% damage to enemies within 200 |
+| Spotting Scope | 30 | +20% damage to enemies beyond 350 |
+| Can Opener | 32 | Ignores 35% of armor on armored enemies |
+| Crash Pad | 28 | Blocks the first hit of a wave |
+| Coiled Spring | 30 | +3% Dodge; Each dodge: +20% Attack Speed for 4s |
+| Scrap Shrapnel | 30 | Each hit you take: explode around you for 6 damage in a 170 radius |
+| Crowd Control | 34 | +1% Attack Speed for every 5 living enemies, up to +15% Attack Speed |
+| Empty Holster | 28 | +6% Attack Speed for every empty weapon slot |
+| Gunner Manual | 30 | +2% Crit Chance for every Gun weapon |
+| Butcher Manual | 30 | +1 Melee Damage for every 2 Blade weapons |
+| Field Medic | 30 | Each kill, 4% chance: heal 2 HP |
+| Frost Vent | 30 | Every 4s: put 1 slow on enemies within 260 |
+| Loyalty Card | 28 | Each purchase: +2 scrap |
+| Training Dummy | 36 | Each wave survived: +2 Max HP for good |
+| Static Soles | 32 | Every 20 steps: deal 5 damage to the 2 nearest enemies |
+
+## Tier 3 - rare
+
+| item | price | what it does |
+|---|---|---|
+| Bloodstone | 58 | +4% Lifesteal; -10% Max HP |
+| Fuel | 55 | +5% Burn Chance; +25% damage to targets with burn |
+| Lucky Charm | 58 | +10% Crit Chance; +5% Currency Gain |
+| Molten Core | 60 | +2 Burn Damage; +1 Max HP for every 400 burn damage dealt |
+| Overflowing Toxins | 62 | +3% Poison Chance; +0.2 HP Regen for every 100 poisonings |
+| Pyrojoy | 60 | +2% Attack Speed for every enemy with burn |
+| Chain Detonator | 70 | Explodes on every kill for 3 damage in a 140 radius |
+| Railgun Coil | 68 | +1 Piercing; +1 Ranged Damage |
+| Heavy Press | 58 | +4 Melee Damage; -6% Attack Speed |
+| Gatling Motor | 62 | +18% Attack Speed; +20% Spread Angle |
+| Titan Plate | 60 | +5 Armor; -5% Movement Speed |
+| Plasma Cell | 58 | +4 Elemental Damage |
+| Phase Shifter | 62 | +10% Dodge; -10 Max HP |
+| Surgeon Kit | 58 | +1 HP Regen |
+| Magnum Load | 62 | +3 Ranged Damage; -5% Attack Speed |
+| Critical Mass | 60 | +4% Crit Chance; +30% damage on critical hits |
+| Fifth Round | 60 | One attack in 5 deals x2 damage |
+| Grudge Engine | 56 | Each hit you take: +5% Attack Speed for the wave, up to 8 times |
+| Berserk Circuit | 62 | +4% Attack Speed for every 10% of HP missing |
+| Flywheel | 62 | +3% Attack Speed for every 1s on the move, up to +24% Attack Speed |
+| Bunker Mode | 58 | +2 Armor for every 1s standing still, up to +10 Armor |
+| Bounty Board | 60 | Every 25 kills: +3 scrap |
+| Investor's Ledger | 60 | +1% Attack Speed for every 20 scrap held, up to +15% Attack Speed |
+| Trophy Rack | 62 | +1% Attack Speed for every 10 kills this wave, up to +25% Attack Speed |
+| Arc Lamp | 62 | Every 3s: deal 6 damage + 100% Elemental Damage to the 3 nearest enemies |
+| Emergency Shield | 66 | Blocks one hit every 12s |
+| Specialist Badge | 56 | +3% Attack Speed for every different weapon |
+| Plague Vector | 58 | Each kill, 10% chance: put 1 poison on enemies within 300 |
+| Thorn Matrix | 58 | +1 Armor; Each hit you take: deal 5 damage + 100% Armor to the enemy |
+| Growth Serum | 72 | Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +5 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance |
+| Silver Tongue | 62 | Items cost 10% less |
+| Display Case | 64 | +1 Shop Slots |
+| Open Season | 54 | +5% Currency Gain; +15% enemies |
+| Quiet Night | 58 | -12% enemies |
+| Acid Rounds | 60 | Ignores 40% of armor |
+| Scar Tissue | 60 | +10 Max HP; Hits on you deal 1 less |
+
+## Tier 4 - epic
+
+| item | price | what it does |
+|---|---|---|
+| Reactor Core | 110 | +20% Attack Speed; +15 Max HP |
+| Universal Doubler | 105 | +10% Status Chance; 20% chance to apply x2 status stacks |
+| Extra Arm | 130 | +1 Weapon Slots; -10 Max HP |
+| Vampire Engine | 108 | +5% Lifesteal; Every 8 kills: heal 1 HP |
+| Spare Core | 120 | Survives a killing blow with 40% HP, once a run |
+| War Drum | 110 | Each kill: +1% Attack Speed for the wave, up to 35 times |
+| Glass Cannon | 105 | +40% Melee Damage; +40% Ranged Damage; +40% Elemental Damage; -30% Max HP |
+| Juggernaut Frame | 112 | +45 Max HP; +4 Armor; -6% Movement Speed |
+| Perpetual Motion | 112 | Every 120 steps: +1% Attack Speed for good, up to 40 times |
+| Storm Coil | 115 | Every 10 attacks: deal 8 damage + 100% Elemental Damage to the 4 nearest enemies |
+| Compound Interest | 100 | Each wave survived: 15% interest on scrap held (max 35) |
+| Trophy Hunter | 108 | Every 50 kills: +1 Max HP for good |
+| Mirror Plating | 108 | +8% Dodge; Each dodge: explode around you for 12 damage in a 190 radius |
+| Big Game License | 110 | +40% damage to enemies with 25+ max HP |
+| Cluster Charge | 112 | +10% Area Size; Each kill, 20% chance: explode on the target for 8 damage in a 170 radius |
+| Hollow Points | 106 | +0.5 Crit Multiplier; +5% Crit Chance |
+| Black Market Pass | 100 | +50% odds of tier 4 and above in the shop |
+| Overtime Clause | 106 | +6% Attack Speed for every 10s of the wave |
+| Frost Core | 106 | +20% Slow Chance; Hits have a 10% base chance to cause 1 slow; +25% damage to targets with slow |
+| Stim Pump | 104 | +1 HP Regen; Each heal: +15% Attack Speed for 2s |
+
+## Tier 5 - legendary
+
+| item | price | what it does |
+|---|---|---|
+| Singularity Core | 200 | +20% Area Size; Every 10 kills: explode on the target for 20 damage in a 260 radius |
+| Infinite Magazine | 210 | +1 Piercing; One attack in 4 deals x3 damage |
+| Phoenix Drive | 220 | Survives a killing blow with 50% HP, once a wave |
+| Swarm Engine | 200 | +1% Attack Speed for every living enemy, up to +80% Attack Speed |
+| Golden Heart | 190 | +20% Currency Gain; +1 Max HP for every 5 scrap held, up to +100 Max HP |
+| Living Metal | 220 | Each wave survived: +1 Ranged Damage for good; Each wave survived: +1 Melee Damage for good; Each wave survived: +1 Elemental Damage for good |
+| Storm Crown | 210 | +3 Elemental Damage; Every 1s: deal 8 damage + 100% Elemental Damage to the 4 nearest enemies |
+| Paradox Battery | 210 | Blocks one hit every 4s, No hit takes more than 20% of your max HP |
+| Arsenal Harness | 220 | +2 Weapon Slots; +3% Attack Speed for every weapon |
+
+## What it cannot say yet
+
+- **Luck, harvesting and engineering** still do nothing, so no item grants them.
+- **Turrets, drones and beams** have no delivery kind.
+- **Areas that stay** (a puddle that keeps hurting) do not exist; every
+  explosion is an instant.
+- **Items that replace a weapon's own axis** (a fan instead of a single shot):
+  the pellet count lives on the weapon's `SpreadPattern`, not in a stat.

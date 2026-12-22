@@ -1,63 +1,62 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="1_weapon"]
-[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_mod"]
-[ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="3_instant"]
-[ext_resource type="Script" path="res://core/weapons/spread_cone.gd" id="4_cone"]
-[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="5_nearest"]
-[ext_resource type="Resource" path="res://content/weapons/scatter_vent_3.tres" id="6_next"]
-[ext_resource type="Resource" path="res://content/projectiles/bullet.tres" id="7_bullet"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_3"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_5"]
+[ext_resource type="Resource" path="res://content/projectiles/bullet.tres" id="ext_6"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_7"]
+[ext_resource type="Script" path="res://core/weapons/spread_cone.gd" id="ext_8"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_9"]
+[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_10"]
+[ext_resource type="Resource" path="res://content/weapons/scatter_vent_3.tres" id="ext_11"]
 
-[sub_resource type="Resource" id="mod_6"]
-script = ExtResource("2_mod")
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("ext_1")
 stat = 6
-modifier_type = 0
-value = 8
+value = 6.0
 
-[sub_resource type="Resource" id="mod_11"]
-script = ExtResource("2_mod")
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("ext_1")
 stat = 11
-modifier_type = 0
-value = 600.0
+value = 500.0
 
-[sub_resource type="Resource" id="mod_9"]
-script = ExtResource("2_mod")
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("ext_1")
 stat = 9
-modifier_type = 0
 value = 0.05
 
-[sub_resource type="Resource" id="mod_26"]
-script = ExtResource("2_mod")
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("ext_1")
 stat = 26
-modifier_type = 0
-value = 10
+value = 10.0
 
-[sub_resource type="Resource" id="fire"]
-script = ExtResource("3_instant")
-base_interval = 0.9
+[sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_3")
+base_interval = 1.16
 
-[sub_resource type="Resource" id="spread"]
-script = ExtResource("4_cone")
+[sub_resource type="Resource" id="sub_6"]
+script = ExtResource("ext_8")
 count = 6
 
-[sub_resource type="Resource" id="target"]
-script = ExtResource("5_nearest")
+[sub_resource type="Resource" id="sub_7"]
+script = ExtResource("ext_10")
 
 [resource]
-script = ExtResource("1_weapon")
+script = ExtResource("ext_7")
+firing = SubResource("sub_5")
+spread = SubResource("sub_6")
+targeting = SubResource("sub_7")
+projectile = ExtResource("ext_6")
+upgrades_into = ExtResource("ext_11")
+tags = Array[StringName]([&"gun"])
+falloff_start = 240.0
+falloff_end = 480.0
+falloff_multiplier = 0.4
+kick = 20.0
+collider_radius = 13.0
+base_stats = Array[ExtResource("ext_1")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4")])
 display_key = "WEAPON_SCATTER_VENT_II"
 tier = 2
 base_price = 44
-collider_radius = 12.0
-base_stats = Array[ExtResource("2_mod")]([SubResource("mod_6"), SubResource("mod_11"), SubResource("mod_9"), SubResource("mod_26")])
-tags = Array[StringName]([&"gun"])
-upgrades_into = ExtResource("6_next")
-firing = SubResource("fire")
-spread = SubResource("spread")
-targeting = SubResource("target")
-delivery = 0
-projectile = ExtResource("7_bullet")
-heat_per_shot = 0
-falloff_start = 220.0
-falloff_end = 560.0
-falloff_multiplier = 0.4

@@ -86,6 +86,7 @@ func _quote(
 	event.buyer = host
 	event.entry = entry
 	event.is_reroll = is_reroll
+	event.rerolls_used = rerolls_used
 	event.base_price = base
 	event.price = base
 
@@ -216,14 +217,19 @@ func _refresh_reroll_quote(host: EntityModel) -> void:
 # pays in max HP want completely different numbers.
 
 func _can_pay(host: EntityModel, event: PriceEvent) -> bool:
-	if not event.uses_stat_payment:
-		return host.can_afford(event.price)
+	return can_pay(host, event.price, event.uses_stat_payment, event.pay_with_stat)
+
+## The same question for a price already quoted, so a card can say whether it is
+## within reach by the rule the till itself uses.
+func can_pay(host: EntityModel, price: int, uses_stat: bool, stat: StatTypes.Stat) -> bool:
+	if not uses_stat:
+		return host.can_afford(price)
 
 	# Must leave something behind. Paying a stat down to its floor lets a
 	# purchase kill the buyer, or divides by zero further along the chain.
-	var available := host.stats.get_stat(event.pay_with_stat)
-	var floor_value: float = StatTypes.FLOORS.get(event.pay_with_stat, 0.0)
-	return available - float(event.price) > floor_value
+	var available := host.stats.get_stat(stat)
+	var floor_value: float = StatTypes.FLOORS.get(stat, 0.0)
+	return available - float(price) > floor_value
 
 func _pay(host: EntityModel, event: PriceEvent) -> void:
 	if not event.uses_stat_payment:
@@ -262,7 +268,7 @@ func _roll(host: EntityModel, rng: RunRandom) -> void:
 		var want_weapon := rng.chance(
 			RunRandom.Stream.SHOP, data.weapon_offer_chance, player_index
 		)
-		var entry := _draw(event, rng, taken, want_weapon)
+		var entry := _draw(event, rng, taken, want_weapon, host.weapons)
 		if entry == null:
 			continue
 		taken.append(entry)
@@ -304,13 +310,15 @@ func _slots_for(host: EntityModel) -> int:
 ## the no-duplicates rule would all otherwise hand back short shops with holes
 ## in them. A slot is filled with something or the shop is lying about its size.
 func _draw(
-	event: ShopRollEvent, rng: RunRandom, taken: Array[ShopEntryData], want_weapon: bool
+	event: ShopRollEvent, rng: RunRandom, taken: Array[ShopEntryData], want_weapon: bool,
+	owned: Array[WeaponData]
 ) -> ShopEntryData:
-	var picked := _draw_of_kind(event, rng, taken, want_weapon)
-	return picked if picked != null else _draw_of_kind(event, rng, taken, not want_weapon)
+	var picked := _draw_of_kind(event, rng, taken, want_weapon, owned)
+	return picked if picked != null else _draw_of_kind(event, rng, taken, not want_weapon, owned)
 
 func _draw_of_kind(
-	event: ShopRollEvent, rng: RunRandom, taken: Array[ShopEntryData], want_weapon: bool
+	event: ShopRollEvent, rng: RunRandom, taken: Array[ShopEntryData], want_weapon: bool,
+	owned: Array[WeaponData]
 ) -> ShopEntryData:
 	# Two passes: distinct items first, then repeats if the pool cannot fill the
 	# shop. A pool smaller than the shop is an authoring choice, not an error.
@@ -355,4 +363,27 @@ func _draw_of_kind(
 		return null
 
 	var options: Array = by_tier[picked]
-	return rng.pick(RunRandom.Stream.SHOP, options, player_index) as ShopEntryData
+	return _pick_within_tier(options, rng, owned)
+
+## Uniform within the tier, except that a weapon whose FAMILY the buyer carries
+## weighs ShopData.owned_family_weight. Only when something is actually boosted
+## does it draw by weight: the uniform draw stays the very same call, so every
+## shop with nothing to prefer rolls exactly what it rolled before.
+func _pick_within_tier(options: Array, rng: RunRandom, owned: Array[WeaponData]) -> ShopEntryData:
+	var weights := PackedFloat32Array()
+	var boosted := false
+	for option in options:
+		var weight := 1.0
+		if option is WeaponData and _family_is_owned(option as WeaponData, owned):
+			weight = data.owned_family_weight
+			boosted = boosted or not is_equal_approx(weight, 1.0)
+		weights.append(weight)
+	if not boosted:
+		return rng.pick(RunRandom.Stream.SHOP, options, player_index) as ShopEntryData
+	return rng.weighted_pick(RunRandom.Stream.SHOP, options, weights, player_index) as ShopEntryData
+
+static func _family_is_owned(weapon: WeaponData, owned: Array[WeaponData]) -> bool:
+	for carried in owned:
+		if weapon.shares_family_with(carried):
+			return true
+	return false

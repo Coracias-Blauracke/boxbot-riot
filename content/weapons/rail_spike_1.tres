@@ -1,75 +1,68 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="1_weapon"]
-[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_mod"]
-[ext_resource type="Script" path="res://core/weapons/firing_windup.gd" id="3_windup"]
-[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="4_single"]
-[ext_resource type="Script" path="res://core/weapons/target_by_health.gd" id="5_health"]
-[ext_resource type="Resource" path="res://content/weapons/rail_spike_2.tres" id="6_next"]
-[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="7_scaling"]
-[ext_resource type="Resource" path="res://content/projectiles/bullet.tres" id="8_bullet"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_3"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_5"]
+[ext_resource type="Resource" path="res://content/projectiles/bullet.tres" id="ext_6"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_7"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_8"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_9"]
+[ext_resource type="Script" path="res://core/weapons/target_by_health.gd" id="ext_10"]
+[ext_resource type="Resource" path="res://content/weapons/rail_spike_2.tres" id="ext_11"]
 
-[sub_resource type="Resource" id="mod_6"]
-script = ExtResource("2_mod")
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("ext_1")
 stat = 6
-modifier_type = 0
-value = 40
+value = 26.0
 
-[sub_resource type="Resource" id="mod_11"]
-script = ExtResource("2_mod")
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("ext_1")
 stat = 11
-modifier_type = 0
-value = 1240.0
+value = 880.0
 
-[sub_resource type="Resource" id="mod_9"]
-script = ExtResource("2_mod")
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("ext_1")
 stat = 9
-modifier_type = 0
 value = 0.15
 
-[sub_resource type="Resource" id="mod_26"]
-script = ExtResource("2_mod")
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("ext_1")
 stat = 26
-modifier_type = 0
 value = 0.5
 
-[sub_resource type="Resource" id="mod_12"]
-script = ExtResource("2_mod")
+[sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_1")
 stat = 12
-modifier_type = 0
-value = 3
+value = 6.0
 
-[sub_resource type="Resource" id="fire"]
-script = ExtResource("3_windup")
-base_interval = 0.3
-spin_up_time = 1.6
-
-[sub_resource type="Resource" id="spread"]
-script = ExtResource("4_single")
-
-[sub_resource type="Resource" id="target"]
-script = ExtResource("5_health")
-mode = 1
-
-[sub_resource type="Resource" id="scale_0"]
-script = ExtResource("7_scaling")
-stat = 6
+[sub_resource type="Resource" id="sub_6"]
+script = ExtResource("ext_2")
 coefficient = 1.5
 
+[sub_resource type="Resource" id="sub_7"]
+script = ExtResource("ext_3")
+base_interval = 0.8
+
+[sub_resource type="Resource" id="sub_8"]
+script = ExtResource("ext_8")
+
+[sub_resource type="Resource" id="sub_9"]
+script = ExtResource("ext_10")
+mode = 1
+
 [resource]
-script = ExtResource("1_weapon")
-display_key = "WEAPON_RAIL_SPIKE_I"
-tier = 1
-base_price = 40
-collider_radius = 12.0
-base_stats = Array[ExtResource("2_mod")]([SubResource("mod_6"), SubResource("mod_11"), SubResource("mod_9"), SubResource("mod_26"), SubResource("mod_12")])
+script = ExtResource("ext_7")
+firing = SubResource("sub_7")
+spread = SubResource("sub_8")
+targeting = SubResource("sub_9")
+projectile = ExtResource("ext_6")
+upgrades_into = ExtResource("ext_11")
 tags = Array[StringName]([&"gun"])
-upgrades_into = ExtResource("6_next")
-damage_scaling = Array[ExtResource("7_scaling")]([SubResource("scale_0")])
-firing = SubResource("fire")
-spread = SubResource("spread")
-targeting = SubResource("target")
-delivery = 0
-projectile = ExtResource("8_bullet")
-heat_per_shot = 0
-falloff_multiplier = 1.0
+damage_scaling = Array[ExtResource("ext_2")]([SubResource("sub_6")])
+kick = 26.0
+collider_radius = 13.0
+base_stats = Array[ExtResource("ext_1")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4"), SubResource("sub_5")])
+display_key = "WEAPON_RAIL_SPIKE_I"
+base_price = 40

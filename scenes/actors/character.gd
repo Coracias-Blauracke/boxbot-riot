@@ -75,3 +75,8 @@ func _set_downed(downed: bool) -> void:
 	# is only so a corpse is not left ringed by floating blades.
 	($WeaponMount as Node2D).visible = not downed
 	queue_redraw()
+
+## The model counts steps by how far the body really went.
+func _advance_gait(moved: Vector2, delta: float) -> void:
+	super(moved, delta)
+	model.walk(moved.length())

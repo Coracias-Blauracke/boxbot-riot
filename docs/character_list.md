@@ -41,7 +41,7 @@ number is written down.
 
 ### The baseline
 
-**Standard Unit is 100 HP and 220 speed**, which is exactly what
+**Standard Unit is 100 HP and 440 speed**, which is exactly what
 `test_character` already carries. Every character below is a delta from it, and
 the deltas are written in the table so they can be compared at a glance rather
 than reconstructed from eight files.
@@ -75,9 +75,83 @@ spends the interesting decision before the run starts.
 
 ---
 
-## The eight
+## The roster
 
-Deltas from 100 HP / 220 speed. Percentages are PERCENT modifiers, bare numbers
+61 characters. The first eight are the original roster, whose reasons are under
+*The first eight*; the rest were written around one idea each - usually one
+effect no other character has, and often a large minus to pay for it. Printed
+from `content/characters/`.
+
+| character | what it is | starts with |
+|---|---|---|
+| Standard Unit | 100 Max HP; 440 Movement Speed | Bolt Driver I |
+| Riveter | 90 Max HP; 440 Movement Speed; +25% Attack Speed; -15% Ranged Damage | Rivet Repeater I |
+| Bulwark | 165 Max HP; 360 Movement Speed; +6 Armor | Servo Fists I |
+| Skirmisher | 70 Max HP; 520 Movement Speed; +20% Dodge; +1 Melee Damage | Circular Saw I |
+| Bloodletter | 95 Max HP; 460 Movement Speed; +6% Lifesteal; +15% Bleed Chance; +1 Bleed Damage | Serrated Drill I |
+| Furnace | 115 Max HP; 390 Movement Speed; +20% Burn Chance; +1 Burn Damage; -10% Attack Speed; Hits have a 30% base chance to cause 1 burn; +20% damage to targets with burn | Scatter Vent I |
+| Prospector | 95 Max HP; 440 Movement Speed; +30% Currency Gain; -20% Ranged Damage | Bolt Driver I |
+| Blood Bank | 220 Max HP; 410 Movement Speed; +0.5 HP Regen; -5% Crit Chance; Everything is paid for with Max HP | Hydraulic Shears I |
+| Pathfinder | 90 Max HP; 460 Movement Speed; -20% Attack Speed; +5% Attack Speed for every 10 steps this wave, up to +80% Attack Speed | Bolt Driver I |
+| Hoarder | 95 Max HP; 430 Movement Speed; -20% Ranged Damage; -20% Melee Damage; +1% Attack Speed for every 4 scrap held, up to +80% Attack Speed | Carom Pistol I |
+| Turret | 120 Max HP; 340 Movement Speed; -25% Attack Speed; +15% Attack Speed for every 1s standing still, up to +120% Attack Speed | Rivet Repeater I |
+| Daredevil | 85 Max HP; 450 Movement Speed; -0.5 HP Regen; +9% Attack Speed for every 10% of HP missing | Circular Saw I |
+| Exterminator | 100 Max HP; 440 Movement Speed; -25% Melee Damage; -25% Ranged Damage; -25% Elemental Damage; Every 30 kills: +2% Ranged Damage for good; Every 30 kills: +2% Melee Damage for good | Bolt Driver I |
+| Lone Gun | 100 Max HP; 450 Movement Speed; +100% Melee Damage; +100% Ranged Damage; +100% Elemental Damage; +100% Attack Speed | Rail Spike I |
+| Arsenal | 100 Max HP; 420 Movement Speed; -35% Attack Speed; -10% Ranged Damage; -10% Melee Damage | Bolt Driver I |
+| Shopkeeper | 90 Max HP; 430 Movement Speed; -20% Melee Damage; -20% Ranged Damage; -20% Elemental Damage; The first 2 rerolls of a visit are free | Servo Fists I |
+| Pyromaniac | 90 Max HP; 450 Movement Speed; +15% Burn Chance; +1 Burn Damage; +2 Burn Spread Targets; Hits have a 45% base chance to cause 1 burn; +3% Attack Speed for every enemy with burn | Scatter Vent I |
+| Toxicologist | 95 Max HP; 440 Movement Speed; +1 Poison Damage; -25% Ranged Damage; -25% Melee Damage; Hits have a 40% base chance to cause 1 poison | Needle Array I |
+| Frostbite | 100 Max HP; 410 Movement Speed; +10% Slow Chance; -15% Attack Speed; Hits have a 35% base chance to cause 1 slow; +35% damage to targets with slow | Bolt Driver I |
+| Tesla | 85 Max HP; 430 Movement Speed; +1 Elemental Damage; Every 1s: deal 4 damage + 100% Elemental Damage to the 3 nearest enemies | Needle Array I |
+| Porcupine | 140 Max HP; 410 Movement Speed; +4 Armor; -15% Attack Speed; Each hit you take: deal 5 damage + 150% Armor to the enemy | Scatter Vent I |
+| Phoenix | 45 Max HP; 450 Movement Speed; Survives a killing blow with 100% HP, once a wave | Hydraulic Shears I |
+| Filament | 25 Max HP; 470 Movement Speed; +60% Melee Damage; +60% Ranged Damage; +60% Elemental Damage; Blocks the first 4 hits of a wave | Rail Spike I |
+| Ghost | 60 Max HP; 470 Movement Speed; +40% Dodge; -10 Armor | Circular Saw I |
+| Gambler | 90 Max HP; 440 Movement Speed; +15% Crit Chance; +0.5 Crit Multiplier; +100% odds of tier 3 and above in the shop; Items cost 25% more | Carom Pistol I |
+| Banker | 90 Max HP; 430 Movement Speed; -25% Currency Gain; Each wave survived: 25% interest on scrap held (max 40) | Bolt Driver I |
+| Swarm Caller | 110 Max HP; 440 Movement Speed; -10% Attack Speed; +35% enemies; +2% Attack Speed for every 3 living enemies, up to +80% Attack Speed | Pinball Launcher I |
+| Hermit | 100 Max HP; 430 Movement Speed; +15% Currency Gain; -10% Attack Speed; -30% enemies | Slag Mortar I |
+| Marksman | 80 Max HP; 430 Movement Speed; +150 Range; +50% damage to enemies beyond 400; -40% damage to enemies within 220 | Rail Spike I |
+| Brawler | 130 Max HP; 460 Movement Speed; -40% Ranged Damage; +50% damage to enemies within 190 | Hydraulic Shears I |
+| Headsman | 100 Max HP; 430 Movement Speed; -20% damage; +120% damage to enemies below 40% HP | Hydraulic Shears I |
+| Ambusher | 90 Max HP; 450 Movement Speed; -15% Attack Speed; -25% damage; +140% damage to unhurt enemies | Hydraulic Shears I |
+| Demolitionist | 95 Max HP; 420 Movement Speed; -20% Ranged Damage; +15% Area Size; Explodes on every kill for 3 damage in a 140 radius | Slag Mortar I |
+| Scavenger | 75 Max HP; 460 Movement Speed; +60 Pickup Range; -10% Currency Gain; Every 8 scrap you collect: +1 Max HP for good | Bolt Driver I |
+| Field Surgeon | 100 Max HP; 440 Movement Speed; +1 HP Regen; Each heal: +30% Attack Speed for 1.5s | Circular Saw I |
+| Siphon | 70 Max HP; 440 Movement Speed; +10% Lifesteal; -5 Armor | Sanguine Sprayer I |
+| Metronome | 100 Max HP; 430 Movement Speed; -15% Attack Speed; One attack in 4 deals x3 damage | Bolt Driver I |
+| Auditor | 90 Max HP; 430 Movement Speed; +2% Attack Speed for every item, up to +120% Attack Speed | Carom Pistol I |
+| Minimalist | 100 Max HP; 440 Movement Speed; +20% Attack Speed for every empty weapon slot; +4% Crit Chance for every empty weapon slot | Rivet Repeater I |
+| Collector | 95 Max HP; 440 Movement Speed; -20% Attack Speed; +10% Attack Speed for every different weapon | Carom Pistol I |
+| Gunslinger | 85 Max HP; 450 Movement Speed; -50% Melee Damage; +4% Crit Chance for every Gun weapon; +1 Ranged Damage for every 2 Gun weapons | Bolt Driver I |
+| Butcher | 120 Max HP; 440 Movement Speed; -50% Ranged Damage; +1 Melee Damage for every Blade weapon | Circular Saw I |
+| Berserker | 95 Max HP; 450 Movement Speed; -4 Armor; Each kill: +3% Attack Speed for 4s, up to 25 times | Serrated Drill I |
+| Cockroach | 80 Max HP; 460 Movement Speed; +5% Dodge for every 3s without being hurt, up to +50% Dodge | Rivet Repeater I |
+| Crash Dummy | 150 Max HP; 420 Movement Speed; -20% Attack Speed; Each hit you take: +8% Attack Speed for the wave, up to 12 times | Scatter Vent I |
+| Marathoner | 80 Max HP; 480 Movement Speed; -25% Attack Speed; +10% Attack Speed for every 1s on the move, up to +80% Attack Speed | Rivet Repeater I |
+| Late Shift | 110 Max HP; 430 Movement Speed; -30% Attack Speed; +8% Attack Speed for every 5s of the wave | Bolt Driver I |
+| Prototype | 75 Max HP; 430 Movement Speed; -10% Melee Damage; -10% Ranged Damage; -10% Elemental Damage; Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +5 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance; Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +5 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance | Bolt Driver I |
+| Mercenary | 100 Max HP; 440 Movement Speed; Every 8 kills: +1 scrap; Items cost 25% more | Bolt Driver I |
+| Bargain Bin | 100 Max HP; 430 Movement Speed; Everything costs 25% less | Servo Fists I |
+| Warden | 75 Max HP; 420 Movement Speed; Blocks one hit every 5s | Hydraulic Shears I |
+| Colossus | 220 Max HP; 320 Movement Speed; -20% Attack Speed; +1 Melee Damage for every 20 Max HP, up to +40 Melee Damage | Hydraulic Shears I |
+| Alchemist | 100 Max HP; 440 Movement Speed; +15% Status Chance; -15% Ranged Damage; -15% Melee Damage; Hits have a 25% base chance to cause 1 bleed; Hits have a 20% base chance to cause 1 burn; Hits have a 4% base chance to cause 1 poison; 30% chance to apply x2 status stacks | Needle Array I |
+| Tin Soldier | 100 Max HP; 410 Movement Speed; +2 Armor; -15% Attack Speed; +3% Attack Speed for every 1 Armor, up to +120% Attack Speed | Bolt Driver I |
+| Bullseye | 85 Max HP; 440 Movement Speed; +15% Crit Chance; -25% damage; +100% damage on critical hits | Rail Spike I |
+| Drifter | 85 Max HP; 520 Movement Speed; -20% Attack Speed; Every 5 steps: deal 5 damage + 100% Elemental Damage to the 2 nearest enemies | Needle Array I |
+| Tycoon | 65 Max HP; 420 Movement Speed; +10% Currency Gain; +1 Armor for every 10 scrap held, up to +20 Armor | Carom Pistol I |
+| Matador | 85 Max HP; 460 Movement Speed; +15% Dodge; Each dodge: explode around you for 14 damage in a 210 radius | Scatter Vent I |
+| Powder Keg | 140 Max HP; 400 Movement Speed; -15% Attack Speed; Each hit you take: explode around you for 14 damage in a 230 radius | Servo Fists I |
+| Pawnbroker | 85 Max HP; 430 Movement Speed; Each sale: +5 scrap; Each sale: +2% Attack Speed for good, up to 40 times | Carom Pistol I |
+| Loaded Dice | 80 Max HP; 440 Movement Speed; -10% Melee Damage; -10% Ranged Damage; -10% Elemental Damage; Each reroll: gain 1 at random: +2 Max HP, +1% Attack Speed, +1% Crit Chance, +10 Range; Rerolls cost 20% less | Pinball Launcher I |
+
+---
+
+## The first eight
+
+As first written, in the old half-size units and before damage was rescaled;
+the table above holds the numbers in the game. Deltas from 100 HP / 220 speed. Percentages are PERCENT modifiers, bare numbers
 are FLAT.
 
 | # | character | chassis | modifiers | starts with | costs |
@@ -86,8 +160,8 @@ are FLAT.
 | 2 | **Riveter** | 90 / 220 | ATTACK_SPEED +25%, RANGED_DAMAGE -15% | Rivet Repeater I | nothing |
 | 3 | **Bulwark** | 165 / 165 | ARMOR +6, weapon_slots 5 | Servo Fists I | nothing |
 | 4 | **Skirmisher** | 70 / 300 | DODGE +0.20, MELEE_DAMAGE +4 | Circular Saw I | nothing |
-| 5 | **Bloodletter** | 75 / 230 | LIFESTEAL +0.06, BLEED_CHANCE +0.15 | Serrated Drill I | nothing |
-| 6 | **Furnace** | 115 / 195 | BURN_CHANCE +0.20, ATTACK_SPEED -10% | Scatter Vent I | one existing effect |
+| 5 | **Bloodletter** | 95 / 230 | LIFESTEAL +0.06, BLEED_CHANCE +0.15, BLEED_DAMAGE +1 | Serrated Drill I | nothing |
+| 6 | **Furnace** | 115 / 195 | BURN_CHANCE +0.20, BURN_DAMAGE +1, ATTACK_SPEED -10% | Scatter Vent I | two existing effects |
 | 7 | **Prospector** | 95 / 220 | CURRENCY_GAIN +30%, SHOP_SLOTS +2, RANGED_DAMAGE -20% | Bolt Driver I | one stat read |
 | 8 | **Blood Bank** | 220 / 205 | HP_REGEN +0.5, CRIT_CHANCE -0.05 | Hydraulic Shears I | one new effect class |
 
@@ -123,6 +197,8 @@ makes the 6% mean anything.
 take 20% more damage from you*. That is `EffectDamageVersusStatus`, which
 already exists and is already used by an item - so the ability costs a `.tres`
 and nothing else. It is here specifically to walk `innate_effects` end to end.
+It also lights them itself (30% a hit): its BURN_CHANCE did nothing until an item
+brought a fire, and so did the ability.
 
 **7. Prospector** buys its way through the run: a third more currency, two more
 shop slots, and a fifth off its damage to pay for it. **CURRENCY_GAIN is not
@@ -175,14 +251,12 @@ produced and the reason the prose comes first.
 
 3. **The shop could not SAY what an offer is paid with.** Found by playing the
    first content that uses it: a Blood Bank player saw an item at 3 beside a
-   weapon at 16 with nothing to distinguish blood from money. Prices paid in a
-   stat now draw in a different colour and the detail block names the stat. The
-   real answer is an icon, which is what `StatMetadata.icon` is for and what the
-   art pass will supply.
+   weapon at 16 with nothing to distinguish blood from money. Every price
+   now carries the icon of what it is paid in: a hex nut or the stat's own.
 
 3. **A character has no portrait.** `EntityData.icon` exists and nothing draws
    it; the select screen will show a name and derived stat lines, exactly as the
-   shop's detail block does. Not a gap in the engine, but it is the first screen
+   shop's card does. Not a gap in the engine, but it is the first screen
    that will look empty without art.
 
 4. **Nothing distinguishes a character from an enemy in the shop's eyes.** Both
@@ -205,10 +279,8 @@ from the first launch. Brotato gates most of its roster behind wins, which is a
 save-system feature and there is no save system. Deferred, deliberately: the
 gate is one boolean per character once saving exists.
 
-**3. What does a character cost the select screen?** Eight fit in a cycled list
-per player. Forty do not, and that is when the screen needs a grid, a scroll and
-a filter. Nothing here is designed for forty - the screen is being built for
-eight and will be rebuilt once the roster is a real one.
+**3. Does the select screen want a filter?** The rack scrolls, so 61 characters
+fit. Whether anybody can FIND one among them is a question for play.
 
 Settled while writing this:
 

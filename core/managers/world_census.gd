@@ -58,6 +58,16 @@ func count_with_at_least(status_count: int) -> int:
 			total += 1
 	return total
 
+## How many living things are hostile to `entity`, anywhere or within `radius`.
+func count_hostile(entity: EntityModel, radius: float = INF) -> int:
+	var total := 0
+	for other in _living():
+		if not WorldTypes.are_hostile(entity.faction, other.faction):
+			continue
+		if radius == INF or other.world_position.distance_to(entity.world_position) <= radius:
+			total += 1
+	return total
+
 ## Everything alive within `radius` of a point, for effects that reach outwards -
 ## fire jumping off a corpse, an explosion, a chain.
 ##

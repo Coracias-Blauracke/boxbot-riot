@@ -41,16 +41,278 @@ func _initialize() -> void:
 	_test_damage_scales_off_whatever_stat_it_names()
 	_test_half_scaling_halves_the_bonus_not_the_weapon()
 	_test_a_half_scaling_weapon_needs_two_points_for_one()
-	_test_a_weapon_says_what_it_scales_with()
+	_test_a_card_says_what_a_weapon_scales_with()
+	_test_every_authored_card_reads()
+	_test_a_seat_says_only_what_a_chassis_trades()
+	_test_every_chassis_fits_its_seat()
+	_test_a_players_shot_ends_at_its_range()
+	_test_a_gun_kicks_and_settles()
+	_test_prices_compound_with_the_waves()
 	_test_a_weapon_may_scale_off_many_stats_in_both_directions()
 	_test_a_lead_in_delays_only_the_first_shot()
 	_test_a_lead_in_commits_once_started()
 	_test_a_lead_in_holds_a_whole_burst()
 	_test_a_lead_in_shortens_with_attack_speed()
 	_test_a_turn_passes_the_cooldown_on()
+	_test_a_weapons_own_effects_fire()
+	_test_a_weapons_buff_is_its_own()
+	_test_lightning_jumps_and_stops()
+	_test_a_kill_reloads()
+	_test_a_beam_takes_the_nearest_first()
+	_test_orbiting_blades()
+	_test_a_spin_goes_all_the_way_round()
+	_test_a_ring_and_a_crowd()
+	_test_a_puddle_keeps_hurting()
+	_test_a_blast_pushes()
+	_test_a_ricochet_is_told_apart()
+	_test_an_elemental_weapon_reads_elemental_damage()
+	_test_every_family_is_whole()
 
 	print("\n=== RESULT: %d passed, %d failed ===" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
+
+# --- the arsenal's mechanics -------------------------------------------------
+
+func _body(side: WorldTypes.Faction, at: Vector2, hp: float = 100.0) -> EntityModel:
+	var body := EntityModel.new()
+	body.rng = RunRandom.new(5)
+	body.stats.add_modifier(StatTypes.Stat.MAX_HP, StatTypes.Modifier.BASE, hp, &"body")
+	body.revive(1.0)
+	body.faction = side
+	body.world_position = at
+	return body
+
+func _field(bodies: Array) -> WorldCensus:
+	var census := WorldCensus.new()
+	for body: EntityModel in bodies:
+		census.register(body)
+	return census
+
+func _in_hands_of(holder: EntityModel, effects: Array[DynamicEffect], elemental: bool = false) -> WeaponModel:
+	var data := WeaponData.new()
+	data.elemental = elemental
+	var damage := StatModifier.new()
+	damage.stat = data.own_damage_stat()
+	damage.value = 10.0
+	data.base_stats = [damage]
+	data.innate_effects = effects
+	var weapon := WeaponModel.new(data)
+	weapon.set_wielder(holder)
+	weapon.rng = holder.rng
+	return weapon
+
+func _shot_from(weapon: WeaponModel) -> ShotSnapshot:
+	return weapon.build_shot(weapon._weapon_data)
+
+## The Serrated Drill never made anything bleed: what happens BECAUSE of a hit
+## was only ever told to the holder, and the effect sat on the weapon.
+func _test_a_weapons_own_effects_fire() -> void:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2(50.0, 0.0))
+	var other := _body(WorldTypes.Faction.ENEMIES, Vector2(60.0, 0.0))
+	var bleed := EffectApplyStatusOnHit.new()
+	bleed.status = load("res://content/statuses/bleed.tres")
+	bleed.base_chance = 1.0
+	var drill := _in_hands_of(holder, [bleed])
+	var pistol := _in_hands_of(holder, [])
+	bug.apply_damage(_shot_from(drill).to_damage_event())
+	other.apply_damage(_shot_from(pistol).to_damage_event())
+	_check_bool("a weapon's own on-hit effect lands", bug.statuses.has(&"bleed"), true)
+	_check_bool("and only for that weapon's hits", other.statuses.has(&"bleed"), false)
+
+	# The authored file, not only the rule.
+	var authored := load("res://content/weapons/serrated_drill_1.tres") as WeaponData
+	var real := WeaponModel.new(authored)
+	real.set_wielder(holder)
+	real.rng = holder.rng
+	var patient := _body(WorldTypes.Faction.ENEMIES, Vector2(50.0, 0.0), 1000.0)
+	for i in 30:
+		patient.apply_damage(real.build_shot(authored).to_damage_event())
+	_check_bool("the Serrated Drill makes things bleed", patient.statuses.has(&"bleed"), true)
+
+func _test_a_weapons_buff_is_its_own() -> void:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	var buff := EffectBuffOnEvent.new()
+	buff.occasion = EffectOnEvent.Occasion.HIT
+	buff.stat = StatTypes.Stat.ATTACK_SPEED
+	buff.value = 0.5
+	buff.duration = 1.0
+	buff.weapon_only = true
+	var fast := _in_hands_of(holder, [buff])
+	var plain := _in_hands_of(holder, [])
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2(50.0, 0.0))
+	bug.apply_damage(_shot_from(fast).to_damage_event())
+	_check("the weapon that hit speeds up", fast.combined_stat(StatTypes.Stat.ATTACK_SPEED), 1.5)
+	_check("the one beside it does not", plain.combined_stat(StatTypes.Stat.ATTACK_SPEED), 1.0)
+	var tick := TickEvent.new()
+	tick.delta = 1.1
+	tick.weapon = fast
+	fast.effects.dispatch(holder, Hooks.Hook.ON_TICK, tick)
+	_check("and it wears off on the weapon's clock", fast.combined_stat(StatTypes.Stat.ATTACK_SPEED), 1.0)
+
+func _test_lightning_jumps_and_stops() -> void:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	var bugs: Array = []
+	for i in 5:
+		bugs.append(_body(WorldTypes.Faction.ENEMIES, Vector2(100.0 * float(i + 1), 0.0)))
+	var census := _field([holder] + bugs)
+	var chain := EffectChain.new()
+	chain.jumps = 2
+	chain.radius = 120.0
+	chain.share = 0.5
+	var zapper := _in_hands_of(holder, [chain], true)
+	var arcs: Array = []
+	holder.arc_struck.connect(func(path: PackedVector2Array, _tint: Color) -> void: arcs.append(path.size()))
+	(bugs[0] as EntityModel).apply_damage(_shot_from(zapper).to_damage_event())
+	_check("the one that was hit takes it all", (bugs[0] as EntityModel).current_hp, 90.0)
+	_check("the next takes a share", (bugs[1] as EntityModel).current_hp, 95.0)
+	_check("so does the one after", (bugs[2] as EntityModel).current_hp, 95.0)
+	_check("and it stops at its jumps", (bugs[3] as EntityModel).current_hp, 100.0)
+	_check_int("one arc through three points is drawn", arcs.size(), 1)
+	_check_int("with every creature on it", arcs[0], 3)
+	_check_int("the census saw them all", census.count_alive(), 6)
+
+func _test_a_kill_reloads() -> void:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	var reload := EffectReloadOnEvent.new()
+	var gun := _in_hands_of(holder, [reload])
+	gun.cooldown = 2.0
+	_body(WorldTypes.Faction.ENEMIES, Vector2.ZERO).apply_damage(_shot_from(gun).to_damage_event())
+	_check("a hit changes nothing", gun.cooldown, 2.0)
+	_body(WorldTypes.Faction.ENEMIES, Vector2.ZERO, 5.0).apply_damage(_shot_from(gun).to_damage_event())
+	_check("a kill has it ready at once", gun.cooldown, 0.0)
+
+func _test_a_beam_takes_the_nearest_first() -> void:
+	var beam := BeamData.new()
+	beam.width = 10.0
+	var at := PackedVector2Array([
+		Vector2(300.0, 0.0), Vector2(100.0, 20.0), Vector2(100.0, 40.0), Vector2(-50.0, 0.0), Vector2(500.0, 0.0),
+	])
+	var radii := PackedFloat32Array([20.0, 20.0, 20.0, 20.0, 20.0])
+	_check_bool("everything on the line, nearest first",
+		beam.hits(Vector2.ZERO, Vector2.RIGHT, 400.0, at, radii, 9) == [1, 0], true)
+	_check_bool("and no more than it pierces",
+		beam.hits(Vector2.ZERO, Vector2.RIGHT, 400.0, at, radii, 1) == [1], true)
+
+func _test_orbiting_blades() -> void:
+	var orbit := OrbitData.new()
+	orbit.count = 2
+	orbit.radius = 100.0
+	orbit.turns_per_second = 0.5
+	_check("a blade starts on its ring", orbit.offset_of(0, 0.0).x, 100.0)
+	_check("the second one opposite", orbit.offset_of(1, 0.0).x, -100.0)
+	_check("half a turn in a second", orbit.offset_of(0, 1.0).x, -100.0)
+	_check("and reach widens the ring", orbit.offset_of(0, 0.0, 1.5).x, 150.0)
+
+func _test_a_spin_goes_all_the_way_round() -> void:
+	var swing := _make_swing(SwingPattern.Motion.SPIN)
+	var front := swing.offset_at(1.5, false)
+	_check("halfway through the cut it is dead ahead", front.x, swing.reach)
+	var back := swing.offset_at(1.001, false)
+	_check_bool("having started behind", back.x < -swing.reach * 0.99, true)
+	_check_bool("and it ends there", swing.offset_at(1.999, false).x < -swing.reach * 0.99, true)
+
+func _test_a_ring_and_a_crowd() -> void:
+	var ring := SpreadRing.new()
+	ring.count = 4
+	var ways := ring.directions(Vector2.RIGHT, 0.0, RunRandom.new(1))
+	_check_int("one shot each way", ways.size(), 4)
+	_check("the first where it aims", ways[0].x, 1.0)
+	_check("the third straight back", ways[2].x, -1.0)
+
+	var at := PackedVector2Array([Vector2(50.0, 0.0), Vector2(300.0, 0.0), Vector2(320.0, 0.0), Vector2(310.0, 20.0), Vector2(450.0, 0.0)])
+	var place := TargetByPlace.new()
+	_check_bool("a crowd draws the shot", place.select(Vector2.ZERO, at, [], 500.0) in [1, 2, 3], true)
+	place.mode = TargetByPlace.Mode.FARTHEST
+	_check_int("or the farthest does", place.select(Vector2.ZERO, at, [], 500.0), 4)
+	_check_int("within range", place.select(Vector2.ZERO, at, [], 100.0), 0)
+
+func _test_a_puddle_keeps_hurting() -> void:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2(10.0, 0.0))
+	var census := _field([holder, bug])
+	var blast := BlastData.new()
+	blast.base_damage = 5.0
+	blast.edge_damage_share = 1.0
+	blast.linger_time = 2.0
+	blast.linger_interval = 0.5
+	var laid: Array = []
+	holder.zone_laid.connect(func(zone: BlastZone) -> void: laid.append(zone))
+	holder.detonate(blast, Vector2.ZERO)
+	_check_int("a blast that lingers lays a patch", laid.size(), 1)
+	_check("the first hit is the blast itself", bug.current_hp, 95.0)
+	var zone: BlastZone = laid[0]
+	for i in 4:
+		zone.advance(0.25)
+	_check("then one every half second", bug.current_hp, 85.0)
+	for i in 12:
+		zone.advance(0.25)
+	_check("until it dries up", bug.current_hp, 75.0)
+	_check_bool("and it lets go of its owner", zone.is_over() and zone.source == null, true)
+	_check_int("the census saw both", census.count_alive(), 2)
+
+func _test_a_blast_pushes() -> void:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2(50.0, 0.0))
+	var census := _field([holder, bug])
+	var blast := BlastData.new()
+	blast.base_damage = 1.0
+	blast.push = 300.0
+	holder.detonate(blast, Vector2.ZERO)
+	_check("away from the centre", bug.take_shove().x, 300.0)
+	_check("once", bug.take_shove().x, 0.0)
+	blast.push = -300.0
+	holder.detonate(blast, Vector2.ZERO)
+	_check("or towards it", bug.take_shove().x, -300.0)
+	_check_int("the census saw both", census.count_alive(), 2)
+
+func _test_a_ricochet_is_told_apart() -> void:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	var trick := EffectConditionalDamage.new()
+	trick.condition = EffectConditionalDamage.Condition.BOUNCED
+	trick.bonus = 1.0
+	var gun := _in_hands_of(holder, [trick])
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+	bug.apply_damage(_shot_from(gun).to_damage_event())
+	_check("a straight hit is plain", bug.current_hp, 90.0)
+	var second := _shot_from(gun).to_damage_event()
+	second.bounces = 1
+	bug.apply_damage(second)
+	_check("a ricochet doubles", bug.current_hp, 70.0)
+
+func _test_an_elemental_weapon_reads_elemental_damage() -> void:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	holder.stats.add_modifier(StatTypes.Stat.ELEMENTAL_DAMAGE, StatTypes.Modifier.FLAT, 3.0, &"item")
+	holder.stats.add_modifier(StatTypes.Stat.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 50.0, &"item")
+	var shot := _shot_from(_in_hands_of(holder, [], true))
+	_check("it grows with that stat alone", shot.amount, 13.0)
+	_check_int("and deals that kind", shot.damage_type, StatTypes.DamageType.ELEMENTAL)
+
+## Every weapon on sale can attack and climbs through four tiers.
+func _test_every_family_is_whole() -> void:
+	var shop := load("res://content/shop/default_shop.tres") as ShopData
+	var families := 0
+	var broken := 0
+	var weak := 0
+	for weapon in shop.weapon_pool:
+		if weapon.tier != 1:
+			continue
+		families += 1
+		var steps := 1
+		var step := weapon
+		while step.upgrades_into != null:
+			var next := step.upgrades_into
+			var before := WeaponModel.new(step).stats.get_stat(step.own_damage_stat())
+			if WeaponModel.new(next).stats.get_stat(next.own_damage_stat()) <= before or next.base_price <= step.base_price:
+				weak += 1
+			step = next
+			steps += 1
+		if steps != 4 or weapon.firing == null or weapon.targeting == null or weapon.spread == null:
+			broken += 1
+	_check_int("every family in the table is on sale", families, WeaponFamilies.all().size())
+	_check_bool("which is at least the 120 asked for", families >= 120, true)
+	_check_int("all with four tiers and a way to attack", broken, 0)
+	_check_int("each tier stronger and dearer", weak, 0)
 
 # --- helpers ---------------------------------------------------------------
 
@@ -678,40 +940,162 @@ func _test_a_half_scaling_weapon_needs_two_points_for_one() -> void:
 	_check("+2 is a whole point", landed[2], 4.0)
 
 ## A mechanic the player cannot see reads as a bug: buy +50% ranged damage,
-## watch half of it disappear, conclude the item is broken. The text is DERIVED
+## watch half of it disappear, conclude the item is broken. A card is DERIVED
 ## from the same tables the arithmetic uses, so it cannot drift from them.
-func _test_a_weapon_says_what_it_scales_with() -> void:
+func _test_a_card_says_what_a_weapon_scales_with() -> void:
+	var sheet := load("res://content/stats/stat_sheet.tres") as StatSheet
+
 	var plain := WeaponData.new()
-	_check_int("a weapon with no tables says nothing", plain.detail_notes().size(), 0)
+	var damage := EntryLines.build(plain, sheet)[0]
+	_check_int("a weapon with no table has one share", damage.parts.size(), 3)
+	_check_bool("all of its own damage", damage.parts[2].text == "100%", true)
+	_check_int("marked with that stat's icon", damage.parts[2].stat, StatTypes.Stat.RANGED_DAMAGE)
 
 	var data := WeaponData.new()
+	data.delivery = WeaponData.DeliveryKind.MELEE_SWEEP
 	data.damage_scaling = [
-		_scaling(StatTypes.Stat.RANGED_DAMAGE, 0.5),
-		_scaling(StatTypes.Stat.MAX_HP, 0.1),
+		_scaling(StatTypes.Stat.MELEE_DAMAGE, 0.5),
+		_scaling(StatTypes.Stat.MOVEMENT_SPEED, -0.03),
 	]
 	data.stat_inheritance = [_scaling(StatTypes.Stat.ATTACK_SPEED, 0.5)]
+	var lines := EntryLines.build(data, sheet)
+	var shares := lines[0].parts.slice(2)
+	_check_int("one share per entry", shares.size(), 2)
+	_check_bool("as a percentage", shares[0].text == "50%", true)
+	_check_int("of the stat it names", shares[0].stat, StatTypes.Stat.MELEE_DAMAGE)
+	_check_int("a share that costs damage is red", shares[1].tone, EntryLines.Tone.BAD)
+	_check_int("what it withholds is a line of its own", lines[1].parts[1].stat, StatTypes.Stat.ATTACK_SPEED)
 
-	var notes := data.detail_notes()
-	_check_int("one line per entry", notes.size(), 3)
-	# The SAME name the stat sheet shows, and asserted THROUGH tr() rather than
-	# against a spelling written out here. The note is a sentence with a name
-	# inside it, so it is translated where it is built - a caller handed the
-	# whole string could only translate all of it or none of it. Comparing
-	# against tr() is what keeps this test honest whether or not a translation
-	# happens to be loaded, and two spellings of one name is exactly how a
-	# screen ends up disagreeing with itself.
-	_check_bool(
-		"names the stat as the sheet does",
-		notes[0] == "scales 50%% with %s" % tr("STAT_RANGED_DAMAGE"), true
-	)
-	_check_bool(
-		"and the foreign one too",
-		notes[1] == "scales 10%% with %s" % tr("STAT_MAX_HP"), true
-	)
-	_check_bool(
-		"inheritance reads differently",
-		notes[2] == "inherits 50%% of %s" % tr("STAT_ATTACK_SPEED"), true
-	)
+## A miss must not cross the arena and kill something nobody aimed at, while a
+## ricochet is let off - and every gun a player can buy obeys it.
+func _test_a_players_shot_ends_at_its_range() -> void:
+	var shot := ProjectileData.new()
+	_check_bool("a shot flies on by default", is_inf(shot.flight_limit(560.0)), true)
+	shot.expires_at_range = true
+	_check("one that ends at its range stops there", shot.flight_limit(560.0), 560.0)
+	_check_bool("until it has bounced", is_inf(shot.flight_limit(560.0, true)), true)
+
+	_check("a hit covers the whole step", shot.sweep_length(46.0, 200.0), 46.0)
+	_check("but never the ground behind the gun", shot.sweep_length(46.0, 20.0), 20.0)
+
+	var endless := 0
+	var short := 0
+	var slow := 0
+	var silent := 0
+	var shop := load("res://content/shop/default_shop.tres") as ShopData
+	for entry in shop.weapon_pool:
+		var weapon := entry as WeaponData
+		if weapon == null or weapon.delivery != WeaponData.DeliveryKind.PROJECTILE:
+			continue
+		var reach := WeaponModel.new(weapon).stats.get_stat(StatTypes.Stat.RANGE)
+		var shot_on_sale := weapon.projectile
+		if shot_on_sale.lifetime <= 0.0 and is_inf(shot_on_sale.flight_limit(reach)):
+			endless += 1
+		if shot_on_sale.homing_turn <= 0.0 and shot_on_sale.lifetime * shot_on_sale.speed < reach:
+			short += 1
+		# A saw, a flame or a grenade is slow on purpose. A bullet is not.
+		if shot_on_sale.resource_path != "res://content/projectiles/bullet.tres":
+			continue
+		# Crossing its range must take well under a second, or it is a ball again.
+		if reach / shot_on_sale.speed > 0.45:
+			slow += 1
+		if weapon.kick <= 0.0:
+			silent += 1
+	_check_int("no gun on sale shoots across the arena", endless, 0)
+	_check_int("every shot gets to the end of its range", short, 0)
+	_check_int("a bullet gets there fast", slow, 0)
+	_check_int("and every gun kicks", silent, 0)
+
+func _test_a_gun_kicks_and_settles() -> void:
+	var gun := WeaponData.new()
+	_check("a weapon with no kick stays put", gun.kick_offset(0.0), 0.0)
+	gun.kick = 12.0
+	_check("the whole kick lands with the shot", gun.kick_offset(0.0), 12.0)
+	_check("a quarter of it is left halfway", gun.kick_offset(WeaponData.KICK_TIME * 0.5), 3.0)
+	_check("and the gun is back in the hand after it", gun.kick_offset(WeaponData.KICK_TIME), 0.0)
+	_check("where it was before the first shot", gun.kick_offset(INF), 0.0)
+
+func _test_prices_compound_with_the_waves() -> void:
+	var shop := ShopData.new()
+	var item := ItemData.new()
+	item.base_price = 100
+	shop.price_per_wave = 0.5
+	_check_int("a price rises in a line", shop.price_for(item, 3), 200)
+	shop.price_growth = 1.1
+	_check_int("wave one is the authored price", shop.price_for(item, 1), 100)
+	_check_int("and the growth compounds on top", shop.price_for(item, 3), 242)
+
+## Every weapon, item and character on sale has something to say, and none of it
+## is a raw key.
+func _test_a_seat_says_only_what_a_chassis_trades() -> void:
+	var sheet := load("res://content/stats/stat_sheet.tres") as StatSheet
+	var roster := load("res://content/characters/default_characters.tres") as CharacterSet
+	var baseline := roster.baseline_or_first()
+	var plain := EntryLines.build_trades(baseline, baseline, sheet)
+	_check_bool("the baseline trades nothing", plain[-1].parts[0].text.begins_with("No trades"), true)
+
+	var riveter := load("res://content/characters/riveter.tres") as CharacterData
+	var said := ""
+	for line in EntryLines.build_trades(riveter, baseline, sheet):
+		for part in line.parts:
+			said += part.text + " "
+	_check_bool("a percent of nothing is still said", said.contains("%"), true)
+	_check_bool("a stat it shares with everybody is not", said.contains(tr("STAT_WEAPON_SLOTS")), false)
+
+## A seat never scrolls, so a chassis too long for one is cut off with no error.
+func _test_every_chassis_fits_its_seat() -> void:
+	var view := JoinView.new()
+	view.size = Vector2(1920.0, 1080.0)
+	view.stat_sheet = load("res://content/stats/stat_sheet.tres") as StatSheet
+	view.roster = PlayerRoster.new()
+	view.roster.catalogue = load("res://content/characters/default_characters.tres") as CharacterSet
+	var area := JoinView.text_area(view.slot_rect(0))
+	var cut_off := 0
+	for character in view.roster.catalogue.characters:
+		var lines := view.trade_lines(character)
+		var text := view._fitting_size(lines, area.size.x, area.size.y, JoinView.SLOT_TEXT)
+		if view._flow(Vector2.ZERO, lines, area.size.x, text, false) > area.size.y:
+			print("  too long for a seat: %s" % character.display_key)
+			cut_off += 1
+	_check_int("no chassis is cut off", cut_off, 0)
+	view.free()
+
+func _test_every_authored_card_reads() -> void:
+	var sheet := load("res://content/stats/stat_sheet.tres") as StatSheet
+	var shop := load("res://content/shop/default_shop.tres") as ShopData
+	var roster := load("res://content/characters/default_characters.tres") as CharacterSet
+	var entries: Array = []
+	entries.append_array(shop.weapon_pool)
+	entries.append_array(shop.pool)
+	entries.append_array(roster.characters)
+
+	var silent := 0
+	var raw := 0
+	for entry: ShopEntryData in entries:
+		var lines := EntryLines.build(entry, sheet)
+		if lines.is_empty() and not entry is CharacterData:
+			silent += 1
+		for line in lines:
+			var text := line.prose
+			for part in line.parts:
+				text += part.text
+			if text.contains("STAT_") or text.contains("_DESC") or (text.is_empty()):
+				raw += 1
+	_check_bool("the whole catalogue was read", entries.size() > 200, true)
+	_check_int("no card is empty", silent, 0)
+	_check_int("and none shows a key", raw, 0)
+
+	# The mortar's blast has no damage of its own, and its card promised 0.
+	var mortar := load("res://content/weapons/slag_mortar_1.tres") as WeaponData
+	var said := EntryLines.build(mortar, sheet)[-1].prose
+	_check_bool("a blast fed by a stat says which", said.contains("60%% of %s" % tr("STAT_RANGED_DAMAGE")), true)
+
+	var tuned := load("res://content/items/machined_sights.tres") as ItemData
+	var spread := 0
+	for line in EntryLines.build(tuned, sheet):
+		if not line.parts.is_empty() and line.parts[0].text.begins_with("-") and line.parts[0].tone == EntryLines.Tone.GOOD:
+			spread += 1
+	_check_int("less spread is written green", spread, 1)
 
 ## THIRTY stats at once, half of them pulling the other way.
 ##
@@ -756,7 +1140,7 @@ func _test_a_weapon_may_scale_off_many_stats_in_both_directions() -> void:
 
 	_check_int("thirty stats feed one weapon", used, 30)
 	_check("and every one of them lands", weapon.build_shot(data).amount, 12.0 + expected)
-	_check_int("each gets its own line in the shop", data.detail_notes().size(), 30)
+	_check_int("each gets its own share on the card", EntryLines.build(data, null)[0].parts.size() - 2, 30)
 
 	# Scaled far enough into the negative, a shot comes out below zero. It must
 	# deal NOTHING rather than heal what it hits - DamageEvent.final_amount()

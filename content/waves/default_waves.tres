@@ -5,142 +5,386 @@
 [ext_resource type="Resource" path="res://content/spawn/burrow.tres" id="3_burrow"]
 [ext_resource type="Script" path="res://core/waves/wave_modifier.gd" id="4_modifier"]
 [ext_resource type="Resource" path="res://content/waves/horde.tres" id="5_horde"]
-[ext_resource type="Resource" path="res://content/enemies/scuttleback.tres" id="10_scuttleback"]
-[ext_resource type="Resource" path="res://content/enemies/archback.tres" id="11_archback"]
-[ext_resource type="Resource" path="res://content/enemies/shinglehide.tres" id="12_shinglehide"]
-[ext_resource type="Resource" path="res://content/enemies/vaultshell.tres" id="13_vaultshell"]
-[ext_resource type="Resource" path="res://content/enemies/sicklewing.tres" id="14_sicklewing"]
-[ext_resource type="Resource" path="res://content/enemies/shieldbrow.tres" id="15_shieldbrow"]
-[ext_resource type="Resource" path="res://content/enemies/lyrehorn.tres" id="16_lyrehorn"]
-[ext_resource type="Resource" path="res://content/enemies/burstback.tres" id="17_burstback"]
-[ext_resource type="Resource" path="res://content/enemies/reaperclaw.tres" id="18_reaperclaw"]
+[ext_resource type="Resource" path="res://content/enemies/scuttleback.tres" id="e_scuttleback"]
+[ext_resource type="Resource" path="res://content/enemies/archback.tres" id="e_archback"]
+[ext_resource type="Resource" path="res://content/enemies/sicklewing.tres" id="e_sicklewing"]
+[ext_resource type="Resource" path="res://content/enemies/vaultshell.tres" id="e_vaultshell"]
+[ext_resource type="Resource" path="res://content/enemies/burstback.tres" id="e_burstback"]
+[ext_resource type="Resource" path="res://content/enemies/lyrehorn.tres" id="e_lyrehorn"]
+[ext_resource type="Resource" path="res://content/enemies/grub.tres" id="e_grub"]
+[ext_resource type="Resource" path="res://content/enemies/shinglehide.tres" id="e_shinglehide"]
+[ext_resource type="Resource" path="res://content/enemies/shieldbrow.tres" id="e_shieldbrow"]
+[ext_resource type="Resource" path="res://content/enemies/spinecaster.tres" id="e_spinecaster"]
+[ext_resource type="Resource" path="res://content/enemies/broodweaver.tres" id="e_broodweaver"]
+[ext_resource type="Resource" path="res://content/enemies/reaperclaw.tres" id="e_reaperclaw"]
+[ext_resource type="Resource" path="res://content/enemies/ironbloom.tres" id="e_ironbloom"]
+[ext_resource type="Resource" path="res://content/enemies/silkfang.tres" id="e_silkfang"]
+[ext_resource type="Resource" path="res://content/enemies/stiltfang.tres" id="e_stiltfang"]
 
-[ext_resource type="Resource" path="res://content/enemies/ironbloom.tres" id="19_ironbloom"]
-[ext_resource type="Resource" path="res://content/enemies/spinecaster.tres" id="20_spinecaster"]
-
-[sub_resource type="Resource" id="Resource_ironbloom"]
+[sub_resource type="Resource" id="w_scuttleback_1"]
 script = ExtResource("2_entry")
-enemy = ExtResource("19_ironbloom")
+enemy = ExtResource("e_scuttleback")
 min_wave = 1
-max_wave = 0
+max_wave = 8
+weight = 10.0
+cost = 1.0
+group_size = 4
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_scuttleback_9"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_scuttleback")
+min_wave = 9
+max_wave = 9
+weight = 6.0
+cost = 1.0
+group_size = 6
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_scuttleback_10"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_scuttleback")
+min_wave = 10
+max_wave = 13
 weight = 3.0
 cost = 1.0
+group_size = 5
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_scuttleback_14"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_scuttleback")
+min_wave = 14
+max_wave = 14
+weight = 6.0
+cost = 1.0
+group_size = 6
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_scuttleback_19"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_scuttleback")
+min_wave = 19
+max_wave = 19
+weight = 6.0
+cost = 1.0
+group_size = 7
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_archback_2"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_archback")
+min_wave = 2
+max_wave = 9
+weight = 5.0
+cost = 1.5
 group_size = 3
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="Resource_spinecaster"]
+[sub_resource type="Resource" id="w_archback_10"]
 script = ExtResource("2_entry")
-enemy = ExtResource("20_spinecaster")
-min_wave = 1
-max_wave = 0
+enemy = ExtResource("e_archback")
+min_wave = 10
+max_wave = 15
 weight = 3.0
-cost = 1.0
+cost = 1.5
+group_size = 4
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_archback_19"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_archback")
+min_wave = 19
+max_wave = 19
+weight = 4.0
+cost = 1.5
+group_size = 5
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_sicklewing_3"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_sicklewing")
+min_wave = 3
+max_wave = 12
+weight = 2.0
+cost = 1.5
+group_size = 2
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_sicklewing_13"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_sicklewing")
+min_wave = 13
+max_wave = 0
+weight = 1.5
+cost = 1.5
 group_size = 3
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="Resource_scuttleback"]
+[sub_resource type="Resource" id="w_vaultshell_4"]
 script = ExtResource("2_entry")
-enemy = ExtResource("10_scuttleback")
-min_wave = 1
-max_wave = 0
+enemy = ExtResource("e_vaultshell")
+min_wave = 4
+max_wave = 12
 weight = 3.0
-cost = 1.0
+cost = 2.5
+group_size = 2
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_vaultshell_13"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_vaultshell")
+min_wave = 13
+max_wave = 0
+weight = 4.0
+cost = 2.5
 group_size = 3
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="Resource_archback"]
+[sub_resource type="Resource" id="w_burstback_5"]
 script = ExtResource("2_entry")
-enemy = ExtResource("11_archback")
-min_wave = 1
+enemy = ExtResource("e_burstback")
+min_wave = 5
 max_wave = 0
-weight = 3.0
-cost = 1.0
-group_size = 3
+weight = 2.5
+cost = 2.0
+group_size = 2
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="Resource_shinglehide"]
+[sub_resource type="Resource" id="w_lyrehorn_5"]
 script = ExtResource("2_entry")
-enemy = ExtResource("12_shinglehide")
-min_wave = 1
-max_wave = 0
-weight = 3.0
-cost = 1.0
-group_size = 3
+enemy = ExtResource("e_lyrehorn")
+min_wave = 5
+max_wave = 12
+weight = 1.5
+cost = 3.0
+group_size = 1
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="Resource_vaultshell"]
+[sub_resource type="Resource" id="w_lyrehorn_13"]
 script = ExtResource("2_entry")
-enemy = ExtResource("13_vaultshell")
-min_wave = 1
-max_wave = 0
-weight = 3.0
-cost = 1.0
-group_size = 3
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="Resource_sicklewing"]
-script = ExtResource("2_entry")
-enemy = ExtResource("14_sicklewing")
-min_wave = 1
-max_wave = 0
-weight = 3.0
-cost = 1.0
-group_size = 3
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="Resource_shieldbrow"]
-script = ExtResource("2_entry")
-enemy = ExtResource("15_shieldbrow")
-min_wave = 1
-max_wave = 0
-weight = 3.0
-cost = 1.0
-group_size = 3
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="Resource_lyrehorn"]
-script = ExtResource("2_entry")
-enemy = ExtResource("16_lyrehorn")
-min_wave = 1
-max_wave = 0
-weight = 3.0
-cost = 1.0
-group_size = 3
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="Resource_burstback"]
-script = ExtResource("2_entry")
-enemy = ExtResource("17_burstback")
-min_wave = 1
+enemy = ExtResource("e_lyrehorn")
+min_wave = 13
 max_wave = 0
 weight = 2.0
-cost = 1.0
+cost = 3.0
+group_size = 2
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_grub_6"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_grub")
+min_wave = 6
+max_wave = 6
+weight = 2.5
+cost = 3.0
+group_size = 1
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_grub_7"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_grub")
+min_wave = 7
+max_wave = 0
+weight = 1.2
+cost = 3.0
+group_size = 2
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_shinglehide_7"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_shinglehide")
+min_wave = 7
+max_wave = 9
+weight = 3.0
+cost = 3.0
+group_size = 2
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_shinglehide_10"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_shinglehide")
+min_wave = 10
+max_wave = 14
+weight = 3.5
+cost = 3.0
 group_size = 3
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="Resource_reaperclaw"]
+[sub_resource type="Resource" id="w_shinglehide_15"]
 script = ExtResource("2_entry")
-enemy = ExtResource("18_reaperclaw")
-min_wave = 1
+enemy = ExtResource("e_shinglehide")
+min_wave = 15
+max_wave = 15
+weight = 9.0
+cost = 3.0
+group_size = 4
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_shinglehide_16"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_shinglehide")
+min_wave = 16
+max_wave = 0
+weight = 4.0
+cost = 3.0
+group_size = 3
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_shieldbrow_8"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_shieldbrow")
+min_wave = 8
+max_wave = 8
+weight = 6.0
+cost = 5.0
+group_size = 2
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_shieldbrow_9"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_shieldbrow")
+min_wave = 9
+max_wave = 12
+weight = 1.8
+cost = 5.0
+group_size = 1
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_shieldbrow_13"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_shieldbrow")
+min_wave = 13
+max_wave = 0
+weight = 2.0
+cost = 5.0
+group_size = 2
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_spinecaster_10"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_spinecaster")
+min_wave = 10
+max_wave = 0
+weight = 2.0
+cost = 3.5
+group_size = 2
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_broodweaver_11"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_broodweaver")
+min_wave = 11
+max_wave = 11
+weight = 5.0
+cost = 8.0
+group_size = 1
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_broodweaver_12"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_broodweaver")
+min_wave = 12
 max_wave = 0
 weight = 1.0
-cost = 1.0
+cost = 8.0
 group_size = 1
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_reaperclaw_12"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_reaperclaw")
+min_wave = 12
+max_wave = 0
+weight = 1.2
+cost = 8.0
+group_size = 1
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_ironbloom_13"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_ironbloom")
+min_wave = 13
+max_wave = 14
+weight = 1.5
+cost = 5.0
+group_size = 1
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_ironbloom_15"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_ironbloom")
+min_wave = 15
+max_wave = 15
+weight = 6.0
+cost = 5.0
+group_size = 2
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_ironbloom_16"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_ironbloom")
+min_wave = 16
+max_wave = 0
+weight = 2.5
+cost = 5.0
+group_size = 2
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_silkfang_14"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_silkfang")
+min_wave = 14
+max_wave = 0
+weight = 4.0
+cost = 1.5
+group_size = 5
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="w_stiltfang_18"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_stiltfang")
+min_wave = 18
+max_wave = 0
+weight = 0.6
+cost = 22.0
+group_size = 1
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="boss_stiltfang_10"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_stiltfang")
+min_wave = 10
+max_wave = 10
+weight = 1.0
+cost = 22.0
+group_size = 1
+pattern = ExtResource("3_burrow")
+
+[sub_resource type="Resource" id="boss_stiltfang_20"]
+script = ExtResource("2_entry")
+enemy = ExtResource("e_stiltfang")
+min_wave = 20
+max_wave = 0
+weight = 1.0
+cost = 22.0
+group_size = 3
 pattern = ExtResource("3_burrow")
 
 [resource]
 script = ExtResource("1_table")
-entries = Array[ExtResource("2_entry")]([SubResource("Resource_scuttleback"), SubResource("Resource_archback"), SubResource("Resource_shinglehide"), SubResource("Resource_vaultshell"), SubResource("Resource_sicklewing"), SubResource("Resource_shieldbrow"), SubResource("Resource_lyrehorn"), SubResource("Resource_burstback"), SubResource("Resource_reaperclaw"), SubResource("Resource_ironbloom"), SubResource("Resource_spinecaster")])
-boss_entries = Array[ExtResource("2_entry")]([])
-boss_every = 0
+entries = Array[ExtResource("2_entry")]([SubResource("w_scuttleback_1"), SubResource("w_scuttleback_9"), SubResource("w_scuttleback_10"), SubResource("w_scuttleback_14"), SubResource("w_scuttleback_19"), SubResource("w_archback_2"), SubResource("w_archback_10"), SubResource("w_archback_19"), SubResource("w_sicklewing_3"), SubResource("w_sicklewing_13"), SubResource("w_vaultshell_4"), SubResource("w_vaultshell_13"), SubResource("w_burstback_5"), SubResource("w_lyrehorn_5"), SubResource("w_lyrehorn_13"), SubResource("w_grub_6"), SubResource("w_grub_7"), SubResource("w_shinglehide_7"), SubResource("w_shinglehide_10"), SubResource("w_shinglehide_15"), SubResource("w_shinglehide_16"), SubResource("w_shieldbrow_8"), SubResource("w_shieldbrow_9"), SubResource("w_shieldbrow_13"), SubResource("w_spinecaster_10"), SubResource("w_broodweaver_11"), SubResource("w_broodweaver_12"), SubResource("w_reaperclaw_12"), SubResource("w_ironbloom_13"), SubResource("w_ironbloom_15"), SubResource("w_ironbloom_16"), SubResource("w_silkfang_14"), SubResource("w_stiltfang_18")])
+boss_entries = Array[ExtResource("2_entry")]([SubResource("boss_stiltfang_10"), SubResource("boss_stiltfang_20")])
+boss_every = 10
 total_waves = 20
-base_duration = 20.0
-duration_per_wave = 1.5
-max_duration = 60.0
+base_duration = 30.0
+duration_per_wave = 5.0
+max_duration = 65.0
 base_budget = 24.0
-budget_per_wave = 8.0
-budget_growth = 1.05
-spawn_events = 12
+budget_per_wave = 20.0
+budget_growth = 1.11
+spawn_events = 14
+events_per_wave = 2.0
 budget_per_extra_player = 1.0
 events_per_extra_player = 1.0
 modifiers = Array[ExtResource("4_modifier")]([ExtResource("5_horde")])

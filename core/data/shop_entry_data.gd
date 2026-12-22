@@ -28,7 +28,7 @@ extends Resource
 
 ## Drives shop rolls and effects such as "gain +X for every tier 4 item you
 ## own". Tier decides how OFTEN a thing is offered, never whether it is good.
-@export_range(1, 4) var tier: int = 1
+@export_range(1, 5) var tier: int = 1
 
 ## What the shop asks on wave one, before scaling and before any effect.
 ##
@@ -48,17 +48,6 @@ func modifiers() -> Array[StatModifier]:
 func effects() -> Array[DynamicEffect]:
 	var none: Array[DynamicEffect] = []
 	return none
-
-## Derived lines the detail block shows that are neither a modifier nor an
-## effect. A weapon's scaling is the first: it is not a stat line, it changes
-## how every stat line the buyer already owns is worth, and a mechanic the
-## player cannot see reads as a bug - buy +50% ranged, watch nothing happen.
-##
-## Strings rather than structured data, and they carry translation KEYS, because
-## `tr()` returns the key unchanged until a translation is loaded, which is
-## exactly what the stat sheet already shows on screen today.
-func detail_notes() -> PackedStringArray:
-	return PackedStringArray()
 
 # --- acquisition -----------------------------------------------------------
 #

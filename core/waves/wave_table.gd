@@ -68,6 +68,11 @@ func boss_entries_for(wave_number: int) -> Array[WaveEntry]:
 ## smaller ones feel like a steady grind.
 @export var spawn_events: int = 12
 
+## How many more arrivals each wave has than the one before. A bigger budget
+## poured into the same number of arrivals makes every one of them a wall with
+## a quiet stretch after it; more arrivals keep a late wave coming.
+@export var events_per_wave: float = 0.0
+
 @export_group("Co-op scaling")
 ## Extra share of the budget per player beyond the first. 1.0 means two players
 ## face twice the wave and four players face four times it.
@@ -102,7 +107,8 @@ func budget_for(wave_number: int, player_count: int = 1) -> float:
 	return value
 
 func events_for(wave_number: int, player_count: int = 1) -> int:
-	var value := float(spawn_events) * _player_scale(events_per_extra_player, player_count)
+	var value := float(spawn_events) + events_per_wave * float(maxi(1, wave_number) - 1)
+	value *= _player_scale(events_per_extra_player, player_count)
 	for modifier in modifiers_for(wave_number):
 		value *= modifier.events_multiplier
 	return maxi(1, roundi(value))

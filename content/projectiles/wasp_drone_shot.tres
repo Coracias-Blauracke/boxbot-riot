@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/projectile_data.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_3"]
+
+[resource]
+script = ExtResource("ext_2")
+speed = 2000.0
+lifetime = 1.0
+expires_at_range = true
+tint = Color(1, 0.8784314, 0.47843137, 1)
+shape = 1
+length = 28.0
+damage_retained_on_pierce = 0.8
+collider_radius = 4.0
+display_key = "PROJ_WASP_DRONE_SHOT"

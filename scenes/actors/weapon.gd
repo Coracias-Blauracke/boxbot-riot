@@ -51,19 +51,16 @@ var _attack_rate: float = 1.0
 ## one muzzle. The validator warns about that case.
 var _charging: Projectile
 
-## Set once an unimplemented delivery kind has been reported. BEAM and SUMMON
-## exist in the enum and have no code behind them, so a weapon authored with one
-## loads, prices, sells and sits in the hands doing NOTHING.
-##
-## It used to push a warning, which is true but nearly useless: a warning with
-## no weapon name, repeated on every attempted shot, buries itself at five shots
-## a second. An error, named, once, is the difference between "something is odd
-## in the log" and "laser_rifle_2 cannot fire".
-##
-## The real guard is in validate_content.gd, which refuses such a weapon before
-## a run ever starts. This one only catches content built at runtime, which the
-## validator never sees.
-var _reported_bad_delivery: bool = false
+## Held by a machine rather than in a fist, so no hand is drawn on it.
+var handless: bool = false
+
+## The machines a SUMMON weapon has out, oldest first.
+var _summons: Array[Summon] = []
+
+# --- orbit state ------------------------------------------------------------
+var _orbit_time: float = 0.0
+## Seconds until each creature may be cut again, by its model.
+var _orbit_rest: Dictionary = {}
 
 # --- melee swing state -----------------------------------------------------
 var _swing: SwingPattern
@@ -99,6 +96,11 @@ func _physics_process(delta: float) -> void:
 	delta *= time_scale
 
 	model.cool(delta)
+	_tick_own_effects(delta)
+	if data.delivery == WeaponData.DeliveryKind.ORBIT:
+		_advance_orbit(delta)
+		queue_redraw()
+		return
 	_target = _acquire_target()
 
 	if _target != null:
@@ -143,15 +145,6 @@ func _physics_process(delta: float) -> void:
 
 # --- targeting -------------------------------------------------------------
 
-func _report_unimplemented_delivery() -> void:
-	if _reported_bad_delivery:
-		return
-	_reported_bad_delivery = true
-	push_error(
-		"Weapon '%s' has delivery kind %d, which has no implementation - it will never attack."
-		% [data.display_key, data.delivery]
-	)
-
 func _acquire_target() -> Actor:
 	var enemies := get_tree().get_nodes_in_group(wielder.hostile_group)
 	if enemies.is_empty() or data.targeting == null:
@@ -172,7 +165,7 @@ func _acquire_target() -> Actor:
 	# Deliberately the WEAPON's position, not the wielder's centre. Weapons on
 	# opposite sides of the mount then cover different directions on their own,
 	# which turned out to feel good - do not "fix" this to use the character.
-	var index := data.targeting.select(global_position, positions, models, _targeting_range())
+	var index := data.targeting.select(global_position, positions, models, targeting_range())
 	return actors[index] if index >= 0 else null
 
 ## Slight overshoot on the acquisition range: the windup takes time and a melee
@@ -180,12 +173,19 @@ func _acquire_target() -> Actor:
 ## it arrive just after the blow has already passed.
 const MELEE_TARGET_TOLERANCE := 1.12
 
+## A pulse waits until something is this far inside it.
+const PULSE_TARGET_SHARE := 0.9
+
 ## A melee weapon must not target further than it can physically hit. Using the
 ## raw RANGE stat made the sword commit to swings at 95 units when its blade
 ## only covered 57, so it repeatedly cut thin air.
-func _targeting_range() -> float:
+func targeting_range() -> float:
 	if data.delivery == WeaponData.DeliveryKind.MELEE_SWEEP:
 		return melee_reach() * MELEE_TARGET_TOLERANCE
+	if data.delivery == WeaponData.DeliveryKind.ORBIT and data.orbit != null:
+		return data.orbit.radius * _reach_scale() + data.orbit.blade_radius
+	if data.strikes_at_self and not data.strikes.is_empty() and data.strikes[0] != null:
+		return data.strikes[0].radius_for(wielder.model, model) * PULSE_TARGET_SHARE
 	return model.combined_stat(StatTypes.Stat.RANGE)
 
 ## Furthest any swing in the combo can actually connect, hitbox included.
@@ -239,8 +239,11 @@ func _fire() -> void:
 			_start_swing(shot)
 		WeaponData.DeliveryKind.GROUND_STRIKE:
 			_strike(aim)
-		_:
-			_report_unimplemented_delivery()
+		WeaponData.DeliveryKind.BEAM:
+			for direction in directions:
+				_fire_beam(shot, direction)
+		WeaponData.DeliveryKind.SUMMON:
+			_deploy()
 
 	model.add_heat(data.heat_per_shot)
 
@@ -249,7 +252,7 @@ func _fire() -> void:
 	var holder := wielder.model
 	if holder != null:
 		holder.counters.add(CounterTypes.Counter.BULLETS_FIRED, directions.size())
-		holder.notify(Hooks.Hook.ON_WEAPON_FIRED, shot)
+		holder.notify_through(model, Hooks.Hook.ON_WEAPON_FIRED, shot)
 
 	var recoil := data.recoil + model.combined_stat(StatTypes.Stat.RECOIL)
 	if recoil > 0.0:
@@ -271,7 +274,8 @@ func _fire_projectiles(shot: ShotSnapshot, directions: PackedVector2Array) -> vo
 		var projectile := scene.instantiate() as Projectile
 		projectile.launch(
 			data.projectile, shot, direction, pierce, bounce, speed_multiplier,
-			wielder.world, wielder.hostile_group, wielder.attack_layer, wielder.attack_mask
+			wielder.world, wielder.hostile_group, wielder.attack_layer, wielder.attack_mask,
+			model.combined_stat(StatTypes.Stat.RANGE), data.kick
 		)
 		if charge > 0.0:
 			# Each pellet keeps its angle off the aim, so a charged spread still
@@ -286,6 +290,67 @@ func _fire_projectiles(shot: ShotSnapshot, directions: PackedVector2Array) -> vo
 		# barrel once it has left it. A charging one follows the weapon by
 		# asking where it is every frame, and stops asking when it launches.
 		wielder.get_parent().add_child(projectile)
+
+## A beam lands now, on everything along its line that PIERCING lets it reach.
+func _fire_beam(shot: ShotSnapshot, direction: Vector2) -> void:
+	if data.beam == null:
+		return
+	var targets := _living_enemies()
+	var positions := PackedVector2Array()
+	var radii := PackedFloat32Array()
+	for enemy in targets:
+		positions.append(enemy.global_position)
+		radii.append(enemy.data.collider_radius)
+	var reach := model.combined_stat(StatTypes.Stat.RANGE)
+	var limit := 1 + roundi(model.combined_stat(StatTypes.Stat.PIERCING))
+	var struck := data.beam.hits(global_position, direction, reach, positions, radii, limit)
+	var length := reach
+	for i in struck.size():
+		var enemy := targets[struck[i]]
+		var distance := maxf(0.0, (enemy.global_position - global_position).dot(direction))
+		if struck.size() >= limit:
+			length = distance
+		enemy.model.apply_damage(shot.to_damage_event(distance, pow(data.beam.damage_retained, float(i))))
+	var flash := BeamFlash.new()
+	flash.setup(
+		PackedVector2Array([global_position, global_position + direction * length]),
+		data.beam.width, data.beam.tint, data.beam.jagged, data.beam.show_time
+	)
+	wielder.get_parent().add_child(flash)
+
+func _living_enemies() -> Array[Actor]:
+	var found: Array[Actor] = []
+	for node in get_tree().get_nodes_in_group(wielder.hostile_group):
+		var enemy := node as Actor
+		if enemy != null and enemy.model != null and enemy.model.is_alive:
+			found.append(enemy)
+	return found
+
+func _deploy() -> void:
+	if data.summon == null or data.summon.weapon == null:
+		return
+	_summons.assign(_summons.filter(func(held: Variant) -> bool: return is_instance_valid(held)))
+	while _summons.size() >= maxi(1, data.summon.max_alive):
+		_summons.pop_front().queue_free()
+	var summon := Summon.new()
+	summon.setup(data.summon, wielder, global_position)
+	_summons.append(summon)
+	wielder.get_parent().add_child(summon)
+
+func _exit_tree() -> void:
+	for summon: Variant in _summons:
+		if is_instance_valid(summon):
+			(summon as Summon).queue_free()
+	_summons.clear()
+
+## The clock a weapon's own effects run on - a warm-up that wears off, say.
+func _tick_own_effects(delta: float) -> void:
+	if not model.listens_for(Hooks.Hook.ON_TICK) or wielder.model == null:
+		return
+	var tick := TickEvent.new()
+	tick.delta = delta
+	tick.weapon = model
+	model.effects.dispatch(wielder.model, Hooks.Hook.ON_TICK, tick)
 
 ## Lays the next strike in the cycle on the floor at the target, a random
 ## distance off it up to strike_scatter, turned to face away from the wielder -
@@ -327,6 +392,8 @@ func _strike(aim: Vector2) -> void:
 	var at := global_position + aim * model.combined_stat(StatTypes.Stat.RANGE)
 	if _target != null and is_instance_valid(_target):
 		at = _target.global_position
+	if data.strikes_at_self:
+		at = wielder.global_position
 	# The mark is turned along the line from the wielder to its TARGET, taken
 	# before the scatter: turned towards the scattered spot instead, it came out
 	# up to ~25 degrees off the line the player can see between the two.
@@ -388,6 +455,7 @@ func _start_swing(shot: ShotSnapshot) -> void:
 
 func _advance_swing(delta: float) -> void:
 	var previous := _swing_time
+	var was_striking := _swing_clock() < 2.0
 	_swing_time += delta
 
 	# Sub-frame sampling. A fast swing moves the hitbox tens of pixels between
@@ -400,8 +468,54 @@ func _advance_swing(delta: float) -> void:
 		if _swing.is_active(s):
 			_check_swing_overlap(s)
 
+	if was_striking and _swing_clock() >= 2.0:
+		_slam()
+
 	if _swing.is_finished(_swing_clock()):
 		_cancel_swing()
+
+## A melee weapon with strikes sets the next one off where its blow ended.
+func _slam() -> void:
+	if data.strikes.is_empty():
+		return
+	var blast := data.strikes[model.strike_index % data.strikes.size()]
+	model.strike_index += 1
+	var aim := Vector2.RIGHT.rotated(rotation)
+	var at := global_position + aim * _swing.forward_reach() * _reach_scale()
+	wielder.model.detonate(blast, at, model, _swing_snapshot, 1.0, aim)
+
+# --- orbit -------------------------------------------------------------------
+
+func _advance_orbit(delta: float) -> void:
+	var orbit := data.orbit
+	if orbit == null:
+		return
+	rotation = 0.0
+	_orbit_time += delta * maxf(0.05, model.combined_stat(StatTypes.Stat.ATTACK_SPEED))
+	for held: EntityModel in _orbit_rest.keys():
+		_orbit_rest[held] -= delta
+		if _orbit_rest[held] <= 0.0:
+			_orbit_rest.erase(held)
+	var centre := wielder.global_position
+	var scale_now := _reach_scale()
+	for enemy in _living_enemies():
+		if _orbit_rest.has(enemy.model):
+			continue
+		var touch := orbit.blade_radius + enemy.data.collider_radius
+		for i in orbit.count:
+			var blade := centre + orbit.offset_of(i, _orbit_time, scale_now, position.angle())
+			if blade.distance_squared_to(enemy.global_position) > touch * touch:
+				continue
+			_orbit_rest[enemy.model] = data.firing.interval_for(model)
+			enemy.model.apply_damage(model.build_shot(data).to_damage_event())
+			enemy.impulse += (enemy.global_position - centre).normalized() * orbit.knockback
+			break
+
+func _draw_orbit() -> void:
+	for i in data.orbit.count:
+		var at := wielder.global_position - global_position \
+			+ data.orbit.offset_of(i, _orbit_time, _reach_scale(), position.angle())
+		Projectile.draw_saw(self, at, data.orbit.blade_radius, _orbit_time * 9.0, data.orbit.tint)
 
 ## Drops a swing wherever it is. Used both when one finishes and when the
 ## wielder goes down - a swing left half-finished would otherwise resume from a
@@ -450,7 +564,43 @@ func _land_swing_hit(enemy: Actor, from: Vector2) -> void:
 ## drawing, not of the swing.
 const BLADE_LENGTH := 48.0
 
+const BARREL_LENGTH := 28.0
+
+## Seconds the flash at the barrel lasts. Three frames: long enough to be seen,
+## short enough that a gun firing ten times a second flickers, not glows.
+const FLASH_TIME := 0.05
+const FLASH_COLOUR := Color(1.0, 0.72, 0.25)
+
+## The flash's rays as (degrees off the barrel, share of its reach), one long
+## one straight ahead, with a notch between every two so it reads as a burst.
+const FLASH_RAYS: Array[Vector2] = [
+	Vector2(-105, 0.3), Vector2(-52, 0.55), Vector2(0, 1.0), Vector2(52, 0.55), Vector2(105, 0.3),
+]
+const FLASH_NOTCH := 0.2
+
+## `at` is the end of the barrel, wherever the kick has it.
+func _draw_muzzle_flash(at: Vector2) -> void:
+	if data == null or data.kick <= 0.0 or _since_attack >= FLASH_TIME:
+		return
+	var reach := (20.0 + data.kick * 2.0) * lerpf(1.0, 0.6, _since_attack / FLASH_TIME)
+	_draw_burst(at, reach, FLASH_COLOUR)
+	_draw_burst(at, reach * 0.6, Color(1.0, 0.97, 0.85))
+
+func _draw_burst(at: Vector2, reach: float, colour: Color) -> void:
+	var outline := PackedVector2Array([at + Vector2.LEFT * reach * FLASH_NOTCH])
+	for i in FLASH_RAYS.size():
+		var ray := FLASH_RAYS[i]
+		if i > 0:
+			var between := deg_to_rad((FLASH_RAYS[i - 1].x + ray.x) * 0.5)
+			outline.append(at + Vector2.from_angle(between) * reach * FLASH_NOTCH)
+		outline.append(at + Vector2.from_angle(deg_to_rad(ray.x)) * reach * ray.y)
+	draw_colored_polygon(outline, colour)
+
 func _draw() -> void:
+	if data != null and data.delivery == WeaponData.DeliveryKind.ORBIT:
+		if wielder != null and wielder.model != null and wielder.model.is_alive and data.orbit != null:
+			_draw_orbit()
+		return
 	var heat := model.heat_ratio() if model != null else 0.0
 	var color := Color(0.85, 0.85, 0.9).lerp(Color(1.0, 0.35, 0.2), heat)
 
@@ -463,8 +613,11 @@ func _draw() -> void:
 				rest = data.melee_combo[0].rest_distance * _reach_scale()
 			_draw_hand(_draw_blade(Vector2.RIGHT * rest, 0.0, color), 0.0)
 		else:
-			draw_line(Vector2.ZERO, Vector2.RIGHT * 28.0, color, 6.0)
-			_draw_hand(Vector2.ZERO, 0.0)
+			# The fist goes back with the gun it holds.
+			var back := Vector2.LEFT * (data.kick_offset(_since_attack) if data != null else 0.0)
+			draw_line(back, back + Vector2.RIGHT * BARREL_LENGTH, color, 6.0)
+			_draw_hand(back, 0.0)
+			_draw_muzzle_flash(back + Vector2.RIGHT * BARREL_LENGTH)
 		return
 
 	var s := _swing_clock()
@@ -510,7 +663,7 @@ func _appearance() -> AppearanceData:
 ## upside down on every left-facing gun.
 func _draw_hand(at: Vector2, along: float) -> void:
 	var look := _appearance()
-	if look == null or look.hand == null:
+	if look == null or look.hand == null or handless:
 		return
 	var size := look.hand_size()
 	var mirror := -1.0 if cos(global_rotation + along) < 0.0 else 1.0

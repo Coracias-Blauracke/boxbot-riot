@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="1_item_data"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="2_dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_currency_on_event.gd" id="3_effect_currency_on_event"]
+
+[sub_resource type="Resource" id="currency_on_event_1"]
+script = ExtResource("3_effect_currency_on_event")
+occasion = 9
+amount = 3
+
+[resource]
+script = ExtResource("1_item_data")
+display_key = "ITEM_RECYCLING_BIN"
+tier = 1
+base_price = 12
+dynamic_effects = Array[ExtResource("2_dynamic_effect")]([SubResource("currency_on_event_1")])

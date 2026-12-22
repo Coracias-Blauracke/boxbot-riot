@@ -40,7 +40,8 @@ var _boss_pending: bool = false
 ## `p_spawn_boss` is the answer the CALCULATE_WAVE pipeline came to. It used to
 ## be rolled, stored, emitted and printed with nothing reading it, so a boss
 ## wave was announced and then played out exactly like any other.
-func begin(p_wave_number: int, p_player_count: int = 1, p_spawn_boss: bool = false) -> void:
+func begin(p_wave_number: int, p_player_count: int = 1, p_spawn_boss: bool = false,
+		p_size: float = 1.0) -> void:
 	wave_number = p_wave_number
 	player_count = maxi(1, p_player_count)
 	elapsed = 0.0
@@ -58,7 +59,7 @@ func begin(p_wave_number: int, p_player_count: int = 1, p_spawn_boss: bool = fal
 	_max_entry_cost = table.max_entry_cost_for(wave_number)
 
 	duration = table.duration_for(wave_number)
-	_budget = table.budget_for(wave_number, player_count)
+	_budget = table.budget_for(wave_number, player_count) * p_size
 	_spent = 0.0
 	_next_event_at = 0.0
 
@@ -71,7 +72,7 @@ func begin(p_wave_number: int, p_player_count: int = 1, p_spawn_boss: bool = fal
 	# is what turns extra budget into more frequent arrivals rather than the
 	# same twelve arrivals at twice the size.
 	_events_left = clampi(
-		roundi(_budget / _average_batch_cost()), 1, maxi(1, table.events_for(wave_number, player_count))
+		roundi(_budget / _average_batch_cost()), 1, maxi(1, roundi(table.events_for(wave_number, player_count) * p_size))
 	)
 	_planned_events = _events_left
 
