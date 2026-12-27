@@ -8,6 +8,7 @@ var _failed: int = 0
 
 func _initialize() -> void:
 	_test_shot_observation()
+	_test_eighth_wave_damage_breakpoints()
 	print("=== WEAPON TESTS ===\n")
 
 	_test_instant_fire_rate()
@@ -77,6 +78,20 @@ func _initialize() -> void:
 	_finish.call_deferred()
 
 ## A node is ready only once the tree runs, so what needs one is asked last.
+func _test_eighth_wave_damage_breakpoints() -> void:
+	var holder := EntityModel.new()
+	holder.stats.add_modifier(StatTypes.Stat.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 6.0)
+	var pipe := load("res://content/weapons/sawn_pipe_1.tres") as WeaponData
+	var weapon := _weapon_from(pipe)
+	weapon.set_wielder(holder)
+	weapon.stats.add_modifier(StatTypes.Stat.CRIT_CHANCE, StatTypes.Modifier.PERCENT, -1.0)
+	var arch := EntityModel.new(load("res://content/enemies/archback.tres"))
+	_check("one normal pellet leaves an Archback on one HP", arch.apply_damage(weapon.build_shot(pipe).to_damage_event()), 5.0)
+	_check("Sawn Pipe keeps its recoil", pipe.recoil, 380.0)
+	var rocket := load("res://content/weapons/bug_bazooka_1.tres") as WeaponData
+	var explosion := rocket.projectile.innate_effects[0] as EffectBlast
+	_check("a noncritical splash leaves a fresh Vaultshell alive at +6", StatTypes.whole_damage(20.0 * explosion.blast.damage_scaling[0].coefficient), 13.0)
+
 func _test_shot_observation() -> void:
 	var shot := ShotSnapshot.new()
 	shot.amount = 7

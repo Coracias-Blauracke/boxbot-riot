@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
-coefficient = 0.9
+coefficient = 0.65
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_6")

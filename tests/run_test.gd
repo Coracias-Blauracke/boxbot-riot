@@ -415,6 +415,14 @@ func _test_scheduled_campaign() -> void:
 	for group in director.advance(33, rng):
 		charges += int(group.enemy == charger)
 	_check_int("only current wave frees a slot", charges, 3)
+	var resistant := 0
+	var planned := 0
+	for entry in table.available_entries(8):
+		planned += entry.wave_counts[7]
+		if entry.enemy.display_key in ["ENEMY_VAULTSHELL", "ENEMY_SHINGLEHIDE", "ENEMY_SHIELDBROW"]:
+			resistant += entry.wave_counts[7]
+	_check_int("wave eight keeps crowd size", planned, 711)
+	_check_int("wave eight mixes in durable targets", resistant, 280)
 	var times: Array[float] = []
 	var safe_hordes := true
 	var early_larvae := true

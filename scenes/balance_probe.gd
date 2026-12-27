@@ -15,10 +15,17 @@ var _first_hit := -1.0
 var _clock := 0.0
 var _targets := 0
 var benchmark_count := 0
+var _weapons := {}
 
 func record_hit(event: DamageEvent, hp: float, amount: float) -> void:
 	if rows.is_empty():
 		return
+	var row := rows[-1]
+	if amount >= hp:
+		var source: String = _weapons.get(event.weapon, "other")
+		row.finishers[source] = row.finishers.get(source, 0) + 1
+		if event.target != null and hp >= event.target.get_max_hp():
+			row.one_shots += 1
 	if _first_hit < 0:
 		_first_hit = _clock
 	_damage += amount
@@ -64,12 +71,19 @@ func sample(game: Node, view: Rect2, smothered: int, released: int) -> void:
 		_next = 0.0
 		_base = totals
 		var rack: Array[String] = []
+		_weapons.clear()
+		for node in body.get_weapons():
+			_weapons[node.model] = node.data.resource_path.get_file().get_basename()
 		for weapon in model.weapons:
 			rack.append(weapon.resource_path.get_file().get_basename())
 		var inventory := {}
 		for item in model.items.get_all():
 			inventory[item.resource_path.get_file().get_basename()] = model.items.get_quantity(item)
-		rows.append({"wave": w, "weapons": rack, "items": model.items.count(), "inventory": inventory, "max_hp": model.get_max_hp()})
+		var stats := {}
+		for stat in [StatTypes.Stat.RANGED_DAMAGE, StatTypes.Stat.ATTACK_SPEED, StatTypes.Stat.CRIT_CHANCE, StatTypes.Stat.RANGE, StatTypes.Stat.ARMOR, StatTypes.Stat.MOVEMENT_SPEED]:
+			stats[StatTypes.Stat.keys()[stat]] = snappedf(model.stats.get_stat(stat), 0.001)
+		rows.append({"wave": w, "weapons": rack, "items": model.items.count(), "inventory": inventory,
+			"max_hp": model.get_max_hp(), "stats": stats, "one_shots": 0, "finishers": {}})
 	var row := rows[-1]
 	for key in totals:
 		row[key] = totals[key] - _base[key]

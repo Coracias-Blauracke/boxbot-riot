@@ -25,7 +25,7 @@ for (const file of files) {
   } else run = JSON.parse(raw);
   if (!run.per_wave?.length) throw Error('No wave data in ' + file);
   const first = run.per_wave[0];
-  const key = [run.replay ? 'replay' : run.style, run.bench || 'campaign', run.scenario || '',
+  const key = [run.replay ? 'replay' : run.style, run.shopping || '', run.bench || 'campaign', run.scenario || '',
     run.planned || '', first.wave, first.weapons.join('+'), JSON.stringify(first.inventory || {})].join(' ');
   if (!groups.has(key)) groups.set(key, []);
   groups.get(key).push(run);
@@ -43,6 +43,7 @@ for (const [label, runs] of groups) {
     table.push({wave, reached:rows.length, rack:median(rows.map(r => r.weapons.length)),
       p50:metric('p50'), p90:metric('p90'), nearby:metric('near'), low, hurt:metric('hurt'),
       kills:metric('kills'), scrap:metric('earned'), overkill:metric('overkill_pct'),
+      oneShotPct:median(rows.filter(r => r.kills > 0).map(r => 100 * r.one_shots / r.kills)),
       targets:metric('targets_per_connecting_shot'), t80:metric('t80'),
       flag:low === '-' ? 'SHORT' : !bench && low > limit ? 'SPARSE' :
         bench === 'flow' && metric('kills') < runs[0].planned * 0.95 ? 'BACKLOG' : ''});

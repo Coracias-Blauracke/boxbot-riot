@@ -13,6 +13,8 @@ extends SceneTree
 ##                            the run starts with one of them
 ##   --bonuses=off            weapon classes grant nothing
 ##   --style=play             kite, collect, shop (the default)
+##   --shopping=first         buy affordable offers left to right, no rerolls
+##   --shopping=spend         same order with the ranked bot's reroll budget
 ##   --style=hunt             walk INTO the bugs and shop. The careful player keeps
 ##                            away from what a blade has to touch, so it makes
 ##                            every melee weapon look weak
@@ -160,6 +162,8 @@ class Pilot extends MotionSource:
 		return reaches[floori(reaches.size() * 0.5)]
 
 var _options := {
+	"shopping": "ranked",
+	"attack-speed-bonus": "0",
 	"stop-after": "0", "rack": "", "bench": "", "rate": "4", "replay": "",
 	"character": "standard_unit", "family": "", "class": "", "style": "play", "bonuses": "on", "seed": "1", "result": "", "unkillable": "0",
 }
@@ -255,6 +259,9 @@ func _take_controls() -> void:
 		_main.balance_probe = preload("res://scenes/balance_probe.gd").new()
 	_main.balance_probe.benchmark_count = _benchmark_count
 	var model := _player()
+	var speed_bonus := float(_options["attack-speed-bonus"])
+	if speed_bonus != 0.0:
+		model.stats.add_modifier(StatTypes.Stat.ATTACK_SPEED, StatTypes.Modifier.PERCENT, speed_bonus)
 	var pilot := Pilot.new()
 	pilot.style = _options["style"]
 	pilot.body = _main.players[0]
@@ -357,9 +364,16 @@ func _average_crowd() -> float:
 func _shop(model: EntityModel) -> void:
 	var shop: ShopManager = _main.run.shop_for(0)
 	for visit in 12:
-		while _buy_best(shop, model):
+		if _options["shopping"] in ["first", "spend"]:
+			for i in shop.offers.size():
+				# The shop enforces payment, slots and automatic merges on purchase.
+				shop.buy(model, i)
+			if _options["shopping"] == "first":
+				return
+		else:
+			while _buy_best(shop, model):
+				_merge_when_full(model)
 			_merge_when_full(model)
-		_merge_when_full(model)
 		var spare := 25 + int(_main.run.wave_number) * 4
 		if shop.reroll_uses_stat_payment or model.get_currency() < shop.reroll_price + spare:
 			return
@@ -403,6 +417,7 @@ func _report(outcome: int) -> void:
 	for weapon in model.weapons:
 		weapons.append(weapon.resource_path.get_file().get_basename())
 	var result := {
+		"shopping": _options["shopping"],
 		"scenario": "%s/%s/%s/%s" % [_options["character"], _options["family"], _options["class"], _options["rack"]],
 		"start_wave": _start_wave, "replay": _replay_end >= 0.0,
 		"complete": _replay_end < 0 and _start_wave == 1 and int(_options["unkillable"]) == 0 and (not won or _main.run.wave_number == _main.wave_table.total_waves),

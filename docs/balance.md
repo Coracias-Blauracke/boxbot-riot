@@ -36,6 +36,8 @@ manually. Position and RNG can diverge. Replay stops at the end of the trace.
 $sim = @('--headless','--path','.','--fixed-fps','30','--script','res://tools/simulated_run.gd','--')
 & $godot @sim --style=no_shop --seed=1 --result=.godot/starter.json
 & $godot @sim --style=play --stop-after=6 --seed=1 --result=.godot/shop.json
+& $godot @sim --style=play --shopping=first --stop-after=8 --seed=1 --result=.godot/first.json
+& $godot @sim --style=play --shopping=spend --stop-after=8 --seed=1 --result=.godot/spend.json
 & $godot @sim --bench=flow --rate=4 --rack=bolt_driver_1,combat_shotgun_1 --style=orbit --result=.godot/flow.json
 & $godot @sim --capture-wave=5 --seed=1 --replay=user://your_trace.jsonl --rack=bolt_driver_1
 & $godot --headless --path . --script res://tools/simulate.gd -- --group=idle --seeds=10
@@ -62,6 +64,20 @@ For item interactions compare base, A, B and both on matched seeds and racks.
 For a positive throughput metric X, inspect X(AB)*X(base)/(X(A)*X(B)) above
 1.35. Check whether a strong result requires deliberate investment.
 
+The player chose from the shop without prior weapon knowledge. Compare
+`--shopping=first` against the default ranked policy with the same movement
+and seeds. First attempts every initial card left to right, with normal
+payment and automatic merges, no manual merges or rerolls. It may leave
+money unspent. Spend buys the same way but allows rerolls with the same reserve
+as ranked. These controls approximate blind purchases. All policies use the ordinary shop pool
+when no family or class is specified.
+
+On Standard Unit with play movement, seeds 1-10 and a stop after wave 8,
+first cleared eight waves in 0/10 runs, spend in 4/10 and ranked in 4/10.
+Both rerolling policies cleared seeds 1, 2, 5 and 9. These small samples
+do not establish the odds of a player winning. Check for excessive reliance
+on rerolls in the next human playtest before raising difficulty further.
+
 ## Scheduling
 
 Solo planned counts before caps, boss groups, cancelled burrows and offspring,
@@ -74,7 +90,40 @@ the admission check but count toward later limits. Grub digs stop at least
 pickup drops independently of player effects. Keep this table and the counts
 in sync when tuning. The legacy budget curve is for unscheduled tables.
 
-## First pass observations
+## Wave 8 ranged playtest
+
+The player reached wave 3 without purchases, liked density and shotgun recoil,
+and found wave 8 too easy with six guns. Keep the 711 planned arrivals. Ramp
+up durable targets on 6-8. Leave the first five rosters and the wave 9 horde
+alone. At +6 ranged, a normal Sawn Pipe I pellet now deals floor(4 + 6*0.25)
+= 5. All nine pellets still fire. A Bug Bazooka I rocket still hits for 20,
+with a separate blast worth up to 13 before criticals and mitigation.
+
+Use the PowerShell variables above. This approximates the post-wave screenshot
+with known weapon tiers, plausible item identities and the displayed stats.
+The speed adjustment accounts for the gap between 116% and 130%. Do not
+assume an exact reconstruction of dynamic effects or earlier purchases.
+
+```powershell
+$rack = 'bolt_driver_1,sawn_pipe_1,nail_gun_1,nail_gun_3,last_word_2,bug_bazooka_1'
+$items = 'coin_slot glass_eye glass_eye loose_bolts loose_bolts machined_sights long_barrel serrated_rounds barbed_edge targeting_module tin_bucket tin_bucket scrap_plating turbo_springs fridge_magnet fridge_magnet damp_rag'.Split(' ')
+$gear = $items | ForEach-Object { "--capture-item=res://content/items/$_.tres" }
+foreach ($seed in 1..6) {
+    & $godot @sim --capture-wave=8 --unkillable=8 --seed=$seed --balance-rack=$rack --attack-speed-bonus=0.14 @gear --result=.godot/ranged_$seed.json
+}
+```
+
+In the six paired 30 Hz simulations, full-health lethal hits fell from
+3783/4230 kills (89.4%) to 2880/4198 (68.6%) after composition alone and
+2661/4201 (63.3%) with both weapon adjustments. Median incoming damage went
+from 7.5 to 39.5, median earned scrap from 340 to 341.5. Median visible
+count went from 9 to 12. Count individual damage events here. A shotgun
+volley can still kill with several pellets. The report shows the median
+per-run percentage, whereas the fractions above pool all kills. The trace
+also records finishers by weapon and opening stats. Treat the sparse flag
+as diagnostic while calibrating against the player's positive density feedback.
+
+## First pass observations before the wave 8 revision
 
 On seed 1 the old opening had 36 planned bodies, visible median 1 and
 96.8% of active time below four. The new one had 68, median 6 and 10.8%.

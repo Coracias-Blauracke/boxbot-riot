@@ -85,7 +85,7 @@ func _initialize() -> void:
 			"first": _first = maxi(1, int(value))
 			"parallel": _parallel = clampi(int(value), 1, OS.get_processor_count())
 			"style": _style = value
-			"stop-after", "bench", "rate": _extra[pair[0]] = value
+			"stop-after", "bench", "rate", "shopping": _extra[pair[0]] = value
 			"unkillable": _unkillable = maxi(0, int(value))
 			"group":
 				if value != "all":

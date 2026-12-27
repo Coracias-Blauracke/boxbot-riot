@@ -43,7 +43,7 @@ ordinary repo file, and a generator committed without them does not run on a
 clone. Commit them together.
 
 ```bash
-# tests — 3235 assertions across four suites, no editor, no game window
+# tests — 3240 assertions across four suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -1997,6 +1997,15 @@ crowd percentiles and sparse time. The earlier survival-only rankings and
 damage baselines are obsolete. Use `--balance-trace`, `--balance-rack`,
 `--bench`, `--replay` and `tools/balance_report.cjs` as documented in the
 protocol. Human play is required before accepting a balance pass.
+
+The starter-only playtest reached wave 3 and the player liked the crowd.
+Preserve planned counts. Waves 6-8 replace some Scuttlebacks with Vaultshells
+and Shinglehides. Sawn Pipe inherits 25% of ranged bonuses per pellet and
+keeps its 380 recoil. Bug Bazooka splash takes 65% at the centre. Reproduce
+the ranged rack with the wave 8 procedure in docs/balance.md. The simulator
+accepts an additive percent modifier via --attack-speed-bonus=0.14.
+Compare --shopping=first (initial offers in order) and --shopping=spend
+(same with rerolls) with the default ranked shopper. Report each separately.
 
 A PLAYER'S SHOT IS A FAST CAPSULE THAT ENDS AT ITS RANGE (the user's call: it was
 a slow ball that crossed the arena and killed something nobody aimed at).

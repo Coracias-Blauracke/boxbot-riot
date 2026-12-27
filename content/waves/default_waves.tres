@@ -27,7 +27,7 @@ enemy = ExtResource("e_scuttleback")
 min_wave = 1
 cost = 1
 group_size = 4
-wave_counts = PackedInt32Array(68, 110, 155, 243, 308, 324, 341, 378, 640, 428, 441, 450, 465, 512, 508, 560, 587, 654, 1120, 951)
+wave_counts = PackedInt32Array(68, 110, 155, 243, 308, 285, 237, 184, 640, 428, 441, 450, 465, 512, 508, 560, 587, 654, 1120, 951)
 pattern = ExtResource("3_burrow")
 
 [sub_resource type="Resource" id="w_archback"]
@@ -54,7 +54,7 @@ enemy = ExtResource("e_vaultshell")
 min_wave = 4
 cost = 2.5
 group_size = 2
-wave_counts = PackedInt32Array(0, 0, 0, 25, 32, 43, 49, 52, 0, 45, 60, 95, 72, 0, 28, 115, 64, 83, 0, 90)
+wave_counts = PackedInt32Array(0, 0, 0, 25, 32, 82, 138, 200, 0, 45, 60, 95, 72, 0, 28, 115, 64, 83, 0, 90)
 pattern = ExtResource("3_burrow")
 
 [sub_resource type="Resource" id="w_burstback"]
@@ -94,7 +94,7 @@ enemy = ExtResource("e_shinglehide")
 min_wave = 7
 cost = 3
 group_size = 2
-wave_counts = PackedInt32Array(0, 0, 0, 0, 0, 0, 38, 24, 0, 28, 31, 42, 63, 0, 144, 53, 46, 60, 0, 66)
+wave_counts = PackedInt32Array(0, 0, 0, 0, 0, 0, 53, 70, 0, 28, 31, 42, 63, 0, 144, 53, 46, 60, 0, 66)
 pattern = ExtResource("3_burrow")
 
 [sub_resource type="Resource" id="w_shieldbrow"]
@@ -196,7 +196,7 @@ boss_entries = Array[ExtResource("2_entry")]([SubResource("boss_stiltfang_10"), 
 boss_every = 10
 total_waves = 20
 use_schedule = true
-scrap_chances = PackedFloat32Array(0.8, 0.65, 0.65, 0.55, 0.53, 0.58, 0.53, 0.46, 0.75, 0.5, 0.46, 0.46, 0.44, 0.65, 0.43, 0.41, 0.40, 0.4, 0.55, 0.4)
+scrap_chances = PackedFloat32Array(0.8, 0.65, 0.65, 0.55, 0.53, 0.55, 0.46, 0.37, 0.75, 0.5, 0.46, 0.46, 0.44, 0.65, 0.43, 0.41, 0.40, 0.4, 0.55, 0.4)
 base_duration = 30.0
 duration_per_wave = 5.0
 max_duration = 65.0

@@ -35,24 +35,29 @@ stat = 26
 value = 22.0
 
 [sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_3")
+coefficient = 0.25
+
+[sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_4")
 base_interval = 1.23
 
-[sub_resource type="Resource" id="sub_6"]
+[sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_10")
 count = 9
 
-[sub_resource type="Resource" id="sub_7"]
+[sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_12")
 
 [resource]
 script = ExtResource("ext_9")
-firing = SubResource("sub_5")
-spread = SubResource("sub_6")
-targeting = SubResource("sub_7")
+firing = SubResource("sub_6")
+spread = SubResource("sub_7")
+targeting = SubResource("sub_8")
 projectile = ExtResource("ext_8")
 upgrades_into = ExtResource("ext_13")
 tags = Array[StringName]([&"gun"])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_5")])
 look = ExtResource("ext_6")
 recoil = 380.0
 kick = 28.0
