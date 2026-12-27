@@ -7,8 +7,8 @@ extends Node2D
 ## It advances its BurrowArrival on the PHYSICS clock, as a Grub's hatch is, so
 ## pausing the tree pauses the dig, and the creature is added from
 ## _physics_process rather than from inside a physics callback. On the release
-## it emits `released` and the spawner builds the creature; the mound plays on in
-## front of it, collapsing, and is freed once its clip has played out.
+## it emits `released` and the spawner builds the creature; the mound plays on
+## under it, collapsing, and is freed once its clip has played out.
 ##
 ## Every frame it tells the clock whether a living player stands on it, which
 ## runs the mound backwards - see BurrowArrival. Players are found through their
@@ -29,9 +29,6 @@ signal smothered(arrival: BurrowArrival)
 var _arrival: BurrowArrival = null
 
 func setup(arrival: BurrowArrival) -> void:
-	# In front of the creature it lets out, over the floor and the bodies,
-	# under the projectiles - the layer fuse warnings and blast flashes use.
-	z_index = 2
 	_arrival = arrival
 	global_position = arrival.floor_point()
 	add_to_group(GROUP)

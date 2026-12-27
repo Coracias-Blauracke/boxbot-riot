@@ -23,7 +23,9 @@ const _HEART := Color("f0605d")
 ## `at` is the centre and `half` half the icon's height. `texture` wins when set.
 static func draw(canvas: CanvasItem, stat: int, at: Vector2, half: float, texture: Texture2D = null) -> void:
 	if texture != null:
-		canvas.draw_texture_rect(texture, Rect2(at - Vector2.ONE * half, Vector2.ONE * half * 2.0), false)
+		var size := texture.get_size()
+		size *= half * 2.0 / maxf(1.0, maxf(size.x, size.y))
+		canvas.draw_texture_rect(texture, Rect2(at - size * 0.5, size), false)
 		return
 
 	var pen := Pen.new(canvas, at, half)

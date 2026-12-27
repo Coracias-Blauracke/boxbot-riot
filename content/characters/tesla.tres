@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://core/effects/library/effect_damage_on_event.gd" id="5_effect_damage_on_event"]
 [ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="6_stat_scaling"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="7_weapon_data"]
-[ext_resource type="Resource" path="res://content/weapons/needle_array_1.tres" id="8_needle_array_1"]
+[ext_resource type="Resource" path="res://content/weapons/suppressed_smg_1.tres" id="8_suppressed_smg_1"]
 
 [sub_resource type="Resource" id="stat_modifier_1"]
 script = ExtResource("3_stat_modifier")
@@ -53,4 +53,4 @@ base_stats = Array[ExtResource("3_stat_modifier")]([SubResource("stat_modifier_1
 innate_effects = Array[ExtResource("4_dynamic_effect")]([SubResource("damage_on_event_5")])
 weapon_slots = 3
 shop_slots = 4
-starting_weapons = Array[ExtResource("7_weapon_data")]([ExtResource("8_needle_array_1")])
+starting_weapons = Array[ExtResource("7_weapon_data")]([ExtResource("8_suppressed_smg_1")])

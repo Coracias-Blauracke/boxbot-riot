@@ -43,7 +43,7 @@ ordinary repo file, and a generator committed without them does not run on a
 clone. Commit them together.
 
 ```bash
-# tests — 2589 assertions across four suites, no editor, no game window
+# tests — 3198 assertions across four suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -313,7 +313,8 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
              when it is not a gun), PickupData (what a corpse leaves on the floor),
              ShopEntryData (the base every purchasable shares),
              EntityData, CharacterData, CharacterSet (the roster a lobby offers),
-             EnemyData, WeaponData, ItemData,
+             EnemyData, WeaponData, WeaponLook (a held weapon's
+             picture, where the fist closes on it and where a shot leaves), ItemData,
              StatScaling (which stat feeds a weapon, and how much),
              WeaponClassData/Tier/Set (tags and what holding several is worth)
   effects/   DynamicEffect base, EffectInstance, StatusEffect, library/
@@ -326,7 +327,8 @@ core/        pure logic — RefCounted, ZERO Node/SceneTree/autoload dependencie
              GridCursor (where a nudge lands in an M x N rack),
              BlastFuse (a blast lit and not yet gone off), BlastZone (one
              that stays: a puddle, a cloud)
-  weapons/   FiringPattern*, SpreadPattern*, TargetSelector*, SwingPattern
+  weapons/   FiringPattern*, SpreadPattern*, TargetSelector*, SwingPattern,
+             WeaponFormation (where a player's weapons float)
   waves/     WaveTable, WaveEntry, WaveModifier, SpawnPattern* + SpawnGroup,
              SpawnRequest (core/ asking the world for entities it cannot build),
              BurrowArrival (a creature digging out, and when it is out),
@@ -350,7 +352,9 @@ scenes/      the view — nodes, physics, rendering
              chassis is drawn, in the arena and on a screen alike)
   input/     PlayerInput (device binding, movement + menus),
              DeviceJoiner (watches devices that have NOT joined)
-  effects/   ImpactSpark - where a tracer landed; BlastFlash - what an explosion is DRAWN as, and the only view-side
+  effects/   BrassArt - the shapes of a gun's round, flash and hit;
+             ImpactSpark - where a gun's shot landed; ShotTrail - the
+             tail it leaves in the air; BlastFlash - what an explosion is DRAWN as, and the only view-side
              thing that knows a blast happened; FuseWarning - a lit fuse's
              warning (a corpse's death clips, a strike's mark) and the clock
              that burns it down; BurrowMark - the mound a creature digs
@@ -360,7 +364,8 @@ scenes/      the view — nodes, physics, rendering
              puddle on the floor and the clock that dries it up
   pickups/   Pickup - scrap lying on the floor, magnetised by PICKUP_RANGE
 art/         game-ready textures, made from generated sources by
-             tools/prepare_art.gd (robots/base: body, foot, hand_back;
+             tools/prepare_art.gd (robots/base: body, foot, hand_back; hand_trigger and
+             hand_support are drawn by output/robot_base/hands/draw.cjs;
              enemies/scuttleback: one sixteen-frame walk sheet,
              enemies/archback: one 24-frame crawl,
              enemies/shinglehide: one 14-frame walk,
@@ -386,7 +391,8 @@ art/         game-ready textures, made from generated sources by
              floors: eight arena floors, one image each, by
              output/floors/desert/draw.cjs [palette], and beside each
              its five 30-frame mound clips, by
-             output/enemies/spawn_mounds/draw.cjs [floor])
+             output/enemies/spawn_mounds/draw.cjs [floor];
+             weapons: a folder a family, by output/weapons/<family>/draw.cjs)
 output/      art SOURCES and previews: generators, full drawings, GIFs,
              palettes. Holds a .gdignore, so Godot never imports it and it
              never ships. package.json pins the generators' Node packages;
@@ -397,12 +403,13 @@ output/      art SOURCES and previews: generators, full drawings, GIFs,
              every number from content/. A sheet that cannot grow in the game
              may leave a denser copy for the lineup alone,
              <sheet>_lineup.png beside its drawing - the Silkpod's idle,
-             64 frames already 15,360 px wide.
+             64 frames already 15,360 px wide. weapons/lineup.cjs does the same for the
+             weapons, in the robot's hand.
 content/     authored .tres: appearances/ (robot_base, worn by every
              character), characters/ (61 + the set that lists them,
              plus test_character, which is main.tscn's own fallback),
-             enemies/ (sixteen species), weapons/ (179 families x 4
-             tiers, generated, + classes/), items, projectiles, pickups/ (three tiers of
+             enemies/ (sixteen species), weapons/ (120 families x 4
+             tiers, generated, + classes/), weapon_looks/ (generated), items, projectiles, pickups/ (three tiers of
              scrap), waves, worlds, spawn/ (patterns), shop/ (pool and rules),
              locale/en.po (every authored key, loaded by project.godot),
              stats/ (StatMetadata + the StatSheet reading order),
@@ -466,7 +473,7 @@ tally that "every 500 earned" effects hang on.
 `EntityModel.notify_through(weapon, hook, event)`, before the holder's own. For
 a long time only the holder was told what a hit had caused, so an on-hit effect
 authored ON a weapon never fired: the Serrated Drill never made anything bleed
-and the Sanguine Sprayer never healed anybody, with every suite green. A new
+and the Combat Shotgun never healed anybody, with every suite green. A new
 notification a weapon could care about goes through that door, and
 `_test_a_weapons_own_effects_fire` asserts it on the authored drill.
 
@@ -475,7 +482,7 @@ notification a weapon could care about goes through that door, and
 | kind | what it is | its data |
 |---|---|---|
 | PROJECTILE | something that flies | `ProjectileData` |
-| MELEE_SWEEP | a swing, thrust or spin; with `strikes` it SLAMS where the blow ends | `SwingPattern` |
+| MELEE_SWEEP | a blow in one of the motions of `SwingPattern`; with `strikes` it SLAMS where the blow lands | `SwingPattern` |
 | BEAM | hits along a line the instant it fires, as many as PIERCING allows | `BeamData` |
 | SUMMON | sets down a machine that stands, follows or hunts | `SummonData` |
 | GROUND_STRIKE | a blast at the target, or round the wielder (`strikes_at_self`) | `BlastData` |
@@ -1158,16 +1165,33 @@ from its own position like every other weapon in the game, so there is no
   the spawner adds them to the model. That is sound only because a creature's
   rack never changes - it never buys, sells or merges - and it is what lets two
   copies of one weapon sit in two places. A player's rack changes every wave,
-  which is why players keep the ring.
+  which is why players keep the formation (below).
 - **Authored in the direction the ART faces**, so a point is read straight off
   the drawing; `docs/enemy_list.md` says how to measure one. The validator warns
   about a point outside the creature's picture, because a hand-measured
   coordinate that is off by a sign fires from thin air beside the bug and loads
   without complaint. Verified by moving the Lyrehorn's orb to x = -200.
 
-Where on a WEAPON its shot leaves - the tip of a barrel - is a different
-question for the weapon's own art and belongs on `WeaponData` once weapons have
-sprites. Nothing answers it yet: a player's shot leaves the hand.
+**A PLAYER'S SHOT LEAVES THE END OF THE BARREL**, `WeaponLook.muzzle`, a point on
+the weapon's own drawing. A creature's hidden weapon has no look, draws nothing
+and fires from its armament point.
+
+- **The barrel is aimed, not the fist.** It runs above the grip, so a gun turned
+  straight at its target would send every shot past it (`WeaponLook.aim`).
+- **Nothing is safe beside a long barrel**: a shot's first step, and a beam,
+  reach back to the fist, or a bug pressed against the robot would stand nearer
+  than the muzzle of a rifle. Range and falloff are still counted from the fist.
+- Measured on one still bug at 48, 80, 130 and 260 units in eight directions:
+  every gun tried landed at least its written damage a shot at 48, and only
+  shotguns lose pellets further out, as a cone does.
+
+**A PLAYER'S WEAPONS STAND IN TWO COLUMNS**, one either side of the body
+(`WeaponFormation`), filled right, left, right, left. They were on a ring, which
+laid a gun across the head and another across the feet. A gun with a long stock
+stands further out. A weapon is ALWAYS drawn over its holder and over the disc
+under them, aimed across them or not (the user's call: hidden behind the body it
+looked like a bug). An orbit weapon takes its phase from its index
+(`Weapon.orbit_phase`), not from where it stands.
 
 **A SHOT CAN CHARGE, and the charge is a property of the PROJECTILE.**
 `ProjectileData.charge_time` holds the shot on the weapon, growing from
@@ -1217,25 +1241,46 @@ the number is in front of a person on every run.
 Only the strike is live. `SwingPattern` used to be one smooth curve over a
 normalised 0..1 - a thrust was `reach * sin(PI * t)` - so the blade crept out as
 slowly as it came back and did damage all the way home, and it read as a weapon
-being waved. The motion now follows a Brotato-like reference that was judged by
-eye to feel right:
+being waved.
 
-- a THRUST snaps out to full reach with an exponential ease-out and recovers
-  unhurried; a SWEEP cuts LINEARLY from one side, through a point straight
-  ahead at 0.75 of reach, to the other side at 0.5, the blade turning ~162 deg
-  either way so it spins through the front. A rotation about the wielder at a
-  fixed radius read as a slide.
-- Bonus ATTACK_SPEED goes mostly into the RETURN (`return_speed_weight`, 3 by
-  default), because a whole swing at double speed reads as fast-forward. That is
-  why time is a phase clock `s` in [0, 3] rather than a 0..1: the phases scale
-  differently, so no single normalised time describes a swing at two speeds.
-- Tracking during the strike defaults to 900 deg/s - the blow follows its
-  target and almost never cuts air, which is most of why auto-aimed melee feels
-  good. 0 still commits, for a heavy weapon that should.
-
-The validator WARNS when a swing outlasts its weapon's firing interval:
-`_fire` skips an attack while a swing is running, so such a weapon silently
-attacks at half its authored rate.
+- A THRUST snaps out to full reach with an exponential ease-out and recovers slowly.
+- A SWEEP lifts 130 degrees past the aim, briefly holds above the wielder,
+  then cuts through 0.75 of reach and finishes low beside the wielder.
+  Two cubic curves share a tangent at full extension. Facing determines
+  the mirrored side at attack start, independently of combo parity.
+  It replaced a cut from side to side copied from Brotato, which looked it.
+- OVERHEAD, UPPERCUT, CROSS_CUT and GRIND place their contact point at the
+  target's depth within reach. See [melee motions](docs/melee_motions.md)
+  for timings and authoring keys. Hammers fall once
+  from far overhead (overhead), hooks and shovels
+  scoop (uppercut), knives cross (cross_cut), power tools bore in (grind).
+- **The written damage is ONE hit's.** A cross cut of 3 deals 3 and 3; it was
+  split between the hits at first, and whole-point damage made a saw of 3 and a
+  saw of 19 the same weapon. So a grind weapon takes a small `share`.
+- **Nothing is drawn that would have to bend or turn to look right**: flails on
+  a stiff chain, shears that never closed and a net that never swung were cut.
+  A grinding tool kicks between pulses and throws sparks for the same reason.
+- A SLAM (a swing with `strikes`) goes off once at `contact_clock()`.
+  This is the first contact for a multi-hit motion, halfway through a sweep
+  or uppercut, and the end of the strike for a thrust.
+- **ONE LENGTH PER KIND OF ATTACK** (`WeaponFamilies.MOTION_TIMES`), the user's
+  call: every sweep takes as long as every other, and a weapon is quick or slow
+  only through its own `delay`, the pause after the blow. At a third of these
+  lengths a pipe went round in 17 frames and read as a broken animation. About a
+  second each; a cross cut is two blows and takes 1.5.
+  There was a full circle round the wielder; the user had it removed, because so
+  big a movement stutters at any speed. Motions here stay SMALL.
+- **ATTACK_SPEED takes its whole bonus off the pause and HALF of it off the
+  motion** (`MOTION_SPEED_SHARE`). The pause starts when the blow ends
+  (`WeaponModel.cooldown_held`), so a blow is never cut short or skipped. A melee
+  weapon's `base_interval` is therefore only the pause;
+  `WeaponData.attack_interval()` is what a player is told. Phases have their own
+  lengths, which is why time is a clock `s` in [0, 3] rather than a 0..1.
+- **A BLOW BELONGS TO ONE TARGET** (`Weapon._swing_target`): chosen up to the end
+  of the windup, followed at 900 deg/s while it lives, and never replaced - when it
+  dies the blow finishes where it was. Turning to the next bug instead let one stab
+  kill eleven of twelve standing all round the player. A THRUST does not turn at all
+  once live: a straight line out and the same line back.
 
 **A BODY IS DRAWN AS FLOATING PARTS, and the HAND BELONGS TO THE WEAPON.**
 `EntityData.appearance` points at an `AppearanceData`: a torso texture, a foot
@@ -1269,12 +1314,30 @@ grey precisely so a tint recolours it cleanly.
 - Facing follows horizontal MOVEMENT and is kept when standing; feet and body
   mirror with it. The weapons do not - they aim on their own, as in Brotato.
 - THE GRIP IS WHERE THE HAND IS. A gun's grip is the weapon node's origin, the
-  point `WeaponMount` puts on its ring; a blade's grip travels with the swing,
+  point `WeaponFormation` gives it; a blade's grip travels with the swing,
   so the fist carries the blade through the cut. A hand on a weapon aimed left
-  is mirrored across the weapon's own axis, or it hangs upside down. A weapon
-  sprite will later be placed so ITS grip lands on that point; the per-weapon
-  grip offset that needs belongs on `WeaponData` together with the sprite, and
-  deliberately does not exist before it.
+  is mirrored across the weapon's own axis, or it hangs upside down. A drawn
+  weapon is placed so ITS grip (`WeaponLook.grip`) lands on that point.
+- HOW IT IS HELD IS THE WEAPON'S (`WeaponLook.hold`), WHAT HAND IS THE CHASSIS'S
+  (`AppearanceData.hand_for`), so a new character brings its own three hands and
+  one with only a fist holds everything in it. TRIGGER is a finger along the
+  barrel, HANDLE a fist turned along the shaft, SUPPORT an open palm under a load,
+  SIDE a fist round something upright, NONE no hand - a glove is one, a drone
+  flies, a blade circles. Written as `hand` in the weapon's own `draw.cjs`, with
+  `hand_at` when the hand is not on the grip; the grip itself never moves for it.
+- A DRONE HOVERS BESIDE ITS OWNER ONLY WHILE IT IS NOT OUT (`_is_out_flying`), or
+  there would be two and no telling which one shoots.
+- A BLADE'S TIP ENDS WHERE ITS BLOW DOES (`WeaponLook.blade_grip`): the drawing
+  is laid so its tip is on the edge of the first blow's `hitbox_radius`, and the
+  fist ends up wherever the handle does. Its edge is drawn on the UNDERSIDE and
+  the drawing turns over when it cuts to the left, so the edge always leads. A
+  hammer
+  lands ON its bug however wide it hurts (`SwingPattern.tip_distance`).
+- Blades that CIRCLE have their middle for a grip and their rim for a muzzle, are
+  drawn as wide as they cut, and turn at `OrbitData.spin` - 0 for a lantern.
+- A MACHINE stands as `SummonData.look`, whose grip is the point its weapon turns
+  on, and the gun on top is that weapon's own look. A machine's own orbit goes round
+  the MACHINE; for a long time it went round the player who had set it down.
 - Who is who in co-op is a disc on the floor in the `PlayerPalette` colour, not
   a tinted body: the body's colour belongs to the chassis, and two players on
   the same chassis must still be told apart.
@@ -1369,7 +1432,9 @@ a bug walking below another was drawn under it: it looked as if it slid over
 the top of its neighbour. Measured with --capture-circle at wave 4: 4-13 such
 pairs on screen at any moment, 0 after. The kinds keep their layers through
 `z_index` rather than through child order, which y-sort would now scramble:
-pickups 0, enemies 1, blast flashes 2, projectiles 5, players 10.
+pickups 0, enemies 1, blast flashes 2, projectiles 5, players 10. Mounds lie
+under all of it, in a node of their own (`Mounds`) between the arena and
+`Actors` - the user's call: over the bodies they hid the bugs.
 
 **A FIGURE TURNS ONLY WHEN THE NEW DIRECTION HOLDS** (`Actor.FACING_HOLD`,
 0.15 s). In a crowd separation and the crowd push shove a bug left and right a
@@ -1936,17 +2001,39 @@ command when such a player lives too long. The shop is really stocked with only
 the weapons under test, so prices and tiers count. It says whether a curve is sane and whether
 a character is broken; it does not say whether the game is fun.
 
+HOW FAR A BOT GETS IS NOT HOW STRONG A WEAPON IS. The careful bot keeps away from
+what a blade has to touch, so it made every melee weapon look weak, and they were
+made stronger for it until a player wiped out groups in a few frames.
+`--style=hunt --unkillable=N` answers the other half: a bot that walks into the
+bugs, cannot die and stops after wave N, ranked by how many enemies are ALIVE on
+average, beside what it was hurt for. Twelve waves, one seed: melee 14 alive and
+twice the damage taken, guns 12. On waves 1 to 5 everything clears everything, so
+nothing is told apart there.
+
 THE BOT MUST ALSO STAND STILL. It only ever kited and shopped, so it answered
 "can this be won" and never "can this be lost", and the first play-test found a
 player with three starter weapons standing on one spot to the end of wave 7.
 Two more modes ask it: stand still with a pistol, a shotgun and a saw and buy
 nothing, and kite with the same three. Before: standing died on waves 7, 8 and
 10. After, three seeds: untouched to wave 4, down to 5-32 HP on wave 5, dead by
-6. Kiting without buying (at a slightly gentler curve) died on 6-8. Kiting and
-shopping won 9 of 15, and those who win still coast from about wave 17. Early waves got the bigger budget (24 + 20 a wave,
-growth 1.11). Because more bodies also pay more, prices compound
-(`ShopData.price_growth`, 1.04): with a straight line a player ended on 140
-items and nothing past wave 15 touched them.
+6.
+
+THE EARLY WAVES ARE CROWDED (34 + 62 a wave, growth 1.065), after a play-test
+called the game winnable without a keyboard: what wave 7 used to hold was wanted
+in wave 2. Kills per wave with the bot, before and after: 24 -> 36 on wave 1,
+44 -> 90 on wave 2, 66 -> 150 on wave 3, 180 -> 390 on wave 7. For scale,
+Brotato's first seven waves hold 32, 42, 69, 90, 140, 175 and 220.
+
+- **A slow weapon sets the ceiling of waves 1 and 2.** At 50 + 85 wave 2 did
+  match the old wave 7, but a rack started on ONE battle rifle or slug gun died on
+  wave 1: 52 bugs in 35 s is more than it can shoot. Raise the start only
+  together with what a character starts with.
+- Eight runs of the bot: 4 won, one lost on wave 2, the rest on 5 to 8. Standing
+  still, or buying nothing, ends on wave 5. Those who win still coast from about
+  wave 12.
+- More bodies also pay more, so the prices went up with them
+  (`ShopData.price_per_wave` 0.25, compounding by `price_growth` 1.04): a winner
+  ends on 90-130 items.
 
 A PLAYER'S SHOT IS A FAST CAPSULE THAT ENDS AT ITS RANGE (the user's call: it was
 a slow ball that crossed the arena and killed something nobody aimed at).
@@ -1954,6 +2041,25 @@ a slow ball that crossed the arena and killed something nobody aimed at).
 came down by a third with it. At 2800 a second it steps 47 units a frame, so its
 collider stretches back over the step (`sweep_length`) and what it hits is
 reported at the contact point, not at its nose.
+
+EVERY GUN SHOOTS ONE ROUND (`ProjectileData.Shape.TRACER`), the user's wish: a
+brass bullet with a dark outline, designed by the user with another AI and picked
+over a glowing ray because it is drawn the way the creatures and floors are. The
+WEAPON says how big (`shot_size`) and how long a tail (`shot_trail`), because
+forty families share `bullet.tres`.
+
+- **`BrassArt` holds every shape of it**: the round, the flash at the barrel and
+  the star where it lands. All three are drawn from code; there is no texture and
+  no generator for a shot.
+- **Tails are SHORT** (64), the user's call, on everything but the Long Rifle and
+  the Bug Bazooka. The size follows the kick and how many shots go at once;
+  `"look": [size, tail]` in `weapon_families.gd` sets both by hand.
+- **Never a thick tail**: previewed and turned down. A tail is no wider than a
+  pistol's, whatever the size.
+- **`ShotTrail` is a node of its own because it outlives the shot**: at 2800 a
+  second a round is drawn four or five times, and the tail running up to where it
+  ended is what the eye catches. It follows the way flown, ricochets included.
+- Looks only. Enemy shots, grenades, spines, saws and flames keep their own shapes.
 
 A GUN KICKS (`WeaponData.kick`): it jumps back in the fist and settles over
 0.14 s, flashes at the barrel for 0.05 s, and leaves an `ImpactSpark` where it
@@ -2026,7 +2132,7 @@ a point 350-800 from a player, inside the arena, the players taking TURNS
 
 - **A mound warns, and the mounds are the user's art**: five 30-frame clips at
   20 fps, one picked per creature on the VISUALS stream, each growing, flashing red and bursting. The creature
-  is born on `release_frame` (20) and the mound plays on in front of it,
+  is born on `release_frame` (20) and the mound plays on under it,
   collapsing - `output/enemies/spawn_mounds/playback.md`.
 - **Every floor has its OWN five mounds, made of it** (`FloorData.mounds`,
   `content/floors/<floor>.tres`): the same five shapes in the floor's colours,
@@ -2541,18 +2647,38 @@ for and never given.
 Weapons carry CLASS TAGS, and holding several of a class grants authored stat
 bonuses at authored thresholds, cumulative and authored per count.
 
-179 WEAPON FAMILIES are for sale, four tiers each, and THEY ARE GENERATED: one
-line per family in `tools/weapon_families.gd`, turned into 716 weapons, their
+120 WEAPON FAMILIES are for sale, four tiers each, and THEY ARE GENERATED: one
+line per family in `tools/weapon_families.gd`, turned into 444 weapons, their
 shots, their names, the shop's pool and the list in `docs/weapon_list.md` by
 
 ```bash
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tools/build_weapons.gd
 ```
 
+- **An ordinary ARSENAL, not a joke shop** - the user's call. 179 families were cut
+  to these: the silly ones (dinner plates, a leaf blower, a typewriter) and every
+  weapon that circled its holder went, and 23 kept their mechanic under a real
+  gun's, grenade's or blade's name. A new family looks like something that exists
+  and must PLAY unlike every other one. Orbiting blades still work, nothing sells
+  them.
 - **Edit the table, never those files** - the next run overwrites them, and
   deletes what the table no longer names. `--check` writes nothing and fails
   when a file is not what the table says. An enemy's weapon is not in the table
   and is still authored by hand.
+- **A weapon's LOOK is drawn, not authored**: every family has its own
+  `output/weapons/<family>/draw.cjs`, as every species does, built from the shared
+  pieces in `output/weapons/parts.cjs`. It writes `art/weapons/<family>/` - the
+  picture and `layout.json`, the numbers for grip and muzzle - which the build turns
+  into `content/weapon_looks/`. ALL 120 have one and the build fails a family
+  without; what sets a machine down also writes `machine.png`, and `gun.png` if
+  something turns on it. After drawing: `--import`, then the build, with
+  `mipmaps/generate=true` in the new `.import`, then `output/weapons/lineup.cjs`.
+  The style is the creatures': a dark outline, flat colour in three hard bands
+  (light, body, shadow), rivets, no gradient and no glow. `S`, `B` and `C` in
+  `parts.cjs` shade a shape that way from one colour. The user's
+  rules: no triggers, no white guns (the white robot is only a base for every
+  character's own look), drawn at full size even when that is too big for the
+  robot - a strong gun may be.
 - **A tier is damage x1.55 and price x2.2**, at least one point of damage a tier.
 - **Tune a weapon by its pace (`every`), not its damage.** Damage lands in whole
   points, so on a 3 one step is a third, and it moves which bugs die in one hit.
@@ -2669,11 +2795,11 @@ second.
   else a challenge varies, so a mode is one authored resource.
 
 **Known gaps, worst first:** no save system, no item icons, art for the players,
-the enemy species and the arena floor only (weapons, their shots, turrets,
-pickups and the arena wall are still drawn from plain shapes), and no rendering
-of bought items on the robot.
+the enemy species, the arena floor and the weapons only (shots other than a gun's
+round, pickups and the arena wall are still drawn from plain shapes), and no
+rendering of bought items on the robot.
 
-The effect library is **thirty-two files** for 146 items and 61 characters, because
+The effect library is **thirty-three files** for 146 items and 61 characters, because
 each covers a FAMILY. Most of the newer half are one idea split in two: WHEN
 (`EffectOnEvent`, an abstract base with every occasion - a kill, a hit taken, a
 step, a pickup, a sale, a timer - plus every/chance/cooldown) and WHAT (its
@@ -2825,7 +2951,7 @@ and extend it rather than starting a new one:
 
 | list | state |
 |---|---|
-| `docs/weapon_list.md` | 179 families x 4 tiers, all authored; the table in it is generated |
+| `docs/weapon_list.md` | 120 families x 4 tiers, all authored; the table in it is generated |
 | `docs/item_list.md` | 146 items in five tiers, all authored |
 | `docs/character_list.md` | 61 characters, all authored |
 | `docs/enemy_list.md` | 16 species, their numbers and the waves they come in |

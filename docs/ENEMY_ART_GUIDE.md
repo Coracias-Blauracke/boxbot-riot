@@ -362,6 +362,10 @@ guide - Node finds the packages from the script's own folder, but several
 generators read `content/` and write `.godot/` relative to where they are run.
 On Windows FFmpeg installs with `winget install Gyan.FFmpeg`.
 
+Weapons use the same toolchain and the same layout, a folder each: `node
+output/weapons/<family>/draw.cjs`. The header of `output/weapons/parts.cjs` says
+what it writes.
+
 If the species will shoot, note on the drawing WHERE its shots leave - a mouth,
 the gap between horns. That point becomes the `position` of its `Armament`, and
 `docs/enemy_list.md` ("How to arm a creature") shows how to turn a pixel on the

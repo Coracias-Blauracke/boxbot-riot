@@ -13,8 +13,13 @@ extends SceneTree
 ##                            the run starts with one of them
 ##   --bonuses=off            weapon classes grant nothing
 ##   --style=play             kite, collect, shop (the default)
+##   --style=hunt             walk INTO the bugs and shop. The careful player keeps
+##                            away from what a blade has to touch, so it makes
+##                            every melee weapon look weak
 ##   --style=no_shop          kite with three starter weapons, buy nothing
 ##   --style=still            the same three weapons, and never move
+##   --unkillable=N           cannot die, and stops after wave N: how fast the
+##                            waves are CLEARED, whatever the bot walks into
 
 const TICKS := 30
 const CHARACTERS := "res://content/characters/%s.tres"
@@ -34,6 +39,7 @@ class Pilot extends MotionSource:
 
 	var body: Character
 	var stands_still := false
+	var hunts := false
 	var _heading := Vector2.ZERO
 	var _seen: Array[Vector2] = []
 
@@ -45,7 +51,24 @@ class Pilot extends MotionSource:
 			_seen = _seen.slice(-LAG - 3)
 		return _seen[maxi(0, _seen.size() - 1 - LAG)]
 
+	## Straight at the nearest bug, to where the weapon bites, then round it.
+	func _chase() -> Vector2:
+		var here := body.global_position
+		var prey: Enemy = null
+		for node in body.get_tree().get_nodes_in_group(&"enemies"):
+			var enemy := node as Enemy
+			if enemy != null and (prey == null or enemy.global_position.distance_to(here) < prey.global_position.distance_to(here)):
+				prey = enemy
+		if prey == null:
+			return Vector2.ZERO
+		var towards := prey.global_position - here
+		if towards.length() > minf(_weapon_reach() * 0.7, 260.0):
+			return towards.normalized()
+		return towards.orthogonal().normalized() * 0.5
+
 	func _decide() -> Vector2:
+		if hunts:
+			return _chase()
 		var here := body.global_position
 		var threats: Array[Dictionary] = []
 		var nearest := INF
@@ -123,12 +146,15 @@ class Pilot extends MotionSource:
 		return reaches[floori(reaches.size() * 0.5)]
 
 var _options := {
-	"character": "standard_unit", "family": "", "class": "", "style": "play", "bonuses": "on", "seed": "1", "result": "",
+	"character": "standard_unit", "family": "", "class": "", "style": "play", "bonuses": "on", "seed": "1", "result": "", "unkillable": "0",
 }
 var _main: Node
 var _shopped := 0
 var _lowest := 1.0
 var _finished := false
+## Living enemies summed over the combat frames of each wave, and those frames.
+var _crowd: Array[float] = []
+var _frames: Array[int] = []
 
 func _initialize() -> void:
 	for argument in OS.get_cmdline_user_args():
@@ -174,6 +200,7 @@ func _take_controls() -> void:
 	var pilot := Pilot.new()
 	pilot.body = _main.players[0]
 	pilot.stands_still = _options["style"] == "still"
+	pilot.hunts = _options["style"] == "hunt"
 	_main.players[0].motion = pilot
 
 	var starters: Array[WeaponData] = []
@@ -187,6 +214,10 @@ func _take_controls() -> void:
 		model.add_weapon(starters[int(_options["seed"]) % starters.size()])
 
 	_main.run.run_ended.connect(_report)
+	if int(_options["unkillable"]) > 0:
+		model.hp_changed.connect(func(now: float, most: float) -> void:
+			if now < most:
+				model.current_hp = most)
 
 func _player() -> EntityModel:
 	return _main.players[0].model
@@ -199,15 +230,33 @@ func _process(_delta: float) -> bool:
 	var model := _player()
 	if _main.run.phase == WorldTypes.Phase.COMBAT:
 		_lowest = minf(_lowest, model.current_hp / maxf(1.0, model.get_max_hp()))
+		_count_the_crowd()
 	elif _main.run.phase == WorldTypes.Phase.SHOP and _shopped != _main.run.wave_number:
 		_shopped = _main.run.wave_number
-		if _options["style"] == "play":
+		if _shopped == int(_options["unkillable"]):
+			_report(RunTypes.Outcome.VICTORY)
+			return true
+		if _options["style"] in ["play", "hunt"]:
 			_shop(model)
 		elif model.weapons.size() == 1:
 			for weapon in IDLE_WEAPONS:
 				model.add_weapon(load(WEAPONS % weapon))
 		_main.run.set_player_ready(0, true)
 	return false
+
+func _count_the_crowd() -> void:
+	while _crowd.size() < _main.run.wave_number:
+		_crowd.append(0.0)
+		_frames.append(0)
+	_crowd[-1] += get_nodes_in_group(&"enemies").size()
+	_frames[-1] += 1
+
+## The mean over waves of each one's own mean, so a long wave weighs no more.
+func _average_crowd() -> float:
+	var total := 0.0
+	for i in _crowd.size():
+		total += _crowd[i] / float(maxi(1, _frames[i]))
+	return total / float(maxi(1, _crowd.size()))
 
 ## Weapons until the rack is full, then whatever is the best tier on offer,
 ## rerolling while there is money left over. Copies are merged only once there
@@ -261,6 +310,7 @@ func _report(outcome: int) -> void:
 	var result := {
 		"won": won,
 		"waves": _main.run.wave_number if won else _main.run.wave_number - 1,
+		"alive": snappedf(_average_crowd(), 0.01),
 		"lowest_hp": snappedf(_lowest, 0.01),
 		"damage_taken": model.counters.get_value(CounterTypes.Counter.DAMAGE_TAKEN),
 		"dealt": model.counters.get_value(CounterTypes.Counter.DAMAGE_DEALT),

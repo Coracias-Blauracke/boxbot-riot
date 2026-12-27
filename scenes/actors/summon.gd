@@ -15,7 +15,8 @@ var _owner: Actor
 var _weapon: Weapon
 var _left: float = 0.0
 var _hover: float = 0.0
-var _facing: float = 0.0
+## -1 while it goes left: machines are drawn facing right.
+var _side: float = 1.0
 
 func setup(p_data: SummonData, p_owner: Actor, at: Vector2) -> void:
 	data = p_data
@@ -43,8 +44,8 @@ func _physics_process(delta: float) -> void:
 			position = position.move_toward(spot, data.speed * delta)
 		SummonData.Motion.HUNTS:
 			_hunt(delta)
-	if position != before:
-		_facing = (position - before).angle()
+	if absf(position.x - before.x) > absf(position.y - before.y) * 0.1:
+		_side = signf(position.x - before.x)
 	queue_redraw()
 
 ## Goes for whatever is nearest it, and stops where its weapon reaches.
@@ -64,25 +65,15 @@ func _hunt(delta: float) -> void:
 
 func _draw() -> void:
 	var size := data.size
-	var dark := data.tint.darkened(0.6)
-	match data.motion:
-		SummonData.Motion.STANDS:
-			# Three splayed feet and a round head.
-			for i in 3:
-				draw_line(Vector2.ZERO, Vector2.from_angle(PI * 0.5 + TAU * float(i) / 3.0) * size * 1.25, dark, 6.0, true)
-			draw_circle(Vector2.ZERO, size * 0.8, data.tint)
-		SummonData.Motion.FOLLOWS:
-			draw_circle(Vector2(0.0, size * 1.6), size * 0.55, Color(0.0, 0.0, 0.0, 0.18))
-			for side: float in [-1.0, 1.0]:
-				draw_line(Vector2.ZERO, Vector2(side * size, 0.0), dark, 4.0, true)
-				draw_arc(Vector2(side * size, 0.0), size * 0.45, 0.0, TAU, 16, data.tint, 3.0, true)
-			draw_circle(Vector2.ZERO, size * 0.5, data.tint)
-		SummonData.Motion.HUNTS:
-			draw_set_transform(Vector2.ZERO, _facing)
-			draw_rect(Rect2(-size, -size * 0.75, size * 2.0, size * 0.35), dark)
-			draw_rect(Rect2(-size, size * 0.4, size * 2.0, size * 0.35), dark)
-			draw_rect(Rect2(-size * 0.8, -size * 0.5, size * 1.6, size), data.tint)
-			draw_set_transform(Vector2.ZERO)
+	if data.look != null:
+		var drawn := data.look.placed()
+		# One that flies has its shadow further down, on the floor.
+		var floor_y := drawn.end.y + (size * 0.7 if data.motion == SummonData.Motion.FOLLOWS else -4.0)
+		draw_set_transform(Vector2(0.0, floor_y), 0.0, Vector2(1.0, 0.35))
+		draw_circle(Vector2.ZERO, drawn.size.x * 0.42, Color(0.0, 0.0, 0.0, 0.3))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(_side, 1.0))
+		draw_texture_rect(data.look.picture, drawn, false)
+		draw_set_transform(Vector2.ZERO)
 	# How much longer it lasts.
 	var share := clampf(_left / maxf(0.01, data.lifetime), 0.0, 1.0)
 	draw_arc(Vector2.ZERO, size * 1.35, -PI * 0.5, -PI * 0.5 + TAU * share, 28, Color(data.tint.lightened(0.4), 0.45), 2.0, true)

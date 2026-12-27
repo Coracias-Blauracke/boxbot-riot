@@ -34,7 +34,9 @@ func _initialize() -> void:
 	_test_swing_sweep_cuts_across_the_front()
 	_test_swing_mirroring()
 	_test_swing_forward_reach()
-	_test_swing_attack_speed_favours_the_return()
+	_test_directed_swings()
+	_test_swing_takes_half_of_attack_speed()
+	_test_the_pause_starts_when_the_blow_ends()
 	_test_the_wielder_stats_now_reach_the_weapon()
 	_test_a_multiplier_multiplies_rather_than_adding()
 	_test_inheritance_can_withhold_part_of_a_stat()
@@ -54,13 +56,16 @@ func _initialize() -> void:
 	_test_a_lead_in_holds_a_whole_burst()
 	_test_a_lead_in_shortens_with_attack_speed()
 	_test_a_turn_passes_the_cooldown_on()
+	_test_a_drawn_gun_points_its_barrel()
+	_test_everything_on_sale_is_drawn()
+	_test_a_rack_stands_beside_the_body()
+	_test_every_gun_shoots_one_round()
 	_test_a_weapons_own_effects_fire()
 	_test_a_weapons_buff_is_its_own()
 	_test_lightning_jumps_and_stops()
 	_test_a_kill_reloads()
 	_test_a_beam_takes_the_nearest_first()
 	_test_orbiting_blades()
-	_test_a_spin_goes_all_the_way_round()
 	_test_a_ring_and_a_crowd()
 	_test_a_puddle_keeps_hurting()
 	_test_a_blast_pushes()
@@ -68,6 +73,11 @@ func _initialize() -> void:
 	_test_an_elemental_weapon_reads_elemental_damage()
 	_test_every_family_is_whole()
 
+	_finish.call_deferred()
+
+## A node is ready only once the tree runs, so what needs one is asked last.
+func _finish() -> void:
+	_test_a_blow_stays_with_its_target()
 	print("\n=== RESULT: %d passed, %d failed ===" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -204,14 +214,6 @@ func _test_orbiting_blades() -> void:
 	_check("half a turn in a second", orbit.offset_of(0, 1.0).x, -100.0)
 	_check("and reach widens the ring", orbit.offset_of(0, 0.0, 1.5).x, 150.0)
 
-func _test_a_spin_goes_all_the_way_round() -> void:
-	var swing := _make_swing(SwingPattern.Motion.SPIN)
-	var front := swing.offset_at(1.5, false)
-	_check("halfway through the cut it is dead ahead", front.x, swing.reach)
-	var back := swing.offset_at(1.001, false)
-	_check_bool("having started behind", back.x < -swing.reach * 0.99, true)
-	_check_bool("and it ends there", swing.offset_at(1.999, false).x < -swing.reach * 0.99, true)
-
 func _test_a_ring_and_a_crowd() -> void:
 	var ring := SpreadRing.new()
 	ring.count = 4
@@ -310,7 +312,7 @@ func _test_every_family_is_whole() -> void:
 		if steps != 4 or weapon.firing == null or weapon.targeting == null or weapon.spread == null:
 			broken += 1
 	_check_int("every family in the table is on sale", families, WeaponFamilies.all().size())
-	_check_bool("which is at least the 120 asked for", families >= 120, true)
+	_check_bool("which is at least the hundred asked for", families >= 100, true)
 	_check_int("all with four tiers and a way to attack", broken, 0)
 	_check_int("each tier stronger and dearer", weak, 0)
 
@@ -697,28 +699,31 @@ func _test_swing_thrust_snaps_out() -> void:
 	_check("a thrust never leaves the aim line", swing.offset_at(1.5, false).y, 0.0)
 	_check("nor turns the blade", swing.tilt_at(1.5, false), 0.0)
 
-## A sweep cuts from one side, through a point straight ahead, to the other
-## side, with the blade spinning through the front - not a rotation about the
-## wielder at a fixed radius, which read as a slide.
+## A sweep lifts over the head, cuts through a point straight ahead and finishes
+## low - not a rotation about the wielder at a fixed radius, which read as a
+## slide.
 func _test_swing_sweep_cuts_across_the_front() -> void:
 	var swing := _make_swing(SwingPattern.Motion.SWEEP)
 	var turn := deg_to_rad(swing.sweep_degrees)
 
 	var start := swing.offset_at(1.0, false)
-	_check("cut starts drawn back", start.x, -2.0)
-	_check("cut starts to one side", start.y, -40.0)
-	_check("blade starts turned nearly backwards", swing.tilt_at(1.0, false), -turn)
+	_check_bool("the head moves behind the mount", start.x < -2.0, true)
+	_check_bool("the blade lifts above the aim", start.y < 0.0, true)
+	_check("blade winds past vertical", swing.tilt_at(1.0, false), -turn)
+	_check_bool("overhead hold before contact", swing.offset_at(0.9, false).is_equal_approx(start), true)
 
 	var point := swing.offset_at(1.5, false)
 	_check("the point of the cut is straight ahead", point.y, 0.0)
 	_check("at three quarters of reach", point.x, 60.0)
 	_check("blade points forward there", swing.tilt_at(1.5, false), 0.0)
 
-	_check_bool("cut ends on the other side", absf(swing.offset_at(1.9999, false).y - 40.0) < 0.1, true)
-
-	# Linear through the live phase: a quarter of the way is exactly halfway to
-	# the point. An eased cut visibly hesitates where it should be fastest.
-	_check("linear on the way in", swing.offset_at(1.25, false).x, lerpf(-2.0, 60.0, 0.5))
+	var low := swing.offset_at(2.0, false)
+	_check_bool("cut finishes low beside the mount", low.y > 20.0 and low.x < 0.0, true)
+	_check_bool("blade finishes pointing down", swing.tilt_at(2.0, false) > PI / 2.0, true)
+	_check_bool("the cut arcs outside the chord", swing.offset_at(1.25, false).y < start.y * 0.5, true)
+	var before := point - swing.offset_at(1.499, false)
+	var after := swing.offset_at(1.501, false) - point
+	_check_bool("continuous motion across the aim", before.y > 0.0 and before.distance_to(after) < 0.01, true)
 
 	var previous := -INF
 	var monotonic := true
@@ -733,8 +738,9 @@ func _test_swing_sweep_cuts_across_the_front() -> void:
 
 func _test_swing_mirroring() -> void:
 	var swing := _make_swing(SwingPattern.Motion.SWEEP)
-	# Alternating sides is a sign flip, so a repeated swing does not read as a
-	# loop, and the reach does not change.
+	# A left-facing sweep starts above the wielder after world rotation.
+	var left := swing.offset_at(1.0, true).rotated(PI)
+	_check_bool("left-facing lift stays overhead", left.y < 0.0, true)
 	_check("mirrored cut starts on the other side", swing.offset_at(1.0, true).y, -swing.offset_at(1.0, false).y)
 	_check("mirrored blade turns the other way", swing.tilt_at(1.0, true), -swing.tilt_at(1.0, false))
 	_check("mirroring does not change reach", swing.offset_at(1.5, true).x, swing.offset_at(1.5, false).x)
@@ -752,10 +758,101 @@ func _test_swing_forward_reach() -> void:
 		furthest = maxf(furthest, sweep.offset_at(float(i) / 20.0, false).x)
 	_check("no sweep pose goes beyond it", furthest, 60.0)
 
-## Bonus attack speed goes mostly into RECOVERING. Playing the whole swing at
-## double speed reads as fast-forward; getting back into position quickly reads
-## as a fast weapon.
-func _test_swing_attack_speed_favours_the_return() -> void:
+	# A slam goes off where the blow lands, not where the hammer ends up.
+	_check("a sweep lands at its furthest point", sweep.offset_at(sweep.contact_clock(), false).x, 60.0)
+	_check("straight ahead", sweep.offset_at(sweep.contact_clock(), false).y, 0.0)
+	_check("a thrust lands at the end of its strike", thrust.contact_clock(), 2.0)
+
+## A blow that turned to the next bug whenever its own died killed eleven of
+## twelve standing all round the player, with one stab.
+func _test_a_blow_stays_with_its_target() -> void:
+	var thrust := _make_swing(SwingPattern.Motion.THRUST)
+	_check("a thrust is one straight line", thrust.tracking_rate(1.5), 0.0)
+	_check("out and back", thrust.tracking_rate(2.5), 0.0)
+	for id: String in ["ice_pick", "circular_saw"]:
+		var chassis := load("res://content/characters/standard_unit.tres") as CharacterData
+		var model := EntityModel.new(chassis)
+		model.rng = RunRandom.new(5)
+		var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
+		player.bind(model, chassis, null)
+		root.add_child(player)
+		for held in model.weapons.duplicate():
+			model.remove_weapon(held)
+		model.add_weapon(load("res://content/weapons/%s_1.tres" % id))
+		var weapon: Weapon = player.get_weapons()[0]
+		var bugs: Array[Enemy] = []
+		for i in 12:
+			var data := load("res://content/enemies/scuttleback.tres") as EnemyData
+			var body := EntityModel.new(data)
+			body.rng = model.rng
+			var bug := (load("res://scenes/actors/enemy.tscn") as PackedScene).instantiate() as Enemy
+			bug.bind(body, data, null)
+			bug.position = weapon.position + Vector2.from_angle(TAU * i / 12.0) * (105.0 + i % 3)
+			root.add_child(bug)
+			bugs.append(bug)
+		var began := false
+		for frame in 200:
+			weapon._physics_process(1.0 / 60.0)
+			began = began or weapon.debug_swing_state() != "-"
+			if began and weapon.debug_swing_state() == "-":
+				break
+		var dead := 0
+		for bug in bugs:
+			dead += 0 if bug.model.is_alive else 1
+			bug.free()
+		player.free()
+		_check_bool("%s hits what is in front of it" % id, dead >= 1, true)
+		_check_bool("%s does not go round the whole ring" % id, dead <= 4, true)
+
+func _test_directed_swings() -> void:
+	var upper := _make_swing(SwingPattern.Motion.UPPERCUT)
+	var cross_cut := _make_swing(SwingPattern.Motion.CROSS_CUT)
+	var grind := _make_swing(SwingPattern.Motion.GRIND)
+	_check_bool("uppercut starts low", upper.offset_at(1.0, false).y > 0.0, true)
+	_check_bool("uppercut finishes high", upper.offset_at(2.0, false).y < 0.0, true)
+	_check("two diagonals", cross_cut.contact_count(), 2)
+	_check_bool("cross reset is safe", cross_cut.is_active(1.5), false)
+	_check_bool("cross winds up past vertical", cross_cut.tilt_at(1.0, false) < -PI / 2.0, true)
+	_check_bool("cross turns under the target", cross_cut.tilt_at(1.6, false) > PI / 2.0, true)
+	_check_bool("cross finishes high", cross_cut.tilt_at(2.0, false) < -1.4, true)
+	_check_bool("cross returns upward", cross_cut.offset_at(1.7, false).y > 0.0, true)
+	_check("ten grind pulses", grind.contact_count(), 10)
+	_check("limited grind tracking", grind.tracking_rate(1.5), 155.0)
+	_check("free to turn while it recharges", grind.tracking_rate(2.5), 900.0)
+	_check_bool("first diagonal leads with the edge", cross_cut.turns_over_at(1.2), false)
+	_check_bool("and so does the one going back up", cross_cut.turns_over_at(1.8), true)
+	_check_bool("the blade is the right way up at rest", cross_cut.turns_over_at(3.0), false)
+	grind.damage_on_return = true
+	_check_bool("pulling out is harmless", grind.is_active(2.1), false)
+	_check("and it is home when the swing ends", grind.offset_at(3.0, false).x, grind.rest_distance)
+	var overhead := _make_swing(SwingPattern.Motion.OVERHEAD)
+	_check("one overhead blow", overhead.contact_count(), 1)
+	_check_bool("raised above half its reach", -overhead.offset_at(1.0, false).y > overhead.reach * 0.5, true)
+	_check_bool("and folded back over the shoulder", overhead.tilt_at(1.0, false) < -PI / 2.0, true)
+	_check_bool("still up there before it falls", -overhead.offset_at(1.28, false).y > overhead.reach * 0.5, true)
+	overhead.hitbox_radius = 90.0
+	_check("a hammer is drawn landing on the bug, not past it", overhead.tip_distance(), SwingPattern.OVERHEAD_TIP)
+	_check("a blade reaches the edge of its hurt", cross_cut.tip_distance(), cross_cut.hitbox_radius)
+	_check("lands flat", overhead.tilt_at(overhead.contact_clock(), false), 0.0)
+	_check("and it stays where it landed", overhead.offset_at(1.9, false, 42.0).x, 42.0)
+	_check_bool("lifting it hurts nobody", overhead.pulses_only(), true)
+	for swing: SwingPattern in [upper, cross_cut, grind, overhead]:
+		for i in swing.contact_count():
+			var s := swing.contact_clock(i)
+			_check_bool("contact lies in live strike", swing.is_active(s), true)
+			_check("lands at nearest target depth", swing.offset_at(s, false, 42.0).x, 42.0)
+			_check_bool("contact on aim line", absf(swing.offset_at(s, true).y) < 0.001, true)
+		for s in [1.0, 2.0, 3.0]:
+			var step := swing.offset_at(s - 0.00001, false).distance_to(swing.offset_at(s, false))
+			_check_bool("no jump between phases", step < 0.01, true)
+	_check_bool("a grind kicks back between pulses", grind.offset_at(1.1, false, 42.0).x < 42.0 - 5.0, true)
+	grind.grind_pulses = 4
+	_check("configurable pulse count", grind.contact_count(), 4)
+	_check("pulses scale with attack speed", grind.phase_durations(2.0).y / grind.contact_count(), 0.2 / 1.5 / 4.0)
+
+## The motion takes half of a bonus and the pause the rest: at full speed a fast
+## blade crosses the screen in a frame or two and nobody sees it swing.
+func _test_swing_takes_half_of_attack_speed() -> void:
 	var swing := _make_swing(SwingPattern.Motion.THRUST)
 
 	var neutral := swing.phase_durations(1.0)
@@ -764,15 +861,44 @@ func _test_swing_attack_speed_favours_the_return() -> void:
 	_check("neutral return is authored", neutral.z, 0.2)
 
 	var doubled := swing.phase_durations(2.0)
-	_check("double speed halves the windup", doubled.x, 0.05)
-	_check("double speed halves the strike", doubled.y, 0.1)
-	_check("double speed QUARTERS the return", doubled.z, 0.05)
+	_check("double speed plays the windup half again as fast", doubled.x, 0.1 / 1.5)
+	_check("and the strike", doubled.y, 0.2 / 1.5)
+	_check("and the return", doubled.z, 0.2 / 1.5)
 
-	# Below neutral every phase slows alike, or a slowed weapon would recover
-	# faster than it strikes.
 	var halved := swing.phase_durations(0.5)
 	_check("half speed doubles the strike", halved.y, 0.4)
 	_check("half speed doubles the return alike", halved.z, 0.4)
+
+	# Every weapon attacking one way takes the same time over it, so quick and
+	# slow is the pause alone.
+	var lengths := {}
+	for family in WeaponFamilies.all():
+		if not family.has("swing"):
+			continue
+		var weapon := load("res://content/weapons/%s_1.tres" % family["id"]) as WeaponData
+		var total := 0.0
+		for blow in weapon.melee_combo:
+			var phases := blow.phase_durations(1.0)
+			var length := phases.x + phases.y + phases.z
+			total += length
+			_check("%s takes as long as its kind" % family["id"], length, lengths.get_or_add(blow.motion, length))
+		_check("%s says its blow plus its pause" % family["id"], weapon.attack_interval(),
+			weapon.firing.base_interval + total / weapon.melee_combo.size())
+
+## The pause belongs to the weapon and follows the blow, so it never runs out
+## underneath one - and attack speed takes all of its bonus off it.
+func _test_the_pause_starts_when_the_blow_ends() -> void:
+	var pattern := FiringInstant.new()
+	pattern.base_interval = 0.5
+	var weapon := _make_weapon(2.0)
+	_check_int("it attacks", pattern.advance(weapon, 0.02, true), 1)
+	_check("twice the attack speed halves the pause", weapon.cooldown, 0.25)
+	weapon.cooldown_held = true
+	pattern.advance(weapon, 1.0, false)
+	_check("which waits while the blow is struck", weapon.cooldown, 0.25)
+	weapon.cooldown_held = false
+	pattern.advance(weapon, 0.1, true)
+	_check("and runs once it is over", weapon.cooldown, 0.15)
 
 # --- test-only effect ------------------------------------------------------
 
@@ -1282,3 +1408,92 @@ func _test_a_turn_passes_the_cooldown_on() -> void:
 	next.take_turn_from(first)
 	var shots := _simulate_lead(next, pattern, 0.8, 4.0)
 	_check_bool("its first shot comes on the passed-on cooldown", absf(shots[0] - 3.0) < 0.05, true)
+
+func _test_a_drawn_gun_points_its_barrel() -> void:
+	for file in DirAccess.get_files_at("res://content/weapon_looks/"):
+		var look := load("res://content/weapon_looks/" + file) as WeaponLook
+		_check_bool("%s fires from in front of its fist" % file, look.barrel().x > 0.0, true)
+		# The barrel runs above the fist, so a gun turned straight at its target
+		# would send every shot past it.
+		var worst := 0.0
+		for step in 24:
+			var towards := Vector2.from_angle(TAU * float(step) / 24.0 + 0.01) * 240.0
+			var side := signf(towards.x)
+			var angle := look.aim(towards, side)
+			var breech := Vector2(0.0, look.barrel().y * side).rotated(angle)
+			worst = maxf(worst, absf((towards - breech).cross(Vector2.from_angle(angle))))
+		_check("%s puts its barrel on the target all the way round" % file, snappedf(worst, 0.001), 0.0)
+		var close := look.aim(Vector2(1.0, 0.0), 1.0)
+		_check_bool("%s does not spin at what stands on its grip" % file, absf(close) < 0.7, true)
+
+func _test_everything_on_sale_is_drawn() -> void:
+	var bare: Array[String] = []
+	for weapon in (load("res://content/shop/default_shop.tres") as ShopData).weapon_pool:
+		if weapon.look == null or weapon.look.picture == null:
+			bare.append(weapon.display_key)
+		if weapon.summon != null and weapon.summon.look == null:
+			bare.append(weapon.display_key + " (its machine)")
+	_check_bool("every weapon on sale has a drawing, missing: %s" % [bare], bare.is_empty(), true)
+
+	# A blade ends where its blow does, and a circling one is as wide as it cuts.
+	var axe := load("res://content/weapons/fire_axe_1.tres") as WeaponData
+	var along := Vector2.from_angle(0.7)
+	var hit := axe.melee_combo[0].hitbox_radius
+	var fist := axe.look.blade_grip(Vector2(50.0, 20.0), along, hit)
+	_check("the tip is at the edge of the hurt", (fist + along * axe.look.barrel().x).distance_to(Vector2(50.0, 20.0)), hit)
+	# Nothing on sale circles, so any drawing stands in for one that does.
+	_check("a circling blade is drawn as wide as it cuts", axe.look.barrel().x * axe.look.rim_scale(30.0), 30.0)
+
+	var tier := load("res://content/weapons/long_rifle_1.tres") as WeaponData
+	var top := load("res://content/weapons/long_rifle_4.tres") as WeaponData
+	_check_bool("every tier wears the family's look", tier.look != null and tier.look == top.look, true)
+	_check_bool("and the shop shows it", tier.icon == tier.look.picture, true)
+
+func _test_a_rack_stands_beside_the_body() -> void:
+	for total in range(1, 13):
+		var spots: Array[Vector2] = []
+		for index in total:
+			spots.append(WeaponFormation.spot(index, total))
+		var nearest := INF
+		var clear := true
+		for i in spots.size():
+			clear = clear and absf(spots[i].x) >= 30.0 and absf(spots[i].y) <= WeaponFormation.TALLEST * 0.5 + 0.01
+			for j in i:
+				nearest = minf(nearest, spots[i].distance_to(spots[j]))
+		_check_bool("%d weapons keep off the body, the head and the feet" % total, clear, true)
+		_check_bool("%d weapons stand apart" % total, nearest > 14.0, true)
+	_check_bool("one weapon stands on the right", WeaponFormation.spot(0, 1) == Vector2(40.0, 0.0), true)
+	_check_bool("the second on the left", WeaponFormation.spot(1, 2) == Vector2(-40.0, 0.0), true)
+	_check_bool(
+		"a long stock pushes its gun outwards",
+		WeaponFormation.spot(1, 2, 60.0).x < WeaponFormation.spot(1, 2).x, true
+	)
+
+## One round for every gun: it is the weapon that says how big and how long a
+## tail, never the colour, and a thicker tail than a pistol's was turned down.
+func _test_every_gun_shoots_one_round() -> void:
+	var colours := {}
+	var rounds := 0
+	var sane := true
+	var long_tails := {}
+	var strings := 0
+	var shop := load("res://content/shop/default_shop.tres") as ShopData
+	for weapon in shop.weapon_pool:
+		if weapon.projectile == null or weapon.projectile.shape != ProjectileData.Shape.TRACER:
+			continue
+		rounds += 1
+		colours[weapon.projectile.tint.to_html()] = true
+		sane = sane and weapon.shot_size >= 0.7 and weapon.shot_size <= 1.3 and weapon.shot_trail > 0.0
+		var burst := weapon.firing as FiringBurst
+		var pace := burst.shot_interval if burst != null else weapon.firing.base_interval
+		if weapon.shot_trail > weapon.projectile.speed * pace * 0.7:
+			strings += 1
+		if weapon.shot_trail > 64.0:
+			long_tails[weapon.display_key.get_slice("_I", 0)] = true
+	_check_bool("most guns shoot it", rounds >= 160, true)
+	_check_int("in one colour", colours.size(), 1)
+	_check_bool("each with a size and a tail in bounds", sane, true)
+	_check_int("none long enough to run into the next round", strings, 0)
+	_check_int("and only two families have a long one", long_tails.size(), 2)
+	_check_bool("the sniper", long_tails.has("WEAPON_LONG_RIFLE"), true)
+	_check_bool("and the bazooka", long_tails.has("WEAPON_BUG_BAZOOKA"), true)

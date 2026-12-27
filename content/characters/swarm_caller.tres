@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://core/effects/library/effect_wave_size.gd" id="5_effect_wave_size"]
 [ext_resource type="Script" path="res://core/effects/library/effect_stat_per_value.gd" id="6_effect_stat_per_value"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="7_weapon_data"]
-[ext_resource type="Resource" path="res://content/weapons/pinball_launcher_1.tres" id="8_pinball_launcher_1"]
+[ext_resource type="Resource" path="res://content/weapons/carom_pistol_1.tres" id="8_carom_pistol_1"]
 
 [sub_resource type="Resource" id="stat_modifier_1"]
 script = ExtResource("3_stat_modifier")
@@ -51,4 +51,4 @@ base_stats = Array[ExtResource("3_stat_modifier")]([SubResource("stat_modifier_1
 innate_effects = Array[ExtResource("4_dynamic_effect")]([SubResource("wave_size_4"), SubResource("stat_per_value_5")])
 weapon_slots = 6
 shop_slots = 4
-starting_weapons = Array[ExtResource("7_weapon_data")]([ExtResource("8_pinball_launcher_1")])
+starting_weapons = Array[ExtResource("7_weapon_data")]([ExtResource("8_carom_pistol_1")])

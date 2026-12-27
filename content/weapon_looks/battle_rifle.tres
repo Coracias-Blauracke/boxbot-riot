@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WeaponLook" format=3]
+
+[ext_resource type="Texture2D" path="res://art/weapons/battle_rifle/weapon.png" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/weapon_look.gd" id="ext_2"]
+
+[resource]
+script = ExtResource("ext_2")
+picture = ExtResource("ext_1")
+length = 106.5
+grip = Vector2(35.75, 33.5)
+muzzle = Vector2(105.25, 15.75)

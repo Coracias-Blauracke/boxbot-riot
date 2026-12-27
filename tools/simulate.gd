@@ -13,9 +13,14 @@ extends SceneTree
 ##   --group=all         the default, and may be a list: weapons,classes
 ##   --only=NAME,NAME    just these scenarios of the group, by their names in the list
 ##   --bonuses=off       weapon classes grant nothing, so a weapon is judged alone
+##   --style=hunt        the bot walks into the bugs instead of keeping away, which
+##                       is how a melee weapon is really played
 ##   --seeds=N           runs per scenario, each on its own seed (10)
 ##   --first=N           the first of those seeds (1), to try a change on fresh ones
 ##   --parallel=N        runs at once (8)
+##   --unkillable=N      nobody dies and a run stops after wave N, ranked by how
+##                       many enemies are ALIVE on average: the only way to see
+##                       a weapon that is too strong in the hands of a clumsy bot
 ##   --list              print what WOULD run and stop
 ##
 ## One thing differs between two rows of a group and nothing else does: the same
@@ -54,6 +59,8 @@ var _bonuses := "on"
 var _seeds := 10
 var _first := 1
 var _parallel := 8
+var _unkillable := 0
+var _style := "play"
 var _list_only := false
 
 var _scenarios: Array[Dictionary] = []
@@ -75,6 +82,8 @@ func _initialize() -> void:
 			"seeds": _seeds = maxi(1, int(value))
 			"first": _first = maxi(1, int(value))
 			"parallel": _parallel = clampi(int(value), 1, OS.get_processor_count())
+			"style": _style = value
+			"unkillable": _unkillable = maxi(0, int(value))
 			"group":
 				if value != "all":
 					_groups.assign(value.split(","))
@@ -117,6 +126,9 @@ func _add_group(group: String) -> void:
 func _add(group: String, id: String, options: Dictionary) -> void:
 	if _only.is_empty() or _only.has(id):
 		options["bonuses"] = _bonuses
+		if not options.has("style"):
+			options["style"] = _style
+		options["unkillable"] = str(_unkillable)
 		_scenarios.append({"group": group, "name": id, "options": options, "results": []})
 
 func _print_plan() -> void:
@@ -196,7 +208,7 @@ func _collect(job: Job) -> void:
 
 func _finish() -> String:
 	var failures: Array[String] = []
-	var table := PackedStringArray(["group,name,runs,win_rate,waves,lowest_hp,damage_taken,dealt,kills,earned"])
+	var table := PackedStringArray(["group,name,runs,win_rate,waves,lowest_hp,damage_taken,dealt,kills,earned,alive"])
 	for group in _groups:
 		var rows: Array[Dictionary] = []
 		for scenario in _scenarios:
@@ -205,10 +217,12 @@ func _finish() -> String:
 		if rows.is_empty():
 			continue
 		rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if _unkillable > 0:
+				return a["alive"] < b["alive"]
 			return a["waves"] > b["waves"] if a["wins"] == b["wins"] else a["wins"] > b["wins"])
 		var middle: float = rows[floori(rows.size() * 0.5)]["waves"]
 
-		print("\n%s\n%-20s %5s %7s %8s %7s %8s %8s" % [group.to_upper(), "", "wins", "waves", "dealt", "kills", "earned", "hurt"])
+		print("\n%s\n%-20s %5s %7s %8s %7s %8s %8s %6s" % [group.to_upper(), "", "wins", "waves", "dealt", "kills", "earned", "hurt", "alive"])
 		for row in rows:
 			var note := ""
 			if row["runs"] < _seeds:
@@ -220,12 +234,12 @@ func _finish() -> String:
 					failures.append("%s survives too long" % row["name"])
 			elif absf(row["waves"] - middle) >= OUTLIER:
 				note += "  far %s the rest" % ("above" if row["waves"] > middle else "below")
-			print("%-20s %4.0f%% %7.1f %8.0f %7.0f %8.0f %8.0f%s" % [
-				row["name"], row["wins"] * 100.0, row["waves"], row["dealt"], row["kills"], row["earned"], row["damage_taken"], note,
+			print("%-20s %4.0f%% %7.1f %8.0f %7.0f %8.0f %8.0f %6.1f%s" % [
+				row["name"], row["wins"] * 100.0, row["waves"], row["dealt"], row["kills"], row["earned"], row["damage_taken"], row["alive"], note,
 			])
-			table.append("%s,%s,%d,%.2f,%.1f,%.2f,%.0f,%.0f,%.0f,%.0f" % [
+			table.append("%s,%s,%d,%.2f,%.1f,%.2f,%.0f,%.0f,%.0f,%.0f,%.2f" % [
 				group, row["name"], row["runs"], row["wins"], row["waves"], row["lowest_hp"],
-				row["damage_taken"], row["dealt"], row["kills"], row["earned"],
+				row["damage_taken"], row["dealt"], row["kills"], row["earned"], row["alive"],
 			])
 
 	var report := _folder.path_join("report.csv")
@@ -244,7 +258,7 @@ func _summary(scenario: Dictionary) -> Dictionary:
 	var row := {"name": scenario["name"], "runs": results.size(), "wins": 0.0}
 	for result: Dictionary in results:
 		row["wins"] += 1.0 / float(results.size()) if result["won"] else 0.0
-	for field: String in ["waves", "lowest_hp", "damage_taken", "dealt", "kills", "earned"]:
+	for field: String in ["waves", "lowest_hp", "damage_taken", "dealt", "kills", "earned", "alive"]:
 		var total := 0.0
 		for result: Dictionary in results:
 			total += float(result[field])

@@ -179,7 +179,7 @@ func _draw_starting_weapon(stage: Rect2, character: CharacterData) -> void:
 	var tint := tier_color(weapon)
 	_box(tile, tint.darkened(0.7), tint, 2, 8)
 	if weapon.icon != null:
-		draw_texture_rect(weapon.icon, tile.grow(-6.0), false)
+		StatIcons.draw(self, StatIcons.CURRENCY, tile.get_center(), tile.size.x * 0.5 - 6.0, weapon.icon)
 	else:
 		_stat_icon(StatIcons.kind_for(weapon), tile.get_center(), 17.0)
 	_text(

@@ -6,13 +6,21 @@ extends SceneTree
 ##   ... -- --check    writes nothing; fails when a file is not what the table says
 ##
 ## It owns content/weapons/<family>_<1-4>.tres, content/projectiles/*_shot.tres,
-## the shop's weapon pool, the weapon names in en.po and the table in
+## content/weapon_looks/ for the families output/weapons/ has drawn, the
+## shop's weapon pool, the weapon names in en.po and the table in
 ## docs/weapon_list.md. A family taken out of the table takes its files with it.
 
 const WEAPONS := "res://content/weapons/"
 const SHOTS := "res://content/projectiles/"
 const SHOP := "res://content/shop/default_shop.tres"
 const NAMES := "res://content/locale/en.po"
+const LOOKS := "res://content/weapon_looks/"
+## A folder for every family that has a drawing, written by
+## output/weapons/<family>/draw.cjs.
+const DRAWN := "res://art/weapons/"
+## Every gun shoots brass, and the star where a round lands is this colour.
+const ROUND := "efb854"
+const SHORT_TAIL := 64.0
 const LIST := "res://docs/weapon_list.md"
 const SCRATCH := "user://build_weapons.tres"
 const LIST_START := "<!-- families: written by tools/build_weapons.gd -->"
@@ -27,10 +35,10 @@ const PRICE_STEP := 2.2
 const NEUTRAL_REACH := 200.0
 
 const KNOWN: Array[StringName] = [
-	&"id", &"note", &"tags", &"dmg", &"every", &"price", &"range", &"crit", &"crit_x", &"el", &"share", &"also",
+	&"id", &"note", &"tags", &"dmg", &"every", &"delay", &"price", &"range", &"crit", &"crit_x", &"el", &"share", &"also",
 	&"cone", &"fan", &"ring", &"spread", &"pierce", &"bounce", &"burst", &"windup", &"lead", &"heat", &"target",
 	&"shot", &"shot_id", &"beam", &"swing", &"orbit", &"machine", &"strike", &"at_self", &"pulses", &"scatter",
-	&"fx", &"stats", &"falloff", &"recoil", &"kick",
+	&"fx", &"stats", &"falloff", &"recoil", &"kick", &"look",
 ]
 
 var _check_only := false
@@ -42,16 +50,28 @@ func _initialize() -> void:
 	var pool: Array[WeaponData] = []
 	var names := {}
 	var kept := {}
+	var drawn := DirAccess.get_directories_at(DRAWN)
 	for family in WeaponFamilies.all():
 		for key: String in family:
 			if not KNOWN.has(StringName(key)):
 				_problems.append("%s : no such column '%s'" % [family["id"], key])
 		var shot := _shot_of(family, names, kept)
+		if not drawn.has(family["id"]):
+			_problems.append("%s : nobody has drawn it, see output/weapons/" % family["id"])
+		var look := _look(family["id"], drawn, kept)
+		var machine_look := _look(family["id"], drawn, kept, "machine")
+		var gun_look := _look(family["id"], drawn, kept, "gun")
 		var next: WeaponData = null
 		var chain: Array[WeaponData] = []
 		for tier in range(TIERS, 0, -1):
 			var weapon := _weapon(family, tier, shot)
 			weapon.upgrades_into = next
+			if look != null:
+				weapon.look = look
+				weapon.icon = look.picture
+			if weapon.summon != null:
+				weapon.summon.look = machine_look
+				weapon.summon.weapon.look = gun_look
 			var path := WEAPONS + "%s_%d.tres" % [family["id"], tier]
 			_write_resource(weapon, path)
 			kept[path] = true
@@ -60,9 +80,14 @@ func _initialize() -> void:
 			next = weapon
 		pool.append_array(chain)
 
+	for id in drawn:
+		if not kept.has(LOOKS + id + ".tres"):
+			_problems.append("%s : is drawn, but no such family is in the table" % id)
+	# Read before the stale files go: it still names them.
+	var shop := load(SHOP) as ShopData
+	_drop_stale(LOOKS, RegEx.create_from_string("\\.tres$"), kept)
 	_drop_stale(WEAPONS, RegEx.create_from_string("_[1-4]\\.tres$"), kept)
 	_drop_stale(SHOTS, RegEx.create_from_string("_shot\\.tres$"), kept)
-	var shop := load(SHOP) as ShopData
 	shop.weapon_pool = pool
 	_write_resource(shop, SHOP)
 	_write_names(names)
@@ -84,7 +109,7 @@ static func price_at(family: Dictionary, tier: int) -> int:
 	return roundi(float(family["price"]) * pow(PRICE_STEP, tier - 1))
 
 func _title(id: String) -> String:
-	return id.capitalize()
+	return id.capitalize().replace("Smg", "SMG")
 
 func _weapon(family: Dictionary, tier: int, shot: ProjectileData) -> WeaponData:
 	var weapon := _armed(family, damage_at(family, tier), shot)
@@ -142,6 +167,10 @@ func _armed(row: Dictionary, damage: int, shot: ProjectileData) -> WeaponData:
 	weapon.attack_lead = row.get("lead", 0.0)
 	weapon.recoil = row.get("recoil", 0.0)
 	weapon.kick = row.get("kick", 0.0)
+	if shot != null and shot.shape == ProjectileData.Shape.TRACER:
+		var drawn: Array = row.get("look", _shot_look(row))
+		weapon.shot_size = drawn[0]
+		weapon.shot_trail = drawn[1]
 	if row.has("falloff"):
 		weapon.falloff_start = row["falloff"][0]
 		weapon.falloff_end = row["falloff"][1]
@@ -168,7 +197,7 @@ func _armed(row: Dictionary, damage: int, shot: ProjectileData) -> WeaponData:
 			weapon.orbit.turns_per_second = ring["turns"]
 			weapon.orbit.blade_radius = ring["size"]
 			weapon.orbit.knockback = ring.get("knock", 0)
-			weapon.orbit.tint = Color(ring.get("tint", "d8dde3"))
+			weapon.orbit.spin = ring.get("spin", 9.0)
 	if row.has("strike"):
 		weapon.strikes.append(_blast(row["strike"], own, weapon.own_damage_type()))
 		weapon.strikes_at_self = row.get("at_self", false)
@@ -221,7 +250,7 @@ func _firing(row: Dictionary) -> FiringPattern:
 		firing = windup
 	else:
 		firing = FiringInstant.new()
-	firing.base_interval = row["every"]
+	firing.base_interval = row["delay"] if row.has("swing") else row["every"]
 	return firing
 
 func _spread(row: Dictionary) -> SpreadPattern:
@@ -259,12 +288,16 @@ func _swing(blow: Dictionary) -> SwingPattern:
 	swing.motion = SwingPattern.Motion[String(blow["m"]).to_upper()]
 	swing.reach = blow["reach"]
 	swing.hitbox_radius = blow["size"]
-	swing.windup_time = blow["t"][0]
-	swing.strike_time = blow["t"][1]
-	swing.return_time = blow["t"][2]
+	var time: Array = WeaponFamilies.MOTION_TIMES[blow["m"]]
+	swing.windup_time = time[0]
+	swing.strike_time = time[1]
+	swing.return_time = time[2]
 	swing.knockback = blow.get("knock", 0)
 	swing.damage_on_return = blow.get("back", false)
 	swing.cleave_retained = blow.get("cleave", 1.0)
+	if swing.motion == SwingPattern.Motion.GRIND:
+		swing.grind_pulses = blow.get("pulses", swing.grind_pulses)
+		swing.grind_turn_limit = blow.get("turn_limit", swing.grind_turn_limit)
 	return swing
 
 func _blast(row: Dictionary, own: StatTypes.Stat, type: StatTypes.DamageType) -> BlastData:
@@ -314,6 +347,11 @@ func _effect(row: Array, own: StatTypes.Stat) -> DynamicEffect:
 			nth.every = row[1]
 			nth.multiplier = row[2]
 			return nth
+		"focus":
+			var focus := EffectFocusDamage.new()
+			focus.bonus = row[1]
+			focus.max_steps = row[2]
+			return focus
 		"if":
 			var condition := EffectConditionalDamage.new()
 			condition.condition = EffectConditionalDamage.Condition[row[1]]
@@ -363,6 +401,42 @@ func _effect(row: Array, own: StatTypes.Stat) -> DynamicEffect:
 	_problems.append("no such effect '%s'" % row[0])
 	return null
 
+## [size, tail] of a gun's round when the table says nothing: a gun that kicks
+## harder shoots a bigger one, and one of a handful is smaller than one alone.
+## The tail is short on all of them; only the table makes one long.
+func _shot_look(row: Dictionary) -> Array:
+	var together: float = maxf(row.get("cone", 1), maxf(row.get("fan", 1), row.get("ring", 1)))
+	var size := clampf((0.4 + 0.05 * row.get("kick", 12.0)) / pow(together, 0.37), 0.7, 1.3)
+	return [float("%.2f" % size), SHORT_TAIL]
+
+# --- its look --------------------------------------------------------------------
+
+## Null for a family nobody has drawn yet, which is held as a plain barrel.
+## `part` is "machine" for how what it sets down stands, "gun" for what that
+## machine turns on top of itself, and empty for what is held or circles.
+func _look(id: String, drawn: PackedStringArray, kept: Dictionary, part: String = "") -> WeaponLook:
+	var layout := DRAWN + id + "/%s.json" % ("layout" if part.is_empty() else part)
+	if not drawn.has(id) or not FileAccess.file_exists(layout):
+		return null
+	var at: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(layout))
+	var file := LOOKS + (id if part.is_empty() else "%s_%s" % [id, part]) + ".tres"
+	var look := WeaponLook.new()
+	look.picture = load(DRAWN + id + "/%s.png" % ("weapon" if part.is_empty() else part))
+	if look.picture == null:
+		_problems.append("%s : its picture is not imported, run --import first" % id)
+	look.length = at["length"]
+	look.grip = Vector2(at["grip"][0], at["grip"][1])
+	look.muzzle = Vector2(at["muzzle"][0], at["muzzle"][1])
+	var hold := String(at["hand"]).to_upper()
+	if WeaponLook.Hold.has(hold):
+		look.hold = WeaponLook.Hold[hold]
+	else:
+		_problems.append("%s : '%s' is no way to hold a weapon" % [layout, at["hand"]])
+	look.hand_offset = Vector2(at["hand_at"][0], at["hand_at"][1])
+	_write_resource(look, file)
+	kept[file] = true
+	return look
+
 # --- its shot --------------------------------------------------------------------
 
 ## One file for the whole family; a machine's shot is its owner's.
@@ -383,8 +457,8 @@ func _shot(row: Dictionary, own: StatTypes.Stat, key: String, reach: float) -> P
 	shot.display_key = key
 	shot.collider_radius = row["size"]
 	shot.speed = row["speed"]
-	shot.tint = Color(row.get("tint", "ffc070"))
-	shot.shape = ProjectileData.Shape[row.get("shape", "TRACER" if row.get("length", 0) > 0 else "ORB")]
+	shot.shape = ProjectileData.Shape[row.get("shape", "ORB")]
+	shot.tint = Color(row.get("tint", ROUND if shot.shape == ProjectileData.Shape.TRACER else "ffc070"))
 	shot.length = row.get("length", 0)
 	shot.homing_turn = row.get("homing", 0)
 	shot.returns = row.get("back", false)
@@ -490,4 +564,14 @@ func _write_list() -> void:
 
 func _pace(family: Dictionary) -> String:
 	var row: Dictionary = family["machine"]["weapon"] if family.has("machine") else family
-	return EntryLines.number(row["every"])
+	if not row.has("swing"):
+		return EntryLines.number(row["every"])
+	return EntryLines.number(snappedf(_weapon_pace(row), 0.01))
+
+## A blow and the pause after it, averaged over a combo.
+func _weapon_pace(row: Dictionary) -> float:
+	var total := 0.0
+	for blow: Dictionary in row["swing"]:
+		for part: float in WeaponFamilies.MOTION_TIMES[blow["m"]]:
+			total += part
+	return row["delay"] + total / (row["swing"] as Array).size()

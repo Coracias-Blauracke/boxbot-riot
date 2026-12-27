@@ -628,7 +628,7 @@ func _draw_tile(tile: Rect2, entry: ShopEntryData, count: int, selected: bool) -
 	var half := tile.size.x * 0.29
 	var chassis := entry as CharacterData
 	if entry.icon != null:
-		StatIcons.draw(self, StatIcons.CURRENCY, tile.get_center(), half * 1.3, entry.icon)
+		StatIcons.draw(self, StatIcons.CURRENCY, tile.get_center(), half * 1.5, entry.icon)
 	elif chassis != null and chassis.appearance != null and chassis.appearance.body != null:
 		RobotFigure.stand(self, chassis.appearance, tile.grow(-tile.size.x * 0.12))
 	else:

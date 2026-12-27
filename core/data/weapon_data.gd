@@ -67,17 +67,13 @@ enum DeliveryKind {
 ## rather than coded. One entry simply repeats.
 @export var melee_combo: Array[SwingPattern] = []
 
-## Alternate left and right between attacks. Cheap, and it stops a repeated
-## swing looking like a loop.
-@export var alternate_swing_sides: bool = true
-
 ## Used when delivery is GROUND_STRIKE: the blasts it lays, one per attack,
 ## cycling through the list in order - so "a cross, then a long wave" is two
 ## entries. Each lands on the target, turned to face away from the wielder, and
 ## should carry a fuse: the fuse is the mark on the floor the player reads.
 ##
 ## A MELEE weapon with strikes SLAMS: each swing sets the next one off where the
-## blow ends.
+## blow lands.
 @export var strikes: Array[BlastData] = []
 
 ## The strikes go off round the WIELDER instead of at the target: a pulse.
@@ -157,6 +153,11 @@ enum DeliveryKind {
 @export var falloff_end: float = 0.0
 @export_range(0.0, 1.0) var falloff_multiplier: float = 1.0
 
+@export_group("Look")
+## The drawing held in the fist, shared by the family's tiers. Null draws a plain
+## barrel - which is still most of them.
+@export var look: WeaponLook
+
 @export_group("Feel")
 ## Push applied to the wielder on firing. Almost always 0; a shotgun that shoves
 ## you backwards turns recoil into a movement option.
@@ -167,6 +168,12 @@ enum DeliveryKind {
 ## number so a heavy gun is heavy at both ends. It moves nobody and hurts nobody -
 ## that is `recoil` and damage. 0 draws none of it.
 @export var kick: float = 0.0
+
+## How big its shot is drawn, 1 being a pistol's, and how long a tail the shot
+## leaves, in world units. For a TRACER, the one round every gun shares; a shot
+## with a shape of its own is drawn by that. Neither touches what the shot hits.
+@export var shot_size: float = 1.0
+@export var shot_trail: float = 64.0
 
 ## Seconds for the gun to settle back into the hand after a shot.
 const KICK_TIME := 0.14
@@ -188,6 +195,20 @@ func kick_offset(since: float) -> float:
 # builds a WeaponModel from this resource. So acquiring one deliberately pushes
 # nothing into the buyer's StatsManager, which is exactly where it differs from
 # an item.
+
+## Seconds from one attack to the next at neutral attack speed. A gun's firing
+## interval says it outright; a melee weapon's is only the pause after the blow,
+## so the blow itself is added, averaged over the combo.
+func attack_interval() -> float:
+	if firing == null:
+		return 0.0
+	if delivery != DeliveryKind.MELEE_SWEEP or melee_combo.is_empty():
+		return firing.base_interval
+	var motion := 0.0
+	for blow in melee_combo:
+		if blow != null:
+			motion += blow.windup_time + blow.strike_time + blow.return_time
+	return firing.base_interval + motion / melee_combo.size()
 
 ## The damage stat this weapon is about when damage_scaling says nothing else.
 func own_damage_stat() -> StatTypes.Stat:

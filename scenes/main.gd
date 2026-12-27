@@ -187,6 +187,9 @@ var _circle_rate: float = 1.6
 
 @onready var _arena: Arena = $Arena
 @onready var _actors: Node2D = $Actors
+## Under Actors in the tree: a mound is part of the ground, below whatever stands
+## or lies on it.
+@onready var _mounds: Node2D = $Mounds
 @onready var _camera: ArenaCamera = $Camera2D
 @onready var _hud: Hud = $Hud
 @onready var _shop_screen: ShopScreen = $ShopScreen
@@ -483,7 +486,7 @@ func _dig(enemy_data: EnemyData, at: Vector2, burrow: SpawnBurrow) -> void:
 	mark.setup(arrival)
 	mark.released.connect(_on_burrow_released)
 	mark.smothered.connect(func(_arrival: BurrowArrival) -> void: _burrows_smothered += 1)
-	_actors.add_child(mark)
+	_mounds.add_child(mark)
 	_burrows_dug += 1
 
 func _on_burrow_released(arrival: BurrowArrival) -> void:

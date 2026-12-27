@@ -66,10 +66,16 @@ extends Resource
 ## shows the weapons floating.
 @export var hand: Texture2D
 @export var hand_height: float = 22.0
-## Turns the hand relative to the weapon it holds. The base art is a fist seen
-## from the back with its knuckles running top to bottom, so it is turned to lie
-## along a weapon that points to the right.
-@export var hand_rotation_degrees: float = -90.0
+## Turns the fist onto a HANDLE, which runs the way the weapon points. The base
+## art is a fist seen from the back with its knuckles running top to bottom, so it
+## is turned to lie along a weapon that points to the right.
+@export var hand_rotation_degrees: float = 90.0
+## A finger along the barrel, and an open palm under a load. Optional: without
+## one the fist does. THE MIDDLE OF THE PICTURE is where the grip goes, so their
+## empty border counts.
+@export var hand_trigger: Texture2D
+@export var hand_support: Texture2D
+@export var open_hand_height: float = 24.0
 
 # --- size ----------------------------------------------------------------------
 
@@ -81,6 +87,25 @@ func foot_size() -> Vector2:
 
 func hand_size() -> Vector2:
 	return _sized(hand, hand_height, true)
+
+## The hand that holds a weapon this way, and null when no hand does.
+func hand_for(hold: WeaponLook.Hold) -> Texture2D:
+	match hold:
+		WeaponLook.Hold.NONE:
+			return null
+		WeaponLook.Hold.TRIGGER:
+			return hand_trigger if hand_trigger != null else hand
+		WeaponLook.Hold.SUPPORT:
+			return hand_support if hand_support != null else hand
+	return hand
+
+func hand_size_for(hold: WeaponLook.Hold) -> Vector2:
+	var picture := hand_for(hold)
+	return hand_size() if picture == hand else _sized(picture, open_hand_height, true)
+
+## Radians the hand is turned on the weapon.
+func hand_turn_for(hold: WeaponLook.Hold) -> float:
+	return deg_to_rad(hand_rotation_degrees) if hold == WeaponLook.Hold.HANDLE else 0.0
 
 ## The highest point of the drawn body, relative to the collider's centre. A
 ## health bar goes above this rather than above the collider, which the body

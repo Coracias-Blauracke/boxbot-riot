@@ -11,7 +11,8 @@ extends Resource
 ## Half the width of one blade: what is drawn and what cuts.
 @export var blade_radius: float = 22.0
 @export var knockback: float = 0.0
-@export var tint: Color = Color(0.85, 0.85, 0.9)
+## Radians a second each blade turns about its own middle. Looks only.
+@export var spin: float = 9.0
 
 ## Where blade `index` is `seconds` into the turning, off the wielder's centre.
 ## `scale` is the weapon's reach, `phase` keeps two such weapons apart.

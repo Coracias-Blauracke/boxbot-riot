@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponLook" format=3]
+
+[ext_resource type="Texture2D" path="res://art/weapons/cluster_bomb/weapon.png" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/weapon_look.gd" id="ext_2"]
+
+[resource]
+script = ExtResource("ext_2")
+picture = ExtResource("ext_1")
+length = 48.0
+grip = Vector2(25.25, 24)
+muzzle = Vector2(46.75, 15.5)
+hold = 2
+hand_offset = Vector2(0, 7)

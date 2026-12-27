@@ -26,6 +26,9 @@ player_count = 1
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("2_arena")
 
+[node name="Mounds" type="Node2D" parent="."]
+y_sort_enabled = true
+
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true
 

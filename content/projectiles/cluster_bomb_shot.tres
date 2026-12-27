@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
 [ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_2"]
 [ext_resource type="Script" path="res://core/data/projectile_data.gd" id="ext_3"]
-[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_4"]
-[ext_resource type="Script" path="res://core/effects/library/effect_blast.gd" id="ext_5"]
+[ext_resource type="Script" path="res://core/effects/library/effect_blast.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_6"]
 
 [sub_resource type="Resource" id="sub_1"]
@@ -17,7 +17,7 @@ radius = 120.0
 damage_scaling = Array[ExtResource("ext_2")]([SubResource("sub_1")])
 
 [sub_resource type="Resource" id="sub_3"]
-script = ExtResource("ext_5")
+script = ExtResource("ext_4")
 blast = SubResource("sub_2")
 trigger = 2
 
@@ -30,7 +30,7 @@ radius = 80.0
 damage_scaling = Array[ExtResource("ext_2")]([SubResource("sub_4")])
 
 [sub_resource type="Resource" id="sub_6"]
-script = ExtResource("ext_5")
+script = ExtResource("ext_4")
 blast = SubResource("sub_5")
 trigger = 2
 
@@ -43,7 +43,7 @@ tint = Color(0.8156863, 0.5411765, 0.2901961, 1)
 bursts_at_end = true
 damage_retained_on_pierce = 0.8
 collider_radius = 7.0
-innate_effects = Array[ExtResource("ext_4")]([SubResource("sub_6")])
+innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_6")])
 display_key = "PROJ_CLUSTER_BOMB_SHOT"
 
 [resource]
@@ -58,5 +58,5 @@ split_count = 6
 split_share = 0.6
 damage_retained_on_pierce = 0.8
 collider_radius = 13.0
-innate_effects = Array[ExtResource("ext_4")]([SubResource("sub_3")])
+innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_3")])
 display_key = "PROJ_CLUSTER_BOMB_SHOT"

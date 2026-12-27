@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_test_conditional_damage()
 	_test_ignoring_armor()
 	_test_every_nth_shot()
+	_test_focus()
 	_test_guards()
 	_test_a_second_life()
 	_test_wave_size_reaches_the_director()
@@ -459,6 +460,27 @@ func _test_every_nth_shot() -> void:
 	for i in 6:
 		total += _shot(player, 10.0).amount
 	_check("two of six are tripled", total, 100.0)
+
+func _test_focus() -> void:
+	var player := _player()
+	var effect := EffectFocusDamage.new()
+	effect.bonus = 0.5
+	effect.max_steps = 2
+	_give(player, effect)
+	var one := _player()
+	var other := _player()
+	var landed: Array[float] = []
+	for target: EntityModel in [one, one, one, one, other, one]:
+		var hit := DamageEvent.new()
+		hit.source = player
+		hit.target = target
+		hit.amount = 10.0
+		player.notify(Hooks.Hook.ON_OUTGOING_DAMAGE, hit)
+		landed.append(hit.amount)
+	_check("it climbs on one target and stops at its cap",
+		landed[0] + landed[1] * 10.0 + landed[2] * 100.0 + landed[3] * 1000.0, 22160.0)
+	_check("somebody else starts it over", landed[4], 10.0)
+	_check("and so does coming back", landed[5], 10.0)
 
 func _test_guards() -> void:
 	var player := _player(100.0)

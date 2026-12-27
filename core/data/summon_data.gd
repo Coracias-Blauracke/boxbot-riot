@@ -21,6 +21,9 @@ enum Motion {
 ## How far from its owner one that FOLLOWS hovers.
 @export var follow_distance: float = 90.0
 
+## How it stands there. What turns on top of it is its weapon's own look.
+@export var look: WeaponLook
+## Of the ring that says how long it has left.
 @export var size: float = 22.0
 @export var tint: Color = Color(0.6, 0.7, 0.8)
 
@@ -35,5 +38,5 @@ func describe() -> String:
 	if max_alive > 1:
 		text += ", up to %d at once" % max_alive
 	if weapon != null and weapon.firing != null:
-		text += ". It attacks every %ss" % ("%.2f" % weapon.firing.base_interval).rstrip("0").trim_suffix(".")
+		text += ". It attacks every %ss" % ("%.2f" % weapon.attack_interval()).rstrip("0").trim_suffix(".")
 	return text

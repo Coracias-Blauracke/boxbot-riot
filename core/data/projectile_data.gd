@@ -40,17 +40,17 @@ extends EntityData
 ## What the shot is drawn as until projectiles have art. APPEND-ONLY: stored in
 ## .tres files as a bare integer.
 ##   ORB   - a disc of collider_radius, the default and every shot before SPINE.
-##   TRACER - a capsule `length` long trailing its flight, collider_radius wide
-##           either side: a round too fast to be followed as a dot.
+##   TRACER - the round every gun shares: a brass bullet with a tail (ShotTrail), sized by
+##           the WEAPON (WeaponData.shot_size, shot_trail) and all one colour (BrassArt).
 ##   SPINE - a thorn `length` long along its flight, collider_radius wide at the
 ##           waist: tip forward, blunt heel behind. The Spinecaster's.
 ##   PUFF   - a cloud that swells and thins out along its flight: flame, spray.
 ##   SAW    - a toothed disc, spinning.
-##   ROCKET - a finned shell `length` long with a burning tail.
 ##   WRENCH - a bent throwing iron `length` long, tumbling.
-enum Shape { ORB, SPINE, TRACER, PUFF, SAW, ROCKET, WRENCH }
+## 5 was a rocket of its own, before every gun shot the same round.
+enum Shape { ORB, SPINE, TRACER, PUFF, SAW, WRENCH = 6 }
 @export var shape: Shape = Shape.ORB
-## Drawn length of a SPINE or a TRACER, in world units. The HIT is still the collider's
+## Drawn length of a SPINE or a WRENCH, in world units. The HIT is still the collider's
 ## circle at its centre - a long thin hitbox would need a shape of its own.
 @export var length: float = 0.0
 

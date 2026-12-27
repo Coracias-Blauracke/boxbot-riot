@@ -138,7 +138,7 @@ class _Pools:
 static func _add_weapon(lines: Array[Line], weapon: WeaponData, sheet: StatSheet) -> void:
 	lines.append(_damage_line(weapon))
 	if weapon.firing != null:
-		lines.append(_row("Attack every", "%ss" % number(weapon.firing.base_interval)))
+		lines.append(_row("Attack every", "%ss" % number(snappedf(weapon.attack_interval(), 0.01))))
 	if weapon.heat_per_shot > 0.0:
 		var capacity := _own_base(weapon, StatTypes.Stat.HEAT_CAPACITY)
 		lines.append(_prose("Overheats after %d shots" % ceili(capacity / weapon.heat_per_shot)))

@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
 [ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_2"]
 [ext_resource type="Script" path="res://core/data/projectile_data.gd" id="ext_3"]
-[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_4"]
-[ext_resource type="Script" path="res://core/effects/library/effect_blast.gd" id="ext_5"]
+[ext_resource type="Script" path="res://core/effects/library/effect_blast.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_6"]
 
 [sub_resource type="Resource" id="sub_1"]
@@ -17,7 +17,7 @@ edge_damage_share = 0.6
 damage_scaling = Array[ExtResource("ext_2")]([SubResource("sub_1")])
 
 [sub_resource type="Resource" id="sub_3"]
-script = ExtResource("ext_5")
+script = ExtResource("ext_4")
 blast = SubResource("sub_2")
 trigger = 2
 
@@ -29,5 +29,5 @@ expires_at_range = true
 tint = Color(0.36078432, 0.41960785, 0.34117648, 1)
 rest_time = 12.0
 damage_retained_on_pierce = 0.8
-innate_effects = Array[ExtResource("ext_4")]([SubResource("sub_3")])
+innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_3")])
 display_key = "PROJ_MINE_LAYER_SHOT"

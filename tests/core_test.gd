@@ -4782,6 +4782,18 @@ func _test_the_authored_robot_is_drawable() -> void:
 	_check_bool("it has a body", look.body != null, true)
 	_check_bool("it has feet", look.foot != null, true)
 	_check_bool("it has hands", look.hand != null, true)
+	_check_bool("a finger for a barrel", look.hand_for(WeaponLook.Hold.TRIGGER) == look.hand_trigger, true)
+	_check_bool("a palm for a load", look.hand_for(WeaponLook.Hold.SUPPORT) == look.hand_support, true)
+	_check_bool("a fist for a handle", look.hand_for(WeaponLook.Hold.HANDLE) == look.hand, true)
+	_check_bool("and none for what is not held", look.hand_for(WeaponLook.Hold.NONE) == null, true)
+	_check_bool("only a handle turns the fist", look.hand_turn_for(WeaponLook.Hold.HANDLE) != 0.0 \
+		and look.hand_turn_for(WeaponLook.Hold.SIDE) == 0.0, true)
+	var plain := AppearanceData.new()
+	plain.hand = look.hand
+	_check_bool("a look with one hand holds everything in it",
+		plain.hand_for(WeaponLook.Hold.TRIGGER) == look.hand, true)
+	_check_bool("at that hand's own size",
+		plain.hand_size_for(WeaponLook.Hold.TRIGGER) == plain.hand_size(), true)
 	var standard := load("res://content/characters/standard_unit.tres") as CharacterData
 	_check_bool("and the standard unit wears it", standard.appearance == look, true)
 

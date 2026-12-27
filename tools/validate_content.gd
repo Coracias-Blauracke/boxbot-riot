@@ -212,6 +212,8 @@ func _validate(path: String) -> void:
 		_validate_wave_modifier(path, resource)
 	elif resource is SpawnPattern:
 		_validate_spawn_pattern(path, resource)
+	elif resource is WeaponLook:
+		_validate_weapon_look(path, resource)
 	elif resource is WeaponData:
 		_validate_weapon(path, resource)
 	elif resource is WeaponClassData:
@@ -261,6 +263,8 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 	_validate_upgrade_chain(path, weapon)
 	if weapon.kick < 0.0:
 		_errors.append("%s : negative kick throws the gun forwards" % path)
+	if weapon.shot_size <= 0.0 or weapon.shot_trail < 0.0:
+		_errors.append("%s : a shot needs a positive shot_size and no negative shot_trail" % path)
 
 	for tag in weapon.tags:
 		if tag == &"":
@@ -342,18 +346,6 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 					_errors.append("%s : melee_combo[%d] has a negative phase time" % [path, i])
 				elif swing.reach <= 0.0:
 					_errors.append("%s : melee_combo[%d] has no reach, it can never connect" % [path, i])
-				elif weapon.firing != null:
-					# A swing still running when the next attack is due makes the
-					# weapon skip that attack, so it fires at HALF the authored rate
-					# and nothing says so. Checked at neutral attack speed: above it
-					# the swing shrinks at least as fast as the interval does.
-					var phases := swing.phase_durations(1.0)
-					var total := phases.x + phases.y + phases.z
-					if total > weapon.firing.base_interval:
-						_warnings.append(
-							"%s : melee_combo[%d] lasts %.2fs, longer than the %.2fs firing interval - every other attack is skipped"
-							% [path, i, total, weapon.firing.base_interval]
-						)
 		WeaponData.DeliveryKind.GROUND_STRIKE:
 			if weapon.strikes.is_empty():
 				_errors.append("%s : GROUND_STRIKE delivery with no strikes, it never lays one" % path)
@@ -386,6 +378,8 @@ func _validate_summon(path: String, weapon: WeaponData) -> void:
 	if summon == null or summon.weapon == null:
 		_errors.append("%s : SUMMON delivery with no machine, or an unarmed one" % path)
 		return
+	if summon.look == null:
+		_errors.append("%s : its machine has no look, nobody would see it" % path)
 	if summon.lifetime <= 0.0:
 		_errors.append("%s : its machine has no lifetime, it is gone the frame it lands" % path)
 	if summon.motion != SummonData.Motion.STANDS and summon.speed <= 0.0:
@@ -994,6 +988,18 @@ func _validate_flipbook(path: String, book: FlipbookData) -> void:
 	if book.cycle_length <= 0.0:
 		_errors.append("%s : cycle_length must be positive or the frames never change" % path)
 
+## A wrong point loads and draws: the fist closes on thin air, or shots leave
+## from beside the gun.
+func _validate_weapon_look(path: String, look: WeaponLook) -> void:
+	if look.picture == null or look.length <= 0.0:
+		_errors.append("%s : needs a picture and a positive length - the weapon would be invisible" % path)
+		return
+	var drawn := Rect2(Vector2.ZERO, look.size())
+	if not drawn.has_point(look.grip) or not drawn.has_point(look.muzzle):
+		_errors.append("%s : its grip or its muzzle is outside its picture" % path)
+	if look.barrel().x <= 0.0:
+		_errors.append("%s : its muzzle is behind its grip - drawings point right" % path)
+
 func _validate_appearance(path: String, look: AppearanceData) -> void:
 	if look.body == null:
 		_errors.append("%s : appearance has no body texture - the wearer would be invisible" % path)
@@ -1022,6 +1028,8 @@ func _validate_appearance(path: String, look: AppearanceData) -> void:
 		_warnings.append("%s : appearance has no hand texture - weapons will float unheld" % path)
 	elif look.hand_height <= 0.0:
 		_errors.append("%s : hand_height must be positive" % path)
+	if (look.hand_trigger != null or look.hand_support != null) and look.open_hand_height <= 0.0:
+		_errors.append("%s : open_hand_height must be positive" % path)
 
 func _validate_entity(path: String, entity: EntityData) -> void:
 	if entity.display_key.is_empty():
@@ -1039,8 +1047,6 @@ func _validate_entity(path: String, entity: EntityData) -> void:
 		# remove it - legal, but a stray shot then crosses the whole map.
 		if shot.lifetime <= 0.0 and not shot.expires_off_screen:
 			_warnings.append("%s : has no lifetime and does not expire off screen - only the arena wall removes it" % path)
-		if shot.shape == ProjectileData.Shape.TRACER and shot.length <= 0.0:
-			_errors.append("%s : a TRACER with no length is drawn as a dot" % path)
 		if shot.charge_time < 0.0:
 			_errors.append("%s : negative charge_time" % path)
 

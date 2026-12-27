@@ -24,6 +24,9 @@ var is_overheated: bool = false
 var spin: float = 0.0
 
 var cooldown: float = 0.0
+## True while a melee blow is being struck. The pause after it is the weapon's
+## own, so the cooldown waits for the blow to end instead of running under it.
+var cooldown_held: bool = false
 var burst_remaining: int = 0
 var channel_remaining: float = 0.0
 ## How many ground strikes it has laid, which picks the next from the cycle.

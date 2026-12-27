@@ -27,6 +27,12 @@ var bounce_left: int = 0
 var _reach: float = INF
 ## WeaponData.kick of the gun that fired it, which sizes the spark it leaves.
 var _kick: float = 0.0
+## WeaponData.shot_size and shot_trail of that gun: how a TRACER is drawn.
+var _size: float = 1.0
+var _trail_length: float = 0.0
+var _trail: ShotTrail
+## How much barrel is behind it when it starts - see leave_barrel().
+var _barrel: float = 0.0
 var _capsule: CapsuleShape2D
 var _distance: float = 0.0
 var _lifetime: float = 2.0
@@ -91,6 +97,20 @@ func launch(
 	collision_layer = p_layer
 	collision_mask = p_mask
 
+## How big a TRACER is drawn and how long a tail it leaves. Looks only: what it
+## hits is still its collider.
+func dress(size: float, trail: float) -> void:
+	_size = size
+	_trail_length = trail
+
+## Starts this shot `length` in front of the fist, at the end of the barrel. It
+## still ends where the wielder's range does and hurts by the distance from the
+## fist, and its first step reaches back down the barrel: a bug pressed up
+## against the robot stands nearer than the end of a long gun.
+func leave_barrel(length: float) -> void:
+	_barrel = length
+	_reach = maxf(1.0, _reach - length)
+
 ## Makes this a CHARGED shot: it waits on `weapon` for `duration`
 ## seconds, growing, and only then flies. Called before it enters the tree.
 func hold(weapon: Weapon, duration: float, spread_angle: float) -> void:
@@ -133,8 +153,15 @@ func _physics_process(delta: float) -> void:
 	if data != null and data.homing_turn > 0.0 and not _returning:
 		_home_in(delta)
 
+	if _trail == null and _trail_length > 0.0 and data != null and data.shape == ProjectileData.Shape.TRACER:
+		_trail = ShotTrail.new()
+		_trail.setup(global_position, _size, _trail_length, speed)
+		get_parent().add_child(_trail)
+
 	var step := direction * speed * delta
 	position += step
+	if _trail != null:
+		_trail.reach(global_position)
 	_distance += step.length()
 	_sweep(step.length())
 	if data != null and data.shape in ANIMATED:
@@ -248,6 +275,7 @@ func _break_up(struck: EntityModel) -> void:
 			data.split_into, part, Vector2.from_angle(turn + TAU * (float(i) + 0.5) / float(data.split_count)),
 			0, 0, 1.0, world, hostile_group, collision_layer, collision_mask, INF, _kick * 0.5
 		)
+		fragment.dress(_size * 0.7, _trail_length * 0.5)
 		if struck != null:
 			fragment._already_hit.append(struck)
 		fragment.position = position
@@ -255,11 +283,10 @@ func _break_up(struck: EntityModel) -> void:
 
 func _sweep(step: float) -> void:
 	var behind := data.sweep_length(step, _distance) if data != null else 0.0
+	if _distance <= step:
+		behind += _barrel
 	_capsule.height = _capsule.radius * 2.0 + behind
 	_shape.position.x = -behind * 0.5
-	# The tracer's tail is still coming out of the barrel.
-	if data != null and data.shape == ProjectileData.Shape.TRACER and _distance - step < data.length:
-		queue_redraw()
 
 ## The part of the world the camera shows, in world coordinates.
 func _visible_area() -> Rect2:
@@ -271,7 +298,7 @@ func _charge(delta: float) -> void:
 		queue_free()
 		return
 
-	global_position = weapon.global_position
+	global_position = weapon.muzzle_position()
 	_charge_elapsed += delta
 	_scale = data.charge_scale(_charge_elapsed, _charge_duration)
 	queue_redraw()
@@ -315,14 +342,15 @@ func _contact_with(actor: Actor) -> Vector2:
 ## Added deferred: it is asked for inside a physics callback.
 func _spark(at: Vector2) -> void:
 	var spark := ImpactSpark.new()
-	spark.setup(at, direction, data.tint, 6.0 + _kick * 0.7)
+	# Pellets land together, and nine full stars would hide what they hit.
+	spark.setup(at, direction, data.tint, (6.0 + _kick * 0.7) * minf(1.0, pow(_size, 2.5)))
 	get_parent().add_child.call_deferred(spark)
 
 ## `at` is where it landed, which for a fast shot is behind its own nose.
 func _hit(target: EntityModel, at: Vector2) -> void:
 	# Damage tapers as the projectile passes through, so a piercing shot does
 	# not mow down a whole line at full power.
-	var damage := snapshot.to_damage_event(_distance, _retained)
+	var damage := snapshot.to_damage_event(_distance + _barrel, _retained)
 	damage.bounces = _bounces
 	var dealt := target.apply_damage(damage)
 	if data != null and not is_zero_approx(data.knockback):
@@ -353,6 +381,8 @@ func _hit(target: EntityModel, at: Vector2) -> void:
 			_bounce()
 			return
 
+	if _trail != null:
+		_trail.finish(at)
 	_break_up(target)
 	queue_free()
 
@@ -399,6 +429,12 @@ func _nearest_enemy(sight: float) -> Actor:
 			best = enemy
 	return best
 
+## However it went - spent, out of range, out of the arena, the wave over - its
+## tail must not be left hanging in the air.
+func _exit_tree() -> void:
+	if _trail != null and is_instance_valid(_trail):
+		_trail.finish(global_position)
+
 func _run_projectile_effects(impact: ImpactEvent) -> void:
 	if data == null or shooter == null:
 		return
@@ -419,7 +455,7 @@ const SPINE_EDGE := Color("2b1e18")
 const SPINE_RIDGE := Color("b89a6c")
 
 ## The shapes that change while they fly.
-const ANIMATED: Array = [ProjectileData.Shape.PUFF, ProjectileData.Shape.SAW, ProjectileData.Shape.WRENCH, ProjectileData.Shape.ROCKET]
+const ANIMATED: Array = [ProjectileData.Shape.PUFF, ProjectileData.Shape.SAW, ProjectileData.Shape.WRENCH]
 const TURN_PER_UNIT := 0.03
 
 func _draw() -> void:
@@ -434,15 +470,12 @@ func _draw() -> void:
 			ProjectileData.Shape.SAW:
 				draw_saw(self, Vector2.ZERO, data.collider_radius * _scale, _distance * TURN_PER_UNIT, data.tint)
 				return
-			ProjectileData.Shape.ROCKET:
-				_draw_rocket()
+			ProjectileData.Shape.TRACER:
+				BrassArt.draw_round(self, _size * _scale)
 				return
 			ProjectileData.Shape.WRENCH:
 				_draw_wrench()
 				return
-	if data != null and data.shape == ProjectileData.Shape.TRACER:
-		_draw_tracer()
-		return
 	var radius := (data.collider_radius if data != null else 8.0) * _scale
 	var colour := data.tint if data != null else Color(1.0, 0.9, 0.5)
 	draw_circle(Vector2.ZERO, radius, colour)
@@ -468,21 +501,6 @@ func _draw_puff() -> void:
 	draw_circle(Vector2.ZERO, radius, Color(data.tint, lerpf(0.75, 0.12, along)))
 	draw_circle(Vector2.ZERO, radius * 0.5, Color(data.tint.lightened(0.45), lerpf(0.8, 0.0, along)))
 
-func _draw_rocket() -> void:
-	var half := data.length * 0.5
-	var wide := data.collider_radius
-	var burn := 0.7 + 0.3 * sin(_distance * 0.09)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-half, -wide * 0.6), Vector2(-half - data.length * 0.7 * burn, 0.0), Vector2(-half, wide * 0.6),
-	]), Color(1.0, 0.62, 0.2, 0.9))
-	var body := PackedVector2Array([
-		Vector2(half, 0.0), Vector2(half * 0.45, wide), Vector2(-half * 0.6, wide), Vector2(-half, wide * 1.7),
-		Vector2(-half, -wide * 1.7), Vector2(-half * 0.6, -wide), Vector2(half * 0.45, -wide),
-	])
-	draw_colored_polygon(body, data.tint)
-	body.append(body[0])
-	draw_polyline(body, data.tint.darkened(0.6), 2.0, true)
-
 func _draw_wrench() -> void:
 	draw_set_transform(Vector2.ZERO, _distance * TURN_PER_UNIT)
 	var half := data.length * 0.5
@@ -490,22 +508,6 @@ func _draw_wrench() -> void:
 	draw_polyline(bend, data.tint.darkened(0.6), 13.0, true)
 	draw_polyline(bend, data.tint, 8.0, true)
 	draw_set_transform(Vector2.ZERO)
-
-## A bright capsule with a dark rim, its nose where the hit is. It grows out of
-## the barrel rather than starting behind it.
-func _draw_tracer() -> void:
-	var radius := data.collider_radius * _scale
-	var tail := Vector2(-minf(maxf(0.0, data.length - radius * 2.0), _distance), 0.0)
-	_draw_capsule(tail, radius + 2.0, data.tint.darkened(0.6))
-	_draw_capsule(tail, radius, data.tint)
-	_draw_capsule(tail * 0.6, radius * 0.45, data.tint.lightened(0.7))
-
-func _draw_capsule(tail: Vector2, radius: float, colour: Color) -> void:
-	draw_circle(Vector2.ZERO, radius, colour)
-	if tail == Vector2.ZERO:
-		return
-	draw_circle(tail, radius, colour)
-	draw_line(tail, Vector2.ZERO, colour, radius * 2.0)
 
 ## Drawn along +x: the node is turned to its flight, so the tip leads.
 func _draw_spine() -> void:

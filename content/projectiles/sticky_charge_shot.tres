@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
 [ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_2"]
 [ext_resource type="Script" path="res://core/data/projectile_data.gd" id="ext_3"]
-[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_4"]
-[ext_resource type="Script" path="res://core/effects/library/effect_blast.gd" id="ext_5"]
+[ext_resource type="Script" path="res://core/effects/library/effect_blast.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_6"]
 
 [sub_resource type="Resource" id="sub_1"]
@@ -20,7 +20,7 @@ fuse_time = 0.8
 flash_color = Color(1, 0.4392157, 0.2627451, 1)
 
 [sub_resource type="Resource" id="sub_3"]
-script = ExtResource("ext_5")
+script = ExtResource("ext_4")
 blast = SubResource("sub_2")
 trigger = 2
 
@@ -32,5 +32,5 @@ expires_at_range = true
 tint = Color(0.7882353, 0.30980393, 0.23921569, 1)
 damage_retained_on_pierce = 0.8
 collider_radius = 9.0
-innate_effects = Array[ExtResource("ext_4")]([SubResource("sub_3")])
+innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_3")])
 display_key = "PROJ_STICKY_CHARGE_SHOT"

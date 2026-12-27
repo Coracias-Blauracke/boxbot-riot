@@ -18,7 +18,8 @@ extends Resource
 const MIN_INTERVAL := 0.04
 
 ## Seconds between shots at ATTACK_SPEED 1.0. This is the weapon's OWN rate;
-## ATTACK_SPEED is the multiplier items and characters apply on top.
+## ATTACK_SPEED is the multiplier items and characters apply on top. For a melee
+## weapon it is the PAUSE after each blow (see WeaponData.attack_interval).
 @export var base_interval: float = 0.5
 
 ## How many shots to emit this frame. Zero most frames; more than one only if a
@@ -37,6 +38,8 @@ func interval_for(weapon: WeaponModel) -> float:
 ## melee weapon each of those restarted the swing on top of the last one, which
 ## looked like the first attack being cancelled mid-windup.
 func tick_cooldown(weapon: WeaponModel, delta: float, wants_to_fire: bool) -> void:
+	if weapon.cooldown_held:
+		return
 	weapon.cooldown -= delta
 	if not wants_to_fire:
 		weapon.cooldown = maxf(weapon.cooldown, 0.0)
