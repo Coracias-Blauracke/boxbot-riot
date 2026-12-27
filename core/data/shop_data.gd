@@ -31,6 +31,9 @@ extends Resource
 ## which is what makes a roll feel like a roll. If a wave curve is ever wanted
 ## here, it belongs beside tier_weight_per_wave below rather than in the shop.
 @export_range(0.0, 1.0) var weapon_offer_chance: float = 0.35
+## First roll of the opening shops: offer a cheap T1 and another weapon.
+@export var opening_weapon_waves := 0
+@export var opening_weapon_price := 16
 
 ## How much likelier a weapon is to be drawn when the buyer already carries its
 ## FAMILY, at any tier. 1 is no preference; 2 (the user's pick, from a shop

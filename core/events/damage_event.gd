@@ -52,6 +52,8 @@ var bounces: int = 0
 
 ## The amount as it was sent, before either side's effects had their say.
 var sent: float = 0.0
+## Optional measurement only. A single shot can produce many damage events.
+var attack_id: int = 0
 
 func is_hit() -> bool:
 	return damage_type in [

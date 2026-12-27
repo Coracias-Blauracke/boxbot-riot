@@ -119,6 +119,7 @@ var _capture_restart_at: float = 0.0
 ## path, so an item's behaviour can be observed at all. 1 is the ordinary start.
 var _capture_items: PackedStringArray = []
 var _capture_start_wave: int = 1
+var _test_rack: Array[WeaponData] = []
 
 ## Running tallies for the capture state line: how many explosions have gone off
 ## and how many things they caught between them.
@@ -197,11 +198,28 @@ var _circle_rate: float = 1.6
 
 func _ready() -> void:
 	DebugCapture.keep_windowed_when_capturing()
+	if OS.get_cmdline_user_args().has("--balance-trace"):
+		balance_probe = preload("res://scenes/balance_probe.gd").new()
+		var path := "user://balance_%d_%d.jsonl" % [Time.get_unix_time_from_system(), Time.get_ticks_msec()]
+		balance_probe.trace = FileAccess.open(path, FileAccess.WRITE)
+		if balance_probe.trace == null:
+			push_error("Cannot write balance trace: " + error_string(FileAccess.get_open_error()))
+		else:
+			print("Balance trace ", ProjectSettings.globalize_path(path))
 	# Capture runs override the scene's player count, so a co-op state can be
 	# photographed without editing main.tscn for every run and remembering to
 	# put it back.
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--capture-players="):
+		if arg == "--balance-standard":
+			character_data = load("res://content/characters/standard_unit.tres")
+		elif arg.begins_with("--balance-rack="):
+			for id in arg.trim_prefix("--balance-rack=").split(",", false):
+				var path := "res://content/weapons/%s.tres" % id
+				if not id.is_valid_identifier() or not ResourceLoader.exists(path):
+					push_error("Unknown test weapon " + id)
+					continue
+				_test_rack.append(load(path))
+		elif arg.begins_with("--capture-players="):
 			player_count = clampi(int(arg.substr("--capture-players=".length())), 1, 4)
 		# Framing is a feel decision that cannot be settled from a table, so it
 		# has to be A/B-able: same seed, same scripted motion, same shot timings,
@@ -344,9 +362,14 @@ func _schedule_capture_events() -> void:
 	if _capture_restart_at > 0.0 and _restarts == 0:
 		get_tree().create_timer(_capture_restart_at).timeout.connect(_restart)
 
+var balance_probe: RefCounted
+
 func _physics_process(delta: float) -> void:
 	if run == null:
 		return
+	if balance_probe != null:
+		var size := _camera.visible_world_size()
+		balance_probe.sample(self, Rect2(_camera.global_position - size * 0.5, size), _burrows_smothered, _burrows_released)
 	for group in run.advance_wave(delta):
 		_spawn_group(group)
 
@@ -432,7 +455,7 @@ func _spawn_player(index: int) -> Character:
 	# Same for the loadout, and from the CHARACTER rather than from an export on
 	# this scene. The rack in the hands follows the model, so nothing here has to
 	# tell the view about them.
-	for weapon_data in character.starting_weapons:
+	for weapon_data in (character.starting_weapons if _test_rack.is_empty() else _test_rack):
 		if weapon_data != null:
 			model.add_weapon(weapon_data)
 
@@ -485,7 +508,9 @@ func _dig(enemy_data: EnemyData, at: Vector2, burrow: SpawnBurrow) -> void:
 	var mark := BurrowMark.new()
 	mark.setup(arrival)
 	mark.released.connect(_on_burrow_released)
-	mark.smothered.connect(func(_arrival: BurrowArrival) -> void: _burrows_smothered += 1)
+	mark.smothered.connect(func(arr: BurrowArrival) -> void:
+		_burrows_smothered += 1
+		run.director.release(arr.enemy, run.wave_number))
 	_mounds.add_child(mark)
 	_burrows_dug += 1
 
@@ -521,6 +546,7 @@ func _spawn_context() -> SpawnContext:
 	for entry in players:
 		if is_instance_valid(entry) and entry.model != null and entry.model.is_alive:
 			living.append(entry.global_position)
+			context.player_velocities.append(entry.velocity)
 	context.player_positions = living
 
 	return context
@@ -531,10 +557,12 @@ func _spawn_enemy(enemy_data: EnemyData, at: Vector2) -> Enemy:
 
 	var model := EntityModel.new(enemy_data)
 	model.rng = run.rng
+	if balance_probe != null:
+		model.hit_observer = balance_probe.record_hit
 	# Registered where it is created. There is no unregister and there cannot be
 	# one forgotten: the census holds weakrefs and prunes itself.
 	run.census.register(model)
-	_watch(model)
+	_watch(model, true)
 
 	var node := ENEMY_SCENE.instantiate() as Enemy
 	# No target assigned: the enemy picks the nearest living player itself, and
@@ -546,6 +574,7 @@ func _spawn_enemy(enemy_data: EnemyData, at: Vector2) -> Enemy:
 		model.add_weapon(weapon_data)
 	node.position = at
 	node.hatched.connect(func() -> void: _hatches += 1)
+	node.tree_exited.connect(run.director.release.bind(enemy_data, run.wave_number))
 	_actors.add_child(node)
 	return node
 
@@ -576,10 +605,10 @@ func _spawn_enemy(enemy_data: EnemyData, at: Vector2) -> Enemy:
 ## own homes - RunModel.add_player for players, _spawn_enemy for enemies - and
 ## doing it here as well would register a player TWICE, which puts them in the
 ## census twice and lets one explosion hit them twice.
-func _watch(model: EntityModel) -> void:
+func _watch(model: EntityModel, enemy_source := false) -> void:
 	model.blast_resolved.connect(_on_blast_resolved)
 	model.fuse_lit.connect(_on_fuse_lit)
-	model.spawn_requested.connect(_on_spawn_requested)
+	model.spawn_requested.connect(_on_spawn_requested.bind(enemy_source))
 	model.zone_laid.connect(_on_zone_laid)
 	model.arc_struck.connect(_on_arc_struck)
 
@@ -645,7 +674,7 @@ func _on_fuse_lit(fuse: BlastFuse) -> void:
 ## lets core/ ask for entities without ever naming one. The dispatch is on the
 ## DATA type rather than on anything the request carries, so a pickup or a turret
 ## arriving here later is a branch in this function and nothing else anywhere.
-func _on_spawn_requested(request: SpawnRequest) -> void:
+func _on_spawn_requested(request: SpawnRequest, enemy_source: bool) -> void:
 	if request == null or request.data == null or request.count <= 0:
 		return
 
@@ -666,6 +695,7 @@ func _on_spawn_requested(request: SpawnRequest) -> void:
 	# for a splitter's children and for the scrap a corpse leaves behind.
 	var enemy_data := request.data as EnemyData
 	if enemy_data != null:
+		run.director.reserve(enemy_data, request.count)
 		# DEFERRED, because a death spawn usually arrives from inside a physics
 		# callback - a bullet's area_entered kills the mother, her ON_DEATH asks
 		# for young - and a body added then has its collision shape set while
@@ -684,6 +714,8 @@ func _on_spawn_requested(request: SpawnRequest) -> void:
 	var pickup_data := request.data as PickupData
 	if pickup_data != null:
 		for point in points:
+			if enemy_source and not run.rng.chance(RunRandom.Stream.DROPS, wave_table.scrap_chance(run.wave_number), 71):
+				continue
 			_spawn_pickup(pickup_data, point)
 		return
 

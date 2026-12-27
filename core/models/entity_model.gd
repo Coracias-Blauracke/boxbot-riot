@@ -13,6 +13,8 @@ extends RefCounted
 ## whole game to be run and tested headless, without the editor.
 
 signal died
+## Debug observer, unset during ordinary play. Includes the pre-hit HP for overkill.
+var hit_observer: Callable
 signal revived
 signal hp_changed(current: float, maximum: float)
 
@@ -597,6 +599,8 @@ func apply_damage(event: DamageEvent) -> float:
 			return 0.0
 
 	if final > 0.0:
+		if hit_observer.is_valid():
+			hit_observer.call(event, current_hp, final)
 		counters.add(CounterTypes.Counter.DAMAGE_TAKEN, roundi(final))
 		if event.source != null:
 			last_attacker = weakref(event.source)

@@ -404,6 +404,12 @@ func _validate_flight(path: String, shot: ProjectileData) -> void:
 			_errors.append("%s : a fragment needs a lifetime and may not break up again" % path)
 
 func _validate_wave_table(path: String, table: WaveTable) -> void:
+	if table.use_schedule:
+		if table.scrap_chances.size() != table.total_waves:
+			_errors.append("%s : expected one scrap chance per wave" % path)
+		for probability in table.scrap_chances:
+			if probability < 0 or probability > 1:
+				_errors.append("%s : scrap chance outside 0..1" % path)
 	if table.entries.is_empty():
 		_errors.append("%s : wave table has no entries" % path)
 	if table.base_duration <= 0.0:
@@ -422,6 +428,15 @@ func _validate_wave_table(path: String, table: WaveTable) -> void:
 		if entry.enemy == null:
 			_errors.append("%s : entry[%d] has no enemy (deleted resource?)" % [path, i])
 			continue
+		if table.use_schedule:
+			if entry.wave_counts.size() != table.total_waves or entry.group_size < 1:
+				_errors.append("%s : entry[%d] invalid schedule length or group size" % [path, i])
+			if not entry.active_limits.is_empty() and (entry.active_limits.size() != ceili(table.total_waves / 5.0) or entry.group_size != 1):
+				_errors.append("%s : entry[%d] capped enemies need chapter limits and single arrivals" % [path, i])
+			for j in entry.wave_counts.size():
+				var cap := table.max_entry_cost_for(j + 1)
+				if entry.wave_counts[j] < 0 or (entry.wave_counts[j] > 0 and cap > 0 and entry.cost > cap):
+					_errors.append("%s : entry[%d] invalid count or forbidden species in wave %d" % [path, i, j + 1])
 		if entry.weight <= 0.0:
 			_errors.append("%s : entry[%d] has non-positive weight, it can never be drawn" % [path, i])
 		if entry.cost <= 0.0:

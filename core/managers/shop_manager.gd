@@ -268,7 +268,22 @@ func _roll(host: EntityModel, rng: RunRandom) -> void:
 		var want_weapon := rng.chance(
 			RunRandom.Stream.SHOP, data.weapon_offer_chance, player_index
 		)
-		var entry := _draw(event, rng, taken, want_weapon, host.weapons)
+		var opening := wave_number <= data.opening_weapon_waves and rerolls_used == 0 and host.has_free_weapon_slot()
+		var entry: ShopEntryData
+		if opening and slot == 0 and event.weight_for_tier(1) > 0.0:
+			var starters: Array = []
+			for candidate in event.candidates:
+				if candidate is WeaponData and candidate.tier == 1 and candidate.base_price <= data.opening_weapon_price:
+					if candidate.can_be_acquired_by(host):
+						starters.append(candidate)
+			var affordable := starters.filter(func(option: WeaponData) -> bool:
+				return data.price_for(option, wave_number) <= host.get_currency())
+			if not affordable.is_empty():
+				starters = affordable
+			if not starters.is_empty():
+				entry = _pick_within_tier(starters, rng, host.weapons)
+		if entry == null:
+			entry = _draw(event, rng, taken, want_weapon or (opening and slot < 2), host.weapons)
 		if entry == null:
 			continue
 		taken.append(entry)

@@ -16,8 +16,10 @@ extends SceneTree
 ##   --style=hunt             walk INTO the bugs and shop. The careful player keeps
 ##                            away from what a blade has to touch, so it makes
 ##                            every melee weapon look weak
-##   --style=no_shop          kite with three starter weapons, buy nothing
-##   --style=still            the same three weapons, and never move
+##   --style=no_shop          keep only the real starter
+##   --style=still            stand with the real starter
+##   --style=no_weapon / three_weapons   unarmed / old three-weapon control
+##   --style=orbit / collector   prefer the edge of melee range / scrap
 ##   --unkillable=N           cannot die, and stops after wave N: how fast the
 ##                            waves are CLEARED, whatever the bot walks into
 
@@ -40,10 +42,18 @@ class Pilot extends MotionSource:
 	var body: Character
 	var stands_still := false
 	var hunts := false
+	var style := ""
+	var replay: Array[Dictionary] = []
+	var cursor := 0
+	var director: WaveDirector
 	var _heading := Vector2.ZERO
 	var _seen: Array[Vector2] = []
 
 	func get_direction() -> Vector2:
+		if not replay.is_empty():
+			while cursor + 1 < replay.size() and replay[cursor + 1].summary.seconds <= director.elapsed:
+				cursor += 1
+			return Vector2(replay[cursor].dx, replay[cursor].dy)
 		if stands_still:
 			return Vector2.ZERO
 		_seen.append(_decide() if _seen.size() % 3 == 0 else _seen.back())
@@ -101,12 +111,16 @@ class Pilot extends MotionSource:
 			for scrap in scraps:
 				closest = minf(closest, soon.distance_to(scrap))
 			if closest < INF:
-				score += 14.0 - closest * 0.03
+				score += (14.0 - closest * 0.03) * (2.5 if style == "collector" else 1.0)
 			# A weapon that reaches nobody kills nobody. Without this a blade
 			# is carried away from everything it could cut, and every melee
 			# build is measured as useless.
 			if nearest < INF:
-				score -= maxf(0.0, _nearest_enemy(soon) - reach * 0.85) * 0.05
+				var distance := _nearest_enemy(soon)
+				if style == "orbit":
+					score -= absf(distance - clampf(reach * 0.75, 110.0, 260.0)) * 0.16
+				else:
+					score -= maxf(0.0, distance - reach * 0.85) * 0.05
 			if way.dot(_heading) > 0.9:
 				score += 2.0
 			if score > best_score:
@@ -146,12 +160,16 @@ class Pilot extends MotionSource:
 		return reaches[floori(reaches.size() * 0.5)]
 
 var _options := {
+	"stop-after": "0", "rack": "", "bench": "", "rate": "4", "replay": "",
 	"character": "standard_unit", "family": "", "class": "", "style": "play", "bonuses": "on", "seed": "1", "result": "", "unkillable": "0",
 }
 var _main: Node
 var _shopped := 0
 var _lowest := 1.0
 var _finished := false
+var _benchmark_count := 0
+var _replay_end := -1.0
+var _start_wave := 1
 ## Living enemies summed over the combat frames of each wave, and those frames.
 var _crowd: Array[float] = []
 var _frames: Array[int] = []
@@ -166,12 +184,48 @@ func _initialize() -> void:
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	_main.character_data = load(CHARACTERS % _options["character"])
 	_main.wave_table = load(WAVES)
+	if _options["bench"] != "":
+		if not _benchmark():
+			quit(2)
+			return
 	_main.shop_data = _stocked_shop()
 	_main.run_seed = int(_options["seed"])
 	if _options["bonuses"] == "off":
 		_main.weapon_classes = null
 	root.add_child(_main)
 	_take_controls.call_deferred()
+
+func _benchmark() -> bool:
+	var name := String(_options["bench"])
+	var rate := float(_options["rate"])
+	var rosters := {
+		"swarm": {"scuttleback": 60}, "mixed": {"archback": 30, "vaultshell": 15},
+		"armor": {"shinglehide": 20, "ironbloom": 10}, "boss": {"stiltfang": 1},
+		"surround": {"archback": 40}, "flow": {"scuttleback": roundi(rate * 25)},
+	}
+	if not rosters.has(name) or rate < 0.1 or rate > 50:
+		push_error("Unknown benchmark or rate outside 0.1..50")
+		return false
+	var table := WaveTable.new()
+	table.use_schedule = true
+	table.timing = WaveTable.Timing.STEADY if name == "flow" else WaveTable.Timing.OPENING
+	table.base_duration = 30.0
+	table.default_pattern = _main.wave_table.default_pattern
+	var pattern := table.default_pattern.duplicate() as SpawnBurrow
+	pattern.stamp_radius = 0.0
+	pattern.fixed_quadrants = name == "surround"
+	table.default_pattern = pattern
+	for id in rosters[name]:
+		var entry := WaveEntry.new()
+		entry.enemy = load("res://content/enemies/%s.tres" % id)
+		entry.group_size = 1 if name == "flow" else (10 if name == "surround" else 4)
+		entry.wave_counts = PackedInt32Array([rosters[name][id]])
+		_benchmark_count += int(rosters[name][id])
+		entry.end_margin = 5.0
+		table.entries.append(entry)
+	_main.wave_table = table
+	_options["unkillable"] = "1"
+	return true
 
 ## The real shop, selling only the weapons under test when some are.
 func _stocked_shop() -> ShopData:
@@ -196,9 +250,30 @@ func _weapons_under_test(shop: ShopData) -> Array[WeaponData]:
 	return stock
 
 func _take_controls() -> void:
+	_start_wave = _main.run.wave_number
+	if _main.balance_probe == null:
+		_main.balance_probe = preload("res://scenes/balance_probe.gd").new()
+	_main.balance_probe.benchmark_count = _benchmark_count
 	var model := _player()
 	var pilot := Pilot.new()
+	pilot.style = _options["style"]
 	pilot.body = _main.players[0]
+	if _options["replay"] != "":
+		var file := FileAccess.open(_options["replay"], FileAccess.READ)
+		pilot.director = _main.run.director
+		while file != null and not file.eof_reached():
+			var line := file.get_line()
+			if line.is_empty():
+				continue
+			var sample: Variant = JSON.parse_string(line)
+			if sample is Dictionary and sample.has("dx") and sample.summary.wave == _main.run.wave_number:
+				pilot.replay.append(sample)
+		if pilot.replay.is_empty():
+			push_error("No input trace for this wave")
+			quit(2)
+			return
+		_replay_end = float(pilot.replay[-1].summary.seconds) + 0.1
+		_options["stop-after"] = str(_main.run.wave_number)
 	pilot.stands_still = _options["style"] == "still"
 	pilot.hunts = _options["style"] == "hunt"
 	_main.players[0].motion = pilot
@@ -213,11 +288,22 @@ func _take_controls() -> void:
 		# A class starts on each of its families in turn, one per seed.
 		model.add_weapon(starters[int(_options["seed"]) % starters.size()])
 
+	if pilot.style == "no_weapon" or _options["rack"] != "":
+		for weapon in model.weapons.duplicate():
+			model.remove_weapon(weapon)
+		for id in String(_options["rack"]).split(",", false):
+			var path := "res://content/weapons/%s.tres" % id
+			if not id.is_valid_identifier() or not ResourceLoader.exists(path) or not model.add_weapon(load(path)):
+				push_error("Invalid benchmark weapon: " + id)
+				quit(2)
+				return
 	_main.run.run_ended.connect(_report)
 	if int(_options["unkillable"]) > 0:
-		model.hp_changed.connect(func(now: float, most: float) -> void:
-			if now < most:
-				model.current_hp = most)
+		model.hp_changed.connect(_restore_health)
+
+func _restore_health(now: float, most: float) -> void:
+	if now < most:
+		_player().current_hp = most
 
 func _player() -> EntityModel:
 	return _main.players[0].model
@@ -229,25 +315,32 @@ func _process(_delta: float) -> bool:
 		return false
 	var model := _player()
 	if _main.run.phase == WorldTypes.Phase.COMBAT:
+		if _replay_end >= 0.0 and _main.run.director.elapsed >= _replay_end:
+			_report(RunTypes.Outcome.DEFEAT)
+			_main.queue_free()
+			return false
 		_lowest = minf(_lowest, model.current_hp / maxf(1.0, model.get_max_hp()))
 		_count_the_crowd()
 	elif _main.run.phase == WorldTypes.Phase.SHOP and _shopped != _main.run.wave_number:
 		_shopped = _main.run.wave_number
-		if _shopped == int(_options["unkillable"]):
+		if _shopped == int(_options["unkillable"]) or _shopped == int(_options["stop-after"]):
 			_report(RunTypes.Outcome.VICTORY)
-			return true
-		if _options["style"] in ["play", "hunt"]:
+			_main.queue_free()
+			return false
+		if _options["style"] in ["play", "hunt", "orbit", "collector"]:
 			_shop(model)
-		elif model.weapons.size() == 1:
+		elif _options["style"] == "three_weapons" and _shopped == 1:
 			for weapon in IDLE_WEAPONS:
 				model.add_weapon(load(WEAPONS % weapon))
 		_main.run.set_player_ready(0, true)
 	return false
 
 func _count_the_crowd() -> void:
-	while _crowd.size() < _main.run.wave_number:
+	while _crowd.size() < _main.balance_probe.rows.size():
 		_crowd.append(0.0)
 		_frames.append(0)
+	if _crowd.is_empty():
+		return
 	_crowd[-1] += get_nodes_in_group(&"enemies").size()
 	_frames[-1] += 1
 
@@ -303,16 +396,24 @@ func _buy_best(shop: ShopManager, model: EntityModel) -> bool:
 
 func _report(outcome: int) -> void:
 	var model := _player()
+	if not _main.balance_probe.rows.is_empty():
+		_main.balance_probe.rows[-1].hurt = model.counters.get_value(CounterTypes.Counter.DAMAGE_TAKEN)
 	var won := outcome == RunTypes.Outcome.VICTORY
 	var weapons: Array[String] = []
 	for weapon in model.weapons:
 		weapons.append(weapon.resource_path.get_file().get_basename())
 	var result := {
-		"won": won,
+		"scenario": "%s/%s/%s/%s" % [_options["character"], _options["family"], _options["class"], _options["rack"]],
+		"start_wave": _start_wave, "replay": _replay_end >= 0.0,
+		"complete": _replay_end < 0 and _start_wave == 1 and int(_options["unkillable"]) == 0 and (not won or _main.run.wave_number == _main.wave_table.total_waves),
+		"seed": _main.run_seed, "style": _options["style"], "bench": _options["bench"],
+		"planned": _benchmark_count,
+		"won": won and _start_wave == 1 and _replay_end < 0 and int(_options["unkillable"]) == 0 and _main.run.wave_number == _main.wave_table.total_waves,
+		"per_wave": _main.balance_probe.rows,
 		"waves": _main.run.wave_number if won else _main.run.wave_number - 1,
 		"alive": snappedf(_average_crowd(), 0.01),
 		"lowest_hp": snappedf(_lowest, 0.01),
-		"damage_taken": model.counters.get_value(CounterTypes.Counter.DAMAGE_TAKEN),
+		"damage_taken": _main.balance_probe.damage_total(model),
 		"dealt": model.counters.get_value(CounterTypes.Counter.DAMAGE_DEALT),
 		"kills": model.counters.get_value(CounterTypes.Counter.ENEMIES_KILLED),
 		"earned": model.counters.get_value(CounterTypes.Counter.CURRENCY_EARNED),

@@ -54,3 +54,4 @@ movement = SubResource("Resource_darts")
 separation_radius_scale = 2.6
 separation_weight = 0.9
 contact_damage_interval = 0.6
+swarm_contact_gap = 0.28

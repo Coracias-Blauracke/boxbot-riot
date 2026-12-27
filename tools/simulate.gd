@@ -13,8 +13,9 @@ extends SceneTree
 ##   --group=all         the default, and may be a list: weapons,classes
 ##   --only=NAME,NAME    just these scenarios of the group, by their names in the list
 ##   --bonuses=off       weapon classes grant nothing, so a weapon is judged alone
-##   --style=hunt        the bot walks into the bugs instead of keeping away, which
-##                       is how a melee weapon is really played
+##   --style=hunt        approach enemies. Also try orbit, collector and play
+##   --bench=flow --rate=4  one fixed benchmark per scenario (no shop)
+##   --stop-after=N      stop after N waves with normal deaths
 ##   --seeds=N           runs per scenario, each on its own seed (10)
 ##   --first=N           the first of those seeds (1), to try a change on fresh ones
 ##   --parallel=N        runs at once (8)
@@ -36,7 +37,7 @@ const GROUPS: Array[String] = ["weapons", "classes", "characters", "idle"]
 
 ## A run nobody plays must be lost. The numbers are the most waves it may
 ## survive on average: standing on one spot, and walking but buying nothing.
-const IDLE := {"still": 6.0, "no_shop": 9.0}
+const IDLE := {"still": 2.0, "no_weapon": 3.0, "no_shop": 4.0, "three_weapons": 7.0}
 
 ## A row this many waves off its group's middle is called out.
 const OUTLIER := 4.0
@@ -61,6 +62,7 @@ var _first := 1
 var _parallel := 8
 var _unkillable := 0
 var _style := "play"
+var _extra := {}
 var _list_only := false
 
 var _scenarios: Array[Dictionary] = []
@@ -83,6 +85,7 @@ func _initialize() -> void:
 			"first": _first = maxi(1, int(value))
 			"parallel": _parallel = clampi(int(value), 1, OS.get_processor_count())
 			"style": _style = value
+			"stop-after", "bench", "rate": _extra[pair[0]] = value
 			"unkillable": _unkillable = maxi(0, int(value))
 			"group":
 				if value != "all":
@@ -126,6 +129,7 @@ func _add_group(group: String) -> void:
 func _add(group: String, id: String, options: Dictionary) -> void:
 	if _only.is_empty() or _only.has(id):
 		options["bonuses"] = _bonuses
+		options.merge(_extra)
 		if not options.has("style"):
 			options["style"] = _style
 		options["unkillable"] = str(_unkillable)
@@ -228,7 +232,7 @@ func _finish() -> String:
 			if row["runs"] < _seeds:
 				note = "  only %d runs" % row["runs"]
 				failures.append("%s is missing runs" % row["name"])
-			if group == "idle":
+			if group == "idle" and _unkillable == 0 and not _extra.has("bench") and not _extra.has("stop-after"):
 				if row["waves"] > float(IDLE[row["name"]]):
 					note += "  TOO EASY, at most %.0f waves" % float(IDLE[row["name"]])
 					failures.append("%s survives too long" % row["name"])
@@ -248,6 +252,7 @@ func _finish() -> String:
 		file.store_string("\n".join(table) + "\n")
 		file.close()
 	print("\n%d runs in %d min. Saved to %s" % [_done, ceili((_now() - _started) / 60.0), report])
+	print("Human review required. Check visible density and shop progression in the per-wave JSON.")
 	for failure in failures:
 		printerr("  FAIL  " + failure)
 	quit(1 if not failures.is_empty() else 0)

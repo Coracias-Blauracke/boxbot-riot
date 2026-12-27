@@ -20,22 +20,24 @@ at least 1, a fast weapon with small hits loses far more to it than a slow one.
 
 | species | HP | armour | walks at | contact | in the waves |
 |---|---|---|---|---|---|
-| Scuttleback | 2 | - | 300 | 4 | 1-14, 19 |
-| Archback | 6 | - | 270 | 6 | 2-15, 19 |
-| Sicklewing | 5 | - | 420 | 6 | 3 on |
-| Vaultshell | 14 | - | 230 | 8 | 4 on |
-| Burstback | 8 | - | 290 | 6 | 5 on |
-| Lyrehorn | 9 | - | 270 | 5 | 5 on |
-| Grub | 12 | - | 40 | 3 | 6 on |
-| Shinglehide | 10 | 15 | 240 | 8 | 7 on, most of wave 15 |
-| Shieldbrow | 32 | - | 300, dash 900 | 14 | 8 on |
-| Spinecaster | 12 | - | 260 | 5 | 10 on |
-| Broodweaver | 36 | - | 90 | 8 | 11 on |
-| Reaperclaw | 55 | - | 300 | 10 | 12 on |
-| Ironbloom | 26 | 20 | 200 | 10 | 13 on, most of wave 15 |
-| Silkfang | 3 | - | 330 | 4 | 14 on, and out of every Silkpod |
+| Scuttleback | 2 | - | 260 | 2 | 1-20 |
+| Archback | 6 | - | 270 | 6 | 2-20 |
+| Sicklewing | 5 | - | 420 | 6 | 3-20 |
+| Vaultshell | 14 | - | 230 | 8 | 4-8, 10-13, 15-18, 20 |
+| Burstback | 8 | - | 290 | 6 | 5-8, 10-13, 15-18, 20 |
+| Lyrehorn | 9 | - | 270 | 5 | 5-8, 10-13, 15-18, 20 |
+| Grub | 12 | - | 40 | 3 | 6-7, 18 |
+| Shinglehide | 10 | 15 | 240 | 8 | 7-8, 10-13, 15-18, 20 |
+| Shieldbrow | 32 | - | 300, dash 900 | 14 | 8, 10-13, 15-18, 20 |
+| Spinecaster | 12 | - | 260 | 5 | 10-13, 15-18, 20 |
+| Broodweaver | 36 | - | 90 | 8 | 11-13, 15-18, 20 |
+| Reaperclaw | 55 | - | 300 | 10 | 12-13, 15-18 |
+| Ironbloom | 26 | 20 | 200 | 10 | 13, 15-18, 20 |
+| Silkfang | 3 | - | 330 | 4 | 14-20, also from Silkpods |
 | Silkpod | 6 | 5 | 0 | 3 | laid by a Broodweaver |
-| Stiltfang | 110 | - | 290 | 14 | boss of 10, three on 20, rare from 18, and out of every Grub |
+| Stiltfang | 110 | - | 290 | 14 | 18, boss on 10 and 20, and from Grubs |
+
+Scuttleback, Archback, Sicklewing and Silkfang share a 0.28 s contact cooldown per player. Other species bypass it.
 
 Players walk at 440, so only the Sicklewing - which ignores them - and the
 Shieldbrow's dash come close. Waves 9, 14 and 19 are HORDES: many weak bodies,

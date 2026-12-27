@@ -7,6 +7,7 @@ var _passed: int = 0
 var _failed: int = 0
 
 func _initialize() -> void:
+	_test_shot_observation()
 	print("=== WEAPON TESTS ===\n")
 
 	_test_instant_fire_rate()
@@ -76,6 +77,19 @@ func _initialize() -> void:
 	_finish.call_deferred()
 
 ## A node is ready only once the tree runs, so what needs one is asked last.
+func _test_shot_observation() -> void:
+	var shot := ShotSnapshot.new()
+	shot.amount = 7
+	var hit := shot.to_damage_event()
+	_check_bool("fragments share the original attack id", hit.attack_id == shot.scaled(0.5).to_damage_event().attack_id, true)
+	_check_bool("separate attacks have distinct ids", hit.attack_id != ShotSnapshot.new().to_damage_event().attack_id, true)
+	var target := EntityModel.new(load("res://content/enemies/scuttleback.tres"))
+	var seen: Array[float] = []
+	target.hit_observer = func(_event: DamageEvent, hp: float, amount: float) -> void:
+		seen.append(amount - hp)
+	target.apply_damage(hit)
+	_check_bool("observer sees five excess damage before death", seen == [5.0], true)
+
 func _finish() -> void:
 	_test_a_blow_stays_with_its_target()
 	print("\n=== RESULT: %d passed, %d failed ===" % [_passed, _failed])

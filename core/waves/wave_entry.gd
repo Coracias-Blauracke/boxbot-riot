@@ -25,6 +25,13 @@ extends Resource
 ## `group_size` unrelated rolls.
 @export var group_size: int = 1
 
+## Scheduled tables specify bodies per solo wave, independent of other species.
+@export var wave_counts: PackedInt32Array
+## Per five-wave chapter. Empty means uncapped. Includes pending burrows.
+@export var active_limits: PackedInt32Array
+@export var end_margin := 4.0
+@export var major_threat := false
+
 @export_group("Placement")
 ## HOW this enemy arrives. Null falls back to WaveTable.default_pattern.
 ##
@@ -34,6 +41,8 @@ extends Resource
 @export var pattern: SpawnPattern
 
 func is_available(wave_number: int) -> bool:
+	if not wave_counts.is_empty():
+		return wave_number > 0 and wave_number <= wave_counts.size() and wave_counts[wave_number - 1] > 0
 	if wave_number < min_wave:
 		return false
 	return max_wave <= 0 or wave_number <= max_wave

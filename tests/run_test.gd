@@ -28,6 +28,7 @@ func _initialize() -> void:
 	_test_director_respects_availability()
 	_test_director_spreads_spawns_across_the_wave()
 	_test_director_ends_on_the_timer()
+	_test_scheduled_campaign()
 	_test_intermission_starts_the_next_wave()
 	_test_one_death_does_not_end_a_co_op_run()
 	_test_revive_rule_stands_players_up_at_the_shop()
@@ -384,6 +385,63 @@ func _test_a_boss_wave_actually_puts_a_boss_on_the_floor() -> void:
 	_check_bool("wave 2 does", run.spawn_boss_this_wave, true)
 
 # --- wave director ---------------------------------------------------------
+
+func _test_scheduled_campaign() -> void:
+	var table := load("res://content/waves/default_waves.tres") as WaveTable
+	var director := WaveDirector.new()
+	director.table = table
+	var rng := RunRandom.new(17)
+	var boss := load("res://content/enemies/stiltfang.tres")
+	var larva := load("res://content/enemies/grub.tres")
+	var charger := load("res://content/enemies/shieldbrow.tres")
+	var explosive := load("res://content/enemies/burstback.tres")
+	director.begin(1)
+	_check_int("two opening clusters", _enemies_in(director.advance(0.01, rng)), 8)
+	_check_int("sixty more across the opener", _enemies_in(director.advance(29.9, rng)), 60)
+	director.begin(1, 4)
+	_check_int("four-player scheduled crowd", _enemies_in(director.advance(29.9, rng)), 272)
+	director.begin(1, 1, false, 0.5)
+	_check_int("wave size effects scale scheduled counts", _enemies_in(director.advance(29.9, rng)), 34)
+	_check("schedule budget follows bodies", table.budget_for(1), 68.0)
+	_check_bool("more bodies do not double scrap", table.scrap_chance(1) < 1.0, true)
+	_check_bool("horde pays better than adjacent waves", table.scrap_chance(9) > table.scrap_chance(8) and table.scrap_chance(9) > table.scrap_chance(10), true)
+	director.begin(8)
+	var charges := 0
+	for group in director.advance(30, rng):
+		charges += int(group.enemy == charger)
+	_check_int("cap includes pending arrivals", charges, 2)
+	director.release(charger, 7)
+	director.release(charger, 8)
+	for group in director.advance(33, rng):
+		charges += int(group.enemy == charger)
+	_check_int("only current wave frees a slot", charges, 3)
+	var times: Array[float] = []
+	var safe_hordes := true
+	var early_larvae := true
+	for wave in range(1, 21):
+		director.begin(wave, 1, table.is_boss_wave(wave))
+		var count := 0
+		while not director.is_finished():
+			for group in director.advance(0.25, rng):
+				count += group.count
+				if wave == 20 and group.enemy == boss:
+					times.append(group.due)
+				if wave in [9, 14, 19] and group.enemy == explosive:
+					safe_hordes = false
+				if group.enemy == larva and group.due > director.duration - 18:
+					early_larvae = false
+				director.release(group.enemy, wave)
+		_check_bool("scheduled wave %d populated" % wave, count > 0, true)
+	_check_bool("bosses enter separately", times == [0.0, 8.0, 16.0], true)
+	_check_bool("hordes exclude explosive enemies", safe_hordes, true)
+	_check_bool("larvae have time to hatch", early_larvae, true)
+	var shop := ShopManager.new()
+	shop.data = load("res://content/shop/default_shop.tres")
+	var buyer := EntityModel.new(load("res://content/characters/standard_unit.tres"))
+	buyer.add_currency(16)
+	shop.open(buyer, 1, rng)
+	_check_bool("first card is a cheap starter", shop.offers[0].entry is WeaponData and shop.offers[0].price <= 16, true)
+	_check_bool("second weapon choice", shop.offers[1].entry is WeaponData, true)
 
 func _make_enemy(hp: float) -> EnemyData:
 	var data := EnemyData.new()

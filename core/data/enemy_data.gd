@@ -69,6 +69,8 @@ func pick_flipbook(rng: RunRandom) -> FlipbookData:
 ## Damage dealt by simply touching the target, and how often it repeats while
 ## the two stay in contact.
 @export var contact_damage_interval: float = 0.6
+## Positive values share a brief per-victim cooldown with other swarm bodies.
+@export var swarm_contact_gap := 0.0
 
 @export_group("Armament")
 ## What this bug attacks WITH, beyond simply touching you.

@@ -502,6 +502,8 @@ func _face_while_attacking() -> void:
 func _deal_contact_damage(victim: Actor) -> void:
 	if victim == null or victim.model == null or not victim.model.is_alive:
 		return
+	if victim is Character and not victim.accept_contact((data as EnemyData).swarm_contact_gap):
+		return
 
 	var event := DamageEvent.new()
 	event.source = model

@@ -21,334 +21,152 @@
 [ext_resource type="Resource" path="res://content/enemies/silkfang.tres" id="e_silkfang"]
 [ext_resource type="Resource" path="res://content/enemies/stiltfang.tres" id="e_stiltfang"]
 
-[sub_resource type="Resource" id="w_scuttleback_1"]
+[sub_resource type="Resource" id="w_scuttleback"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_scuttleback")
 min_wave = 1
-max_wave = 8
-weight = 10.0
-cost = 1.0
+cost = 1
 group_size = 4
+wave_counts = PackedInt32Array(68, 110, 155, 243, 308, 324, 341, 378, 640, 428, 441, 450, 465, 512, 508, 560, 587, 654, 1120, 951)
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_scuttleback_9"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_scuttleback")
-min_wave = 9
-max_wave = 9
-weight = 6.0
-cost = 1.0
-group_size = 6
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_scuttleback_10"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_scuttleback")
-min_wave = 10
-max_wave = 13
-weight = 3.0
-cost = 1.0
-group_size = 5
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_scuttleback_14"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_scuttleback")
-min_wave = 14
-max_wave = 14
-weight = 6.0
-cost = 1.0
-group_size = 6
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_scuttleback_19"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_scuttleback")
-min_wave = 19
-max_wave = 19
-weight = 6.0
-cost = 1.0
-group_size = 7
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_archback_2"]
+[sub_resource type="Resource" id="w_archback"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_archback")
 min_wave = 2
-max_wave = 9
-weight = 5.0
 cost = 1.5
 group_size = 3
+wave_counts = PackedInt32Array(0, 36, 62, 93, 100, 120, 124, 151, 220, 189, 187, 205, 215, 200, 222, 227, 261, 273, 485, 344)
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_archback_10"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_archback")
-min_wave = 10
-max_wave = 15
-weight = 3.0
-cost = 1.5
-group_size = 4
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_archback_19"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_archback")
-min_wave = 19
-max_wave = 19
-weight = 4.0
-cost = 1.5
-group_size = 5
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_sicklewing_3"]
+[sub_resource type="Resource" id="w_sicklewing"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_sicklewing")
 min_wave = 3
-max_wave = 12
-weight = 2.0
 cost = 1.5
 group_size = 2
+wave_counts = PackedInt32Array(0, 0, 22, 30, 38, 52, 55, 76, 100, 50, 42, 56, 55, 112, 38, 64, 151, 94, 220, 86)
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_sicklewing_13"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_sicklewing")
-min_wave = 13
-max_wave = 0
-weight = 1.5
-cost = 1.5
-group_size = 3
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_vaultshell_4"]
+[sub_resource type="Resource" id="w_vaultshell"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_vaultshell")
 min_wave = 4
-max_wave = 12
-weight = 3.0
 cost = 2.5
 group_size = 2
+wave_counts = PackedInt32Array(0, 0, 0, 25, 32, 43, 49, 52, 0, 45, 60, 95, 72, 0, 28, 115, 64, 83, 0, 90)
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_vaultshell_13"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_vaultshell")
-min_wave = 13
-max_wave = 0
-weight = 4.0
-cost = 2.5
-group_size = 3
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_burstback_5"]
+[sub_resource type="Resource" id="w_burstback"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_burstback")
 min_wave = 5
-max_wave = 0
-weight = 2.5
-cost = 2.0
-group_size = 2
+cost = 2
+group_size = 1
+wave_counts = PackedInt32Array(0, 0, 0, 0, 12, 12, 12, 10, 0, 8, 8, 10, 8, 0, 8, 10, 8, 10, 0, 8)
+active_limits = PackedInt32Array(3, 5, 7, 9)
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_lyrehorn_5"]
+[sub_resource type="Resource" id="w_lyrehorn"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_lyrehorn")
 min_wave = 5
-max_wave = 12
-weight = 1.5
-cost = 3.0
+cost = 3
 group_size = 1
+wave_counts = PackedInt32Array(0, 0, 0, 0, 12, 14, 13, 10, 0, 7, 10, 21, 10, 0, 8, 34, 12, 14, 0, 12)
+active_limits = PackedInt32Array(2, 4, 5, 7)
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_lyrehorn_13"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_lyrehorn")
-min_wave = 13
-max_wave = 0
-weight = 2.0
-cost = 3.0
-group_size = 2
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_grub_6"]
+[sub_resource type="Resource" id="w_grub"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_grub")
 min_wave = 6
-max_wave = 6
-weight = 2.5
-cost = 3.0
+cost = 3
 group_size = 1
+wave_counts = PackedInt32Array(0, 0, 0, 0, 0, 3, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0)
+active_limits = PackedInt32Array(0, 2, 3, 4)
+end_margin = 18.0
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_grub_7"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_grub")
-min_wave = 7
-max_wave = 0
-weight = 1.2
-cost = 3.0
-group_size = 2
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_shinglehide_7"]
+[sub_resource type="Resource" id="w_shinglehide"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_shinglehide")
 min_wave = 7
-max_wave = 9
-weight = 3.0
-cost = 3.0
+cost = 3
 group_size = 2
+wave_counts = PackedInt32Array(0, 0, 0, 0, 0, 0, 38, 24, 0, 28, 31, 42, 63, 0, 144, 53, 46, 60, 0, 66)
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_shinglehide_10"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_shinglehide")
-min_wave = 10
-max_wave = 14
-weight = 3.5
-cost = 3.0
-group_size = 3
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_shinglehide_15"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_shinglehide")
-min_wave = 15
-max_wave = 15
-weight = 9.0
-cost = 3.0
-group_size = 4
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_shinglehide_16"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_shinglehide")
-min_wave = 16
-max_wave = 0
-weight = 4.0
-cost = 3.0
-group_size = 3
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_shieldbrow_8"]
+[sub_resource type="Resource" id="w_shieldbrow"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_shieldbrow")
 min_wave = 8
-max_wave = 8
-weight = 6.0
-cost = 5.0
-group_size = 2
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_shieldbrow_9"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_shieldbrow")
-min_wave = 9
-max_wave = 12
-weight = 1.8
-cost = 5.0
+cost = 5
 group_size = 1
+wave_counts = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 10, 0, 5, 4, 4, 4, 0, 5, 6, 26, 6, 0, 8)
+active_limits = PackedInt32Array(0, 2, 3, 4)
+major_threat = true
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_shieldbrow_13"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_shieldbrow")
-min_wave = 13
-max_wave = 0
-weight = 2.0
-cost = 5.0
-group_size = 2
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_spinecaster_10"]
+[sub_resource type="Resource" id="w_spinecaster"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_spinecaster")
 min_wave = 10
-max_wave = 0
-weight = 2.0
 cost = 3.5
-group_size = 2
+group_size = 1
+wave_counts = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 4, 5, 14, 0, 6, 24, 6, 10, 0, 8)
+active_limits = PackedInt32Array(0, 1, 3, 5)
+major_threat = true
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_broodweaver_11"]
+[sub_resource type="Resource" id="w_broodweaver"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_broodweaver")
 min_wave = 11
-max_wave = 11
-weight = 5.0
-cost = 8.0
+cost = 8
 group_size = 1
+wave_counts = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 2, 3, 0, 3, 3, 4, 16, 0, 6)
+active_limits = PackedInt32Array(0, 0, 2, 3)
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_broodweaver_12"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_broodweaver")
-min_wave = 12
-max_wave = 0
-weight = 1.0
-cost = 8.0
-group_size = 1
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_reaperclaw_12"]
+[sub_resource type="Resource" id="w_reaperclaw"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_reaperclaw")
 min_wave = 12
-max_wave = 0
-weight = 1.2
-cost = 8.0
+cost = 8
 group_size = 1
+wave_counts = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 3, 0, 4, 4, 16, 5, 0, 0)
+active_limits = PackedInt32Array(0, 0, 2, 3)
+major_threat = true
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_ironbloom_13"]
+[sub_resource type="Resource" id="w_ironbloom"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_ironbloom")
 min_wave = 13
-max_wave = 14
-weight = 1.5
-cost = 5.0
+cost = 5
 group_size = 1
+wave_counts = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 0, 92, 30, 30, 40, 0, 40)
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_ironbloom_15"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_ironbloom")
-min_wave = 15
-max_wave = 15
-weight = 6.0
-cost = 5.0
-group_size = 2
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_ironbloom_16"]
-script = ExtResource("2_entry")
-enemy = ExtResource("e_ironbloom")
-min_wave = 16
-max_wave = 0
-weight = 2.5
-cost = 5.0
-group_size = 2
-pattern = ExtResource("3_burrow")
-
-[sub_resource type="Resource" id="w_silkfang_14"]
+[sub_resource type="Resource" id="w_silkfang"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_silkfang")
 min_wave = 14
-max_wave = 0
-weight = 4.0
 cost = 1.5
 group_size = 5
+wave_counts = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 640, 96, 160, 200, 265, 920, 305)
 pattern = ExtResource("3_burrow")
 
-[sub_resource type="Resource" id="w_stiltfang_18"]
+[sub_resource type="Resource" id="w_stiltfang"]
 script = ExtResource("2_entry")
 enemy = ExtResource("e_stiltfang")
 min_wave = 18
-max_wave = 0
-weight = 0.6
-cost = 22.0
+cost = 22
 group_size = 1
+wave_counts = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0)
+active_limits = PackedInt32Array(0, 0, 0, 2)
+major_threat = true
 pattern = ExtResource("3_burrow")
 
 [sub_resource type="Resource" id="boss_stiltfang_10"]
@@ -373,10 +191,12 @@ pattern = ExtResource("3_burrow")
 
 [resource]
 script = ExtResource("1_table")
-entries = Array[ExtResource("2_entry")]([SubResource("w_scuttleback_1"), SubResource("w_scuttleback_9"), SubResource("w_scuttleback_10"), SubResource("w_scuttleback_14"), SubResource("w_scuttleback_19"), SubResource("w_archback_2"), SubResource("w_archback_10"), SubResource("w_archback_19"), SubResource("w_sicklewing_3"), SubResource("w_sicklewing_13"), SubResource("w_vaultshell_4"), SubResource("w_vaultshell_13"), SubResource("w_burstback_5"), SubResource("w_lyrehorn_5"), SubResource("w_lyrehorn_13"), SubResource("w_grub_6"), SubResource("w_grub_7"), SubResource("w_shinglehide_7"), SubResource("w_shinglehide_10"), SubResource("w_shinglehide_15"), SubResource("w_shinglehide_16"), SubResource("w_shieldbrow_8"), SubResource("w_shieldbrow_9"), SubResource("w_shieldbrow_13"), SubResource("w_spinecaster_10"), SubResource("w_broodweaver_11"), SubResource("w_broodweaver_12"), SubResource("w_reaperclaw_12"), SubResource("w_ironbloom_13"), SubResource("w_ironbloom_15"), SubResource("w_ironbloom_16"), SubResource("w_silkfang_14"), SubResource("w_stiltfang_18")])
+entries = Array[ExtResource("2_entry")]([SubResource("w_scuttleback"), SubResource("w_archback"), SubResource("w_sicklewing"), SubResource("w_vaultshell"), SubResource("w_burstback"), SubResource("w_lyrehorn"), SubResource("w_grub"), SubResource("w_shinglehide"), SubResource("w_shieldbrow"), SubResource("w_spinecaster"), SubResource("w_broodweaver"), SubResource("w_reaperclaw"), SubResource("w_ironbloom"), SubResource("w_silkfang"), SubResource("w_stiltfang")])
 boss_entries = Array[ExtResource("2_entry")]([SubResource("boss_stiltfang_10"), SubResource("boss_stiltfang_20")])
 boss_every = 10
 total_waves = 20
+use_schedule = true
+scrap_chances = PackedFloat32Array(0.8, 0.65, 0.65, 0.55, 0.53, 0.58, 0.53, 0.46, 0.75, 0.5, 0.46, 0.46, 0.44, 0.65, 0.43, 0.41, 0.40, 0.4, 0.55, 0.4)
 base_duration = 30.0
 duration_per_wave = 5.0
 max_duration = 65.0

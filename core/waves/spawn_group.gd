@@ -15,3 +15,5 @@ extends RefCounted
 var enemy: EnemyData = null
 var count: int = 1
 var pattern: SpawnPattern = null
+var due := 0.0
+var cost := 0.0

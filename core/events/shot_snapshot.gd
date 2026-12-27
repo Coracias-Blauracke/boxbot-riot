@@ -14,6 +14,7 @@ extends EventPayload
 
 var source: EntityModel = null
 var weapon: EntityModel = null
+var attack_id := 0
 
 var amount: float = 0.0
 var damage_type: StatTypes.DamageType = StatTypes.DamageType.RANGED
@@ -77,6 +78,7 @@ func inherit_crit(other: ShotSnapshot) -> void:
 func to_damage_event(distance_travelled: float = 0.0, retained: float = 1.0) -> DamageEvent:
 	var event := DamageEvent.new()
 	event.source = source
+	event.attack_id = attack_id if attack_id != 0 else get_instance_id()
 	event.weapon = weapon
 	event.amount = amount * falloff_at(distance_travelled) * retained
 	event.damage_type = damage_type
@@ -87,6 +89,7 @@ func to_damage_event(distance_travelled: float = 0.0, retained: float = 1.0) -> 
 func scaled(share: float) -> ShotSnapshot:
 	var part := ShotSnapshot.new()
 	part.source = source
+	part.attack_id = attack_id if attack_id != 0 else get_instance_id()
 	part.weapon = weapon
 	part.amount = amount * share
 	part.damage_type = damage_type

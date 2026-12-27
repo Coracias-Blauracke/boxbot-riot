@@ -43,7 +43,7 @@ ordinary repo file, and a generator committed without them does not run on a
 clone. Commit them together.
 
 ```bash
-# tests — 3198 assertions across four suites, no editor, no game window
+# tests — 3235 assertions across four suites, no editor, no game window
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/core_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/run_test.gd
 "C:\Godot\Godot_v4.7.1-stable_win64_console.exe" --headless --path . --script res://tests/weapon_test.gd
@@ -855,7 +855,7 @@ tree and warns about the ones nothing declares, because `&"blades"` for
 `&"blade"` loads fine, validates fine per file, and counts toward nothing.
 
 **The shop's KIND MIX is authored, never emergent.** `ShopData` holds two pools
-and a `weapon_offer_chance` rolled per slot, rather than one merged pool. A
+and a `weapon_offer_chance` rolled per slot outside the opening guarantees, rather than one merged pool. A
 merged pool would let the mix be decided by how much content happens to exist -
 authoring thirty weapons would silently make items rarer and invalidate every
 balance judgement made before it. That is the same argument already written into
@@ -1975,65 +1975,28 @@ rerolling, stat payment and ready-up — and a status system whose four statuses
 differ only by authored numbers. 146 items and 61
 characters authored.
 
-A RUN IS TWENTY WAVES, about twenty minutes of fighting: 35 s for the first,
-5 s more each, 65 s at most. **It gets harder through the CROWD and the KINDS in
-it, never through code scaling HP** - the user's rule. `default_waves.tres` says
-which species comes in on which wave and which drops out (`docs/enemy_list.md`
-has the table): weak ones only until the Grub on 6, armour from 7, chargers
-from 8, the Broodweaver's eggs from 11, waves 9, 14 and 19 a horde of weak
-bodies for the money, a Stiltfang as the boss of 10 and three on 20.
-`WaveTable.events_per_wave` adds arrivals as the waves go, or a growing budget
-would come as ever bigger lumps at the same twelve moments.
+A RUN IS TWENTY WAVES, 30 s at first, 5 s more each, 65 s at most.
+The campaign in `content/waves/default_waves.tres` uses scheduled solo counts
+per species. See [the balance protocol](docs/balance.md) before tuning.
+HP is fixed. Keep cheap bodies throughout, cap simultaneous specialists
+including pending burrows, and schedule the final bosses at 0, 8 and 16 s.
+Co-op scales planned bodies linearly. Custom tables without a schedule retain
+the cost/weight director. The campaign uses a separate enemy scrap probability
+for each wave. The first three shops prefer a low-price T1 and a second weapon
+on the initial roll with free slots. Re-rolls retain the normal distribution.
 
-EVERY SPECIES HAS ITS OWN NUMBERS, and they are SMALL. The weakest have 2 HP, so
-anything kills them in one hit; Shinglehide (ARMOR 15) and Ironbloom (20) are
-the wall a fast weapon with small hits runs into. Players walk at 440 and
-nearly everything is slower than 300, so nobody NEEDS movement speed.
-`_test_every_authored_enemy_has_its_written_numbers` holds the table; retuning
-a species is an edit there as well.
+Scuttleback is 2 HP, speed 260, contact 2. Scuttleback, Archback, Sicklewing
+and Silkfang share a 0.28 s contact gap on each player so crossing a dense
+pack cannot immediately take a full health bar. Other hits bypass this gap.
+Keep `tests/core_test.gd` and `docs/enemy_list.md` in sync with stat changes.
 
-THE NUMBERS WERE SET WITH A BOT, not by feel: a headless script that kites with
-a human's reaction delay, collects, shops and plays a full run in half a
-minute. It is `tools/simulated_run.gd` now, and `tools/simulate.gd` plays groups
-of them, one thing changed per row: every weapon family as a whole rack, every
-class, every character, and a player who does not play - the last FAILS the
-command when such a player lives too long. The shop is really stocked with only
-the weapons under test, so prices and tiers count. It says whether a curve is sane and whether
-a character is broken; it does not say whether the game is fun.
-
-HOW FAR A BOT GETS IS NOT HOW STRONG A WEAPON IS. The careful bot keeps away from
-what a blade has to touch, so it made every melee weapon look weak, and they were
-made stronger for it until a player wiped out groups in a few frames.
-`--style=hunt --unkillable=N` answers the other half: a bot that walks into the
-bugs, cannot die and stops after wave N, ranked by how many enemies are ALIVE on
-average, beside what it was hurt for. Twelve waves, one seed: melee 14 alive and
-twice the damage taken, guns 12. On waves 1 to 5 everything clears everything, so
-nothing is told apart there.
-
-THE BOT MUST ALSO STAND STILL. It only ever kited and shopped, so it answered
-"can this be won" and never "can this be lost", and the first play-test found a
-player with three starter weapons standing on one spot to the end of wave 7.
-Two more modes ask it: stand still with a pistol, a shotgun and a saw and buy
-nothing, and kite with the same three. Before: standing died on waves 7, 8 and
-10. After, three seeds: untouched to wave 4, down to 5-32 HP on wave 5, dead by
-6.
-
-THE EARLY WAVES ARE CROWDED (34 + 62 a wave, growth 1.065), after a play-test
-called the game winnable without a keyboard: what wave 7 used to hold was wanted
-in wave 2. Kills per wave with the bot, before and after: 24 -> 36 on wave 1,
-44 -> 90 on wave 2, 66 -> 150 on wave 3, 180 -> 390 on wave 7. For scale,
-Brotato's first seven waves hold 32, 42, 69, 90, 140, 175 and 220.
-
-- **A slow weapon sets the ceiling of waves 1 and 2.** At 50 + 85 wave 2 did
-  match the old wave 7, but a rack started on ONE battle rifle or slug gun died on
-  wave 1: 52 bugs in 35 s is more than it can shoot. Raise the start only
-  together with what a character starts with.
-- Eight runs of the bot: 4 won, one lost on wave 2, the rest on 5 to 8. Standing
-  still, or buying nothing, ends on wave 5. Those who win still coast from about
-  wave 12.
-- More bodies also pay more, so the prices went up with them
-  (`ShopData.price_per_wave` 0.25, compounding by `price_growth` 1.04): a winner
-  ends on 90-130 items.
+`tools/simulated_run.gd` and `tools/simulate.gd` separate standing still,
+one starter without shopping, no weapon and three weapons. DAMAGE_TAKEN is
+wave-scoped. Read the sum across waves and each wave's own damage, visible
+crowd percentiles and sparse time. The earlier survival-only rankings and
+damage baselines are obsolete. Use `--balance-trace`, `--balance-rack`,
+`--bench`, `--replay` and `tools/balance_report.cjs` as documented in the
+protocol. Human play is required before accepting a balance pass.
 
 A PLAYER'S SHOT IS A FAST CAPSULE THAT ENDS AT ITS RANGE (the user's call: it was
 a slow ball that crossed the arena and killed something nobody aimed at).

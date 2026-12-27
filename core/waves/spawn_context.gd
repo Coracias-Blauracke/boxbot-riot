@@ -37,6 +37,7 @@ var anchor: Vector2 = Vector2.ZERO
 ## it; the spawner counts, because a pattern is a .tres the whole run shares
 ## and must not keep the count itself.
 var turn: int = 0
+var player_velocities := PackedVector2Array()
 
 ## For bounds clamping. WorldModel is core, so this costs nothing.
 var world: WorldModel = null

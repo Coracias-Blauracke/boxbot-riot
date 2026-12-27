@@ -4113,7 +4113,7 @@ const ARMED := {
 
 ## Health, armor, walking speed, contact damage.
 const NUMBERS := {
-	"scuttleback": [2.0, 0.0, 300.0, 4.0],
+	"scuttleback": [2.0, 0.0, 260.0, 2.0],
 	"silkfang": [3.0, 0.0, 330.0, 4.0],
 	"sicklewing": [5.0, 0.0, 420.0, 6.0],
 	"archback": [6.0, 0.0, 270.0, 6.0],

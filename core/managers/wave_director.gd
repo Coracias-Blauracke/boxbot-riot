@@ -33,9 +33,13 @@ var _planned_events: int = 0
 var _next_event_at: float = 0.0
 var _finished: bool = false
 
-## Set at the start of a boss wave and cleared the moment the boss is handed
-## over. A flag rather than a count, because "one boss" is the whole rule.
+## Resolve the boss roll once. Scheduled waves space out the members of a pack.
 var _boss_pending: bool = false
+var _schedule: Array[SpawnGroup] = []
+var _cursor := 0
+var _limits := {}
+var _major := {}
+var _active := {}
 
 ## `p_spawn_boss` is the answer the CALCULATE_WAVE pipeline came to. It used to
 ## be rolled, stored, emitted and printed with nothing reading it, so a boss
@@ -49,6 +53,11 @@ func begin(p_wave_number: int, p_player_count: int = 1, p_spawn_boss: bool = fal
 	active_modifiers = []
 	_max_entry_cost = 0.0
 	_boss_pending = p_spawn_boss
+	_schedule.clear()
+	_cursor = 0
+	_limits.clear()
+	_major.clear()
+	_active.clear()
 
 	if table == null:
 		duration = 0.0
@@ -62,6 +71,10 @@ func begin(p_wave_number: int, p_player_count: int = 1, p_spawn_boss: bool = fal
 	_budget = table.budget_for(wave_number, player_count) * p_size
 	_spent = 0.0
 	_next_event_at = 0.0
+	if table.use_schedule:
+		_events_left = 0
+		_plan(table.schedule_scale(wave_number, player_count) * p_size)
+		return
 
 	# Only schedule as many events as the budget can actually pay for, then
 	# spread THOSE across the wave. With a fixed event count, a wave whose
@@ -84,14 +97,31 @@ func advance(delta: float, rng: RunRandom) -> Array[SpawnGroup]:
 
 	elapsed += delta
 
-	# The boss arrives FIRST, on the same frame the wave begins. A boss that
-	# wandered in halfway through is a wave with a surprise in it; a boss wave
-	# should be a boss wave from the first second.
+	# The first boss starts digging at the opening.
 	if _boss_pending:
 		_boss_pending = false
 		var boss := _draw_boss(rng)
 		if boss != null:
-			spawns.append(boss)
+			if table.use_schedule:
+				for i in boss.count:
+					var single := SpawnGroup.new()
+					single.enemy = boss.enemy
+					single.pattern = boss.pattern
+					single.count = 1
+					single.due = i * 8.0
+					_schedule.append(single)
+				_schedule.sort_custom(_earlier)
+			else:
+				spawns.append(boss)
+
+	while _cursor < _schedule.size() and _schedule[_cursor].due <= elapsed:
+		var group := _schedule[_cursor]
+		_cursor += 1
+		if group.cost > 0.0 and _at_limit(group.enemy):
+			continue
+		reserve(group.enemy, group.count)
+		_spent += group.cost * group.count
+		spawns.append(group)
 
 	# Spawning is spread across the whole wave rather than dumped at the start,
 	# so pressure builds instead of arriving all at once.
@@ -210,3 +240,73 @@ func _run_spawn_event(rng: RunRandom) -> Array[SpawnGroup]:
 			break
 
 	return result
+
+## Fixed counts and a fixed clock. A good build can clear the screen.
+## Per-species phases keep the first pulls of different species apart.
+func _plan(scale: float) -> void:
+	var chapter := floori((wave_number - 1) / 5.0)
+	var index := 0
+	for entry in table.entries:
+		index += 1
+		if entry.major_threat:
+			_major[entry.enemy] = true
+		if chapter < entry.active_limits.size():
+			_limits[entry.enemy] = entry.active_limits[chapter] * player_count
+		if not entry.is_available(wave_number) or (_max_entry_cost > 0 and entry.cost > _max_entry_cost):
+			continue
+		var amount := roundi(entry.wave_counts[wave_number - 1] * scale)
+		var batch := maxi(1, entry.group_size)
+		var groups := ceili(float(amount) / batch)
+		var window := maxf(0.0, duration - entry.end_margin)
+		for i in groups:
+			var group := SpawnGroup.new()
+			group.enemy = entry.enemy
+			group.pattern = entry.pattern if entry.pattern != null else table.default_pattern
+			group.count = mini(batch, amount - i * batch)
+			group.cost = entry.cost
+			var offset := fmod((index - 1) * 0.618, 1.0)
+			var progress := (i + offset) / groups
+			# Solo opener has two clusters. Specials arrive after the initial crowd.
+			if entry.active_limits.is_empty():
+				if index == 1 and i < 2:
+					progress = 0.0
+				group.due = _pulse_time(progress) * window
+			else:
+				group.due = lerpf(minf(5.0, window), window, progress)
+			if table.timing == WaveTable.Timing.OPENING:
+				group.due = 0.0
+			elif table.timing == WaveTable.Timing.STEADY:
+				group.due = progress * window
+			_schedule.append(group)
+	_schedule.sort_custom(_earlier)
+
+func _earlier(a: SpawnGroup, b: SpawnGroup) -> bool:
+	return a.due < b.due
+
+## Compress the opening and final pushes, breathe around the midpoint.
+func _pulse_time(progress: float) -> float:
+	if progress < 0.2:
+		return progress * 0.8
+	if progress < 0.45:
+		return lerpf(0.16, 0.46, (progress - 0.2) / 0.25)
+	if progress < 0.55:
+		return lerpf(0.46, 0.62, (progress - 0.45) / 0.1)
+	return lerpf(0.62, 1.0, (progress - 0.55) / 0.45)
+
+func _at_limit(enemy: EnemyData) -> bool:
+	if _limits.has(enemy) and _active.get(enemy, 0) >= _limits[enemy]:
+		return true
+	if _major.has(enemy):
+		var total := 0
+		for kind in _major:
+			total += int(_active.get(kind, 0))
+		return total >= player_count * (3 if wave_number <= 10 else 6)
+	return false
+
+func reserve(enemy: EnemyData, count: int = 1) -> void:
+	if _limits.has(enemy):
+		_active[enemy] = _active.get(enemy, 0) + count
+
+func release(enemy: EnemyData, wave: int) -> void:
+	if wave == wave_number and _limits.has(enemy):
+		_active[enemy] = maxi(0, _active.get(enemy, 0) - 1)
