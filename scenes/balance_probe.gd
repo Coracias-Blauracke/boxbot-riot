@@ -17,10 +17,24 @@ var _targets := 0
 var benchmark_count := 0
 var _weapons := {}
 
-func record_hit(event: DamageEvent, hp: float, amount: float) -> void:
+var _first_contact := {}
+
+func record_hit(event: DamageEvent, hp: float, amount: float, species: String) -> void:
 	if rows.is_empty():
 		return
 	var row := rows[-1]
+	if event.target != null:
+		var target_id := event.target.get_instance_id()
+		if not _first_contact.has(target_id):
+			_first_contact[target_id] = _clock
+		if amount >= hp:
+			if not row.species.has(species):
+				row.species[species] = {"kills": 0, "one_hit": 0, "within_200ms": 0}
+			var sample: Dictionary = row.species[species]
+			sample.kills += 1
+			sample.one_hit += int(hp >= event.target.get_max_hp())
+			sample.within_200ms += int(_clock - float(_first_contact[target_id]) <= 0.20001)
+			_first_contact.erase(target_id)
 	if amount >= hp:
 		var source: String = _weapons.get(event.weapon, "other")
 		row.finishers[source] = row.finishers.get(source, 0) + 1
@@ -62,6 +76,7 @@ func sample(game: Node, view: Rect2, smothered: int, released: int) -> void:
 	if rows.is_empty() or rows[-1].wave != w:
 		_visible.clear()
 		_attacks.clear()
+		_first_contact.clear()
 		_damage = 0
 		_excess = 0
 		_first_hit = -1
@@ -83,7 +98,7 @@ func sample(game: Node, view: Rect2, smothered: int, released: int) -> void:
 		for stat in [StatTypes.Stat.RANGED_DAMAGE, StatTypes.Stat.ATTACK_SPEED, StatTypes.Stat.CRIT_CHANCE, StatTypes.Stat.RANGE, StatTypes.Stat.ARMOR, StatTypes.Stat.MOVEMENT_SPEED]:
 			stats[StatTypes.Stat.keys()[stat]] = snappedf(model.stats.get_stat(stat), 0.001)
 		rows.append({"wave": w, "weapons": rack, "items": model.items.count(), "inventory": inventory,
-			"max_hp": model.get_max_hp(), "stats": stats, "one_shots": 0, "finishers": {}})
+			"max_hp": model.get_max_hp(), "stats": stats, "one_shots": 0, "finishers": {}, "species": {}})
 	var row := rows[-1]
 	for key in totals:
 		row[key] = totals[key] - _base[key]

@@ -72,7 +72,7 @@ func _draw() -> void:
 	var ratio := clampf(model.current_hp / maximum, 0.0, 1.0)
 
 	var name_color := accent if alive else accent.darkened(0.45)
-	draw_string(
+	_draw_text(
 		font, Vector2(_x(0.0, NAME_WIDTH), ROW1_BASELINE), "P%d" % (player_index + 1),
 		_align(), NAME_WIDTH, NAME_SIZE, name_color
 	)
@@ -82,7 +82,7 @@ func _draw() -> void:
 	var hp_text := (
 		"%d / %d" % [ceili(model.current_hp), roundi(maximum)] if alive else "DOWN"
 	)
-	draw_string(
+	_draw_text(
 		font, Vector2(_x(WIDTH - HP_WIDTH, HP_WIDTH), ROW1_BASELINE), hp_text,
 		HORIZONTAL_ALIGNMENT_RIGHT if not mirrored else HORIZONTAL_ALIGNMENT_LEFT,
 		HP_WIDTH, VALUE_SIZE,
@@ -90,6 +90,13 @@ func _draw() -> void:
 	)
 
 	_draw_currency(font)
+
+## Outlined, because a floor's wall may be as light as the text over it.
+func _draw_text(
+	font: Font, at: Vector2, text: String, alignment: int, width: float, font_size: int, color: Color
+) -> void:
+	draw_string_outline(font, at, text, alignment, width, font_size, Hud.OUTLINE, BrassArt.LINE)
+	draw_string(font, at, text, alignment, width, font_size, color)
 
 func _draw_health_bar(ratio: float, alive: bool) -> void:
 	var left := _x(NAME_WIDTH + 6.0, BAR_WIDTH)
@@ -128,7 +135,7 @@ func _draw_currency(font: Font) -> void:
 
 	var text_left := icon_span + 7.0
 	var text_width := WIDTH - text_left
-	draw_string(
+	_draw_text(
 		font, Vector2(_x(text_left, text_width), ROW2_BASELINE),
 		_format_currency(float(value)),
 		_align(), text_width, VALUE_SIZE, Color(0.95, 0.86, 0.62)

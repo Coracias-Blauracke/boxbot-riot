@@ -26,8 +26,6 @@ extends SceneTree
 ##                            waves are CLEARED, whatever the bot walks into
 
 const TICKS := 30
-const CHARACTERS := "res://content/characters/%s.tres"
-const WEAPONS := "res://content/weapons/%s_1.tres"
 const WAVES := "res://content/waves/default_waves.tres"
 const SHOP := "res://content/shop/default_shop.tres"
 ## What a player who stops shopping after the first visit is holding.
@@ -186,7 +184,7 @@ func _initialize() -> void:
 
 	Engine.physics_ticks_per_second = TICKS
 	_main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
-	_main.character_data = load(CHARACTERS % _options["character"])
+	_main.character_data = load(ShopEntryData.path_of("characters", _options["character"]))
 	_main.wave_table = load(WAVES)
 	if _options["bench"] != "":
 		if not _benchmark():
@@ -245,7 +243,7 @@ func _weapons_under_test(shop: ShopData) -> Array[WeaponData]:
 	var stock: Array[WeaponData] = []
 	var family: WeaponData = null
 	if _options["family"] != "":
-		family = load(WEAPONS % _options["family"])
+		family = load(ShopEntryData.path_of("weapons", _options["family"] + "_1"))
 	for weapon in shop.weapon_pool:
 		if family != null and weapon.shares_family_with(family):
 			stock.append(weapon)
@@ -299,7 +297,7 @@ func _take_controls() -> void:
 		for weapon in model.weapons.duplicate():
 			model.remove_weapon(weapon)
 		for id in String(_options["rack"]).split(",", false):
-			var path := "res://content/weapons/%s.tres" % id
+			var path := ShopEntryData.path_of("weapons", id)
 			if not id.is_valid_identifier() or not ResourceLoader.exists(path) or not model.add_weapon(load(path)):
 				push_error("Invalid benchmark weapon: " + id)
 				quit(2)
@@ -338,7 +336,7 @@ func _process(_delta: float) -> bool:
 			_shop(model)
 		elif _options["style"] == "three_weapons" and _shopped == 1:
 			for weapon in IDLE_WEAPONS:
-				model.add_weapon(load(WEAPONS % weapon))
+				model.add_weapon(load(ShopEntryData.path_of("weapons", weapon + "_1")))
 		_main.run.set_player_ready(0, true)
 	return false
 

@@ -60,6 +60,11 @@ var _charge_spread: float = 0.0
 var _scale: float = 1.0
 ## One projectile must not hit the same enemy twice on the way through.
 var _already_hit: Array[EntityModel] = []
+## Chances of the weapon that let it go, see Ricochet.
+var _seek_chance: float = 0.0
+var _keep_chance: float = 0.0
+## Flying back at whoever fired it, to bounce off them.
+var _homeward: Actor = null
 
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 
@@ -102,6 +107,12 @@ func launch(
 func dress(size: float, trail: float) -> void:
 	_size = size
 	_trail_length = trail
+
+## How its bounces go: the chance of the nearest target instead of a random one,
+## and the chance that a bounce is not used up.
+func ricochet(seek: float, keep: float) -> void:
+	_seek_chance = seek
+	_keep_chance = minf(keep, StatTypes.CAPS[StatTypes.Stat.BOUNCE_KEEP])
 
 ## Starts this shot `length` in front of the fist, at the end of the barrel. It
 ## still ends where the wielder's range does and hurts by the distance from the
@@ -164,6 +175,8 @@ func _physics_process(delta: float) -> void:
 		_trail.reach(global_position)
 	_distance += step.length()
 	_sweep(step.length())
+	if _homeward != null and _passed_shooter(step):
+		return
 	if data != null and data.shape in ANIMATED:
 		queue_redraw()
 
@@ -376,9 +389,13 @@ func _hit(target: EntityModel, at: Vector2) -> void:
 			if data != null:
 				_retained *= data.damage_retained_on_pierce
 			return
-		if bounce_left > 0:
-			bounce_left -= 1
-			_bounce()
+		if bounce_left > 0 and shooter != null:
+			if not shooter.rng.chance(RunRandom.Stream.COMBAT, _keep_chance):
+				bounce_left -= 1
+			_bounces += 1
+			if data != null:
+				_retained *= data.damage_retained_on_bounce
+			_bounce_from(at, impact.may_return_to_shooter)
 			return
 
 	if _trail != null:
@@ -399,21 +416,56 @@ func _impact(target: EntityModel, at: Vector2) -> ImpactEvent:
 	impact.bounces = _bounces
 	return impact
 
-## Turns towards another target rather than reflecting off geometry - a ricochet
-## that seeks is far more useful in a horde game than a physically accurate one.
-func _bounce() -> void:
-	var best := _nearest_enemy(INF)
-	if best == null:
-		_break_up(null)
-		queue_free()
-		return
-
-	_bounces += 1
-	if data != null:
-		_retained *= data.damage_retained_on_bounce
-	direction = (best.global_position - global_position).normalized()
+## Off to another target in a straight line. With nobody left it still bounces,
+## anywhere at all, and leaves the arena.
+func _bounce_from(at: Vector2, off_shooter: bool) -> void:
+	var targets := _targets(off_shooter)
+	var spots := PackedVector2Array()
+	for actor in targets:
+		spots.append(actor.global_position)
+	var nearest := shooter.rng.chance(RunRandom.Stream.COMBAT, _seek_chance)
+	var chosen := Ricochet.pick(spots, at, nearest, shooter.rng)
+	_homeward = null
+	if chosen < 0:
+		direction = Vector2.from_angle(randf() * TAU)
+	else:
+		direction = (spots[chosen] - at).normalized()
+		if targets[chosen].model == shooter:
+			_homeward = targets[chosen]
+	# From where it struck, which for a fast shot is behind its own nose.
+	global_position = at
 	rotation = direction.angle()
-	_reach = data.flight_limit(_reach, true) if data != null else INF
+	if data != null:
+		_reach = data.flight_limit(_reach, true)
+		_lifetime = Ricochet.lifetime(data.lifetime, speed, world.get_size() if world != null else Vector2.ZERO)
+
+## Everybody it may fly at next: enemies it has not hit, and perhaps its shooter.
+func _targets(off_shooter: bool) -> Array[Actor]:
+	var found: Array[Actor] = []
+	for node in get_tree().get_nodes_in_group(hostile_group):
+		var enemy := node as Actor
+		if enemy != null and enemy.model != null and enemy.model.is_alive and not _already_hit.has(enemy.model):
+			found.append(enemy)
+	if off_shooter and shooter.is_alive:
+		for node in get_tree().get_nodes_in_group(Actor.GROUP_FOR[shooter.faction]):
+			var actor := node as Actor
+			if actor != null and actor.model == shooter:
+				found.append(actor)
+	return found
+
+## Whether this step reached the shooter it was flying back at. If so it bounces
+## off them for free, and may hit everybody again.
+func _passed_shooter(step: Vector2) -> bool:
+	if not is_instance_valid(_homeward) or not _homeward.model.is_alive:
+		_homeward = null
+		return false
+	var spot := _homeward.global_position
+	var nearest := Geometry2D.get_closest_point_to_segment(spot, global_position - step, global_position)
+	if nearest.distance_to(spot) > _homeward.data.collider_radius + _capsule.radius:
+		return false
+	_already_hit.clear()
+	_bounce_from(nearest, false)
+	return true
 
 ## The nearest living enemy this shot has not been through, within `sight`.
 func _nearest_enemy(sight: float) -> Actor:

@@ -42,12 +42,10 @@ class Menu extends Control:
 	var cursor: int = 0
 	var hint: String = ""
 
-	## Where the rows start, relative to the middle of the screen. The run-over
-	## state pushes them down so they clear the HUD's outcome banner, which is
-	## already centred and says what happened.
+	## The run summary leaves the bottom of the viewport for menu actions.
 	var block_top: float = -70.0
 
-	## Off once the run is over, because the HUD's outcome banner already draws
+	## Off once the run is over, because the summary already draws
 	## one. Two shades stacked read as 0.92 alpha and blacked the arena out
 	## entirely - the corpse the player just made vanished behind them.
 	var draw_shade: bool = true
@@ -99,12 +97,20 @@ var _entries: Array[Entry] = []
 var _cursor: int = 0
 var _open: bool = false
 
+## Set while the debug menu is up, so the ESC that closes it opens nothing here.
+var blocked: bool = false
+
 ## Set once the run has ended. Latched rather than read off the phase every
 ## frame because it never goes back.
 var _run_over: bool = false
+var _summary: Control
+var _sheet: StatSheet
+var _names := PackedStringArray()
 
-func bind(p_run: RunModel, inputs: Array[PlayerInput]) -> void:
+func bind(p_run: RunModel, inputs: Array[PlayerInput], sheet: StatSheet, names: PackedStringArray) -> void:
 	run = p_run
+	_names = names
+	_sheet = sheet
 	_inputs = inputs
 	run.run_ended.connect(_on_run_ended)
 
@@ -162,6 +168,9 @@ func _process(delta: float) -> void:
 	for input in _inputs:
 		input.poll(delta)
 
+	if blocked:
+		return
+
 	# Handled before anything else and returns immediately, because on the
 	# keyboard this is the same key as CANCEL: without the early out, the press
 	# that opens the menu also backs straight out of it in the same frame.
@@ -180,6 +189,15 @@ func _can_open() -> bool:
 func _handle_menu() -> void:
 	if _entries.is_empty():
 		return
+	if _run_over:
+		if _any_triggered(PlayerInput.Action.REROLL):
+			_summary.copy_build()
+		elif _any_triggered(PlayerInput.Action.TAB):
+			_summary.turn(0, true)
+		elif _any_triggered(PlayerInput.Action.LEFT):
+			_summary.turn(-1, false)
+		elif _any_triggered(PlayerInput.Action.RIGHT):
+			_summary.turn(1, false)
 
 	if _any_triggered(PlayerInput.Action.DOWN):
 		_cursor = wrapi(_cursor + 1, 0, _entries.size())
@@ -215,6 +233,10 @@ func _any_triggered(action: PlayerInput.Action) -> bool:
 
 func _on_run_ended(_outcome: RunTypes.Outcome) -> void:
 	_run_over = true
+	_summary = preload("res://scenes/ui/run_summary.gd").new()
+	add_child(_summary)
+	move_child(_summary, 0)
+	_summary.bind(run, _sheet, _names)
 	open()
 
 func _rebuild() -> void:
@@ -232,9 +254,7 @@ func _rebuild() -> void:
 	_menu.entries = labels
 	_menu.cursor = _cursor
 	_menu.title = "" if _run_over else "PAUSED"
-	# The HUD's outcome banner owns the middle of the screen once the run is
-	# over, so the rows move below it rather than on top of it.
-	_menu.block_top = 96.0 if _run_over else -70.0
+	_menu.block_top = 326.0 if _run_over else -70.0
 	_menu.draw_shade = not _run_over
 	_menu.hint = "ANY PAD OR THE KEYBOARD  -  A / SPACE TO CONFIRM"
 	_menu.queue_redraw()

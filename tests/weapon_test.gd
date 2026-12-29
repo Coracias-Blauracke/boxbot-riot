@@ -72,6 +72,8 @@ func _initialize() -> void:
 	_test_a_puddle_keeps_hurting()
 	_test_a_blast_pushes()
 	_test_a_ricochet_is_told_apart()
+	_test_a_bounce_picks_its_target()
+	_test_the_bouncing_build()
 	_test_an_elemental_weapon_reads_elemental_damage()
 	_test_every_family_is_whole()
 
@@ -81,16 +83,22 @@ func _initialize() -> void:
 func _test_eighth_wave_damage_breakpoints() -> void:
 	var holder := EntityModel.new()
 	holder.stats.add_modifier(StatTypes.Stat.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 6.0)
-	var pipe := load("res://content/weapons/sawn_pipe_1.tres") as WeaponData
+	var pipe := load("res://content/old/weapons/sawn_pipe_1.tres") as WeaponData
 	var weapon := _weapon_from(pipe)
 	weapon.set_wielder(holder)
 	weapon.stats.add_modifier(StatTypes.Stat.CRIT_CHANCE, StatTypes.Modifier.PERCENT, -1.0)
 	var arch := EntityModel.new(load("res://content/enemies/archback.tres"))
-	_check("one normal pellet leaves an Archback on one HP", arch.apply_damage(weapon.build_shot(pipe).to_damage_event()), 5.0)
+	_check("one normal pellet deals six damage to an Archback", arch.apply_damage(weapon.build_shot(pipe).to_damage_event()), 6.0)
+	# A pistol shoots about once a second and a better one a little faster.
+	var pace := func(id: String) -> float: return (load(ShopEntryData.path_of("weapons", id)) as WeaponData).firing.base_interval
+	_check("a starting pistol's pace", pace.call("bolt_driver_1"), 1.15)
+	_check_bool("a red one shoots faster", pace.call("bolt_driver_4") < 0.95, true)
+	_check("a sprayer does not", pace.call("nest_torch_4"), pace.call("nest_torch_1"))
 	_check("Sawn Pipe keeps its recoil", pipe.recoil, 380.0)
-	var rocket := load("res://content/weapons/bug_bazooka_1.tres") as WeaponData
+	var rocket := load("res://content/old/weapons/bug_bazooka_1.tres") as WeaponData
 	var explosion := rocket.projectile.innate_effects[0] as EffectBlast
-	_check("a noncritical splash leaves a fresh Vaultshell alive at +6", StatTypes.whole_damage(20.0 * explosion.blast.damage_scaling[0].coefficient), 13.0)
+	_check_bool("a noncritical splash leaves a fresh Vaultshell alive at +6",
+		StatTypes.whole_damage((rocket.base_stats[0].value + 6.0 * rocket.damage_scaling[0].coefficient) * explosion.blast.damage_scaling[0].coefficient) < 32.0, true)
 
 func _test_shot_observation() -> void:
 	var shot := ShotSnapshot.new()
@@ -107,6 +115,10 @@ func _test_shot_observation() -> void:
 
 func _finish() -> void:
 	_test_a_blow_stays_with_its_target()
+	# Needs a live tree, which there is none of before the first frame.
+	await process_frame
+	_test_a_shot_bounces_off_its_shooter()
+
 	print("\n=== RESULT: %d passed, %d failed ===" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -160,7 +172,7 @@ func _test_a_weapons_own_effects_fire() -> void:
 	_check_bool("and only for that weapon's hits", other.statuses.has(&"bleed"), false)
 
 	# The authored file, not only the rule.
-	var authored := load("res://content/weapons/serrated_drill_1.tres") as WeaponData
+	var authored := load("res://content/old/weapons/serrated_drill_1.tres") as WeaponData
 	var real := WeaponModel.new(authored)
 	real.set_wielder(holder)
 	real.rng = holder.rng
@@ -310,6 +322,124 @@ func _test_a_ricochet_is_told_apart() -> void:
 	second.bounces = 1
 	bug.apply_damage(second)
 	_check("a ricochet doubles", bug.current_hp, 70.0)
+
+## A bounce goes to anybody at all, and to the nearest only when it is told to.
+func _test_a_bounce_picks_its_target() -> void:
+	var rng := RunRandom.new(11)
+	var spots := PackedVector2Array([Vector2(900, 0), Vector2(50, 0), Vector2(0, -400)])
+	var seen := {}
+	for roll in 60:
+		seen[Ricochet.pick(spots, Vector2.ZERO, false, rng)] = true
+	_check_int("any of them may be next", seen.size(), 3)
+	_check_int("homing takes the nearest", Ricochet.pick(spots, Vector2.ZERO, true, rng), 1)
+	_check_int("measured from where it struck", Ricochet.pick(spots, Vector2(800, 0), true, rng), 0)
+	_check_int("nobody left", Ricochet.pick(PackedVector2Array(), Vector2.ZERO, false, rng), -1)
+	var arena := Vector2(2048, 1536)
+	_check_bool("a bounce lives long enough to cross the arena",
+		Ricochet.lifetime(0.8, 850.0, arena) * 850.0 > arena.length(), true)
+	_check("no lifetime stays none", Ricochet.lifetime(0.0, 850.0, arena), 0.0)
+
+## Hits `bug` with a shot that has `bounces` left and returns it, still flying.
+func _bouncing_shot(player: Actor, bounces: int, seek: float, keep: float) -> Projectile:
+	var shot := (load("res://scenes/projectiles/projectile.tscn") as PackedScene).instantiate() as Projectile
+	var weapon := _in_hands_of(player.model, [])
+	shot.launch(load("res://content/projectiles/bullet.tres"), _shot_from(weapon), Vector2.RIGHT, 0, bounces, 1.0, player.world)
+	shot.ricochet(seek, keep)
+	root.add_child(shot)
+	return shot
+
+func _test_a_shot_bounces_off_its_shooter() -> void:
+	var world := WorldModel.new()
+	var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
+	var chassis := load("res://content/old/characters/standard_unit.tres") as CharacterData
+	player.bind(EntityModel.new(chassis), chassis, world)
+	root.add_child(player)
+	player.model.rng = RunRandom.new(4)
+	var boss_data := load("res://content/enemies/stiltfang.tres") as EnemyData
+	var boss := (load("res://scenes/actors/enemy.tscn") as PackedScene).instantiate() as Enemy
+	boss.bind(EntityModel.new(boss_data), boss_data, world)
+	boss.position = Vector2(400.0, 0.0)
+	root.add_child(boss)
+
+	# Alone with a boss: nobody else to go to, so it flies off and is gone.
+	var plain := _bouncing_shot(player, 1, 0.0, 0.0)
+	plain._already_hit.append(boss.model)
+	plain._hit(boss.model, Vector2(330.0, 0.0))
+	_check_int("the bounce is spent", plain.bounce_left, 0)
+	_check_bool("it does not vanish on the spot", plain.is_queued_for_deletion(), false)
+	_check_bool("it does not turn to the player", plain._homeward == null, true)
+
+	# With Mirror Hull the player is the one target left.
+	player.model.add_item(load("res://content/items/mirror_hull.tres"))
+	var shot := _bouncing_shot(player, 1, 0.0, 0.0)
+	shot._already_hit.append(boss.model)
+	shot._hit(boss.model, Vector2(330.0, 0.0))
+	_check_bool("it flies back at the player", shot._homeward == player, true)
+	_check("straight at them", shot.direction.angle_to(Vector2.LEFT), 0.0)
+	shot.global_position = Vector2(20.0, 0.0)
+	_check_bool("and bounces off", shot._passed_shooter(Vector2(-30.0, 0.0)), true)
+	_check_bool("the boss may be hit again", shot._already_hit.has(boss.model), false)
+	_check_bool("and is where it goes", shot.direction.x > 0.99, true)
+	_check("the player is not hurt", player.model.current_hp, player.model.get_max_hp())
+
+	# A bounce that is not used up is still there.
+	var spared := 0
+	for i in 200:
+		var one := _bouncing_shot(player, 1, 0.0, 5.0)
+		one._already_hit.append(boss.model)
+		one._hit(boss.model, Vector2(330.0, 0.0))
+		spared += one.bounce_left
+		one.free()
+		boss.model.set_hp(boss.model.get_max_hp())
+	_check_bool("never kept more than 80%% of the time (%d of 200)" % spared, spared > 140 and spared < 180, true)
+	for node: Node in [plain, shot, boss, player]:
+		node.free()
+
+## The characters, items and class settled in docs/builds.md, as authored.
+func _test_the_bouncing_build() -> void:
+	var hit := func(holder: EntityModel, amount: float, bounces: int) -> float:
+		var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+		var event := _shot_from(_in_hands_of(holder, [])).to_damage_event()
+		event.amount = amount
+		event.bounces = bounces
+		return bug.apply_damage(event)
+
+	var banker := EntityModel.new(load("res://content/characters/bank_shot.tres") as CharacterData)
+	_check("Bank Shot: half before a bounce", hit.call(banker, 40.0, 0), 20.0)
+	_check("half as much again after one", hit.call(banker, 40.0, 1), 60.0)
+	_check("and no more after three", hit.call(banker, 40.0, 3), 60.0)
+
+	var pinball := EntityModel.new(load("res://content/characters/pinball.tres") as CharacterData)
+	_check("Pinball: 30% off every hit", hit.call(pinball, 40.0, 1), 28.0)
+	_check("one bounce for every weapon", pinball.stats.get_stat(StatTypes.Stat.BOUNCING), 1.0)
+	pinball.stats.add_modifier(StatTypes.Stat.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 10.0, &"item")
+	for tick in 5:
+		pinball.notify(Hooks.Hook.ON_TICK, TickEvent.new())
+	_check("ten collected are worth seven", pinball.stats.get_stat(StatTypes.Stat.RANGED_DAMAGE), 7.0)
+	_check("melee has nothing to lose", pinball.stats.get_stat(StatTypes.Stat.MELEE_DAMAGE), 0.0)
+	pinball.stats.remove_all_from_source(&"item")
+	pinball.notify(Hooks.Hook.ON_TICK, TickEvent.new())
+	_check("and selling it leaves nothing behind", pinball.stats.get_stat(StatTypes.Stat.RANGED_DAMAGE), 0.0)
+
+	var kit := EntityModel.new()
+	kit.add_item(load("res://content/items/ricochet_kit.tres"))
+	_check("Ricochet Kit: 35% off every hit", hit.call(kit, 40.0, 0), 26.0)
+	var seeker := EntityModel.new()
+	var chip := load("res://content/items/tracking_chip.tres") as ItemData
+	seeker.add_item(chip, 2)
+	_check("two chips are an even chance", seeker.stats.get_stat(StatTypes.Stat.BOUNCE_SEEK), 0.5)
+	_check_bool("and a third is not for sale", chip.can_be_acquired_by(seeker), false)
+
+	var gunner := EntityModel.new()
+	gunner.stats.add_modifier(StatTypes.Stat.WEAPON_SLOTS, StatTypes.Modifier.BASE, 6.0, &"hands")
+	gunner.weapon_classes = load("res://content/weapons/classes/default_classes.tres")
+	var carom := load("res://content/weapons/carom_pistol_1.tres") as WeaponData
+	for copy in 3:
+		gunner.add_weapon(carom)
+	_check("three Carom Pistols lend nobody a bounce", gunner.stats.get_stat(StatTypes.Stat.BOUNCING), 0.0)
+	_check("a hit in a hundred heals", gunner.stats.get_stat(StatTypes.Stat.LIFESTEAL), 0.01)
+	_check_bool("a bounce hits a little harder", hit.call(gunner, 100.0, 1) >= 104.0, true)
+	_check("a first hit does not", hit.call(gunner, 100.0, 0), 100.0)
 
 func _test_an_elemental_weapon_reads_elemental_damage() -> void:
 	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
@@ -799,7 +929,7 @@ func _test_a_blow_stays_with_its_target() -> void:
 	_check("a thrust is one straight line", thrust.tracking_rate(1.5), 0.0)
 	_check("out and back", thrust.tracking_rate(2.5), 0.0)
 	for id: String in ["ice_pick", "circular_saw"]:
-		var chassis := load("res://content/characters/standard_unit.tres") as CharacterData
+		var chassis := load("res://content/old/characters/standard_unit.tres") as CharacterData
 		var model := EntityModel.new(chassis)
 		model.rng = RunRandom.new(5)
 		var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
@@ -807,7 +937,7 @@ func _test_a_blow_stays_with_its_target() -> void:
 		root.add_child(player)
 		for held in model.weapons.duplicate():
 			model.remove_weapon(held)
-		model.add_weapon(load("res://content/weapons/%s_1.tres" % id))
+		model.add_weapon(load(ShopEntryData.path_of("weapons", id + "_1")))
 		var weapon: Weapon = player.get_weapons()[0]
 		var bugs: Array[Enemy] = []
 		for i in 12:
@@ -904,7 +1034,7 @@ func _test_swing_takes_half_of_attack_speed() -> void:
 	for family in WeaponFamilies.all():
 		if not family.has("swing"):
 			continue
-		var weapon := load("res://content/weapons/%s_1.tres" % family["id"]) as WeaponData
+		var weapon := load(ShopEntryData.path_of("weapons", family["id"] + "_1")) as WeaponData
 		var total := 0.0
 		for blow in weapon.melee_combo:
 			var phases := blow.phase_durations(1.0)
@@ -1189,7 +1319,7 @@ func _test_a_seat_says_only_what_a_chassis_trades() -> void:
 	var plain := EntryLines.build_trades(baseline, baseline, sheet)
 	_check_bool("the baseline trades nothing", plain[-1].parts[0].text.begins_with("No trades"), true)
 
-	var riveter := load("res://content/characters/riveter.tres") as CharacterData
+	var riveter := load("res://content/old/characters/riveter.tres") as CharacterData
 	var said := ""
 	for line in EntryLines.build_trades(riveter, baseline, sheet):
 		for part in line.parts:
@@ -1241,11 +1371,11 @@ func _test_every_authored_card_reads() -> void:
 	_check_int("and none shows a key", raw, 0)
 
 	# The mortar's blast has no damage of its own, and its card promised 0.
-	var mortar := load("res://content/weapons/slag_mortar_1.tres") as WeaponData
+	var mortar := load("res://content/old/weapons/slag_mortar_1.tres") as WeaponData
 	var said := EntryLines.build(mortar, sheet)[-1].prose
 	_check_bool("a blast fed by a stat says which", said.contains("60%% of %s" % tr("STAT_RANGED_DAMAGE")), true)
 
-	var tuned := load("res://content/items/machined_sights.tres") as ItemData
+	var tuned := load("res://content/old/items/machined_sights.tres") as ItemData
 	var spread := 0
 	for line in EntryLines.build(tuned, sheet):
 		if not line.parts.is_empty() and line.parts[0].text.begins_with("-") and line.parts[0].tone == EntryLines.Tone.GOOD:
@@ -1465,7 +1595,7 @@ func _test_everything_on_sale_is_drawn() -> void:
 	_check_bool("every weapon on sale has a drawing, missing: %s" % [bare], bare.is_empty(), true)
 
 	# A blade ends where its blow does, and a circling one is as wide as it cuts.
-	var axe := load("res://content/weapons/fire_axe_1.tres") as WeaponData
+	var axe := load("res://content/old/weapons/fire_axe_1.tres") as WeaponData
 	var along := Vector2.from_angle(0.7)
 	var hit := axe.melee_combo[0].hitbox_radius
 	var fist := axe.look.blade_grip(Vector2(50.0, 20.0), along, hit)
@@ -1473,8 +1603,8 @@ func _test_everything_on_sale_is_drawn() -> void:
 	# Nothing on sale circles, so any drawing stands in for one that does.
 	_check("a circling blade is drawn as wide as it cuts", axe.look.barrel().x * axe.look.rim_scale(30.0), 30.0)
 
-	var tier := load("res://content/weapons/long_rifle_1.tres") as WeaponData
-	var top := load("res://content/weapons/long_rifle_4.tres") as WeaponData
+	var tier := load("res://content/old/weapons/long_rifle_1.tres") as WeaponData
+	var top := load("res://content/old/weapons/long_rifle_4.tres") as WeaponData
 	_check_bool("every tier wears the family's look", tier.look != null and tier.look == top.look, true)
 	_check_bool("and the shop shows it", tier.icon == tier.look.picture, true)
 

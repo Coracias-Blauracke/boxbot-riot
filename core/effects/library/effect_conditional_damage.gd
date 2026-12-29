@@ -16,7 +16,8 @@ enum Condition {
 	SELF_BELOW,      ## the holder below `threshold` of their health
 	SELF_UNHURT,
 	CRITICAL,
-	BOUNCED,         ## landed by a shot that has ricocheted
+	BOUNCED,         ## landed by a shot that has bounced
+	NOT_BOUNCED,     ## anything else, a blow or a blast included
 }
 
 @export var condition: Condition = Condition.ALWAYS
@@ -64,6 +65,8 @@ func _holds(host: EntityModel, damage: DamageEvent) -> bool:
 			return damage.is_crit
 		Condition.BOUNCED:
 			return damage.bounces > 0
+		Condition.NOT_BOUNCED:
+			return damage.bounces <= 0
 		_:
 			return true
 
@@ -102,6 +105,8 @@ func _condition_text() -> String:
 		Condition.CRITICAL:
 			return " on critical hits"
 		Condition.BOUNCED:
-			return " after a ricochet"
+			return " after a bounce"
+		Condition.NOT_BOUNCED:
+			return " before a bounce"
 		_:
 			return ""

@@ -27,10 +27,11 @@ extends Resource
 
 ## Scheduled tables specify bodies per solo wave, independent of other species.
 @export var wave_counts: PackedInt32Array
-## Per five-wave chapter. Empty means uncapped. Includes pending burrows.
-@export var active_limits: PackedInt32Array
+## Above 0 the first arrives this many seconds in and the rest come evenly, for
+## the strong kinds. At 0 arrivals follow the pulse of the crowd. There is no cap
+## on how many live at once: ones nobody kills pile up, on purpose.
+@export var opening_delay := 0.0
 @export var end_margin := 4.0
-@export var major_threat := false
 
 @export_group("Placement")
 ## HOW this enemy arrives. Null falls back to WaveTable.default_pattern.

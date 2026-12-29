@@ -192,7 +192,7 @@ func _when(inst: EffectInstance) -> String:
 		if occasion == Occasion.HURT:
 			text = "Every %d hits you take" % every
 		elif occasion == Occasion.PICKUP:
-			text = "Every %d scrap you collect" % every
+			text = "Every %d scrap pickups" % every
 		elif occasion == Occasion.STATUS_APPLIED:
 			text = "Every %d statuses you apply" % every
 	else:

@@ -213,6 +213,25 @@ func hatch_finished(age: float, at: float = -1.0) -> bool:
 		return false
 	return hatch_clip == null or hatch_clip_seconds(age, at) >= hatch_clip.clip_length()
 
+## How long a killed creature takes to tip over and shrink away, and how far it
+## has turned by then. The same for every species: the user's pick.
+const DEATH_TIME := 0.35
+const DEATH_TURN := PI / 3.0
+
+## Whether it leaves by tipping over. One with death clips of its own burns and
+## bursts instead, and two endings at once would hide each other.
+func tips_over() -> bool:
+	return fuse_clip == null and burst_clip == null
+
+## How far it has turned `seconds` after dying, towards the way it faced.
+static func death_turn(seconds: float) -> float:
+	return DEATH_TURN * clampf(seconds / DEATH_TIME, 0.0, 1.0)
+
+## How much of its size is left: slow at first, so the turn is seen.
+static func death_size(seconds: float) -> float:
+	var share := clampf(seconds / DEATH_TIME, 0.0, 1.0)
+	return 1.0 - share * share
+
 ## How long before an attack the crouch starts, and how long the wobble after
 ## it lasts - the window cast_scale() answers in.
 const CAST_WINDUP := 0.18

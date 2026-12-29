@@ -9,4 +9,4 @@ waves = PackedInt32Array(9, 14, 19)
 every_n_waves = 0
 budget_multiplier = 1.0
 events_multiplier = 2.0
-max_entry_cost = 2.0
+max_entry_cost = 2.5

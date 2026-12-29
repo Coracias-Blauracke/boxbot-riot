@@ -1,7 +1,7 @@
 // What every weapon drawing shares: the colours and pieces they are built from,
 // and make(), which writes one weapon. One folder a family, as output/enemies/
 // has one a species. Run from the project root, with the toolchain in
-// docs/ENEMY_ART_GUIDE.md:
+// docs/art_guide.md:
 //
 //   node output/weapons/<family>/draw.cjs
 //

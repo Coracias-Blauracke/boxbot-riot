@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_toss")
-radius = 130.0
+radius = 170.0
 flight_time = 0.55
 arc_height = 90.0
 bounce_height = 14.0

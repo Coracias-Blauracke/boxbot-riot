@@ -232,6 +232,7 @@ func _validate(path: String) -> void:
 		_validate_character(path, resource)
 	elif resource is FloorData:
 		_validate_mounds(path, (resource as FloorData).mounds)
+		_validate_walls(path, (resource as FloorData).walls)
 	elif resource is WorldData:
 		_validate_entity(path, resource)
 		_validate_world(path, resource)
@@ -243,16 +244,16 @@ func _validate(path: String) -> void:
 ## A floor is stretched over the arena, so a missing one draws nothing and one
 ## of another shape draws squashed - both load without a word.
 func _validate_world(path: String, world: WorldData) -> void:
-	for i in world.floors.size():
-		var floor_data := world.floors[i]
+	for i in world.floor_paths.size():
+		var floor_data := load(world.floor_paths[i]) as FloorData
 		if floor_data == null or floor_data.texture == null:
-			_errors.append("%s : floors[%d] has no texture" % [path, i])
+			_errors.append("%s : floor_paths[%d] has no texture" % [path, i])
 			continue
 		var texture := floor_data.texture
 		var image_aspect := float(texture.get_width()) / float(texture.get_height())
 		var arena_aspect := world.base_extents.x / world.base_extents.y
 		if absf(image_aspect - arena_aspect) > 0.01:
-			_warnings.append("%s : floors[%d] is %dx%d, not the arena's shape, so it draws stretched"
+			_warnings.append("%s : floor_paths[%d] is %dx%d, not the arena's shape, so it draws stretched"
 				% [path, i, texture.get_width(), texture.get_height()])
 
 ## Catches weapons that load fine and then silently do nothing - the delivery
@@ -408,8 +409,9 @@ func _validate_wave_table(path: String, table: WaveTable) -> void:
 		if table.scrap_chances.size() != table.total_waves:
 			_errors.append("%s : expected one scrap chance per wave" % path)
 		for probability in table.scrap_chances:
-			if probability < 0 or probability > 1:
-				_errors.append("%s : scrap chance outside 0..1" % path)
+			# Above 1 is one piece for certain and a chance of a second.
+			if probability < 0 or probability > 2:
+				_errors.append("%s : scrap chance outside 0..2" % path)
 	if table.entries.is_empty():
 		_errors.append("%s : wave table has no entries" % path)
 	if table.base_duration <= 0.0:
@@ -431,8 +433,8 @@ func _validate_wave_table(path: String, table: WaveTable) -> void:
 		if table.use_schedule:
 			if entry.wave_counts.size() != table.total_waves or entry.group_size < 1:
 				_errors.append("%s : entry[%d] invalid schedule length or group size" % [path, i])
-			if not entry.active_limits.is_empty() and (entry.active_limits.size() != ceili(table.total_waves / 5.0) or entry.group_size != 1):
-				_errors.append("%s : entry[%d] capped enemies need chapter limits and single arrivals" % [path, i])
+			if entry.opening_delay < 0.0 or entry.opening_delay >= table.base_duration - entry.end_margin:
+				_errors.append("%s : entry[%d] opening_delay leaves no time to arrive" % [path, i])
 			for j in entry.wave_counts.size():
 				var cap := table.max_entry_cost_for(j + 1)
 				if entry.wave_counts[j] < 0 or (entry.wave_counts[j] > 0 and cap > 0 and entry.cost > cap):
@@ -551,6 +553,14 @@ func _validate_mound_release() -> void:
 			if release >= frames:
 				_errors.append("%s : release_frame %d is outside %s's %d frames, so nothing ever comes out there"
 					% [burrow_path, release, mound_path, frames])
+
+## A layout that disagrees with its atlas draws a wall with holes in it. A floor
+## without walls gets a plain line, which is not an error.
+func _validate_walls(where: String, walls: ArenaWallsData) -> void:
+	if walls == null:
+		return
+	for problem in walls.layout_problems():
+		_errors.append("%s : walls: %s" % [where, problem])
 
 ## A floor's mounds: each needs a picture and a rate, and all of them one rate,
 ## or a creature comes out sooner on one heap than on the next.
@@ -788,7 +798,7 @@ func _validate_weapon_class(path: String, weapon_class: WeaponClassData) -> void
 		if seen.has(tier.required):
 			_errors.append("%s : two tiers both require %d, and both will apply" % [path, tier.required])
 		seen[tier.required] = true
-		if tier.modifiers.is_empty():
+		if tier.modifiers.is_empty() and tier.effects.is_empty():
 			_warnings.append("%s : tiers[%d] grants nothing" % [path, i])
 		_validate_modifiers(path, tier.modifiers)
 

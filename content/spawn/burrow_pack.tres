@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SpawnBurrow" format=3]
+
+[ext_resource type="Script" path="res://core/waves/spawn_burrow.gd" id="1_burrow"]
+
+[resource]
+script = ExtResource("1_burrow")
+min_distance = 350.0
+max_distance = 800.0
+cluster_radius = 160.0
+release_frame = 20
+warning_time = 1.5
+stamp_radius = 50.0
+rewind_speed = 1.0

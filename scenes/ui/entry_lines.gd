@@ -47,6 +47,9 @@ static func build(entry: ShopEntryData, sheet: StatSheet) -> Array[Line]:
 		if modifier != null:
 			lines.append(_modifier_line(modifier, sheet))
 	_add_effects(lines, entry.effects(), entry)
+	var item := entry as ItemData
+	if item != null and item.max_copies > 0:
+		lines.append(_row("Limit", str(item.max_copies)))
 	return lines
 
 # --- a chassis in the lobby ------------------------------------------------

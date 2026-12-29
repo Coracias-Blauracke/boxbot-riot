@@ -8,7 +8,13 @@ class_name WeaponFamilies
 ##   Godot --headless --path . --script res://tools/build_weapons.gd
 ##
 ## EDIT THIS TABLE, NEVER THOSE FILES: they are overwritten. A tier multiplies
-## damage by 1.55 and the price by 2.2 and changes nothing else.
+## damage by 1.55 and the price by 2.2, and what shoots at a pistol's pace or
+## slower also shoots a little faster (PACE_STEP).
+##
+## PACE IS BROTATO'S, the user's call: a pistol about once a second, a sniper every
+## two, and only what is a machine gun or a sprayer by nature under half a second.
+## Everything used to fire about as fast as its fastest guns, and nothing lived
+## long enough to be seen.
 ##
 ## The numbers were set by playing each one alone (tools/simulate.gd
 ## --group=weapons), so that a rack of any of them lasts about as many waves.
@@ -31,9 +37,11 @@ class_name WeaponFamilies
 ##   shot {}             a projectile of its own instead of the plain bullet
 ##   look [size, tail]   how its round is drawn; left out, it follows the kick
 ##   swing []           a blow each: m, reach, size; a cross_cut lands
-##                       dmg TWICE, a grind once a pulse (docs/melee_motions.md)
+##                       dmg TWICE, a grind once a pulse (docs/weapon_list.md)
 ##   beam {} orbit {} machine {} strike {}   what it is instead of a gun
 ##   fx []               effects, by the names build_weapons.gd knows
+##   build              the build it was settled for (docs/builds.md); without one
+##                       it is old content, in content/old/
 
 ## Seconds of windup, strike and return, ONE set for everything that attacks that
 ## way: a weapon is quick or slow through its delay, never through a motion
@@ -48,107 +56,107 @@ const MOTION_TIMES: Dictionary = {
 }
 
 const GUNS: Array[Dictionary] = [
-	{"id": "bolt_driver", "note": "The plain pistol. Nothing wrong with it.", "dmg": 5, "every": 0.44, "price": 12, "range": 560, "crit": 0.1, "spread": 3, "kick": 12, "tags": ["gun"]},
-	{"id": "rivet_repeater", "note": "Fast and light: armor stops it.", "dmg": 3, "every": 0.39, "price": 14, "range": 500, "spread": 6, "share": 0.5, "kick": 7, "tags": ["gun", "rapid"]},
-	{"id": "patrol_carbine", "note": "The middle road: half the pace of a repeater, twice the bite.", "dmg": 4, "every": 0.42, "price": 14, "range": 620, "spread": 3, "share": 0.75, "kick": 9, "tags": ["gun"]},
-	{"id": "battle_rifle", "note": "Slower, heavier, further, and through the first bug.", "dmg": 12, "every": 0.58, "price": 18, "range": 700, "pierce": 1, "crit": 0.12, "spread": 1, "kick": 17, "tags": ["gun"]},
-	{"id": "grenade_rifle", "note": "Every tenth hit is a grenade from under the barrel.", "dmg": 4, "every": 0.5, "price": 20, "range": 580, "spread": 3, "kick": 10, "fx": [["blast_nth", "HIT", 10, {"r": 125, "share": 2.0, "edge": 0.6}]], "tags": ["gun"]},
-	{"id": "hand_cannon", "note": "One big round. A third of them crit.", "dmg": 11, "every": 0.47, "price": 18, "range": 520, "crit": 0.33, "spread": 2, "kick": 24, "tags": ["gun"]},
-	{"id": "twin_pistols", "note": "Two rounds side by side, always.", "dmg": 3, "every": 0.67, "price": 14, "range": 500, "fan": 2, "spread": 5, "kick": 10, "tags": ["gun"]},
-	{"id": "burst_carbine", "note": "Three quick ones, then a breath.", "dmg": 4, "every": 0.8, "price": 16, "range": 600, "spread": 3, "burst": [3, 0.07], "kick": 10, "tags": ["gun", "rapid"]},
-	{"id": "lug_revolver", "note": "Six shots, a long reload, and the sixth hits three times as hard.", "dmg": 5, "every": 1.48, "price": 16, "range": 540, "crit": 0.1, "burst": [6, 0.17], "spread": 3, "kick": 14, "fx": [["nth", 6, 3.0]], "tags": ["gun"]},
+	{"id": "bolt_driver", "note": "The plain pistol. Straight through the first bug.", "dmg": 10, "every": 1.15, "price": 12, "share": 1.25, "range": 560, "pierce": 1, "crit": 0.1, "spread": 3, "kick": 12, "tags": ["gun"]},
+	{"id": "rivet_repeater", "note": "Fast and light: armor stops it.", "dmg": 4, "every": 0.5, "price": 14, "range": 500, "spread": 6, "share": 0.55, "kick": 7, "tags": ["gun", "rapid"]},
+	{"id": "patrol_carbine", "note": "The middle road: half the pace of a repeater, twice the bite.", "dmg": 7, "every": 0.85, "price": 14, "range": 620, "spread": 3, "share": 0.9, "kick": 9, "tags": ["gun"]},
+	{"id": "battle_rifle", "note": "Slower, heavier, further, and through the first bug.", "dmg": 22, "every": 1.35, "price": 18, "share": 1.25, "range": 700, "pierce": 1, "crit": 0.12, "spread": 1, "kick": 17, "tags": ["gun"]},
+	{"id": "grenade_rifle", "note": "Every fifth hit is a grenade from under the barrel.", "dmg": 6, "every": 0.9, "price": 20, "share": 1.15, "range": 580, "spread": 3, "kick": 10, "fx": [["blast_nth", "HIT", 5, {"r": 125, "share": 2.0, "edge": 0.6}]], "tags": ["gun"]},
+	{"id": "hand_cannon", "note": "One big round through three bugs. A third of them crit.", "dmg": 23, "every": 1.3, "price": 18, "share": 1.3, "range": 520, "pierce": 2, "crit": 0.33, "spread": 2, "kick": 24, "tags": ["gun"]},
+	{"id": "twin_pistols", "note": "Two rounds side by side, always.", "dmg": 5, "every": 1.2, "price": 14, "share": 1.15, "range": 500, "fan": 2, "spread": 5, "kick": 10, "tags": ["gun"]},
+	{"id": "burst_carbine", "note": "Three quick ones, then a breath.", "dmg": 6, "every": 1.6, "price": 16, "share": 1.2, "range": 600, "spread": 3, "burst": [3, 0.07], "kick": 10, "tags": ["gun", "rapid"]},
+	{"id": "lug_revolver", "note": "Six shots, a long reload, and the sixth hits three times as hard.", "dmg": 7, "every": 2.6, "price": 16, "share": 1.15, "range": 540, "crit": 0.1, "burst": [6, 0.3], "spread": 3, "kick": 14, "fx": [["nth", 6, 3.0]], "tags": ["gun"]},
 	{"id": "belt_feeder", "note": "Spins up to three times its pace.", "dmg": 3, "every": 0.91, "price": 24, "range": 540, "spread": 9, "share": 0.4, "windup": [1.4, 1.0, 0.2, 3.0], "kick": 7, "tags": ["gun", "rapid"]},
 	{"id": "heavy_stubber", "note": "Hits hard and fast until it overheats.", "dmg": 5, "every": 0.27, "price": 24, "range": 580, "spread": 7, "share": 0.5, "heat": [4, 80, 9.32], "kick": 11, "tags": ["gun", "rapid"]},
 	{"id": "suppressed_smg", "note": "A quiet stream at whatever is weakest.", "dmg": 2, "every": 0.236, "price": 26, "range": 460, "crit": 0.08, "spread": 5, "share": 0.35, "target": "weak", "kick": 5, "tags": ["gun", "rapid"]},
-	{"id": "scatter_vent", "note": "Six pellets that fade with distance.", "dmg": 4, "every": 1.16, "price": 20, "range": 500, "cone": 6, "spread": 10, "falloff": [240, 480, 0.4], "kick": 20, "tags": ["gun"]},
-	{"id": "sawn_pipe", "note": "Nine pellets at arm's length, and it shoves you backwards.", "dmg": 4, "every": 1.23, "price": 16, "range": 300, "share": 0.25, "cone": 9, "spread": 22, "recoil": 380, "kick": 28, "look": [0.8, 64], "tags": ["gun"]},
-	{"id": "double_barrel", "note": "Both barrels, one after the other, then a long reload.", "dmg": 4, "every": 1.9, "price": 18, "range": 380, "cone": 7, "spread": 14, "burst": [2, 0.16], "falloff": [200, 380, 0.5], "kick": 26, "look": [0.8, 64], "tags": ["gun"]},
-	{"id": "slug_gun", "note": "A shotgun with one fat slug that knocks bugs flying.", "dmg": 12, "every": 0.5, "price": 18, "range": 480, "pierce": 1, "spread": 2, "kick": 24, "shot": {"shape": "TRACER", "size": 10, "speed": 2200, "knock": 700}, "tags": ["gun"]},
-	{"id": "rear_guard", "note": "One forwards, one backwards.", "dmg": 5, "every": 0.46, "price": 14, "range": 520, "ring": 2, "spread": 3, "kick": 11, "tags": ["gun"]},
-	{"id": "wide_load", "note": "A wall of five, evenly spaced.", "dmg": 4, "every": 1.25, "price": 18, "range": 520, "fan": 5, "spread": 20, "kick": 16, "tags": ["gun"]},
-	{"id": "tommy_gun", "note": "Every hit speeds it up, until you pause.", "dmg": 3, "every": 0.66, "price": 16, "range": 520, "spread": 5, "share": 0.6, "kick": 7, "fx": [["buff", "HIT", "ATTACK_SPEED", 0.06, 1.5, 25]], "tags": ["gun", "rapid"]},
-	{"id": "nail_gun", "note": "Short range, straight through the first bug.", "dmg": 3, "every": 0.4, "price": 16, "range": 380, "spread": 4, "share": 0.5, "pierce": 1, "kick": 8, "shot": {"shape": "SPINE", "size": 4, "length": 34, "speed": 2300, "tint": "c9ced6"}, "tags": ["gun", "rapid"]},
-	{"id": "last_word", "note": "A kill lets it speak again at once.", "dmg": 4, "every": 1.03, "price": 18, "range": 540, "crit": 0.1, "spread": 2, "kick": 18, "fx": [["reload", "KILL", 1.0]], "tags": ["gun"]},
+	{"id": "scatter_vent", "note": "Six pellets that fade with distance.", "dmg": 5, "every": 1.5, "price": 20, "share": 1.05, "range": 500, "cone": 6, "spread": 10, "falloff": [240, 480, 0.4], "kick": 20, "tags": ["gun"]},
+	{"id": "sawn_pipe", "note": "Nine pellets at arm's length, and it shoves you backwards.", "dmg": 5, "every": 1.45, "price": 16, "range": 300, "share": 0.25, "cone": 9, "spread": 22, "recoil": 380, "kick": 28, "look": [0.8, 64], "tags": ["gun"]},
+	{"id": "double_barrel", "note": "Both barrels, one after the other, then a long reload.", "dmg": 5, "every": 2.7, "price": 18, "share": 1.05, "range": 380, "cone": 7, "spread": 14, "burst": [2, 0.16], "falloff": [200, 380, 0.5], "kick": 26, "look": [0.8, 64], "tags": ["gun"]},
+	{"id": "slug_gun", "note": "A shotgun with one fat slug that knocks bugs flying.", "dmg": 24, "every": 1.3, "price": 18, "share": 1.25, "range": 480, "pierce": 1, "spread": 2, "kick": 24, "shot": {"shape": "TRACER", "size": 10, "speed": 2200, "knock": 700}, "tags": ["gun"]},
+	{"id": "rear_guard", "note": "One forwards, one backwards.", "dmg": 8, "every": 1, "price": 14, "share": 1.2, "range": 520, "ring": 2, "spread": 3, "kick": 11, "tags": ["gun"]},
+	{"id": "wide_load", "note": "A wall of five, evenly spaced.", "dmg": 5, "every": 1.5, "price": 18, "share": 1.05, "range": 520, "fan": 5, "spread": 20, "kick": 16, "tags": ["gun"]},
+	{"id": "tommy_gun", "note": "Every hit speeds it up, until you pause.", "dmg": 4, "every": 0.85, "price": 16, "range": 520, "spread": 5, "share": 0.65, "kick": 7, "fx": [["buff", "HIT", "ATTACK_SPEED", 0.06, 1.5, 25]], "tags": ["gun", "rapid"]},
+	{"id": "nail_gun", "note": "Short range, straight through the first bug.", "dmg": 4, "every": 0.6, "price": 16, "range": 380, "spread": 4, "share": 0.55, "pierce": 1, "kick": 8, "shot": {"shape": "SPINE", "size": 4, "length": 34, "speed": 2300, "tint": "c9ced6"}, "tags": ["gun", "rapid"]},
+	{"id": "last_word", "note": "A kill lets it speak again at once.", "dmg": 6, "every": 1.5, "price": 18, "share": 1.1, "range": 540, "crit": 0.1, "spread": 2, "kick": 18, "fx": [["reload", "KILL", 1.0]], "tags": ["gun"]},
 ]
 
 const PRECISION: Array[Dictionary] = [
-	{"id": "rail_spike", "note": "Aims at the toughest thing in sight and goes through six more.", "dmg": 26, "every": 0.58, "price": 40, "range": 880, "crit": 0.15, "spread": 0.5, "pierce": 6, "share": 1.5, "target": "tough", "kick": 26, "tags": ["gun"]},
-	{"id": "long_rifle", "note": "The sniper: slow, sure, and from across the arena.", "dmg": 28, "every": 0.71, "price": 24, "range": 1000, "crit": 0.25, "share": 1.5, "pierce": 4, "kick": 28, "look": [1.3, 620], "tags": ["gun"]},
-	{"id": "overwatch_rifle", "note": "Shoots the farthest bug, harder beyond 450.", "dmg": 12, "every": 0.46, "price": 20, "range": 950, "crit": 0.1, "target": "far", "kick": 20, "fx": [["if", "TARGET_FAR", 450, 0.6]], "tags": ["gun"]},
-	{"id": "first_impression", "note": "Double damage to anything still unhurt.", "dmg": 9, "every": 0.53, "price": 18, "range": 640, "pierce": 1, "crit": 0.1, "kick": 18, "fx": [["if", "TARGET_UNHURT", 0, 1.0]], "tags": ["gun"]},
-	{"id": "mercy_pistol", "note": "Finishes what others started: +200% below 40% health.", "dmg": 5, "every": 0.44, "price": 14, "range": 540, "target": "weak", "spread": 2, "kick": 12, "fx": [["if", "TARGET_BELOW", 0.4, 2.0]], "tags": ["gun"]},
-	{"id": "carapace_cracker", "note": "Ignores two thirds of a shell.", "dmg": 9, "every": 0.38, "price": 20, "range": 600, "crit": 0.05, "target": "tough", "kick": 20, "fx": [["armor", 0.65]], "tags": ["gun"]},
-	{"id": "trophy_rifle", "note": "Big game only: +80% against anything with 40 health or more.", "dmg": 11, "every": 0.47, "price": 20, "range": 760, "pierce": 1, "crit": 0.15, "target": "tough", "kick": 22, "fx": [["if", "TARGET_TOUGH", 40, 0.8]], "tags": ["gun"]},
-	{"id": "marksman_rifle", "note": "Every hit on the same bug lands harder than the last.", "dmg": 8, "every": 0.41, "price": 20, "range": 820, "crit": 0.1, "target": "tough", "kick": 18, "fx": [["focus", 0.4, 5]], "tags": ["gun"]},
-	{"id": "jackpot_revolver", "note": "One shot in eight pays five times over.", "dmg": 7, "every": 0.46, "price": 16, "range": 540, "crit": 0.12, "crit_x": 3.0, "spread": 3, "kick": 14, "tags": ["gun"]},
-	{"id": "coil_lance", "note": "Charges in your hand, then goes through everything.", "dmg": 20, "every": 1.0, "price": 28, "range": 900, "crit": 0.1, "pierce": 30, "share": 1.4, "kick": 26, "shot": {"shape": "SPINE", "size": 16, "length": 90, "speed": 2600, "charge": 0.5, "keep_pierce": 1.0, "tint": "8fd6ff"}, "tags": ["gun"]},
-	{"id": "laser_sight", "note": "A thin red line that never misses.", "dmg": 4, "every": 0.64, "price": 18, "range": 640, "pierce": 1, "share": 0.8, "beam": {"width": 5, "tint": "ff5a4a"}, "tags": ["gun"]},
+	{"id": "rail_spike", "note": "Aims at the toughest thing in sight and goes through six more.", "dmg": 55, "every": 1.6, "price": 40, "range": 880, "crit": 0.15, "spread": 0.5, "pierce": 6, "share": 1.95, "target": "tough", "kick": 26, "tags": ["gun"]},
+	{"id": "long_rifle", "note": "The sniper: slow, sure, and from across the arena.", "dmg": 65, "every": 2.2, "price": 24, "range": 1000, "crit": 0.25, "share": 2, "pierce": 4, "kick": 28, "look": [1.3, 620], "tags": ["gun"]},
+	{"id": "overwatch_rifle", "note": "Shoots the farthest bug, harder beyond 450.", "dmg": 31, "every": 1.6, "price": 20, "share": 1.35, "range": 950, "pierce": 2, "crit": 0.1, "target": "far", "kick": 20, "fx": [["if", "TARGET_FAR", 450, 0.6]], "tags": ["gun"]},
+	{"id": "first_impression", "note": "Hits anything still unhurt a third harder.", "dmg": 16, "every": 1.2, "price": 18, "share": 1.25, "range": 640, "pierce": 1, "crit": 0.1, "kick": 18, "fx": [["if", "TARGET_UNHURT", 0, 0.35]], "tags": ["gun"]},
+	{"id": "mercy_pistol", "note": "Finishes what others started: +200% below 40% health.", "dmg": 8, "every": 1, "price": 14, "share": 1.25, "range": 540, "pierce": 1, "target": "weak", "spread": 2, "kick": 12, "fx": [["if", "TARGET_BELOW", 0.4, 2.0]], "tags": ["gun"]},
+	{"id": "carapace_cracker", "note": "Ignores two thirds of a shell.", "dmg": 20, "every": 1.1, "price": 20, "share": 1.3, "range": 600, "pierce": 1, "crit": 0.05, "target": "tough", "kick": 20, "fx": [["armor", 0.65]], "tags": ["gun"]},
+	{"id": "trophy_rifle", "note": "Big game only: +80% against anything with 40 health or more.", "dmg": 25, "every": 1.4, "price": 20, "share": 1.3, "range": 760, "pierce": 1, "crit": 0.15, "target": "tough", "kick": 22, "fx": [["if", "TARGET_TOUGH", 40, 0.8]], "tags": ["gun"]},
+	{"id": "marksman_rifle", "note": "Every hit on the same bug lands harder than the last.", "dmg": 14, "every": 0.95, "price": 20, "share": 1.25, "range": 820, "pierce": 1, "crit": 0.1, "target": "tough", "kick": 18, "fx": [["focus", 0.4, 5]], "tags": ["gun"]},
+	{"id": "jackpot_revolver", "note": "One shot in eight pays five times over.", "dmg": 13, "every": 1.1, "price": 16, "share": 1.25, "range": 540, "pierce": 1, "crit": 0.12, "crit_x": 3.0, "spread": 3, "kick": 14, "tags": ["gun"]},
+	{"id": "coil_lance", "note": "Charges in your hand, then goes through everything.", "dmg": 31, "every": 1.9, "price": 28, "range": 900, "crit": 0.1, "pierce": 30, "share": 1.65, "kick": 26, "shot": {"shape": "SPINE", "size": 16, "length": 90, "speed": 2600, "charge": 0.5, "keep_pierce": 1.0, "tint": "8fd6ff"}, "tags": ["gun"]},
+	{"id": "laser_sight", "note": "A thin red line that never misses.", "dmg": 6, "every": 1, "price": 18, "range": 640, "pierce": 1, "share": 0.9, "beam": {"width": 5, "tint": "ff5a4a"}, "tags": ["gun"]},
 ]
 
 const RICOCHET: Array[Dictionary] = [
-	{"id": "carom_pistol", "note": "Every round finds two more.", "dmg": 4, "every": 0.94, "price": 16, "range": 540, "crit": 0.08, "spread": 4, "bounce": 2, "kick": 12, "tags": ["bouncy"]},
-	{"id": "trick_pistol", "note": "Weak on the first bug, three times as strong after a bounce.", "dmg": 3, "every": 0.68, "price": 16, "range": 520, "bounce": 1, "spread": 3, "kick": 10, "fx": [["if", "BOUNCED", 0, 2.0]], "tags": ["bouncy", "gun"]},
-	{"id": "echo_rifle", "note": "Heavy round, one bounce, no strength lost.", "dmg": 11, "every": 1.03, "price": 20, "range": 640, "crit": 0.1, "bounce": 1, "kick": 20, "shot": {"shape": "TRACER", "size": 7, "speed": 2600, "keep_bounce": 1.0}, "tags": ["bouncy", "gun"]},
+	{"id": "carom_pistol", "build": "bouncing", "note": "Every round finds one more.", "dmg": 5, "every": 1.25, "price": 16, "share": 0.7, "range": 540, "crit": 0.08, "spread": 4, "bounce": 1, "kick": 12, "tags": ["bouncy"]},
+	{"id": "trick_pistol", "note": "Weak on the first bug, three times as strong after a bounce.", "dmg": 5, "every": 1.1, "price": 16, "share": 1.15, "range": 520, "bounce": 1, "spread": 3, "kick": 10, "fx": [["if", "BOUNCED", 0, 2.0]], "tags": ["bouncy", "gun"]},
+	{"id": "echo_rifle", "note": "Heavy round, one bounce, no strength lost.", "dmg": 13, "every": 1.5, "price": 20, "share": 1.1, "range": 640, "crit": 0.1, "bounce": 1, "kick": 20, "shot": {"shape": "TRACER", "size": 7, "speed": 2600, "keep_bounce": 1.0}, "tags": ["bouncy", "gun"]},
 ]
 
 const PIERCING: Array[Dictionary] = [
-	{"id": "anti_tank_rifle", "note": "Each bug it goes through makes the next hit harder.", "dmg": 5, "every": 0.65, "price": 22, "range": 600, "pierce": 6, "kick": 16, "shot": {"shape": "TRACER", "size": 8, "speed": 2800, "keep_pierce": 1.3}, "look": [1.3, 64], "tags": ["gun"]},
-	{"id": "harpoon_gun", "note": "Goes through two and drags them along.", "dmg": 10, "every": 0.84, "price": 20, "range": 560, "pierce": 2, "kick": 22, "shot": {"shape": "SPINE", "size": 8, "length": 80, "speed": 1800, "knock": 800, "keep_pierce": 0.9, "tint": "ccd4de"}, "tags": ["gun"]},
-	{"id": "crossbow", "note": "One bolt through two bugs, and it slows them down.", "dmg": 6, "every": 0.64, "price": 16, "range": 560, "crit": 0.15, "pierce": 1, "kick": 6, "shot": {"shape": "SPINE", "size": 4, "length": 40, "speed": 2100, "tint": "d9c08a"}, "fx": [["status", "slow", 0.6]], "tags": ["gun"]},
+	{"id": "anti_tank_rifle", "note": "Each bug it goes through makes the next hit harder.", "dmg": 9, "every": 1.5, "price": 22, "share": 1.25, "range": 600, "pierce": 6, "kick": 16, "shot": {"shape": "TRACER", "size": 8, "speed": 2800, "keep_pierce": 1.3}, "look": [1.3, 64], "tags": ["gun"]},
+	{"id": "harpoon_gun", "note": "Goes through two and drags them along.", "dmg": 15, "every": 1.6, "price": 20, "share": 1.15, "range": 560, "pierce": 2, "kick": 22, "shot": {"shape": "SPINE", "size": 8, "length": 80, "speed": 1800, "knock": 800, "keep_pierce": 0.9, "tint": "ccd4de"}, "tags": ["gun"]},
+	{"id": "crossbow", "note": "One bolt through two bugs, and it slows them down.", "dmg": 8, "every": 1.15, "price": 16, "share": 1.15, "range": 560, "crit": 0.15, "pierce": 1, "kick": 6, "shot": {"shape": "SPINE", "size": 4, "length": 40, "speed": 2100, "tint": "d9c08a"}, "fx": [["status", "slow", 0.8]], "tags": ["gun"]},
 ]
 
 const EXPLOSIVE: Array[Dictionary] = [
-	{"id": "slag_mortar", "note": "A lobbed charge that bursts on the first thing it meets.", "dmg": 14, "every": 1.14, "price": 30, "range": 500, "spread": 4, "kick": 20, "shot_id": "slag_charge", "shot": {"size": 12, "speed": 1200, "blast": {"r": 160, "share": 0.6, "edge": 0.4, "tint": "ffa840"}}, "tags": ["gun"]},
-	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 14, "every": 1.21, "price": 30, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
-	{"id": "rocket_pod", "note": "Four little rockets that steer themselves.", "dmg": 3, "every": 2.13, "price": 26, "range": 680, "burst": [4, 0.12], "spread": 28, "kick": 14, "shot": {"shape": "TRACER", "size": 6, "speed": 800, "homing": 320, "life": 2.0, "blast": {"r": 90, "share": 0.8}}, "tags": ["gun"]},
-	{"id": "grenade_tosser", "note": "Goes off at the end of its throw, hit or no hit.", "dmg": 9, "every": 1.21, "price": 24, "range": 440, "target": "crowd", "spread": 4, "kick": 16, "shot": {"size": 11, "speed": 850, "end": true, "tint": "6f8a52", "blast": {"r": 170, "share": 1.0, "edge": 0.5}}, "tags": ["gun"]},
-	{"id": "cluster_bomb", "note": "One bomb, then six small ones.", "dmg": 11, "every": 1.93, "price": 28, "range": 480, "target": "crowd", "kick": 18, "shot": {"size": 13, "speed": 900, "end": true, "tint": "8f6f4a", "blast": {"r": 120, "share": 0.8}, "split": [6, 0.6, {"size": 7, "speed": 700, "life": 0.22, "end": true, "tint": "d08a4a", "blast": {"r": 80, "share": 1.0}}]}, "tags": ["gun"]},
-	{"id": "sticky_charge", "note": "Lands, blinks, and takes the crowd with it.", "dmg": 12, "every": 1.16, "price": 22, "range": 520, "kick": 12, "shot": {"size": 9, "speed": 1300, "tint": "c94f3d", "blast": {"r": 170, "share": 1.3, "edge": 0.6, "fuse": 0.8, "tint": "ff7043"}}, "tags": ["gun"]},
-	{"id": "mine_layer", "note": "Rolls out mines that wait for a foot.", "dmg": 11, "every": 1.76, "price": 22, "range": 220, "spread": 50, "kick": 6, "shot": {"size": 16, "speed": 600, "life": 14.0, "rest": 12.0, "tint": "5c6b57", "blast": {"r": 150, "share": 1.0, "edge": 0.6}}},
-	{"id": "auto_grenadier", "note": "Small grenades, one after another.", "dmg": 2, "every": 0.48, "price": 22, "range": 440, "spread": 12, "kick": 7, "shot": {"size": 6, "speed": 1100, "end": true, "tint": "8fa35a", "blast": {"r": 75, "share": 1.0, "edge": 0.8, "tint": "ffd15c"}}, "tags": ["rapid"]},
-	{"id": "frag_shotgun", "note": "A shotgun whose every pellet is a grenade.", "dmg": 4, "every": 1.45, "price": 28, "range": 400, "cone": 5, "spread": 16, "kick": 22, "shot": {"size": 7, "speed": 1300, "end": true, "tint": "e0a040", "blast": {"r": 70, "share": 1.0}}, "tags": ["gun"]},
-	{"id": "magnum", "note": "What it kills blows up.", "dmg": 5, "every": 0.77, "price": 20, "range": 540, "spread": 3, "kick": 11, "fx": [["blast", "KILL", 1.0, {"r": 130, "share": 1.0, "edge": 0.6}]], "tags": ["gun"]},
-	{"id": "flak_cannon", "note": "Bursts into eight splinters.", "dmg": 6, "every": 1.2, "price": 22, "range": 420, "kick": 20, "shot": {"size": 10, "speed": 1300, "tint": "9aa3ad", "split": [8, 0.6, {"shape": "TRACER", "size": 4, "speed": 1500, "life": 0.16}]}, "tags": ["gun"]},
+	{"id": "slag_mortar", "note": "A lobbed charge that bursts on the first thing it meets.", "dmg": 17, "every": 1.7, "price": 30, "share": 1.1, "range": 500, "spread": 4, "kick": 20, "shot_id": "slag_charge", "shot": {"size": 12, "speed": 1200, "blast": {"r": 160, "share": 0.6, "edge": 0.4, "tint": "ffa840"}}, "tags": ["gun"]},
+	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 18, "every": 1.9, "price": 30, "share": 1.1, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
+	{"id": "rocket_pod", "note": "Four little rockets that steer themselves.", "dmg": 4, "every": 2.6, "price": 26, "share": 1.05, "range": 680, "burst": [4, 0.12], "spread": 28, "kick": 14, "shot": {"shape": "TRACER", "size": 6, "speed": 800, "homing": 320, "life": 2.0, "blast": {"r": 90, "share": 0.8}}, "tags": ["gun"]},
+	{"id": "grenade_tosser", "note": "Goes off at the end of its throw, hit or no hit.", "dmg": 10, "every": 2, "price": 24, "share": 1.1, "range": 440, "target": "crowd", "spread": 4, "kick": 16, "shot": {"size": 11, "speed": 850, "end": true, "tint": "6f8a52", "blast": {"r": 170, "share": 1.0, "edge": 0.5}}, "tags": ["gun"]},
+	{"id": "cluster_bomb", "note": "One bomb, then six small ones.", "dmg": 11, "every": 2.8, "price": 28, "share": 1.05, "range": 480, "target": "crowd", "kick": 18, "shot": {"size": 13, "speed": 900, "end": true, "tint": "8f6f4a", "blast": {"r": 120, "share": 0.8}, "split": [6, 0.6, {"size": 7, "speed": 700, "life": 0.22, "end": true, "tint": "d08a4a", "blast": {"r": 80, "share": 1.0}}]}, "tags": ["gun"]},
+	{"id": "sticky_charge", "note": "Lands, blinks, and takes the crowd with it.", "dmg": 14, "every": 1.9, "price": 22, "share": 1.1, "range": 520, "kick": 12, "shot": {"size": 9, "speed": 1300, "tint": "c94f3d", "blast": {"r": 170, "share": 1.3, "edge": 0.6, "fuse": 0.8, "tint": "ff7043"}}, "tags": ["gun"]},
+	{"id": "mine_layer", "note": "Rolls out mines that wait for a foot.", "dmg": 10, "every": 2, "price": 22, "share": 1.05, "range": 220, "spread": 50, "kick": 6, "shot": {"size": 16, "speed": 600, "life": 14.0, "rest": 12.0, "tint": "5c6b57", "blast": {"r": 150, "share": 1.0, "edge": 0.6}}},
+	{"id": "auto_grenadier", "note": "Small grenades, one after another.", "dmg": 3, "every": 0.7, "price": 22, "share": 1.1, "range": 440, "spread": 12, "kick": 7, "shot": {"size": 6, "speed": 1100, "end": true, "tint": "8fa35a", "blast": {"r": 75, "share": 1.0, "edge": 0.8, "tint": "ffd15c"}}, "tags": ["rapid"]},
+	{"id": "frag_shotgun", "note": "A shotgun whose every pellet is a grenade.", "dmg": 5, "every": 1.8, "price": 28, "share": 1.05, "range": 400, "cone": 5, "spread": 16, "kick": 22, "shot": {"size": 7, "speed": 1300, "end": true, "tint": "e0a040", "blast": {"r": 70, "share": 1.0}}, "tags": ["gun"]},
+	{"id": "magnum", "note": "What it kills blows up.", "dmg": 7, "every": 1.3, "price": 20, "share": 1.15, "range": 540, "spread": 3, "kick": 11, "fx": [["blast", "KILL", 1.0, {"r": 130, "share": 1.0, "edge": 0.6}]], "tags": ["gun"]},
+	{"id": "flak_cannon", "note": "Bursts into eight splinters.", "dmg": 7, "every": 1.6, "price": 22, "share": 1.05, "range": 420, "kick": 20, "shot": {"size": 10, "speed": 1300, "tint": "9aa3ad", "split": [8, 0.6, {"shape": "TRACER", "size": 4, "speed": 1500, "life": 0.16}]}, "tags": ["gun"]},
 	{"id": "blast_smg", "note": "A quarter of its rounds go off with a bang.", "dmg": 3, "every": 0.58, "price": 18, "range": 460, "spread": 7, "kick": 8, "fx": [["blast", "HIT", 0.25, {"r": 100, "share": 1.5, "tint": "ffb04a"}]], "tags": ["gun", "rapid"]},
-	{"id": "dynamite_bundle", "note": "Lit and dropped at your own feet. Walk away.", "dmg": 22, "every": 1.2, "price": 20, "range": 260, "at_self": true, "strike": {"r": 270, "share": 1.0, "edge": 0.7, "fuse": 0.6, "tint": "ff9a3c"}},
+	{"id": "dynamite_bundle", "note": "Lit and dropped at your own feet. Walk away.", "dmg": 25, "every": 1.8, "price": 20, "share": 1.05, "range": 260, "at_self": true, "strike": {"r": 270, "share": 1.0, "edge": 0.7, "fuse": 0.6, "tint": "ff9a3c"}},
 ]
 
 const ARC: Array[Dictionary] = [
-	{"id": "tesla_rifle", "note": "One bug, then the next three.", "dmg": 2, "every": 0.74, "price": 20, "range": 420, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 190, 0.7]]},
-	{"id": "capacitor_pistol", "note": "Every fifth shot lets the whole charge go.", "dmg": 4, "every": 0.72, "price": 18, "range": 520, "el": true, "spread": 3, "kick": 10, "shot": {"size": 6, "speed": 2000, "tint": "7fe0ff"}, "fx": [["nth", 5, 4.0], ["chain", 1, 200, 0.6]], "tags": ["gun"]},
+	{"id": "tesla_rifle", "note": "One bug, then the next three.", "dmg": 3, "every": 1, "price": 20, "share": 1.1, "range": 420, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 190, 0.7]]},
+	{"id": "capacitor_pistol", "note": "Every fifth shot lets the whole charge go.", "dmg": 5, "every": 1, "price": 18, "share": 1.1, "range": 520, "el": true, "spread": 3, "kick": 10, "shot": {"size": 6, "speed": 2000, "tint": "7fe0ff"}, "fx": [["nth", 5, 4.0], ["chain", 1, 200, 0.6]], "tags": ["gun"]},
 	{"id": "arc_welder", "note": "A steady flame of light that sets things on fire.", "dmg": 5, "every": 0.141, "price": 26, "range": 240, "el": true, "share": 0.3, "beam": {"width": 9, "tint": "9fe8ff", "jagged": true, "show": 0.1}, "fx": [["status", "burn", 0.1]], "tags": ["rapid"]},
-	{"id": "stun_grenade", "note": "Stuns half of what it catches.", "dmg": 5, "every": 1.0, "price": 22, "range": 440, "el": true, "target": "crowd", "shot": {"size": 11, "speed": 950, "end": true, "tint": "8fd0ff", "blast": {"r": 160, "share": 1.0, "edge": 1.0, "tint": "8fd0ff"}}, "fx": [["status", "shock", 0.5]]},
+	{"id": "stun_grenade", "note": "Stuns half of what it catches.", "dmg": 7, "every": 1.9, "price": 22, "share": 1.1, "range": 440, "el": true, "target": "crowd", "shot": {"size": 11, "speed": 950, "end": true, "tint": "8fd0ff", "blast": {"r": 160, "share": 1.0, "edge": 1.0, "tint": "8fd0ff"}}, "fx": [["status", "shock", 0.63]]},
 	{"id": "cattle_prod", "note": "One hard jolt. It will not be moving for a moment.", "dmg": 13, "delay": 0.6, "price": 18, "el": true, "crit": 0.1, "swing": [{"m": "thrust", "reach": 190, "size": 28}], "fx": [["status", "shock", 1.0]]},
 ]
 
 const HEAT: Array[Dictionary] = [
 	{"id": "nest_torch", "note": "The flamethrower. Bugs have never liked it.", "dmg": 3, "every": 0.217, "price": 24, "range": 300, "el": true, "share": 0.3, "spread": 10, "pierce": 4, "shot": {"shape": "PUFF", "size": 22, "speed": 620, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 0.12]], "tags": ["rapid"]},
-	{"id": "dragon_breath", "note": "A shotgun that sets fire to what it hits.", "dmg": 2, "every": 0.68, "price": 20, "range": 360, "el": true, "cone": 6, "spread": 20, "kick": 14, "shot": {"size": 7, "speed": 1100, "tint": "ff6a3a"}, "fx": [["status", "burn", 0.35]]},
+	{"id": "dragon_breath", "note": "A shotgun that sets fire to what it hits.", "dmg": 4, "every": 1.3, "price": 20, "share": 1.2, "range": 360, "el": true, "cone": 6, "spread": 20, "kick": 14, "shot": {"size": 7, "speed": 1100, "tint": "ff6a3a"}, "fx": [["status", "burn", 0.48]]},
 	{"id": "plasma_cutter", "note": "Short, white-hot, and shells do not matter.", "dmg": 3, "every": 0.165, "price": 24, "range": 230, "el": true, "share": 0.4, "pierce": 1, "beam": {"width": 12, "tint": "ffb0f0", "show": 0.16}, "fx": [["armor", 0.6]], "tags": ["rapid"]},
-	{"id": "molotov", "note": "Breaks into a puddle of fire.", "dmg": 6, "every": 2.16, "price": 22, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 800, "end": true, "tint": "ffa03a", "blast": {"r": 120, "share": 0.6, "edge": 1.0, "linger": [3.0, 0.5], "tint": "ff6a30"}}},
-	{"id": "flare_gun", "note": "Sticks in a crowd and burns there.", "dmg": 6, "every": 0.76, "price": 18, "range": 600, "el": true, "kick": 14, "shot": {"size": 8, "speed": 1100, "tint": "ff4f6a", "blast": {"r": 90, "share": 0.5, "tint": "ff4f6a"}}, "fx": [["status", "burn", 0.7]]},
+	{"id": "molotov", "note": "Breaks into a puddle of fire.", "dmg": 6, "every": 2.4, "price": 22, "share": 1.05, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 800, "end": true, "tint": "ffa03a", "blast": {"r": 120, "share": 0.6, "edge": 1.0, "linger": [3.0, 0.5], "tint": "ff6a30"}}},
+	{"id": "flare_gun", "note": "Sticks in a crowd and burns there.", "dmg": 8, "every": 1.3, "price": 18, "share": 1.15, "range": 600, "el": true, "kick": 14, "shot": {"size": 8, "speed": 1100, "tint": "ff4f6a", "blast": {"r": 90, "share": 0.5, "tint": "ff4f6a"}}, "fx": [["status", "burn", 0.92]]},
 	{"id": "angle_grinder", "note": "Every shower of sparks may set the bug on fire.", "dmg": 10, "delay": 0.25, "price": 20, "el": true, "share": 0.35, "swing": [{"m": "grind", "reach": 158, "size": 49, "pulses": 6}], "fx": [["status", "burn", 0.15]], "tags": ["rapid"]},
 	{"id": "thermal_lance", "note": "A long hot poke through the front rank.", "dmg": 11, "delay": 0.6, "price": 20, "el": true, "swing": [{"m": "thrust", "reach": 260, "size": 34}], "fx": [["status", "burn", 0.3], ["armor", 0.4]]},
 ]
 
 const COLD: Array[Dictionary] = [
 	{"id": "frost_sprayer", "note": "A cold fog that slows whatever walks into it.", "dmg": 2, "every": 0.297, "price": 22, "range": 300, "el": true, "share": 0.35, "spread": 12, "pierce": 4, "shot": {"shape": "PUFF", "size": 22, "speed": 560, "keep_pierce": 1.0, "tint": "a8dcff"}, "fx": [["status", "slow", 0.35]], "tags": ["rapid"]},
-	{"id": "icicle_rifle", "note": "Shatters on what is already slow: +70%.", "dmg": 13, "every": 0.64, "price": 18, "range": 620, "pierce": 1, "el": true, "crit": 0.1, "kick": 14, "shot": {"shape": "SPINE", "size": 6, "length": 46, "speed": 2100, "tint": "c4ecff"}, "fx": [["status", "slow", 0.5], ["vs", "slow", 0.7]], "tags": ["gun"]},
-	{"id": "cryo_grenade", "note": "Leaves a patch of winter.", "dmg": 3, "every": 2.22, "price": 20, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 850, "end": true, "tint": "e4f6ff", "blast": {"r": 150, "share": 0.7, "edge": 1.0, "linger": [3.0, 0.5], "tint": "bfe6ff"}}, "fx": [["status", "slow", 1.0]]},
+	{"id": "icicle_rifle", "note": "Shatters on what is already slow: +70%.", "dmg": 17, "every": 1.05, "price": 18, "share": 1.15, "range": 620, "pierce": 1, "el": true, "crit": 0.1, "kick": 14, "shot": {"shape": "SPINE", "size": 6, "length": 46, "speed": 2100, "tint": "c4ecff"}, "fx": [["status", "slow", 0.64], ["vs", "slow", 0.7]], "tags": ["gun"]},
+	{"id": "cryo_grenade", "note": "Leaves a patch of winter.", "dmg": 3, "every": 2.8, "price": 20, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 850, "end": true, "tint": "e4f6ff", "blast": {"r": 150, "share": 0.7, "edge": 1.0, "linger": [3.0, 0.5], "tint": "bfe6ff"}}, "fx": [["status", "slow", 1.0]]},
 	{"id": "ice_pick", "note": "Quick stabs, double against the slowed.", "dmg": 22, "delay": 0.15, "price": 16, "el": true, "crit": 0.15, "swing": [{"m": "thrust", "reach": 140, "size": 33}], "fx": [["status", "slow", 0.6], ["vs", "slow", 1.0]]},
 ]
 
 const CHEMICAL: Array[Dictionary] = [
-	{"id": "pest_sprayer", "note": "Read the label: harmful to insects.", "dmg": 1, "every": 0.133, "price": 24, "range": 300, "share": 0.25, "spread": 12, "pierce": 4, "shot": {"shape": "PUFF", "size": 22, "speed": 560, "keep_pierce": 1.0, "tint": "9fd64a"}, "fx": [["status", "poison", 0.12]], "tags": ["rapid"]},
-	{"id": "toxic_dart", "note": "One dart, one dose, no cure.", "dmg": 3, "every": 0.35, "price": 18, "range": 600, "crit": 0.05, "kick": 6, "shot": {"shape": "SPINE", "size": 4, "length": 32, "speed": 2000, "tint": "a4e05a"}, "fx": [["status", "poison", 0.8]], "tags": ["gun"]},
-	{"id": "gas_grenade", "note": "Leaves a cloud nobody should breathe.", "dmg": 2, "every": 1.48, "price": 24, "range": 480, "target": "crowd", "shot": {"size": 12, "speed": 850, "end": true, "tint": "c4e85a", "blast": {"r": 150, "share": 1.0, "edge": 1.0, "linger": [3.0, 0.75], "tint": "a8d850"}}, "fx": [["status", "poison", 0.35]]},
-	{"id": "acid_squirter", "note": "Eats armor: five less for every splash.", "dmg": 4, "every": 0.37, "price": 18, "range": 460, "spread": 5, "shot": {"size": 8, "speed": 1200, "tint": "d8f04a"}, "fx": [["status", "corrode", 0.6]], "tags": ["gun"]},
+	{"id": "pest_sprayer", "note": "Read the label: harmful to insects.", "dmg": 1, "every": 0.16, "price": 24, "range": 300, "share": 0.25, "spread": 12, "pierce": 4, "shot": {"shape": "PUFF", "size": 22, "speed": 560, "keep_pierce": 1.0, "tint": "9fd64a"}, "fx": [["status", "poison", 0.12]], "tags": ["rapid"]},
+	{"id": "toxic_dart", "note": "One dart, one dose, no cure.", "dmg": 6, "every": 0.85, "price": 18, "share": 1.25, "range": 600, "pierce": 1, "crit": 0.05, "kick": 6, "shot": {"shape": "SPINE", "size": 4, "length": 32, "speed": 2000, "tint": "a4e05a"}, "fx": [["status", "poison", 1]], "tags": ["gun"]},
+	{"id": "gas_grenade", "note": "Leaves a cloud nobody should breathe.", "dmg": 3, "every": 2.4, "price": 24, "share": 1.1, "range": 480, "target": "crowd", "shot": {"size": 12, "speed": 850, "end": true, "tint": "c4e85a", "blast": {"r": 150, "share": 1.0, "edge": 1.0, "linger": [3.0, 0.75], "tint": "a8d850"}}, "fx": [["status", "poison", 0.41]]},
+	{"id": "acid_squirter", "note": "Eats armor: five less for every splash.", "dmg": 7, "every": 0.8, "price": 18, "share": 1.2, "range": 460, "pierce": 1, "spread": 5, "shot": {"size": 8, "speed": 1200, "tint": "d8f04a"}, "fx": [["status", "corrode", 0.88]], "tags": ["gun"]},
 	{"id": "poison_dagger", "note": "Two doses with every stab.", "dmg": 19, "delay": 0.25, "price": 18, "swing": [{"m": "thrust", "reach": 160, "size": 38}], "fx": [["status", "poison", 0.7, 2]]},
 ]
 
 const BLOOD: Array[Dictionary] = [
 	{"id": "serrated_drill", "note": "Bores in: seven bites, and any of them may leave a wound.", "dmg": 4, "delay": 0.3, "price": 14, "crit": 0.1, "swing": [{"m": "grind", "reach": 165, "size": 38, "pulses": 7}], "fx": [["status", "bleed", 0.25]], "tags": ["blade", "bloody"]},
-	{"id": "combat_shotgun", "note": "Opens them up and heals you off the bleeding.", "dmg": 3, "every": 0.71, "price": 32, "range": 420, "cone": 5, "spread": 14, "kick": 14, "fx": [["status", "bleed", 0.35], ["drink", "bleed", 0.05, 1.0]], "tags": ["bloody"]},
+	{"id": "combat_shotgun", "note": "Opens them up and heals you off the bleeding.", "dmg": 5, "every": 1.3, "price": 32, "share": 1.15, "range": 420, "cone": 5, "spread": 14, "kick": 14, "fx": [["status", "bleed", 0.47], ["drink", "bleed", 0.05, 1.0]], "tags": ["bloody"]},
 	{"id": "bone_saw", "note": "Half its cuts leave a wound, and the wounded take +50%.", "dmg": 29, "delay": 0.4, "price": 18, "crit": 0.1, "swing": [{"m": "sweep", "reach": 195, "size": 70}], "fx": [["status", "bleed", 0.5], ["vs", "bleed", 0.5]], "tags": ["blade", "bloody"]},
 	{"id": "glaive", "note": "A long blade on a longer pole, and everybody it catches bleeds.", "dmg": 29, "delay": 0.5, "price": 20, "swing": [{"m": "sweep", "reach": 235, "size": 62}], "fx": [["status", "bleed", 0.6]], "tags": ["blade", "bloody"]},
 	{"id": "kukri", "note": "Two crossed cuts, and two chances of a wound.", "dmg": 11, "delay": 0.2, "price": 18, "crit": 0.1, "swing": [{"m": "cross_cut", "reach": 200, "size": 38}], "fx": [["status", "bleed", 0.4]], "tags": ["blade", "bloody"]},
@@ -185,28 +193,28 @@ const MELEE: Array[Dictionary] = [
 ]
 
 const THROWN: Array[Dictionary] = [
-	{"id": "throwing_knives", "note": "Pocketfuls of them.", "dmg": 4, "every": 0.39, "price": 14, "range": 460, "spread": 6, "shot": {"shape": "SPINE", "length": 34, "size": 8, "speed": 1300, "tint": "d5dde6"}, "tags": ["blade"]},
+	{"id": "throwing_knives", "note": "Pocketfuls of them.", "dmg": 7, "every": 0.85, "price": 14, "share": 1.2, "range": 460, "pierce": 1, "spread": 6, "shot": {"shape": "SPINE", "length": 34, "size": 8, "speed": 1300, "tint": "d5dde6"}, "tags": ["blade"]},
 ]
 
 const MACHINES: Array[Dictionary] = [
-	{"id": "pocket_turret", "note": "Two rivet turrets that stand where you put them.", "dmg": 3, "every": 5.0, "price": 20, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 11, "tint": "a8b4c0", "weapon": {"every": 0.32, "range": 520, "spread": 4, "kick": 7}}},
-	{"id": "flame_turret", "note": "Guards one spot very warmly.", "dmg": 6, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "d88a4a", "weapon": {"every": 0.12, "range": 270, "el": true, "spread": 12, "pierce": 3, "shot": {"shape": "PUFF", "size": 20, "speed": 560, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 0.1]]}}},
-	{"id": "tesla_post", "note": "A pole. Do not lean on it.", "dmg": 3, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8fb8d8", "weapon": {"every": 0.62, "range": 360, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 200, 0.7]]}}},
-	{"id": "mortar_nest", "note": "Shells the crowd from wherever you left it.", "dmg": 8, "every": 6.0, "price": 24, "range": 700, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8a8f6a", "weapon": {"every": 0.75, "range": 700, "target": "crowd", "strike": {"r": 130, "share": 1.0, "fuse": 0.4, "tint": "ffa840"}}}},
-	{"id": "wasp_drone", "note": "Keeps you company and shoots what you missed.", "dmg": 3, "every": 8.0, "price": 20, "range": 700, "machine": {"moves": "FOLLOWS", "alive": 1, "lasts": 9, "speed": 620, "size": 18, "tint": "f0c83a", "weapon": {"every": 0.34, "range": 520, "spread": 4, "shot": {"shape": "SPINE", "size": 4, "length": 28, "speed": 2000, "tint": "ffe07a"}}}},
-	{"id": "zap_drone", "note": "Follows you about, crackling.", "dmg": 2, "every": 8.0, "price": 22, "range": 700, "machine": {"moves": "FOLLOWS", "alive": 1, "lasts": 9, "speed": 620, "size": 18, "tint": "8fd0ff", "weapon": {"every": 0.57, "range": 380, "el": true, "beam": {"width": 5, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 2, 180, 0.8]]}}},
+	{"id": "pocket_turret", "note": "Two rivet turrets that stand where you put them.", "dmg": 5, "every": 5.0, "price": 20, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 11, "tint": "a8b4c0", "weapon": {"every": 0.55, "range": 520, "spread": 4, "kick": 7}}},
+	{"id": "flame_turret", "note": "Guards one spot very warmly.", "dmg": 6, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "d88a4a", "weapon": {"every": 0.15, "range": 270, "el": true, "spread": 12, "pierce": 3, "shot": {"shape": "PUFF", "size": 20, "speed": 560, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 0.1]]}}},
+	{"id": "tesla_post", "note": "A pole. Do not lean on it.", "dmg": 4, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8fb8d8", "weapon": {"every": 1.05, "range": 360, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 200, 0.7]]}}},
+	{"id": "mortar_nest", "note": "Shells the crowd from wherever you left it.", "dmg": 12, "every": 6.0, "price": 24, "range": 700, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8a8f6a", "weapon": {"every": 1.4, "range": 700, "target": "crowd", "strike": {"r": 130, "share": 1.0, "fuse": 0.4, "tint": "ffa840"}}}},
+	{"id": "wasp_drone", "note": "Keeps you company and shoots what you missed.", "dmg": 5, "every": 8.0, "price": 20, "range": 700, "machine": {"moves": "FOLLOWS", "alive": 1, "lasts": 9, "speed": 620, "size": 18, "tint": "f0c83a", "weapon": {"every": 0.45, "range": 520, "spread": 4, "shot": {"shape": "SPINE", "size": 4, "length": 28, "speed": 2000, "tint": "ffe07a"}}}},
+	{"id": "zap_drone", "note": "Follows you about, crackling.", "dmg": 3, "every": 8.0, "price": 22, "range": 700, "machine": {"moves": "FOLLOWS", "alive": 1, "lasts": 9, "speed": 620, "size": 18, "tint": "8fd0ff", "weapon": {"every": 0.8, "range": 380, "el": true, "beam": {"width": 5, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 2, 180, 0.8]]}}},
 ]
 
 const ODDITIES: Array[Dictionary] = [
-	{"id": "tip_jar_pistol", "note": "One kill in ten tips you a piece of scrap.", "dmg": 5, "every": 0.35, "price": 20, "range": 520, "spread": 3, "kick": 11, "fx": [["scrap", "KILL", 0.1, 1]], "tags": ["gun"]},
-	{"id": "kinetic_rifle", "note": "The faster your legs, the harder it hits.", "dmg": 3, "every": 0.48, "price": 18, "range": 600, "also": {"MOVEMENT_SPEED": 0.014}, "crit": 0.1, "kick": 16, "tags": ["gun"]},
-	{"id": "siege_gun", "note": "Fires a piece of you: 6% of max health as damage.", "dmg": 3, "every": 0.54, "price": 18, "range": 560, "pierce": 1, "also": {"MAX_HP": 0.06}, "kick": 20, "shot": {"size": 10, "speed": 1700, "tint": "c0c8d0"}, "tags": ["gun"]},
-	{"id": "show_off", "note": "+60% for as long as nothing has touched you.", "dmg": 6, "every": 0.42, "price": 16, "range": 560, "crit": 0.1, "kick": 13, "fx": [["if", "SELF_UNHURT", 0, 0.6]], "tags": ["gun"]},
-	{"id": "cornered_rat", "note": "+100% below half health.", "dmg": 5, "every": 0.44, "price": 14, "range": 480, "spread": 4, "kick": 11, "fx": [["if", "SELF_BELOW", 0.5, 1.0]], "tags": ["gun"]},
-	{"id": "personal_space", "note": "+80% to anything within 220.", "dmg": 5, "every": 0.58, "price": 14, "range": 420, "spread": 4, "kick": 12, "fx": [["if", "TARGET_NEAR", 220, 0.8]], "tags": ["gun"]},
-	{"id": "elephant_gun", "note": "For ants. It will throw you.", "dmg": 40, "every": 1.05, "price": 26, "range": 700, "crit": 0.1, "pierce": 8, "share": 2.0, "recoil": 320, "kick": 34, "shot": {"shape": "TRACER", "size": 18, "speed": 3000, "knock": 900}, "tags": ["gun"]},
-	{"id": "seeker_missile", "note": "It will get there.", "dmg": 10, "every": 0.81, "price": 18, "range": 800, "kick": 8, "shot": {"size": 9, "speed": 850, "homing": 360, "life": 2.4, "tint": "d0d4dc", "blast": {"r": 75, "share": 0.6, "edge": 0.6}}},
-	{"id": "overclocker", "note": "Each kill speeds it up by 12% for four seconds.", "dmg": 4, "every": 0.73, "price": 18, "range": 520, "spread": 3, "share": 0.7, "kick": 9, "fx": [["buff", "KILL", "ATTACK_SPEED", 0.12, 4.0, 10]], "tags": ["gun", "rapid"]},
+	{"id": "tip_jar_pistol", "note": "One kill in ten tips you a piece of scrap.", "dmg": 11, "every": 1, "price": 20, "share": 1.3, "range": 520, "pierce": 1, "spread": 3, "kick": 11, "fx": [["scrap", "KILL", 0.1, 1]], "tags": ["gun"]},
+	{"id": "kinetic_rifle", "note": "The faster your legs, the harder it hits.", "dmg": 6, "every": 1.1, "price": 18, "share": 1.25, "range": 600, "pierce": 1, "also": {"MOVEMENT_SPEED": 0.0295}, "crit": 0.1, "kick": 16, "tags": ["gun"]},
+	{"id": "siege_gun", "note": "Fires a piece of you: 6% of max health as damage.", "dmg": 6, "every": 1.3, "price": 18, "share": 1.25, "range": 560, "pierce": 1, "also": {"MAX_HP": 0.132}, "kick": 20, "shot": {"size": 10, "speed": 1700, "tint": "c0c8d0"}, "tags": ["gun"]},
+	{"id": "show_off", "note": "+60% for as long as nothing has touched you.", "dmg": 11, "every": 1, "price": 16, "share": 1.25, "range": 560, "crit": 0.1, "kick": 13, "fx": [["if", "SELF_UNHURT", 0, 0.6]], "tags": ["gun"]},
+	{"id": "cornered_rat", "note": "+100% below half health.", "dmg": 9, "every": 1.05, "price": 14, "share": 1.25, "range": 480, "pierce": 1, "spread": 4, "kick": 11, "fx": [["if", "SELF_BELOW", 0.5, 1.0]], "tags": ["gun"]},
+	{"id": "personal_space", "note": "+80% to anything within 220.", "dmg": 8, "every": 1.1, "price": 14, "share": 1.15, "range": 420, "pierce": 1, "spread": 4, "kick": 12, "fx": [["if", "TARGET_NEAR", 220, 0.8]], "tags": ["gun"]},
+	{"id": "elephant_gun", "note": "For ants. It will throw you.", "dmg": 76, "every": 2.6, "price": 26, "range": 700, "crit": 0.1, "pierce": 8, "share": 2.5, "recoil": 320, "kick": 34, "shot": {"shape": "TRACER", "size": 18, "speed": 3000, "knock": 900}, "tags": ["gun"]},
+	{"id": "seeker_missile", "note": "It will get there.", "dmg": 14, "every": 1.4, "price": 18, "share": 1.15, "range": 800, "kick": 8, "shot": {"size": 9, "speed": 850, "homing": 360, "life": 2.4, "tint": "d0d4dc", "blast": {"r": 75, "share": 0.6, "edge": 0.6}}},
+	{"id": "overclocker", "note": "Each kill speeds it up by 12% for four seconds.", "dmg": 6, "every": 1.2, "price": 18, "range": 520, "pierce": 1, "spread": 3, "share": 0.8, "kick": 9, "fx": [["buff", "KILL", "ATTACK_SPEED", 0.12, 4.0, 10]], "tags": ["gun", "rapid"]},
 ]
 
 ## In the order the list and the shop show them.

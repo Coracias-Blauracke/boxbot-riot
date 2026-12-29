@@ -980,6 +980,42 @@ msgstr "Burn Spread Targets"
 msgid "STAT_BURN_SPREAD_TARGETS_DESC"
 msgstr "How many more enemies fire jumps to when something burning dies. It always jumps to one."
 
+msgid "STAT_BOUNCE_SEEK"
+msgstr "Bounce Homing"
+
+msgid "STAT_BOUNCE_SEEK_DESC"
+msgstr "Chance that a bounce goes to the nearest target instead of a random one."
+
+msgid "STAT_BOUNCE_KEEP"
+msgstr "Free Bounce"
+
+msgid "STAT_BOUNCE_KEEP_DESC"
+msgstr "Chance that a bounce is not used up. At most 80%."
+
+msgid "ITEM_MIRROR_HULL"
+msgstr "Mirror Hull"
+
+msgid "ITEM_TRACKING_CHIP"
+msgstr "Tracking Chip"
+
+msgid "ITEM_HOMING_CORE"
+msgstr "Homing Core"
+
+msgid "ITEM_SPARE_SPRING"
+msgstr "Spare Spring"
+
+msgid "CHAR_BANK_SHOT"
+msgstr "Bank Shot"
+
+msgid "CHAR_BANK_SHOT_DESC"
+msgstr "Never aims at what it wants to hit. The first bug is only the wall."
+
+msgid "CHAR_PINBALL"
+msgstr "Pinball"
+
+msgid "CHAR_PINBALL_DESC"
+msgstr "Everything it fires comes back off something. Nothing it fires hits very hard."
+
 msgid "STAT_CRIT_CHANCE"
 msgstr "Crit Chance"
 
@@ -1044,7 +1080,7 @@ msgid "STAT_LIFESTEAL"
 msgstr "Lifesteal"
 
 msgid "STAT_LIFESTEAL_DESC"
-msgstr "Share of the damage you land that comes back as health. Hits only, and taken from what actually landed."
+msgstr "Chance that a hit heals you for 1 HP. Hits only, not bleeding, burning or poison."
 
 msgid "STAT_LUCK"
 msgstr "Luck"

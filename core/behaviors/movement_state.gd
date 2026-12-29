@@ -39,7 +39,7 @@ var aim: Vector2 = Vector2.ZERO
 ## not sitting inside each other.
 var committed: bool = false
 
-## The arena, written by the view, for a behaviour that goes somewhere other
+## The arena this body can walk, written by the view, for a behaviour that goes somewhere other
 ## than the player. Empty until the view writes it - a behaviour must cope.
 var arena: Rect2 = Rect2()
 

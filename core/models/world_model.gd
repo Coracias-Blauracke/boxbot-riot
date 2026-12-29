@@ -76,6 +76,22 @@ func clamp_to_bounds(point: Vector2) -> Vector2:
 				clampf(point.y, -extents.y, extents.y)
 			)
 
+## Where the CENTRE of a body may stand so that all of it is on the floor: clear of
+## the side walls by its width and of the near one by its feet. Not of the far one,
+## which it stands in front of.
+func walkable(footprint: Vector2) -> Rect2:
+	var extents := get_extents()
+	var side := minf(footprint.x, extents.x)
+	var foot := minf(footprint.y, extents.y)
+	return Rect2(-extents.x + side, -extents.y, (extents.x - side) * 2.0, extents.y * 2.0 - foot)
+
+func clamp_body(point: Vector2, footprint: Vector2) -> Vector2:
+	if shape == WorldTypes.MapShape.CIRCLE:
+		var extents := get_extents()
+		return point.limit_length(maxf(0.0, minf(extents.x, extents.y) - footprint.x))
+	var area := walkable(footprint)
+	return point.clamp(area.position, area.end)
+
 func random_point_inside(point_rng: RunRandom) -> Vector2:
 	var extents := get_extents()
 	match shape:

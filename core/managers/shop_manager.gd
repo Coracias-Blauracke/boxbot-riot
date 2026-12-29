@@ -31,7 +31,12 @@ var player_index: int = 0
 
 var offers: Array[ShopOffer] = []
 var wave_number: int = 0
+## Keep sales separate from the final inventory for the run report.
+var sales: Array[Dictionary] = []
 var rerolls_used: int = 0
+## Of those, how many cost nothing because the shop had been bought empty. They
+## do not make the next one dearer.
+var _free_rerolls: int = 0
 var is_ready: bool = false
 
 ## What the NEXT reroll actually costs this buyer, and in what. Three plain
@@ -50,6 +55,7 @@ var reroll_uses_stat_payment: bool = false
 func open(host: EntityModel, p_wave_number: int, rng: RunRandom) -> void:
 	wave_number = p_wave_number
 	rerolls_used = 0
+	_free_rerolls = 0
 	set_ready(false)
 	_roll(host, rng)
 
@@ -99,12 +105,28 @@ func _quote(
 ##
 ## The AUTHORED cost, before any effect has had its say - what quote_reroll
 ## starts from. What the player actually pays is `reroll_price`.
+##
+## NOTHING once every offer has been bought: there is no other way to spend.
 func reroll_cost() -> int:
-	if data == null:
+	if data == null or is_sold_out():
 		return 0
 	return maxi(0, roundi(
-		float(data.reroll_base_cost) * pow(data.reroll_cost_growth, float(rerolls_used))
+		float(data.reroll_base_cost) * pow(data.reroll_cost_growth, float(rerolls_used - _free_rerolls))
 	))
+
+func is_sold_out() -> bool:
+	return not offers.is_empty() and next_unsold(0) < 0
+
+## The offer still for sale nearest to `index`: to the right first, then to the
+## left. -1 when everything has been bought.
+func next_unsold(index: int) -> int:
+	for i in range(index, offers.size()):
+		if not offers[i].sold:
+			return i
+	for i in range(mini(index, offers.size()) - 1, -1, -1):
+		if not offers[i].sold:
+			return i
+	return -1
 
 # --- transactions ----------------------------------------------------------
 
@@ -167,6 +189,7 @@ func sell(host: EntityModel, entry: ShopEntryData) -> bool:
 
 	var refund := data.sell_price_for(entry)
 	entry.release(host)
+	sales.append({"wave": wave_number, "entry": entry})
 
 	# Deliberately NOT add_currency(): that also credits CURRENCY_EARNED, and a
 	# buy-then-sell loop would then farm every "for each 500 earned" effect for
@@ -195,6 +218,8 @@ func reroll(host: EntityModel, rng: RunRandom) -> bool:
 
 	_pay(host, event)
 	rerolls_used += 1
+	if is_sold_out():
+		_free_rerolls += 1
 	host.counters.add(CounterTypes.Counter.REROLLS_USED)
 	_roll(host, rng)
 	host.notify(Hooks.Hook.ON_REROLL, event)
@@ -242,6 +267,9 @@ func _pay(host: EntityModel, event: PriceEvent) -> void:
 
 # --- rolling ---------------------------------------------------------------
 
+## For play-testing, from the debug menu: nothing out of content/old/.
+var new_only: bool = false
+
 func _roll(host: EntityModel, rng: RunRandom) -> void:
 	offers.clear()
 	if data == null:
@@ -259,6 +287,9 @@ func _roll(host: EntityModel, rng: RunRandom) -> void:
 	event.candidates = data.all_candidates()
 
 	host.pipeline(Hooks.Hook.ROLL_SHOP_ITEMS, event)
+	# After the effects, so that none of them can put a limited item back.
+	event.candidates.assign(event.candidates.filter(func(entry: ShopEntryData) -> bool:
+		return entry == null or (entry.is_offered_to(host) and not (new_only and entry.is_old()))))
 
 	var taken: Array[ShopEntryData] = []
 	for slot in maxi(0, event.offer_count):
@@ -380,25 +411,22 @@ func _draw_of_kind(
 	var options: Array = by_tier[picked]
 	return _pick_within_tier(options, rng, owned)
 
-## Uniform within the tier, except that a weapon whose FAMILY the buyer carries
-## weighs ShopData.owned_family_weight. Only when something is actually boosted
-## does it draw by weight: the uniform draw stays the very same call, so every
-## shop with nothing to prefer rolls exactly what it rolled before.
+## Uniform within the tier, except that ShopData.owned_family_chance of the
+## weapons come from a family the buyer carries, weighted by copies carried.
 func _pick_within_tier(options: Array, rng: RunRandom, owned: Array[WeaponData]) -> ShopEntryData:
 	var weights := PackedFloat32Array()
-	var boosted := false
+	var carried := false
 	for option in options:
-		var weight := 1.0
-		if option is WeaponData and _family_is_owned(option as WeaponData, owned):
-			weight = data.owned_family_weight
-			boosted = boosted or not is_equal_approx(weight, 1.0)
-		weights.append(weight)
-	if not boosted:
-		return rng.pick(RunRandom.Stream.SHOP, options, player_index) as ShopEntryData
-	return rng.weighted_pick(RunRandom.Stream.SHOP, options, weights, player_index) as ShopEntryData
+		var copies := _copies_of_family(option as WeaponData, owned)
+		weights.append(float(copies))
+		carried = carried or copies > 0
+	# Rolled only when there is something to roll for, so a shop with nothing to
+	# prefer draws exactly what it always drew.
+	if carried and rng.chance(RunRandom.Stream.SHOP, data.owned_family_chance, player_index):
+		return rng.weighted_pick(RunRandom.Stream.SHOP, options, weights, player_index) as ShopEntryData
+	return rng.pick(RunRandom.Stream.SHOP, options, player_index) as ShopEntryData
 
-static func _family_is_owned(weapon: WeaponData, owned: Array[WeaponData]) -> bool:
-	for carried in owned:
-		if weapon.shares_family_with(carried):
-			return true
-	return false
+static func _copies_of_family(weapon: WeaponData, owned: Array[WeaponData]) -> int:
+	if weapon == null:
+		return 0
+	return owned.filter(func(held: WeaponData) -> bool: return weapon.shares_family_with(held)).size()

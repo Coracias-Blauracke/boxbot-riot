@@ -37,9 +37,6 @@ var _finished: bool = false
 var _boss_pending: bool = false
 var _schedule: Array[SpawnGroup] = []
 var _cursor := 0
-var _limits := {}
-var _major := {}
-var _active := {}
 
 ## `p_spawn_boss` is the answer the CALCULATE_WAVE pipeline came to. It used to
 ## be rolled, stored, emitted and printed with nothing reading it, so a boss
@@ -55,9 +52,6 @@ func begin(p_wave_number: int, p_player_count: int = 1, p_spawn_boss: bool = fal
 	_boss_pending = p_spawn_boss
 	_schedule.clear()
 	_cursor = 0
-	_limits.clear()
-	_major.clear()
-	_active.clear()
 
 	if table == null:
 		duration = 0.0
@@ -117,9 +111,6 @@ func advance(delta: float, rng: RunRandom) -> Array[SpawnGroup]:
 	while _cursor < _schedule.size() and _schedule[_cursor].due <= elapsed:
 		var group := _schedule[_cursor]
 		_cursor += 1
-		if group.cost > 0.0 and _at_limit(group.enemy):
-			continue
-		reserve(group.enemy, group.count)
 		_spent += group.cost * group.count
 		spawns.append(group)
 
@@ -244,14 +235,9 @@ func _run_spawn_event(rng: RunRandom) -> Array[SpawnGroup]:
 ## Fixed counts and a fixed clock. A good build can clear the screen.
 ## Per-species phases keep the first pulls of different species apart.
 func _plan(scale: float) -> void:
-	var chapter := floori((wave_number - 1) / 5.0)
 	var index := 0
 	for entry in table.entries:
 		index += 1
-		if entry.major_threat:
-			_major[entry.enemy] = true
-		if chapter < entry.active_limits.size():
-			_limits[entry.enemy] = entry.active_limits[chapter] * player_count
 		if not entry.is_available(wave_number) or (_max_entry_cost > 0 and entry.cost > _max_entry_cost):
 			continue
 		var amount := roundi(entry.wave_counts[wave_number - 1] * scale)
@@ -267,12 +253,12 @@ func _plan(scale: float) -> void:
 			var offset := fmod((index - 1) * 0.618, 1.0)
 			var progress := (i + offset) / groups
 			# Solo opener has two clusters. Specials arrive after the initial crowd.
-			if entry.active_limits.is_empty():
+			if entry.opening_delay <= 0.0:
 				if index == 1 and i < 2:
 					progress = 0.0
 				group.due = _pulse_time(progress) * window
 			else:
-				group.due = lerpf(minf(5.0, window), window, progress)
+				group.due = lerpf(minf(entry.opening_delay, window), window, progress)
 			if table.timing == WaveTable.Timing.OPENING:
 				group.due = 0.0
 			elif table.timing == WaveTable.Timing.STEADY:
@@ -292,21 +278,3 @@ func _pulse_time(progress: float) -> float:
 	if progress < 0.55:
 		return lerpf(0.46, 0.62, (progress - 0.45) / 0.1)
 	return lerpf(0.62, 1.0, (progress - 0.55) / 0.45)
-
-func _at_limit(enemy: EnemyData) -> bool:
-	if _limits.has(enemy) and _active.get(enemy, 0) >= _limits[enemy]:
-		return true
-	if _major.has(enemy):
-		var total := 0
-		for kind in _major:
-			total += int(_active.get(kind, 0))
-		return total >= player_count * (3 if wave_number <= 10 else 6)
-	return false
-
-func reserve(enemy: EnemyData, count: int = 1) -> void:
-	if _limits.has(enemy):
-		_active[enemy] = _active.get(enemy, 0) + count
-
-func release(enemy: EnemyData, wave: int) -> void:
-	if wave == wave_number and _limits.has(enemy):
-		_active[enemy] = maxi(0, _active.get(enemy, 0) - 1)

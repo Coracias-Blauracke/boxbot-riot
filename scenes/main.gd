@@ -8,6 +8,11 @@ extends Node2D
 const CHARACTER_SCENE := preload("res://scenes/actors/character.tscn")
 const ENEMY_SCENE := preload("res://scenes/actors/enemy.tscn")
 
+## How much of a floor's wall the camera shows past the line, in world units.
+const WALL_VIEW := 64.0
+## The wall's own rolls, so a floor with walls moves no other cosmetic one.
+const WALL_SUB_STREAM := 1
+
 ## Asked of whoever owns this scene, so the lobby can rebuild the run with the
 ## SAME roster instead of reloading the tree and losing who was playing.
 ##
@@ -119,6 +124,8 @@ var _capture_restart_at: float = 0.0
 ## path, so an item's behaviour can be observed at all. 1 is the ordinary start.
 var _capture_items: PackedStringArray = []
 var _capture_start_wave: int = 1
+## Capture only. The floor to draw on, or empty for the one the seed picks.
+var _capture_floor: String = ""
 var _test_rack: Array[WeaponData] = []
 
 ## Running tallies for the capture state line: how many explosions have gone off
@@ -144,8 +151,9 @@ var _spawn_turn: int = 0
 ## Mounds dug and creatures let out of them. A mound lasts a second, so a
 ## screenshot cannot tell one from a build that has none - and a mound nobody
 ## listens to lets nothing out, which only the second number shows.
-## The floor this run is drawn on, and so the mounds its enemies dig out of.
+## The floor this run is drawn on, its walls, and the mounds its enemies dig out of.
 var _floor: FloorData = null
+var _wall_seed: int = 1
 var _burrows_dug: int = 0
 var _burrows_released: int = 0
 var _burrows_smothered: int = 0
@@ -191,6 +199,7 @@ var _circle_rate: float = 1.6
 ## Under Actors in the tree: a mound is part of the ground, below whatever stands
 ## or lies on it.
 @onready var _mounds: Node2D = $Mounds
+var _numbers := DamageNumbers.new()
 @onready var _camera: ArenaCamera = $Camera2D
 @onready var _hud: Hud = $Hud
 @onready var _shop_screen: ShopScreen = $ShopScreen
@@ -211,10 +220,10 @@ func _ready() -> void:
 	# put it back.
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--balance-standard":
-			character_data = load("res://content/characters/standard_unit.tres")
+			character_data = load("res://content/old/characters/standard_unit.tres")
 		elif arg.begins_with("--balance-rack="):
 			for id in arg.trim_prefix("--balance-rack=").split(",", false):
-				var path := "res://content/weapons/%s.tres" % id
+				var path := ShopEntryData.path_of("weapons", id)
 				if not id.is_valid_identifier() or not ResourceLoader.exists(path):
 					push_error("Unknown test weapon " + id)
 					continue
@@ -262,6 +271,8 @@ func _ready() -> void:
 			# hold one is to buy it and a scripted player never presses anything.
 			# Twenty-six authored items and not one of them observable in a run.
 			_capture_items.append(arg.substr("--capture-item=".length()))
+		elif arg.begins_with("--capture-floor="):
+			_capture_floor = "res://content/floors/%s.tres" % arg.trim_prefix("--capture-floor=")
 		elif arg.begins_with("--capture-wave="):
 			# Everything authored past wave 3 is unreachable in a capture: the
 			# run would have to be played for minutes, by nobody. This starts it
@@ -280,9 +291,11 @@ func _ready() -> void:
 		run.auto_intermission = 3.0
 	run.wave_ended.connect(_on_wave_ended)
 	run.run_ended.connect(_on_run_ended)
-	_floor = world_data.pick_floor(run.rng) if world_data != null else null
-	_arena.bind(run.world, _floor.texture if _floor != null else null)
+	_wall_seed = run.rng.randi_in(RunRandom.Stream.VISUALS, 1, 0x7fffffff, WALL_SUB_STREAM)
+	var picked := world_data.pick_floor(run.rng) if world_data != null else null
 	_camera.bind(run.world)
+	use_floor(load(_capture_floor) as FloorData if not _capture_floor.is_empty() else picked)
+	add_child(_numbers)
 
 	for index in player_count:
 		players.append(_spawn_player(index))
@@ -303,7 +316,10 @@ func _ready() -> void:
 	var inputs: Array[PlayerInput] = []
 	for entry in players:
 		inputs.append(entry.input)
-	_pause_screen.bind(run, inputs)
+	var names := PackedStringArray()
+	for index in players.size():
+		names.append(tr(_character_for(index).display_key))
+	_pause_screen.bind(run, inputs, stat_sheet, names)
 	_pause_screen.restart_requested.connect(_restart)
 	_pause_screen.quit_requested.connect(_quit)
 
@@ -313,6 +329,11 @@ func _ready() -> void:
 	if _capture_start_wave > 1:
 		run.wave_number = _capture_start_wave - 1
 
+	if DebugMenu.is_available():
+		var menu := DebugMenu.new()
+		add_child(menu)
+		menu.bind(self, run, _pause_screen, shop_data, stat_sheet)
+
 	run.start_wave()
 	print("wave %d started, boss=%s, duration=%.0fs, restarts=%d" % [
 		run.wave_number, run.spawn_boss_this_wave, run.director.duration, _restarts
@@ -320,6 +341,16 @@ func _ready() -> void:
 
 	_schedule_capture_events()
 	_maybe_start_capture()
+
+## Draws the arena on this floor from now on. At the start of a run, and whenever
+## the debug menu asks.
+func use_floor(floor_data: FloorData) -> void:
+	_floor = floor_data
+	_arena.bind(run.world, _floor, _wall_seed)
+	_camera.edge_margin = WALL_VIEW if _floor != null and _floor.walls != null else 0.0
+
+func current_floor() -> FloorData:
+	return _floor
 
 # --- restart ---------------------------------------------------------------
 
@@ -376,6 +407,15 @@ func _physics_process(delta: float) -> void:
 ## The wave ends on its timer, so whatever is still standing is cleared rather
 ## than left for the player to hunt down one straggler at a time.
 func _on_wave_ended(_wave_number: int) -> void:
+	_clear_field()
+	print("wave %d ended, currency=%d" % [run.wave_number, player.model.get_currency() if is_instance_valid(player) else 0])
+
+## The debug menu's way to any wave, or to the shop that follows it.
+func debug_go_to(wave: int, to_shop: bool) -> void:
+	_clear_field()
+	run.debug_go_to(wave, to_shop)
+
+func _clear_field() -> void:
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		(node as Node).queue_free()
 	# And whatever is still digging: a creature let out after the wave ended
@@ -393,7 +433,6 @@ func _on_wave_ended(_wave_number: int) -> void:
 	# exists to pose, and sweeping it up here for free would remove it.
 	for node in get_tree().get_nodes_in_group(Pickup.GROUP):
 		(node as Node).queue_free()
-	print("wave %d ended, currency=%d" % [run.wave_number, player.model.get_currency() if is_instance_valid(player) else 0])
 
 ## The corpses stay on the floor - clearing them would undo the whole point of
 ## not freeing a downed player. Only the horde is cleared.
@@ -455,7 +494,10 @@ func _spawn_player(index: int) -> Character:
 	# Same for the loadout, and from the CHARACTER rather than from an export on
 	# this scene. The rack in the hands follows the model, so nothing here has to
 	# tell the view about them.
-	for weapon_data in (character.starting_weapons if _test_rack.is_empty() else _test_rack):
+	var rack := character.starting_weapons if _test_rack.is_empty() else _test_rack
+	if index == 0 and DebugMenu.is_available() and not DebugMenu.remembered_rack().is_empty():
+		rack = DebugMenu.remembered_rack()
+	for weapon_data in rack:
 		if weapon_data != null:
 			model.add_weapon(weapon_data)
 
@@ -493,7 +535,8 @@ func _spawn_group(group: SpawnGroup) -> void:
 	context.turn = _spawn_turn
 	_spawn_turn += 1
 	var burrow := pattern as SpawnBurrow
-	for point in pattern.positions(context, group.count, run.rng):
+	for spot in pattern.positions(context, group.count, run.rng):
+		var point := run.world.clamp_body(spot, group.enemy.footprint())
 		if burrow != null and _floor != null and not _floor.mounds.is_empty():
 			_dig(group.enemy, point, burrow)
 		else:
@@ -508,9 +551,8 @@ func _dig(enemy_data: EnemyData, at: Vector2, burrow: SpawnBurrow) -> void:
 	var mark := BurrowMark.new()
 	mark.setup(arrival)
 	mark.released.connect(_on_burrow_released)
-	mark.smothered.connect(func(arr: BurrowArrival) -> void:
-		_burrows_smothered += 1
-		run.director.release(arr.enemy, run.wave_number))
+	mark.smothered.connect(func(_arrival: BurrowArrival) -> void:
+		_burrows_smothered += 1)
 	_mounds.add_child(mark)
 	_burrows_dug += 1
 
@@ -558,11 +600,11 @@ func _spawn_enemy(enemy_data: EnemyData, at: Vector2) -> Enemy:
 	var model := EntityModel.new(enemy_data)
 	model.rng = run.rng
 	if balance_probe != null:
-		model.hit_observer = balance_probe.record_hit
+		model.hit_observer = balance_probe.record_hit.bind(enemy_data.display_key)
 	# Registered where it is created. There is no unregister and there cannot be
 	# one forgotten: the census holds weakrefs and prunes itself.
 	run.census.register(model)
-	_watch(model, true)
+	_watch(model, enemy_data)
 
 	var node := ENEMY_SCENE.instantiate() as Enemy
 	# No target assigned: the enemy picks the nearest living player itself, and
@@ -574,7 +616,6 @@ func _spawn_enemy(enemy_data: EnemyData, at: Vector2) -> Enemy:
 		model.add_weapon(weapon_data)
 	node.position = at
 	node.hatched.connect(func() -> void: _hatches += 1)
-	node.tree_exited.connect(run.director.release.bind(enemy_data, run.wave_number))
 	_actors.add_child(node)
 	return node
 
@@ -605,12 +646,17 @@ func _spawn_enemy(enemy_data: EnemyData, at: Vector2) -> Enemy:
 ## own homes - RunModel.add_player for players, _spawn_enemy for enemies - and
 ## doing it here as well would register a player TWICE, which puts them in the
 ## census twice and lets one explosion hit them twice.
-func _watch(model: EntityModel, enemy_source := false) -> void:
+func _watch(model: EntityModel, enemy_data: EnemyData = null) -> void:
 	model.blast_resolved.connect(_on_blast_resolved)
 	model.fuse_lit.connect(_on_fuse_lit)
-	model.spawn_requested.connect(_on_spawn_requested.bind(enemy_source))
+	model.spawn_requested.connect(_on_spawn_requested.bind(enemy_data != null))
 	model.zone_laid.connect(_on_zone_laid)
 	model.arc_struck.connect(_on_arc_struck)
+	# Only what is done TO the horde. The id and not the model: a model bound into
+	# its own signal would never be freed.
+	if enemy_data != null:
+		model.damage_landed.connect(
+			_numbers.add.bind(model.get_instance_id(), enemy_data.drawn_radius() + 14.0))
 
 ## Parented to the actor layer rather than to whoever set it off: a flash must
 ## outlive the bug that burst, and a bug that bursts is freed the same frame.
@@ -695,7 +741,6 @@ func _on_spawn_requested(request: SpawnRequest, enemy_source: bool) -> void:
 	# for a splitter's children and for the scrap a corpse leaves behind.
 	var enemy_data := request.data as EnemyData
 	if enemy_data != null:
-		run.director.reserve(enemy_data, request.count)
 		# DEFERRED, because a death spawn usually arrives from inside a physics
 		# callback - a bullet's area_entered kills the mother, her ON_DEATH asks
 		# for young - and a body added then has its collision shape set while
@@ -704,7 +749,8 @@ func _on_spawn_requested(request: SpawnRequest, enemy_source: bool) -> void:
 		# would be safe either way; deferring both keeps one path.
 		# A toss flies first and is built on landing, from _physics_process.
 		var toss := pattern as SpawnToss
-		for point in points:
+		for spot in points:
+			var point := run.world.clamp_body(spot, enemy_data.footprint())
 			if toss != null:
 				_toss.call_deferred(enemy_data, request.origin, point, toss)
 			else:
@@ -714,9 +760,15 @@ func _on_spawn_requested(request: SpawnRequest, enemy_source: bool) -> void:
 	var pickup_data := request.data as PickupData
 	if pickup_data != null:
 		for point in points:
-			if enemy_source and not run.rng.chance(RunRandom.Stream.DROPS, wave_table.scrap_chance(run.wave_number), 71):
+			if not enemy_source:
+				_spawn_pickup(pickup_data, point)
 				continue
-			_spawn_pickup(pickup_data, point)
+			# Above 1 it is a piece for certain and a chance of another beside it.
+			var left := wave_table.scrap_chance(run.wave_number)
+			while left > 0.0:
+				if run.rng.chance(RunRandom.Stream.DROPS, minf(1.0, left), 71):
+					_spawn_pickup(pickup_data, point + Vector2(18.0 * ceilf(left - 1.0), 0.0))
+				left -= 1.0
 		return
 
 	push_error(
@@ -1216,7 +1268,7 @@ func _describe_state() -> String:
 		]
 
 	return (
-		"w%d %s t-%.0fs alive=%d/%d enemies=%d/%d gun=%.0f drift=%.0f blasts=%d/%d fuses=%d/%d zones=%d/%d arcs=%d summons=%d"
+		"w%d %s t-%.0fs alive=%d/%d enemies=%d/%d gun=%.0f drift=%.0f blasts=%d/%d fuses=%d/%d zones=%d/%d arcs=%d summons=%d numbers=%d"
 		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s clips=%s hatched=%d/%d idles=%s shy=%s drift=%s burrows=%d/%d/%d/%d tossed=%d/%d/%d"
 		+ " zoom=%.2f%s"
 	) % [
@@ -1237,6 +1289,7 @@ func _describe_state() -> String:
 		get_tree().get_nodes_in_group(ZoneMark.GROUP).size(),
 		_arcs,
 		get_tree().get_nodes_in_group(Summon.GROUP).size(),
+		_numbers.shown,
 		# The smallest distance between any two enemies. Without the crowd push a
 		# crowd converges until this reads 0 and a swarm draws as one dark blob.
 		_min_enemy_gap(),

@@ -42,7 +42,7 @@ trigger = 0
 
 [sub_resource type="Resource" id="blast_data"]
 script = ExtResource("5_blast")
-radius = 120.0
+radius = 240.0
 edge_damage_share = 0.5
 base_damage = 12.0
 damage_type = 2
@@ -60,8 +60,8 @@ trigger = 0
 script = ExtResource("1_enemy")
 innate_effects = Array[ExtResource("92_effectbase")]([SubResource("drop"), SubResource("burst")])
 display_key = "ENEMY_BURSTBACK"
-collider_radius = 30.0
-visual_radius = 40.0
+collider_radius = 60.0
+visual_radius = 80.0
 flipbook = ExtResource("4_look")
 base_stats = Array[ExtResource("2_mod")]([SubResource("Resource_hp"), SubResource("Resource_speed"), SubResource("Resource_damage")])
 movement = SubResource("Resource_chase")

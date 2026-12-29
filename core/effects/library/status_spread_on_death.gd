@@ -45,7 +45,14 @@ func execute(host: Variant, inst: EffectInstance, _event: EventPayload) -> void:
 	if limit > 0:
 		limit += maxi(0, roundi(bonus_for(StatusScaling.Axis.SPREAD_TARGETS, applier)))
 
-	for neighbour in census.entities_within(carrier.world_position, reach, carrier):
+	# Only among the carrier's own side - a player beside a burning bug must not
+	# catch its fire - and the nearest first.
+	var near := census.entities_within(carrier.world_position, reach, carrier).filter(
+		func(entity: EntityModel) -> bool: return entity.faction == carrier.faction)
+	near.sort_custom(func(a: EntityModel, b: EntityModel) -> bool:
+		return a.world_position.distance_squared_to(carrier.world_position) \
+			< b.world_position.distance_squared_to(carrier.world_position))
+	for neighbour: EntityModel in near:
 		if limit > 0 and caught >= limit:
 			break
 		# Never re-light something already burning: that would let one death

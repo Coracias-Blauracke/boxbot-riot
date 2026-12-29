@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/weapons/rivet_repeater/weapon.png" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_3"]
+[ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
+[ext_resource type="Resource" path="res://content/weapon_looks/rivet_repeater.tres" id="ext_6"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_7"]
+[ext_resource type="Resource" path="res://content/projectiles/bullet.tres" id="ext_8"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_9"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_10"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_11"]
+[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_12"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("ext_2")
+stat = 6
+value = 15.0
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("ext_2")
+stat = 11
+value = 500.0
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("ext_2")
+stat = 9
+value = 0.05
+
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("ext_2")
+stat = 26
+value = 6.0
+
+[sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_3")
+coefficient = 0.55
+
+[sub_resource type="Resource" id="sub_6"]
+script = ExtResource("ext_4")
+base_interval = 0.4
+
+[sub_resource type="Resource" id="sub_7"]
+script = ExtResource("ext_10")
+
+[sub_resource type="Resource" id="sub_8"]
+script = ExtResource("ext_12")
+
+[resource]
+script = ExtResource("ext_9")
+firing = SubResource("sub_6")
+spread = SubResource("sub_7")
+targeting = SubResource("sub_8")
+projectile = ExtResource("ext_8")
+tags = Array[StringName]([&"gun", &"rapid"])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_5")])
+look = ExtResource("ext_6")
+kick = 7.0
+shot_size = 0.75
+collider_radius = 13.0
+base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4")])
+display_key = "WEAPON_RIVET_REPEATER_IV"
+icon = ExtResource("ext_1")
+tier = 4
+base_price = 149

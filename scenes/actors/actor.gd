@@ -21,6 +21,8 @@ var data: EntityData
 ## a picked look is walked and drawn by the one path the base is.
 var look: FlipbookData
 var world: WorldModel
+## EntityData.footprint(), which keeps the whole body off the arena's walls.
+var _footprint: Vector2 = Vector2.ZERO
 
 ## WHICH GROUP THIS ACTOR'S WEAPONS SHOOT AT.
 ##
@@ -71,7 +73,7 @@ const LAYER_ENEMY_HITBOX := 64
 ## This was NOT a decision until somebody noticed it in play: both bodies simply
 ## masked Environment and nothing else, and Environment has no geometry in it at
 ## all - the arena is drawn by Arena._draw and its walls are enforced by
-## world.clamp_to_bounds(). No body in this game collided with any other.
+## world.clamp_body(). No body in this game collided with any other.
 
 ## Which layer this actor's attacks live on, and which they look for. The same
 ## split as hostile_group, for the half of the engine that speaks in layers.
@@ -177,6 +179,7 @@ func bind(p_model: EntityModel, p_data: EntityData, p_world: WorldModel) -> void
 	world = p_world
 	# The base look until a subclass picks another in _ready.
 	look = p_data.flipbook if p_data != null else null
+	_footprint = p_data.footprint() if p_data != null else Vector2.ZERO
 
 	if not model.died.is_connected(_on_model_died):
 		model.died.connect(_on_model_died)
@@ -222,7 +225,7 @@ func _physics_process(delta: float) -> void:
 		deflections += 1
 
 	if world != null:
-		global_position = world.clamp_to_bounds(global_position)
+		global_position = world.clamp_body(global_position, _footprint)
 
 	_advance_gait(global_position - before, delta)
 
@@ -272,6 +275,10 @@ func _advance_gait(moved: Vector2, delta: float) -> void:
 ## where they went; Enemy overrides it with where it MEANT to go.
 func _facing_motion(moved: Vector2) -> Vector2:
 	return moved
+
+## +1 facing right, -1 facing left.
+func facing() -> float:
+	return _facing
 
 ## A push from whatever this body overlaps, as a velocity. Players overlap
 ## nothing they are pushed by; enemies shove each other - see Enemy.
@@ -404,39 +411,52 @@ func _head_attack_frame() -> int:
 
 ## Sheet pixels of a layered picture to this node's space: scaled to world
 ## units round the collider's centre and mirrored to the way it faces.
-func _layered_transform(book: LayeredFlipbookData) -> Transform2D:
-	return Transform2D(0.0, Vector2(mirror_for(book), 1.0), 0.0, Vector2.ZERO) * book.to_body()
+static func layered_transform(book: LayeredFlipbookData, mirror: float) -> Transform2D:
+	return Transform2D(0.0, Vector2(mirror, 1.0), 0.0, Vector2.ZERO) * book.to_body()
+
+## The soft shadow under a drawn body, `size` of its full size - DeathMark
+## shrinks it with the body.
+static func draw_shadow(canvas: CanvasItem, book: FlipbookData, mirror: float, size: float = 1.0) -> void:
+	var centre := Vector2(0.0, book.offset.y + book.frame_size().y * 0.42)
+	var radii := Vector2(1.0, 0.22) * book.frame_size().x * book.shadow_scale
+	if book is LayeredFlipbookData:
+		var layered := book as LayeredFlipbookData
+		centre = layered.shadow_centre() * Vector2(mirror, 1.0)
+		radii = layered.shadow_radii()
+	canvas.draw_set_transform(centre, 0.0, Vector2(1.0, radii.y / maxf(0.001, radii.x)))
+	canvas.draw_circle(Vector2.ZERO, radii.x * size, Color(0.0, 0.0, 0.0, 0.3))
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## The head and then the body of a layered picture, the head from its attack
+## sheet when `attack` is a frame of it rather than -1.
+static func draw_layers(canvas: CanvasItem, book: LayeredFlipbookData, placed: Transform2D,
+		walk: int, attack: int, colour: Color) -> void:
+	if attack >= 0:
+		var cell := book.attack_cell()
+		canvas.draw_set_transform_matrix(placed * book.attack_mount(walk))
+		canvas.draw_texture_rect_region(book.head_attack, Rect2(Vector2.ZERO, cell),
+			Rect2(Vector2(cell.x * attack, 0.0), cell), colour)
+	else:
+		var head := book.head_rect()
+		canvas.draw_set_transform_matrix(placed)
+		canvas.draw_texture_rect_region(book.head, head,
+			Rect2(Vector2(head.size.x * walk, 0.0), head.size), colour)
+	var body := book.body_rect()
+	canvas.draw_set_transform_matrix(placed)
+	canvas.draw_texture_rect_region(book.sheet, body,
+		Rect2(Vector2(body.size.x * walk, 0.0), body.size), colour)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## A body and a head on one walk clock, the head swapped for its attack sheet
 ## while one plays - see LayeredFlipbookData. Shadow, then head, then body: the
 ## body covers the end of the neck.
 func _draw_layered(book: LayeredFlipbookData) -> void:
-	var placed := _layered_transform(book)
-	var radii := book.shadow_radii()
-	var shadow := book.shadow_centre()
-	draw_set_transform(Vector2(shadow.x * mirror_for(book), shadow.y), 0.0, Vector2(1.0, radii.y / maxf(0.001, radii.x)))
-	draw_circle(Vector2.ZERO, radii.x, Color(0.0, 0.0, 0.0, 0.3))
-
+	draw_shadow(self, book, mirror_for(book))
 	var colour := book.tint
 	if _drawn_as_corpse():
 		colour = book.tint.darkened(0.6)
-	var walk := book.frame_at(_gait_phase)
-	var attack := _head_attack_frame()
-	if attack >= 0:
-		var cell := book.attack_cell()
-		draw_set_transform_matrix(placed * book.attack_mount(walk))
-		draw_texture_rect_region(book.head_attack, Rect2(Vector2.ZERO, cell),
-			Rect2(Vector2(cell.x * attack, 0.0), cell), colour)
-	else:
-		var head := book.head_rect()
-		draw_set_transform_matrix(placed)
-		draw_texture_rect_region(book.head, head,
-			Rect2(Vector2(head.size.x * walk, 0.0), head.size), colour)
-	var body := book.body_rect()
-	draw_set_transform_matrix(placed)
-	draw_texture_rect_region(book.sheet, body,
-		Rect2(Vector2(body.size.x * walk, 0.0), body.size), colour)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_layers(self, book, layered_transform(book, mirror_for(book)),
+		book.frame_at(_gait_phase), _head_attack_frame(), colour)
 
 	if model != null and model.is_alive:
 		_draw_health_bar(data.drawn_radius(), book.top() - 14.0)
@@ -454,11 +474,9 @@ func _draw_flipbook() -> void:
 	var size := book.frame_size()
 	var floor_y := book.offset.y + size.y * 0.42
 	if _casts_shadow():
-		draw_set_transform(Vector2(0.0, floor_y), 0.0, Vector2(1.0, 0.22))
 		# Sized by the body the creature WEARS, not by a clip playing over it, so
 		# the shadow does not jump when an attack or a hatch starts.
-		var shadow := look.shadow_scale if look != null else book.shadow_scale
-		draw_circle(Vector2.ZERO, size.x * shadow, Color(0.0, 0.0, 0.0, 0.3))
+		draw_shadow(self, look if look != null else book, 1.0)
 
 	var mirror := -_facing if book.art_faces_left else _facing
 	var colour := book.tint

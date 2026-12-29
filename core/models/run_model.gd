@@ -323,6 +323,20 @@ func close_shop() -> void:
 	phase = WorldTypes.Phase.PREPARING
 	phase_changed.emit(phase)
 
+## Play-testing only: straight into wave `wave`, or into the shop after it, from
+## wherever the run is. The wave being left is not survived, paid or counted.
+func debug_go_to(wave: int, to_shop: bool) -> void:
+	if is_run_over():
+		return
+	if phase == WorldTypes.Phase.SHOP:
+		close_shop()
+	if to_shop:
+		wave_number = clampi(wave, 1, total_waves - 1)
+		open_shop()
+	else:
+		wave_number = clampi(wave, 1, total_waves) - 1
+		start_wave()
+
 ## Every LIVING player has to declare themselves ready.
 ##
 ## The living part matters: under PERMANENT a dead player can never press

@@ -5,12 +5,15 @@ extends SceneTree
 ##   Godot --headless --path . --script res://tools/build_weapons.gd
 ##   ... -- --check    writes nothing; fails when a file is not what the table says
 ##
-## It owns content/weapons/<family>_<1-4>.tres, content/projectiles/*_shot.tres,
+## It owns content/weapons/<family>_<1-4>.tres (content/old/weapons/ for a
+## family without a `build`), content/projectiles/*_shot.tres,
 ## content/weapon_looks/ for the families output/weapons/ has drawn, the
 ## shop's weapon pool, the weapon names in en.po and the table in
 ## docs/weapon_list.md. A family taken out of the table takes its files with it.
 
 const WEAPONS := "res://content/weapons/"
+## Families not gone through yet, see docs/builds.md. One with a `build` is.
+const OLD_WEAPONS := "res://content/old/weapons/"
 const SHOTS := "res://content/projectiles/"
 const SHOP := "res://content/shop/default_shop.tres"
 const NAMES := "res://content/locale/en.po"
@@ -30,6 +33,9 @@ const TIERS := 4
 const ROMAN: Array[String] = ["I", "II", "III", "IV"]
 const DAMAGE_STEP := 1.55
 const PRICE_STEP := 2.2
+## What a tier does to the pace of a gun that is not a STREAM of shots.
+const PACE_STEP := 0.93
+const STREAM := 0.4
 
 ## A swing and an orbit read RANGE as a multiplier, and this is x1.
 const NEUTRAL_REACH := 200.0
@@ -38,7 +44,7 @@ const KNOWN: Array[StringName] = [
 	&"id", &"note", &"tags", &"dmg", &"every", &"delay", &"price", &"range", &"crit", &"crit_x", &"el", &"share", &"also",
 	&"cone", &"fan", &"ring", &"spread", &"pierce", &"bounce", &"burst", &"windup", &"lead", &"heat", &"target",
 	&"shot", &"shot_id", &"beam", &"swing", &"orbit", &"machine", &"strike", &"at_self", &"pulses", &"scatter",
-	&"fx", &"stats", &"falloff", &"recoil", &"kick", &"look",
+	&"fx", &"stats", &"falloff", &"recoil", &"kick", &"look", &"build",
 ]
 
 var _check_only := false
@@ -72,7 +78,8 @@ func _initialize() -> void:
 			if weapon.summon != null:
 				weapon.summon.look = machine_look
 				weapon.summon.weapon.look = gun_look
-			var path := WEAPONS + "%s_%d.tres" % [family["id"], tier]
+			var folder := WEAPONS if family.has("build") else OLD_WEAPONS
+			var path := folder + "%s_%d.tres" % [family["id"], tier]
 			_write_resource(weapon, path)
 			kept[path] = true
 			names[weapon.display_key] = "%s %s" % [_title(family["id"]), ROMAN[tier - 1]]
@@ -86,7 +93,8 @@ func _initialize() -> void:
 	# Read before the stale files go: it still names them.
 	var shop := load(SHOP) as ShopData
 	_drop_stale(LOOKS, RegEx.create_from_string("\\.tres$"), kept)
-	_drop_stale(WEAPONS, RegEx.create_from_string("_[1-4]\\.tres$"), kept)
+	for folder: String in [WEAPONS, OLD_WEAPONS]:
+		_drop_stale(folder, RegEx.create_from_string("_[1-4]\\.tres$"), kept)
 	_drop_stale(SHOTS, RegEx.create_from_string("_shot\\.tres$"), kept)
 	shop.weapon_pool = pool
 	_write_resource(shop, SHOP)
@@ -105,6 +113,16 @@ func _initialize() -> void:
 static func damage_at(family: Dictionary, tier: int) -> int:
 	return maxi(roundi(float(family["dmg"]) * pow(DAMAGE_STEP, tier - 1)), int(family["dmg"]) + tier - 1)
 
+## Seconds between attacks. A blow's pause, a machine's deployment and whatever is
+## already a stream stay as they are.
+static func pace_at(family: Dictionary, tier: int) -> float:
+	if family.has("swing"):
+		return family["delay"]
+	var every: float = family["every"]
+	if family.has("machine") or every < STREAM:
+		return every
+	return snappedf(every * pow(PACE_STEP, tier - 1), 0.01)
+
 static func price_at(family: Dictionary, tier: int) -> int:
 	return roundi(float(family["price"]) * pow(PRICE_STEP, tier - 1))
 
@@ -116,6 +134,7 @@ func _weapon(family: Dictionary, tier: int, shot: ProjectileData) -> WeaponData:
 	weapon.display_key = "WEAPON_%s_%s" % [String(family["id"]).to_upper(), ROMAN[tier - 1]]
 	weapon.tier = tier
 	weapon.base_price = price_at(family, tier)
+	weapon.firing.base_interval = pace_at(family, tier)
 	weapon.tags.assign(family.get("tags", []))
 	if family.has("machine"):
 		var machine: Dictionary = family["machine"]

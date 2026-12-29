@@ -1,0 +1,37 @@
+class_name EffectDampenStats
+extends DynamicEffect
+
+## GENERIC: what the holder collects of some stats counts for less, so that 10
+## Ranged Damage is worth 7. Not a percent modifier: a holder's percent also
+## scales the weapon in hand, and this is about what they pick up.
+
+@export var stats: Array[StatTypes.Stat] = []
+@export_range(0.0, 1.0) var share_lost: float = 0.3
+
+func get_hooks() -> Array:
+	return [Hooks.Hook.ON_TICK]
+
+func execute(host: Variant, inst: EffectInstance, _event: EventPayload) -> void:
+	var holder := host as EntityModel
+	var taken: Dictionary = inst.get_state(&"taken", {})
+	var wanted := {}
+	for stat in stats:
+		var pool := holder.stats.get_pool_breakdown(stat)
+		# Without what it took last time, or it would take a little more every tick.
+		var collected: float = pool[StatTypes.Modifier.BASE] + pool[StatTypes.Modifier.FLAT] \
+			- float(taken.get(stat, 0.0))
+		wanted[stat] = -maxf(0.0, collected) * minf(1.0, share_lost * inst.stacks)
+	if wanted == taken:
+		return
+	holder.stats.remove_all_from_source(inst)
+	for stat: StatTypes.Stat in wanted:
+		holder.stats.add_modifier(stat, StatTypes.Modifier.FLAT, wanted[stat], inst)
+	inst.set_state(&"taken", wanted)
+
+func describe(inst: EffectInstance) -> String:
+	var lines: Array[String] = []
+	for stat in stats:
+		lines.append(tr("STAT_" + String(StatTypes.Stat.keys()[stat])))
+	var last: String = lines.pop_back() if lines.size() > 1 else ""
+	return "%s you collect count %d%% less" % [
+		", ".join(lines) + (" and " + last if not last.is_empty() else ""), roundi(minf(1.0, share_lost * inst.stacks) * 100.0)]

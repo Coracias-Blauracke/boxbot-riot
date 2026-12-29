@@ -47,8 +47,7 @@ enum Applies {
 
 @export var payment_stat: StatTypes.Stat = StatTypes.Stat.MAX_HP
 
-## The EXCHANGE RATE, and it lives here rather than in the shop for the reason
-## CLAUDE.md gives: a character paying in blood and one paying in max HP want
+## The EXCHANGE RATE, and it lives here rather than in the shop: a character paying in blood and one paying in max HP want
 ## completely different numbers, and only the effect that switched the payment
 ## on knows which it meant. Applied on top of price_share.
 ##

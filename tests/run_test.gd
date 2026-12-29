@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_test_director_spreads_spawns_across_the_wave()
 	_test_director_ends_on_the_timer()
 	_test_scheduled_campaign()
+	_test_the_debug_menu_reaches_any_wave_or_shop()
 	_test_intermission_starts_the_next_wave()
 	_test_one_death_does_not_end_a_co_op_run()
 	_test_revive_rule_stands_players_up_at_the_shop()
@@ -172,6 +173,15 @@ func _test_map_geometry_rectangle() -> void:
 	_check_bool("centre is inside", world.is_inside(Vector2.ZERO), true)
 	_check_bool("corner is inside", world.is_inside(Vector2(99.0, 49.0)), true)
 	_check_bool("outside is outside", world.is_inside(Vector2(101.0, 0.0)), false)
+	# A body, unlike a point, keeps its sides and its feet on the floor - and may
+	# stand right under the far wall, in front of it.
+	var body := Vector2(10.0, 5.0)
+	_check_bool("a body stops short of the side and near walls",
+		world.clamp_body(Vector2(500.0, 500.0), body).is_equal_approx(Vector2(90.0, 45.0)), true)
+	_check_bool("and stands under the far one",
+		world.clamp_body(Vector2(-500.0, -500.0), body).is_equal_approx(Vector2(-90.0, -50.0)), true)
+	_check_bool("a body wider than the arena stands in its middle",
+		is_zero_approx(world.clamp_body(Vector2(500.0, 0.0), Vector2(900.0, 5.0)).x), true)
 	_check("clamping pulls a point back", world.clamp_to_bounds(Vector2(500.0, 0.0)).x, 100.0)
 
 	# Growing the arena makes a previously out-of-bounds point legal.
@@ -386,6 +396,28 @@ func _test_a_boss_wave_actually_puts_a_boss_on_the_floor() -> void:
 
 # --- wave director ---------------------------------------------------------
 
+func _test_the_debug_menu_reaches_any_wave_or_shop() -> void:
+	var run := RunModel.new(3, null, load("res://content/waves/default_waves.tres"))
+	run.shop_data = load("res://content/shop/default_shop.tres")
+	var player := EntityModel.new(load("res://content/old/characters/standard_unit.tres"))
+	run.add_player(player)
+	run.start_wave()
+	run.debug_go_to(7, true)
+	_check_bool("the shop after wave seven", run.phase == WorldTypes.Phase.SHOP and run.wave_number == 7, true)
+	_check_bool("with something in it", run.shop_for(0).offers.is_empty(), false)
+	run.debug_go_to(12, false)
+	_check_bool("out of a shop and into wave twelve", run.phase == WorldTypes.Phase.COMBAT and run.wave_number == 12, true)
+	run.debug_go_to(20, true)
+	_check_int("the last wave has no shop after it", run.wave_number, 19)
+	_check_int("a wave jumped out of was not survived", player.counters.get_value(CounterTypes.Counter.WAVES_SURVIVED), 0)
+
+## What a wave's drops are worth when everything it plans is killed.
+func _planned_scrap(table: WaveTable, wave: int) -> float:
+	var bodies := 0
+	for entry in table.available_entries(wave):
+		bodies += entry.wave_counts[wave - 1]
+	return bodies * table.scrap_chance(wave)
+
 func _test_scheduled_campaign() -> void:
 	var table := load("res://content/waves/default_waves.tres") as WaveTable
 	var director := WaveDirector.new()
@@ -396,33 +428,45 @@ func _test_scheduled_campaign() -> void:
 	var charger := load("res://content/enemies/shieldbrow.tres")
 	var explosive := load("res://content/enemies/burstback.tres")
 	director.begin(1)
-	_check_int("two opening clusters", _enemies_in(director.advance(0.01, rng)), 8)
-	_check_int("sixty more across the opener", _enemies_in(director.advance(29.9, rng)), 60)
+	_check_int("two opening clusters", _enemies_in(director.advance(0.01, rng)), 20)
+	_check_int("the rest across the opener", _enemies_in(director.advance(29.9, rng)), 30)
 	director.begin(1, 4)
-	_check_int("four-player scheduled crowd", _enemies_in(director.advance(29.9, rng)), 272)
+	_check_int("four-player scheduled crowd", _enemies_in(director.advance(29.9, rng)), 200)
 	director.begin(1, 1, false, 0.5)
-	_check_int("wave size effects scale scheduled counts", _enemies_in(director.advance(29.9, rng)), 34)
-	_check("schedule budget follows bodies", table.budget_for(1), 68.0)
-	_check_bool("more bodies do not double scrap", table.scrap_chance(1) < 1.0, true)
-	_check_bool("horde pays better than adjacent waves", table.scrap_chance(9) > table.scrap_chance(8) and table.scrap_chance(9) > table.scrap_chance(10), true)
+	_check_int("wave size effects scale scheduled counts", _enemies_in(director.advance(29.9, rng)), 25)
+	_check("schedule budget follows bodies", table.budget_for(1), 50.0)
+	_check_bool("no kill pays more than two pieces", Array(table.scrap_chances).max() <= 2.0, true)
+	_check_bool("horde pays better than adjacent waves", _planned_scrap(table, 9) > _planned_scrap(table, 8) and _planned_scrap(table, 9) > _planned_scrap(table, 10), true)
+	var chargers := 0
 	director.begin(8)
-	var charges := 0
-	for group in director.advance(30, rng):
-		charges += int(group.enemy == charger)
-	_check_int("cap includes pending arrivals", charges, 2)
-	director.release(charger, 7)
-	director.release(charger, 8)
-	for group in director.advance(33, rng):
-		charges += int(group.enemy == charger)
-	_check_int("only current wave frees a slot", charges, 3)
+	while not director.is_finished():
+		for group in director.advance(0.25, rng):
+			if group.enemy == charger:
+				chargers += group.count
+				_check_bool("strong kinds let the crowd in first", group.due >= 5.0, true)
+	_check_int("ones nobody kills pile up, with no cap", chargers, _scheduled(table, charger, 8))
 	var resistant := 0
 	var planned := 0
 	for entry in table.available_entries(8):
 		planned += entry.wave_counts[7]
 		if entry.enemy.display_key in ["ENEMY_VAULTSHELL", "ENEMY_SHINGLEHIDE", "ENEMY_SHIELDBROW"]:
 			resistant += entry.wave_counts[7]
-	_check_int("wave eight keeps crowd size", planned, 711)
-	_check_int("wave eight mixes in durable targets", resistant, 280)
+	_check_int("wave eight trades numbers for durability", planned, 249)
+	_check_int("wave eight mixes in durable targets", resistant, 59)
+	var crawler := load("res://content/enemies/scuttleback.tres")
+	var archer := load("res://content/enemies/archback.tres")
+	var young := load("res://content/enemies/silkfang.tres")
+	var broken_packs := 0
+	var loose_young := 0
+	for wave in range(1, 21):
+		loose_young += _scheduled(table, young, wave)
+		director.begin(wave)
+		while not director.is_finished():
+			for group in director.advance(0.25, rng):
+				if group.enemy in [crawler, archer] and group.count != 10:
+					broken_packs += 1
+	_check_int("Scuttlebacks and Archbacks always come ten at a time", broken_packs, 0)
+	_check_int("a Silkfang only ever comes out of an egg", loose_young, 0)
 	var times: Array[float] = []
 	var safe_hordes := true
 	var early_larvae := true
@@ -438,18 +482,23 @@ func _test_scheduled_campaign() -> void:
 					safe_hordes = false
 				if group.enemy == larva and group.due > director.duration - 18:
 					early_larvae = false
-				director.release(group.enemy, wave)
 		_check_bool("scheduled wave %d populated" % wave, count > 0, true)
 	_check_bool("bosses enter separately", times == [0.0, 8.0, 16.0], true)
 	_check_bool("hordes exclude explosive enemies", safe_hordes, true)
 	_check_bool("larvae have time to hatch", early_larvae, true)
 	var shop := ShopManager.new()
 	shop.data = load("res://content/shop/default_shop.tres")
-	var buyer := EntityModel.new(load("res://content/characters/standard_unit.tres"))
+	var buyer := EntityModel.new(load("res://content/old/characters/standard_unit.tres"))
 	buyer.add_currency(16)
 	shop.open(buyer, 1, rng)
 	_check_bool("first card is a cheap starter", shop.offers[0].entry is WeaponData and shop.offers[0].price <= 16, true)
 	_check_bool("second weapon choice", shop.offers[1].entry is WeaponData, true)
+
+func _scheduled(table: WaveTable, enemy: EnemyData, wave: int) -> int:
+	for entry in table.entries:
+		if entry.enemy == enemy:
+			return entry.wave_counts[wave - 1]
+	return 0
 
 func _make_enemy(hp: float) -> EnemyData:
 	var data := EnemyData.new()

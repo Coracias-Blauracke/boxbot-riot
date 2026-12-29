@@ -35,18 +35,16 @@ extends Resource
 @export var opening_weapon_waves := 0
 @export var opening_weapon_price := 16
 
-## How much likelier a weapon is to be drawn when the buyer already carries its
-## FAMILY, at any tier. 1 is no preference; 2 (the user's pick, from a shop
-## simulation of x1, x1.5, x2 and x3) doubles it.
+## Chance that a weapon offer is one of the FAMILIES the buyer already carries,
+## at whatever tier was rolled. The more copies of a family are carried, the
+## likelier it is the one - so a rack of six the same is fed, and a mixed rack
+## is offered a bit of everything in it.
 ##
-## Applied INSIDE the tier already rolled, so it never changes how often a
-## weapon or a tier is offered - only which weapon of that tier. Once per
-## family, however many copies are carried: a second copy does not make a
-## third likelier still. It exists so a player who has committed to a weapon
-## sees it again, which is what opens a merge and raises a class count; too
-## high and the shop shows the same thing every visit, which removes the choice
-## of changing direction.
-@export_range(1.0, 10.0) var owned_family_weight: float = 2.0
+## A chance and not a weight: with 120 families, a weight of 2 made a carried
+## weapon one offer in sixty and nobody could ever upgrade anything. Applied
+## INSIDE the tier already rolled, so it never changes how often a weapon or a
+## tier is offered. The other half of the offers stays open for a change of plan.
+@export_range(0.0, 1.0) var owned_family_chance: float = 0.4
 
 ## Whether one roll may show the same item twice.
 ##

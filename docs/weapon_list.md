@@ -1,16 +1,61 @@
-# Weapon list - families
+# Weapon list
 
-**Setting**: the players are box-shaped robots. The enemies on the release map
-are Factorio-style bugs, which is why bleed stays bleed - the statuses land on
-the bugs, not on the robots.
+120 families of four tiers. The tables are written by `tools/build_weapons.gd` from
+`tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
+`content/weapons/`, so far the Carom Pistol alone; the rest wait in `content/old/weapons/`.
 
----
+## Rules
+
+- **An ordinary arsenal, no joke weapons.** A family looks like something that exists and
+  plays unlike every other one.
+- **A family is one weapon at four power levels.** A tier multiplies damage by 1.55 and the
+  price by 2.2; guns that are not a stream also shoot 7% faster. Nothing else changes.
+- **Copies are carried side by side** until the player merges two of one tier into one of
+  the next. Only a purchase onto a full rack merges by itself.
+- **Pace is Brotato's**: a pistol every 1.15 s, a sniper every 2.2, a launcher every 1.7 to
+  2.6, and only machine guns and sprayers under half a second. A gun that fires one round
+  needs piercing to keep up with a crowd.
+- **Tune the pace (`every`), not the damage.** Damage is whole points, so a step on a weapon
+  of 3 is a third. For a slow weapon it matters how many it hits, not how hard.
+- **What feeds the damage**: `share` is how much of the holder's own damage bonus counts,
+  `also` adds other stats. Three families use `also` today: Shield Bash (ARMOR), Kinetic
+  Rifle (MOVEMENT_SPEED) and Siege Gun (MAX_HP).
+
+## Classes
+
+Holding several weapons of a class gives a bonus at one to six of them, each step added to
+the ones before. Bonuses are authored in `content/weapons/classes/`.
+
+| tag | bonus |
+|---|---|
+| `gun` | RANGED_DAMAGE, RANGE |
+| `rapid` | ATTACK_SPEED |
+| `blade` | MELEE_DAMAGE, CRIT_CHANCE |
+| `bouncy` | damage after a bounce, a little LIFESTEAL |
+| `bloody` | BLEED_CHANCE, BLEED_DAMAGE |
+
+A class bonus lands on the holder and reaches every weapon they carry, so prefer stats that
+only that class uses.
+
+## Melee motions
+
+One length for every weapon that attacks the same way (`MOTION_TIMES`). A weapon is quick
+or slow through `delay`, the pause after the blow. Attack speed takes its whole bonus off
+the pause and half of it off the motion.
+
+| motion | windup, strike, return (s) | when it hits |
+|---|---|---|
+| `sweep` | 0.19, 0.46, 0.35 | throughout the cut |
+| `thrust` | 0.16, 0.36, 0.38 | on the way out, in a straight line |
+| `overhead` | 0.43, 0.35, 0.30 | once, when it lands |
+| `uppercut` | 0.20, 0.46, 0.34 | on one rising arc |
+| `cross_cut` | 0.25, 0.85, 0.40 | twice, once in each cut |
+| `grind` | 0.14, 0.86, 0.20 | several pulses while it pushes in |
+
+The written damage is that of ONE hit; every pass deals it in full. A grind therefore takes
+a small `share`. One activation rolls one crit.
 
 ## The families
-
-One line each, written by `tools/build_weapons.gd` from the table in
-`tools/weapon_families.gd`. Edit the table, never this list and never the
-`.tres` files.
 
 <!-- families: written by tools/build_weapons.gd -->
 
@@ -18,86 +63,86 @@ One line each, written by `tools/build_weapons.gd` from the table in
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Bolt Driver | 5 / 8 / 12 / 19 | 0.44 s | 12 | The plain pistol. Nothing wrong with it. |
-| Rivet Repeater | 3 / 5 / 7 / 11 | 0.39 s | 14 | Fast and light: armor stops it. |
-| Patrol Carbine | 4 / 6 / 10 / 15 | 0.42 s | 14 | The middle road: half the pace of a repeater, twice the bite. |
-| Battle Rifle | 12 / 19 / 29 / 45 | 0.58 s | 18 | Slower, heavier, further, and through the first bug. |
-| Grenade Rifle | 4 / 6 / 10 / 15 | 0.5 s | 20 | Every tenth hit is a grenade from under the barrel. |
-| Hand Cannon | 11 / 17 / 26 / 41 | 0.47 s | 18 | One big round. A third of them crit. |
-| Twin Pistols | 3 / 5 / 7 / 11 | 0.67 s | 14 | Two rounds side by side, always. |
-| Burst Carbine | 4 / 6 / 10 / 15 | 0.8 s | 16 | Three quick ones, then a breath. |
-| Lug Revolver | 5 / 8 / 12 / 19 | 1.48 s | 16 | Six shots, a long reload, and the sixth hits three times as hard. |
+| Bolt Driver | 10 / 16 / 24 / 37 | 1.15 s | 12 | The plain pistol. Straight through the first bug. |
+| Rivet Repeater | 4 / 6 / 10 / 15 | 0.5 s | 14 | Fast and light: armor stops it. |
+| Patrol Carbine | 7 / 11 / 17 / 26 | 0.85 s | 14 | The middle road: half the pace of a repeater, twice the bite. |
+| Battle Rifle | 22 / 34 / 53 / 82 | 1.35 s | 18 | Slower, heavier, further, and through the first bug. |
+| Grenade Rifle | 6 / 9 / 14 / 22 | 0.9 s | 20 | Every fifth hit is a grenade from under the barrel. |
+| Hand Cannon | 23 / 36 / 55 / 86 | 1.3 s | 18 | One big round through three bugs. A third of them crit. |
+| Twin Pistols | 5 / 8 / 12 / 19 | 1.2 s | 14 | Two rounds side by side, always. |
+| Burst Carbine | 6 / 9 / 14 / 22 | 1.6 s | 16 | Three quick ones, then a breath. |
+| Lug Revolver | 7 / 11 / 17 / 26 | 2.6 s | 16 | Six shots, a long reload, and the sixth hits three times as hard. |
 | Belt Feeder | 3 / 5 / 7 / 11 | 0.91 s | 24 | Spins up to three times its pace. |
 | Heavy Stubber | 5 / 8 / 12 / 19 | 0.27 s | 24 | Hits hard and fast until it overheats. |
 | Suppressed SMG | 2 / 3 / 5 / 7 | 0.24 s | 26 | A quiet stream at whatever is weakest. |
-| Scatter Vent | 4 / 6 / 10 / 15 | 1.16 s | 20 | Six pellets that fade with distance. |
-| Sawn Pipe | 4 / 6 / 10 / 15 | 1.23 s | 16 | Nine pellets at arm's length, and it shoves you backwards. |
-| Double Barrel | 4 / 6 / 10 / 15 | 1.9 s | 18 | Both barrels, one after the other, then a long reload. |
-| Slug Gun | 12 / 19 / 29 / 45 | 0.5 s | 18 | A shotgun with one fat slug that knocks bugs flying. |
-| Rear Guard | 5 / 8 / 12 / 19 | 0.46 s | 14 | One forwards, one backwards. |
-| Wide Load | 4 / 6 / 10 / 15 | 1.25 s | 18 | A wall of five, evenly spaced. |
-| Tommy Gun | 3 / 5 / 7 / 11 | 0.66 s | 16 | Every hit speeds it up, until you pause. |
-| Nail Gun | 3 / 5 / 7 / 11 | 0.4 s | 16 | Short range, straight through the first bug. |
-| Last Word | 4 / 6 / 10 / 15 | 1.03 s | 18 | A kill lets it speak again at once. |
+| Scatter Vent | 5 / 8 / 12 / 19 | 1.5 s | 20 | Six pellets that fade with distance. |
+| Sawn Pipe | 5 / 8 / 12 / 19 | 1.45 s | 16 | Nine pellets at arm's length, and it shoves you backwards. |
+| Double Barrel | 5 / 8 / 12 / 19 | 2.7 s | 18 | Both barrels, one after the other, then a long reload. |
+| Slug Gun | 24 / 37 / 58 / 89 | 1.3 s | 18 | A shotgun with one fat slug that knocks bugs flying. |
+| Rear Guard | 8 / 12 / 19 / 30 | 1 s | 14 | One forwards, one backwards. |
+| Wide Load | 5 / 8 / 12 / 19 | 1.5 s | 18 | A wall of five, evenly spaced. |
+| Tommy Gun | 4 / 6 / 10 / 15 | 0.85 s | 16 | Every hit speeds it up, until you pause. |
+| Nail Gun | 4 / 6 / 10 / 15 | 0.6 s | 16 | Short range, straight through the first bug. |
+| Last Word | 6 / 9 / 14 / 22 | 1.5 s | 18 | A kill lets it speak again at once. |
 
 ### Precision (11)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Rail Spike | 26 / 40 / 62 / 97 | 0.58 s | 40 | Aims at the toughest thing in sight and goes through six more. |
-| Long Rifle | 28 / 43 / 67 / 104 | 0.71 s | 24 | The sniper: slow, sure, and from across the arena. |
-| Overwatch Rifle | 12 / 19 / 29 / 45 | 0.46 s | 20 | Shoots the farthest bug, harder beyond 450. |
-| First Impression | 9 / 14 / 22 / 34 | 0.53 s | 18 | Double damage to anything still unhurt. |
-| Mercy Pistol | 5 / 8 / 12 / 19 | 0.44 s | 14 | Finishes what others started: +200% below 40% health. |
-| Carapace Cracker | 9 / 14 / 22 / 34 | 0.38 s | 20 | Ignores two thirds of a shell. |
-| Trophy Rifle | 11 / 17 / 26 / 41 | 0.47 s | 20 | Big game only: +80% against anything with 40 health or more. |
-| Marksman Rifle | 8 / 12 / 19 / 30 | 0.41 s | 20 | Every hit on the same bug lands harder than the last. |
-| Jackpot Revolver | 7 / 11 / 17 / 26 | 0.46 s | 16 | One shot in eight pays five times over. |
-| Coil Lance | 20 / 31 / 48 / 74 | 1 s | 28 | Charges in your hand, then goes through everything. |
-| Laser Sight | 4 / 6 / 10 / 15 | 0.64 s | 18 | A thin red line that never misses. |
+| Rail Spike | 55 / 85 / 132 / 205 | 1.6 s | 40 | Aims at the toughest thing in sight and goes through six more. |
+| Long Rifle | 65 / 101 / 156 / 242 | 2.2 s | 24 | The sniper: slow, sure, and from across the arena. |
+| Overwatch Rifle | 31 / 48 / 74 / 115 | 1.6 s | 20 | Shoots the farthest bug, harder beyond 450. |
+| First Impression | 16 / 25 / 38 / 60 | 1.2 s | 18 | Hits anything still unhurt a third harder. |
+| Mercy Pistol | 8 / 12 / 19 / 30 | 1 s | 14 | Finishes what others started: +200% below 40% health. |
+| Carapace Cracker | 20 / 31 / 48 / 74 | 1.1 s | 20 | Ignores two thirds of a shell. |
+| Trophy Rifle | 25 / 39 / 60 / 93 | 1.4 s | 20 | Big game only: +80% against anything with 40 health or more. |
+| Marksman Rifle | 14 / 22 / 34 / 52 | 0.95 s | 20 | Every hit on the same bug lands harder than the last. |
+| Jackpot Revolver | 13 / 20 / 31 / 48 | 1.1 s | 16 | One shot in eight pays five times over. |
+| Coil Lance | 31 / 48 / 74 / 115 | 1.9 s | 28 | Charges in your hand, then goes through everything. |
+| Laser Sight | 6 / 9 / 14 / 22 | 1 s | 18 | A thin red line that never misses. |
 
 ### Ricochet (3)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Carom Pistol | 4 / 6 / 10 / 15 | 0.94 s | 16 | Every round finds two more. |
-| Trick Pistol | 3 / 5 / 7 / 11 | 0.68 s | 16 | Weak on the first bug, three times as strong after a bounce. |
-| Echo Rifle | 11 / 17 / 26 / 41 | 1.03 s | 20 | Heavy round, one bounce, no strength lost. |
+| Carom Pistol | 5 / 8 / 12 / 19 | 1.25 s | 16 | Every round finds one more. |
+| Trick Pistol | 5 / 8 / 12 / 19 | 1.1 s | 16 | Weak on the first bug, three times as strong after a bounce. |
+| Echo Rifle | 13 / 20 / 31 / 48 | 1.5 s | 20 | Heavy round, one bounce, no strength lost. |
 
 ### Piercing (3)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Anti Tank Rifle | 5 / 8 / 12 / 19 | 0.65 s | 22 | Each bug it goes through makes the next hit harder. |
-| Harpoon Gun | 10 / 16 / 24 / 37 | 0.84 s | 20 | Goes through two and drags them along. |
-| Crossbow | 6 / 9 / 14 / 22 | 0.64 s | 16 | One bolt through two bugs, and it slows them down. |
+| Anti Tank Rifle | 9 / 14 / 22 / 34 | 1.5 s | 22 | Each bug it goes through makes the next hit harder. |
+| Harpoon Gun | 15 / 23 / 36 / 56 | 1.6 s | 20 | Goes through two and drags them along. |
+| Crossbow | 8 / 12 / 19 / 30 | 1.15 s | 16 | One bolt through two bugs, and it slows them down. |
 
 ### Explosive (13)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Slag Mortar | 14 / 22 / 34 / 52 | 1.14 s | 30 | A lobbed charge that bursts on the first thing it meets. |
-| Bug Bazooka | 14 / 22 / 34 / 52 | 1.21 s | 30 | The big one. Looks for the thickest crowd. |
-| Rocket Pod | 3 / 5 / 7 / 11 | 2.13 s | 26 | Four little rockets that steer themselves. |
-| Grenade Tosser | 9 / 14 / 22 / 34 | 1.21 s | 24 | Goes off at the end of its throw, hit or no hit. |
-| Cluster Bomb | 11 / 17 / 26 / 41 | 1.93 s | 28 | One bomb, then six small ones. |
-| Sticky Charge | 12 / 19 / 29 / 45 | 1.16 s | 22 | Lands, blinks, and takes the crowd with it. |
-| Mine Layer | 11 / 17 / 26 / 41 | 1.76 s | 22 | Rolls out mines that wait for a foot. |
-| Auto Grenadier | 2 / 3 / 5 / 7 | 0.48 s | 22 | Small grenades, one after another. |
-| Frag Shotgun | 4 / 6 / 10 / 15 | 1.45 s | 28 | A shotgun whose every pellet is a grenade. |
-| Magnum | 5 / 8 / 12 / 19 | 0.77 s | 20 | What it kills blows up. |
-| Flak Cannon | 6 / 9 / 14 / 22 | 1.2 s | 22 | Bursts into eight splinters. |
+| Slag Mortar | 17 / 26 / 41 / 63 | 1.7 s | 30 | A lobbed charge that bursts on the first thing it meets. |
+| Bug Bazooka | 18 / 28 / 43 / 67 | 1.9 s | 30 | The big one. Looks for the thickest crowd. |
+| Rocket Pod | 4 / 6 / 10 / 15 | 2.6 s | 26 | Four little rockets that steer themselves. |
+| Grenade Tosser | 10 / 16 / 24 / 37 | 2 s | 24 | Goes off at the end of its throw, hit or no hit. |
+| Cluster Bomb | 11 / 17 / 26 / 41 | 2.8 s | 28 | One bomb, then six small ones. |
+| Sticky Charge | 14 / 22 / 34 / 52 | 1.9 s | 22 | Lands, blinks, and takes the crowd with it. |
+| Mine Layer | 10 / 16 / 24 / 37 | 2 s | 22 | Rolls out mines that wait for a foot. |
+| Auto Grenadier | 3 / 5 / 7 / 11 | 0.7 s | 22 | Small grenades, one after another. |
+| Frag Shotgun | 5 / 8 / 12 / 19 | 1.8 s | 28 | A shotgun whose every pellet is a grenade. |
+| Magnum | 7 / 11 / 17 / 26 | 1.3 s | 20 | What it kills blows up. |
+| Flak Cannon | 7 / 11 / 17 / 26 | 1.6 s | 22 | Bursts into eight splinters. |
 | Blast SMG | 3 / 5 / 7 / 11 | 0.58 s | 18 | A quarter of its rounds go off with a bang. |
-| Dynamite Bundle | 22 / 34 / 53 / 82 | 1.2 s | 20 | Lit and dropped at your own feet. Walk away. |
+| Dynamite Bundle | 25 / 39 / 60 / 93 | 1.8 s | 20 | Lit and dropped at your own feet. Walk away. |
 
 ### Lightning (5)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Tesla Rifle | 2 / 3 / 5 / 7 | 0.74 s | 20 | One bug, then the next three. |
-| Capacitor Pistol | 4 / 6 / 10 / 15 | 0.72 s | 18 | Every fifth shot lets the whole charge go. |
+| Tesla Rifle | 3 / 5 / 7 / 11 | 1 s | 20 | One bug, then the next three. |
+| Capacitor Pistol | 5 / 8 / 12 / 19 | 1 s | 18 | Every fifth shot lets the whole charge go. |
 | Arc Welder | 5 / 8 / 12 / 19 | 0.14 s | 26 | A steady flame of light that sets things on fire. |
-| Stun Grenade | 5 / 8 / 12 / 19 | 1 s | 22 | Stuns half of what it catches. |
+| Stun Grenade | 7 / 11 / 17 / 26 | 1.9 s | 22 | Stuns half of what it catches. |
 | Cattle Prod | 13 / 20 / 31 / 48 | 1.5 s | 18 | One hard jolt. It will not be moving for a moment. |
 
 ### Heat (7)
@@ -105,10 +150,10 @@ One line each, written by `tools/build_weapons.gd` from the table in
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
 | Nest Torch | 3 / 5 / 7 / 11 | 0.22 s | 24 | The flamethrower. Bugs have never liked it. |
-| Dragon Breath | 2 / 3 / 5 / 7 | 0.68 s | 20 | A shotgun that sets fire to what it hits. |
+| Dragon Breath | 4 / 6 / 10 / 15 | 1.3 s | 20 | A shotgun that sets fire to what it hits. |
 | Plasma Cutter | 3 / 5 / 7 / 11 | 0.17 s | 24 | Short, white-hot, and shells do not matter. |
-| Molotov | 6 / 9 / 14 / 22 | 2.16 s | 22 | Breaks into a puddle of fire. |
-| Flare Gun | 6 / 9 / 14 / 22 | 0.76 s | 18 | Sticks in a crowd and burns there. |
+| Molotov | 6 / 9 / 14 / 22 | 2.4 s | 22 | Breaks into a puddle of fire. |
+| Flare Gun | 8 / 12 / 19 / 30 | 1.3 s | 18 | Sticks in a crowd and burns there. |
 | Angle Grinder | 10 / 16 / 24 / 37 | 1.45 s | 20 | Every shower of sparks may set the bug on fire. |
 | Thermal Lance | 11 / 17 / 26 / 41 | 1.5 s | 20 | A long hot poke through the front rank. |
 
@@ -117,18 +162,18 @@ One line each, written by `tools/build_weapons.gd` from the table in
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
 | Frost Sprayer | 2 / 3 / 5 / 7 | 0.3 s | 22 | A cold fog that slows whatever walks into it. |
-| Icicle Rifle | 13 / 20 / 31 / 48 | 0.64 s | 18 | Shatters on what is already slow: +70%. |
-| Cryo Grenade | 3 / 5 / 7 / 11 | 2.22 s | 20 | Leaves a patch of winter. |
+| Icicle Rifle | 17 / 26 / 41 / 63 | 1.05 s | 18 | Shatters on what is already slow: +70%. |
+| Cryo Grenade | 3 / 5 / 7 / 11 | 2.8 s | 20 | Leaves a patch of winter. |
 | Ice Pick | 22 / 34 / 53 / 82 | 1.05 s | 16 | Quick stabs, double against the slowed. |
 
 ### Chemical (5)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Pest Sprayer | 1 / 2 / 3 / 4 | 0.13 s | 24 | Read the label: harmful to insects. |
-| Toxic Dart | 3 / 5 / 7 / 11 | 0.35 s | 18 | One dart, one dose, no cure. |
-| Gas Grenade | 2 / 3 / 5 / 7 | 1.48 s | 24 | Leaves a cloud nobody should breathe. |
-| Acid Squirter | 4 / 6 / 10 / 15 | 0.37 s | 18 | Eats armor: five less for every splash. |
+| Pest Sprayer | 1 / 2 / 3 / 4 | 0.16 s | 24 | Read the label: harmful to insects. |
+| Toxic Dart | 6 / 9 / 14 / 22 | 0.85 s | 18 | One dart, one dose, no cure. |
+| Gas Grenade | 3 / 5 / 7 / 11 | 2.4 s | 24 | Leaves a cloud nobody should breathe. |
+| Acid Squirter | 7 / 11 / 17 / 26 | 0.8 s | 18 | Eats armor: five less for every splash. |
 | Poison Dagger | 19 / 29 / 46 / 71 | 1.15 s | 18 | Two doses with every stab. |
 
 ### Blood (6)
@@ -136,7 +181,7 @@ One line each, written by `tools/build_weapons.gd` from the table in
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
 | Serrated Drill | 4 / 6 / 10 / 15 | 1.5 s | 14 | Bores in: seven bites, and any of them may leave a wound. |
-| Combat Shotgun | 3 / 5 / 7 / 11 | 0.71 s | 32 | Opens them up and heals you off the bleeding. |
+| Combat Shotgun | 5 / 8 / 12 / 19 | 1.3 s | 32 | Opens them up and heals you off the bleeding. |
 | Bone Saw | 29 / 45 / 70 / 108 | 1.4 s | 18 | Half its cuts leave a wound, and the wounded take +50%. |
 | Glaive | 29 / 45 / 70 / 108 | 1.5 s | 20 | A long blade on a longer pole, and everybody it catches bleeds. |
 | Kukri | 11 / 17 / 26 / 41 | 1.7 s | 18 | Two crossed cuts, and two chances of a wound. |
@@ -177,137 +222,37 @@ One line each, written by `tools/build_weapons.gd` from the table in
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Throwing Knives | 4 / 6 / 10 / 15 | 0.39 s | 14 | Pocketfuls of them. |
+| Throwing Knives | 7 / 11 / 17 / 26 | 0.85 s | 14 | Pocketfuls of them. |
 
 ### Machines (6)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Pocket Turret | 3 / 5 / 7 / 11 | 0.32 s | 20 | Two rivet turrets that stand where you put them. |
-| Flame Turret | 6 / 9 / 14 / 22 | 0.12 s | 22 | Guards one spot very warmly. |
-| Tesla Post | 3 / 5 / 7 / 11 | 0.62 s | 22 | A pole. Do not lean on it. |
-| Mortar Nest | 8 / 12 / 19 / 30 | 0.75 s | 24 | Shells the crowd from wherever you left it. |
-| Wasp Drone | 3 / 5 / 7 / 11 | 0.34 s | 20 | Keeps you company and shoots what you missed. |
-| Zap Drone | 2 / 3 / 5 / 7 | 0.57 s | 22 | Follows you about, crackling. |
+| Pocket Turret | 5 / 8 / 12 / 19 | 0.55 s | 20 | Two rivet turrets that stand where you put them. |
+| Flame Turret | 6 / 9 / 14 / 22 | 0.15 s | 22 | Guards one spot very warmly. |
+| Tesla Post | 4 / 6 / 10 / 15 | 1.05 s | 22 | A pole. Do not lean on it. |
+| Mortar Nest | 12 / 19 / 29 / 45 | 1.4 s | 24 | Shells the crowd from wherever you left it. |
+| Wasp Drone | 5 / 8 / 12 / 19 | 0.45 s | 20 | Keeps you company and shoots what you missed. |
+| Zap Drone | 3 / 5 / 7 / 11 | 0.8 s | 22 | Follows you about, crackling. |
 
 ### Oddities (9)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Tip Jar Pistol | 5 / 8 / 12 / 19 | 0.35 s | 20 | One kill in ten tips you a piece of scrap. |
-| Kinetic Rifle | 3 / 5 / 7 / 11 | 0.48 s | 18 | The faster your legs, the harder it hits. |
-| Siege Gun | 3 / 5 / 7 / 11 | 0.54 s | 18 | Fires a piece of you: 6% of max health as damage. |
-| Show Off | 6 / 9 / 14 / 22 | 0.42 s | 16 | +60% for as long as nothing has touched you. |
-| Cornered Rat | 5 / 8 / 12 / 19 | 0.44 s | 14 | +100% below half health. |
-| Personal Space | 5 / 8 / 12 / 19 | 0.58 s | 14 | +80% to anything within 220. |
-| Elephant Gun | 40 / 62 / 96 / 149 | 1.05 s | 26 | For ants. It will throw you. |
-| Seeker Missile | 10 / 16 / 24 / 37 | 0.81 s | 18 | It will get there. |
-| Overclocker | 4 / 6 / 10 / 15 | 0.73 s | 18 | Each kill speeds it up by 12% for four seconds. |
+| Tip Jar Pistol | 11 / 17 / 26 / 41 | 1 s | 20 | One kill in ten tips you a piece of scrap. |
+| Kinetic Rifle | 6 / 9 / 14 / 22 | 1.1 s | 18 | The faster your legs, the harder it hits. |
+| Siege Gun | 6 / 9 / 14 / 22 | 1.3 s | 18 | Fires a piece of you: 6% of max health as damage. |
+| Show Off | 11 / 17 / 26 / 41 | 1 s | 16 | +60% for as long as nothing has touched you. |
+| Cornered Rat | 9 / 14 / 22 / 34 | 1.05 s | 14 | +100% below half health. |
+| Personal Space | 8 / 12 / 19 / 30 | 1.1 s | 14 | +80% to anything within 220. |
+| Elephant Gun | 76 / 118 / 183 / 283 | 2.6 s | 26 | For ants. It will throw you. |
+| Seeker Missile | 14 / 22 / 34 / 52 | 1.4 s | 18 | It will get there. |
+| Overclocker | 6 / 9 / 14 / 22 | 1.2 s | 18 | Each kill speeds it up by 12% for four seconds. |
 
 <!-- end of families -->
 
----
+## What a weapon cannot do yet
 
-## How families work
-
-**Every weapon is a FAMILY of four tiers.** Bolt Driver I -> II -> III -> IV is
-one weapon at four power levels, not four weapons. There are no single-tier
-weapons: one rule, no exceptions to mark in the UI.
-
-**Duplicates are carried normally.** Two Bolt Driver I occupy two slots and
-count as two toward the `gun` class. This is the decision the shop exists to
-pose: four copies of one weapon complete a class set, one merged copy is
-stronger, and six slots mean you cannot have both.
-
-**Merging is a player action in the shop.** Two identical weapons of the same
-tier combine into one of the next tier, freeing a slot.
-
-**Auto-merge fires in exactly one case**: every slot is full AND the weapon just
-bought duplicates one already carried at the same tier. Without it that purchase
-would be impossible, so it merges itself. A weapon at tier IV has nothing to
-merge into, so a full rack still refuses it.
-
-### Tier convention
-
-Authoring four files a family must not mean four design decisions. A tier keeps
-every axis identical - same firing pattern, same spread, same targeting, same
-tags, same scaling - and moves two numbers:
-
-| step | damage | price |
-|---|---|---|
-| I -> II | x1.55 | x2.2 |
-| II -> III | x1.55 | x2.2 |
-| III -> IV | x1.55 | x2.2 |
-
-So Bolt Driver runs 5 / 8 / 12 / 19 damage at 12 / 26 / 58 / 128 currency.
-
----
-
-## Classes
-
-Five, all buildable with what the engine has today. Thresholds run 1 to 6,
-because six is the default `weapon_slots` and a full set of one class is a total
-commitment that should pay for itself.
-
-| tag | bonus stat | why that stat |
-|---|---|---|
-| `gun` | RANGED_DAMAGE, RANGE | |
-| `rapid` | ATTACK_SPEED | |
-| `blade` | MELEE_DAMAGE, CRIT_CHANCE | |
-| `bouncy` | BOUNCING | |
-| `bloody` | BLEED_CHANCE, BLEED_DAMAGE | |
-
-**Each threshold authors an INCREMENT, not a total** - the tiers are cumulative,
-so six steps of +2 give +12 at a full set.
-
-**Prefer stats scoped to the class.** A class bonus goes into the HOLDER's stats
-and from there reaches every weapon they carry, so `blade` granting ATTACK_SPEED
-would speed up their pistols too. MELEE_DAMAGE, RANGED_DAMAGE, BOUNCING and the
-BLEED stats are self-limiting; CRIT_CHANCE and ATTACK_SPEED are not, and want
-using sparingly and knowingly.
-
----
-
-## What the list could not express
-
-- **No projectile-count stat.** The number lives in the `SpreadPattern`, so an
-  item or a class cannot grant "one more shot".
-- **No knockback stat.** Weapons push; nothing a player buys makes them push
-  harder.
-- **Machines scale with RANGED_DAMAGE** (or ELEMENTAL_DAMAGE), because nothing
-  grants ENGINEERING yet.
-
-## Seeds for characters
-
-Mechanics several families share, for a chassis built round one of them:
-ricochets, piercing, puddles, lightning, shock, corrosion, orbiting blades,
-machines, pushing and pulling, returning throws, explosions, burning, cold,
-poison, bleeding, shooting backwards or all round, and weapons that read
-MAX_HP, ARMOR or MOVEMENT_SPEED.
-
-## How they levelled out
-
-Each family played alone by the bot of `tools/simulate.gd --group=weapons
---bonuses=off`: Standard Unit, a shop selling that family and no other weapon,
-no class bonuses. The bot moves, collects and shops. The number is how many waves
-it survived, averaged over the three to seven seeds of each family's last check,
-on the crowded early waves (34 + 62 a wave).
-
-- Median 4 waves; 115 of 120 within two of it, 118 within three. That is a
-  harsh test on purpose: ONE weapon at the start and nothing else on sale.
-- **One seed says little**: a run that lives through wave 5 tends to run away and
-  win, so one lucky seed lifts an average by four waves.
-- **For a slow weapon pace and reach matter, not damage.** Early bugs have 2 HP,
-  so a heavier hit is wasted; what a slow weapon needs is to hit MORE of them -
-  piercing, a wider blast, a push. The slow rifles got a pierce for this.
-- Not covered: class bonuses, mixed racks, any other character.
-
-| survived | families |
-|---|---|
-| 2 | elephant_gun, flare_gun, lug_revolver, mercy_pistol, personal_space, rail_spike, sawn_pipe |
-| 3 | acid_squirter, anti_tank_rifle, battle_rifle, belt_feeder, blast_smg, bolt_driver, bug_bazooka, capacitor_pistol, coil_lance, crossbow, double_barrel, echo_rifle, glaive, grenade_rifle, hand_cannon, harpoon_gun, heavy_stubber, icicle_rifle, jackpot_revolver, kinetic_rifle, meat_tenderizer, mine_layer, mortar_nest, nail_gun, overwatch_rifle, patrol_carbine, pickaxe, pocket_turret, rear_guard, rivet_repeater, rocket_pod, scatter_vent, scythe_arm, sticky_charge, suppressed_smg, tesla_rifle, toxic_dart, twin_pistols, wasp_drone, wide_load, zap_drone |
-| 4 | angle_grinder, arc_welder, auto_grenadier, bone_saw, burst_carbine, cargo_hook, carom_pistol, cattle_prod, chitin_rattler, circular_saw, claw_hammer, cluster_bomb, cornered_rat, crowbar, dragon_breath, fire_axe, first_impression, flak_cannon, frag_shotgun, hedge_trimmer, katana, laser_sight, last_word, long_rifle, marksman_rifle, molotov, monkey_wrench, plasma_cutter, poison_dagger, rebar_spear, serrated_drill, show_off, slag_mortar, sledgehammer, steel_pipe, thermal_lance, throwing_knives, tip_jar_pistol, tire_iron |
-| 5 | baseball_bat, bayonet, box_cutter, brass_knuckles, chainsaw, combo_gloves, cryo_grenade, flame_turret, frost_sprayer, garden_fork, gas_grenade, ice_pick, kukri, machete, magnum, nest_torch, overclocker, servo_fists, shield_bash, shovel, siege_gun, trophy_rifle |
-| 6 | carapace_cracker, dynamite_bundle, grenade_tosser, pest_sprayer, tommy_gun, trick_pistol |
-| 7 | combat_shotgun, stun_grenade, tesla_post |
-| 10 | seeker_missile, slug_gun |
+- Take more projectiles, or more knockback, from an item or a class: there is no such stat.
+- Set down a machine and hit things itself. A turret or drone weapon only places machines.
+- Let go a projectile with a melee blow.

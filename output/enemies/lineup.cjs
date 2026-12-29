@@ -1,7 +1,7 @@
 // Every enemy with painted art, side by side on one floor at the size the game
 // draws it, beside the player's robot for scale (lineup.png), and the same
 // enemies walking, three to a row, for sending to people (lineup.gif). Run from
-// the project root using the Scuttleback toolchain in ENEMY_ART_GUIDE.md.
+// the project root with the toolchain in docs/art_guide.md.
 //
 // Sizes, offsets, colliders and stats are READ from content/, never typed here,
 // so the picture cannot drift from the game. Each creature is its first walk

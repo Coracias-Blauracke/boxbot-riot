@@ -17,7 +17,7 @@
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 6
-value = 4.0
+value = 5.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -37,26 +37,31 @@ value = 4.0
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_2")
 stat = 13
-value = 2.0
+value = 1.0
 
 [sub_resource type="Resource" id="sub_6"]
-script = ExtResource("ext_4")
-base_interval = 0.94
+script = ExtResource("ext_3")
+coefficient = 0.7
 
 [sub_resource type="Resource" id="sub_7"]
-script = ExtResource("ext_10")
+script = ExtResource("ext_4")
+base_interval = 1.25
 
 [sub_resource type="Resource" id="sub_8"]
+script = ExtResource("ext_10")
+
+[sub_resource type="Resource" id="sub_9"]
 script = ExtResource("ext_12")
 
 [resource]
 script = ExtResource("ext_9")
-firing = SubResource("sub_6")
-spread = SubResource("sub_7")
-targeting = SubResource("sub_8")
+firing = SubResource("sub_7")
+spread = SubResource("sub_8")
+targeting = SubResource("sub_9")
 projectile = ExtResource("ext_8")
 upgrades_into = ExtResource("ext_13")
 tags = Array[StringName]([&"bouncy"])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_6")])
 look = ExtResource("ext_6")
 kick = 12.0
 collider_radius = 13.0

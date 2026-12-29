@@ -99,33 +99,6 @@ function strip(name, id, soil) {
     return { id, sheet };
 }
 
-function floor_data(name) {
-    const ext = ids.map((id, i) =>
-        `[ext_resource type="Texture2D" path="res://art/floors/${name}/spawn_mound_${id}.png" id="${i + 4}_mound_${id}"]`);
-    const subs = ids.map((id, i) => `[sub_resource type="Resource" id="Resource_${id}"]
-script = ExtResource("2_book")
-sheet = ExtResource("${i + 4}_mound_${id}")
-frames = ${frames}
-height = ${height / scale}.0
-offset = Vector2(0, ${(height / 2 - floor) / scale}.0)
-frames_per_second = ${fps}.0
-shadow_scale = 0.0
-`);
-    fs.writeFileSync(path.resolve('content/floors', name + '.tres'), `[gd_resource type="Resource" script_class="FloorData" format=3]
-
-[ext_resource type="Script" path="res://core/data/floor_data.gd" id="1_floor"]
-[ext_resource type="Script" path="res://core/data/flipbook_data.gd" id="2_book"]
-[ext_resource type="Texture2D" path="res://art/floors/${name}/floor.png" id="3_floor"]
-${ext.join('\n')}
-
-${subs.join('\n')}
-[resource]
-script = ExtResource("1_floor")
-texture = ExtResource("3_floor")
-mounds = Array[ExtResource("2_book")]([${ids.map(id => `SubResource("Resource_${id}")`).join(', ')}])
-`);
-}
-
 // Only the review GIFs simulate the actor and ground shadows.
 function previewActor(c, bug, age) {
     const clamp = x => Math.min(1, Math.max(0, x));
@@ -188,11 +161,9 @@ async function main() {
     const unknown = names.filter(name => !fragments[name] || !PALETTES[name]);
     if (unknown.length) throw new Error('Unknown floor ' + unknown.join(', ') + '; choose from ' + Object.keys(fragments).join(', '));
     const bug = await loadImage('art/enemies/scuttleback/walk.png');
-    fs.mkdirSync('content/floors', { recursive: true });
     for (const name of names) {
         const soil = terrain(name);
         const clips = ids.map(id => strip(name, id, soil));
-        floor_data(name);
         preview(name, clips, bug);
     }
 }

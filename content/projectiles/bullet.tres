@@ -13,4 +13,4 @@ speed_scale = 1.0
 shape = 2
 tint = Color(0.9372549, 0.72156864, 0.32941177, 1)
 damage_retained_on_pierce = 0.75
-damage_retained_on_bounce = 0.8
+damage_retained_on_bounce = 1.0

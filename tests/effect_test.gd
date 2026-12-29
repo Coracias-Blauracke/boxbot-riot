@@ -38,6 +38,7 @@ func _initialize() -> void:
 	_test_steps_are_counted()
 	_test_a_small_payment_keeps_its_change()
 	_test_pickups_are_announced()
+	_test_duct_tape()
 	_test_shares_agree_with_the_stat_sheet()
 	_test_every_authored_effect_survives_a_wave()
 	print("\n=== RESULT: %d passed, %d failed ===" % [_passed, _failed])
@@ -580,6 +581,39 @@ func _test_a_small_payment_keeps_its_change() -> void:
 		player.add_currency(1)
 	_check("ten ones at +30% are thirteen", player.get_currency(), 13.0)
 
+func _test_duct_tape() -> void:
+	var run := RunModel.new(3, null, _table())
+	var player := _player()
+	run.add_player(player)
+	var tape := load("res://content/old/items/duct_tape.tres") as ItemData
+	player.add_item(tape, 4)
+	_wave(player, false)
+	for i in 16:
+		run.credit_pickup(5)
+	player.set_hp(10.0)
+	for i in 15:
+		run.credit_pickup(5)
+	_check("counts pickups, not scrap value", player.current_hp, 10.0)
+	run.credit_pickup(5)
+	_check("four copies heal four", player.current_hp, 14.0)
+	for i in 16 * 20 + 8:
+		run.credit_pickup(5)
+	_check("twelve successful heals shared by the stack", player.current_hp, 58.0)
+	_wave(player, false)
+	for i in 15:
+		run.credit_pickup(1)
+	_check("partial progress resets", player.current_hp, 58.0)
+	run.credit_pickup(1)
+	_check("next wave renews the allowance", player.current_hp, 62.0)
+	player.remove_item(tape, 3)
+	for i in 16:
+		run.credit_pickup(1)
+	_check("one remaining copy", player.current_hp, 63.0)
+	player.remove_item(tape)
+	for i in 16:
+		run.credit_pickup(1)
+	_check("selling stops healing", player.current_hp, 63.0)
+
 func _test_pickups_are_announced() -> void:
 	var run := RunModel.new(3, null, _table())
 	var player := _player()
@@ -621,7 +655,7 @@ func _put_through_a_wave(player: EntityModel, equip: Callable, label: String) ->
 	run.shop_data = load("res://content/shop/default_shop.tres")
 	run.add_player(player)
 	equip.call()
-	var weapon: WeaponData = load("res://content/weapons/bolt_driver_1.tres")
+	var weapon: WeaponData = load("res://content/old/weapons/bolt_driver_1.tres")
 	player.add_weapon(weapon)
 	run.start_wave()
 	var bugs: Array[EntityModel] = []

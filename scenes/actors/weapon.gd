@@ -24,6 +24,12 @@ var time_scale: float = 1.0
 ## nearly free regardless of what the swing allows once the blade is live.
 const WINDUP_TRACKING_RATE := 1440.0
 
+## With nothing in range for this long a player's weapon goes back to pointing
+## the way its holder faces. The wait keeps it from dipping between two targets.
+const REST_DELAY := 0.4
+const REST_RATE := 720.0
+var _idle_for: float = 0.0
+
 var _target: Actor
 ## 1 while the gun faces right, -1 while it is mirrored to face left.
 var _side: float = 1.0
@@ -135,6 +141,9 @@ func _physics_process(delta: float) -> void:
 		if rate > 0.0:
 			var desired := _aim_at(aimed_at.global_position - global_position)
 			rotation = desired if is_inf(rate) else rotate_toward(rotation, desired, deg_to_rad(rate) * delta)
+	_idle_for = _idle_for + delta if aimed_at == null and not _is_attacking() else 0.0
+	if _idle_for > REST_DELAY and wielder is Character:
+		_turn_to_rest(delta)
 
 	if _swing != null:
 		_advance_swing(delta)
@@ -175,6 +184,21 @@ func _aim_at(towards: Vector2) -> float:
 		_side = signf(towards.x)
 	var look := gun_look()
 	return look.aim(towards, _side) if look != null else towards.angle()
+
+## Whether an attack is still under way, its aim its own until it is over.
+func _is_attacking() -> bool:
+	return _swing != null or model.is_attacking() \
+		or (is_instance_valid(_charging) and _charging.is_charging())
+
+## Level, the way the holder faces - or, for a machine's gun, the way it already
+## points. It is mirrored on its way past the vertical, so it is never drawn
+## upside down.
+func _turn_to_rest(delta: float) -> void:
+	var side := _side if handless else wielder.facing()
+	rotation = rotate_toward(rotation, 0.0 if side > 0.0 else PI, deg_to_rad(REST_RATE) * delta)
+	var across := cos(rotation)
+	if absf(across) > 0.05:
+		_side = signf(across)
 
 ## The drawing of something held out and AIMED. A blade's look follows its swing
 ## and an orbit's goes round, so neither has a barrel to turn.
@@ -333,6 +357,7 @@ func _fire_projectiles(shot: ShotSnapshot, directions: PackedVector2Array) -> vo
 			model.combined_stat(StatTypes.Stat.RANGE), data.kick
 		)
 		projectile.dress(data.shot_size, data.shot_trail)
+		projectile.ricochet(model.combined_stat(StatTypes.Stat.BOUNCE_SEEK), model.combined_stat(StatTypes.Stat.BOUNCE_KEEP))
 		if charge > 0.0:
 			# Each pellet keeps its angle off the aim, so a charged spread still
 			# fans out around wherever the aim is when it lets go.

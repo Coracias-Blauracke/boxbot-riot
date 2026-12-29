@@ -50,6 +50,10 @@ signal zone_laid(zone: BlastZone)
 ## Lightning jumped along these points. Already happened; the view only draws it.
 signal arc_struck(path: PackedVector2Array, tint: Color)
 
+## This much came off this entity here, after armor and rounding. Already
+## happened; the view only shows it.
+signal damage_landed(at: Vector2, amount: float, type: StatTypes.DamageType, crit: bool)
+
 var stats: StatsManager
 var counters: CounterManager
 var effects: EffectDispatcher
@@ -604,6 +608,7 @@ func apply_damage(event: DamageEvent) -> float:
 		counters.add(CounterTypes.Counter.DAMAGE_TAKEN, roundi(final))
 		if event.source != null:
 			last_attacker = weakref(event.source)
+		damage_landed.emit(world_position, final, event.damage_type, event.is_crit)
 		set_hp(current_hp - final)
 
 	notify(Hooks.Hook.ON_DAMAGE_TAKEN, event)
@@ -662,12 +667,9 @@ func tick_regen(delta: float) -> void:
 	_regen_owed -= 1.0
 	heal(per_second, self)
 
-## The attacker's share of what they just dealt.
-##
-## Read from the damage that ACTUALLY LANDED rather than what was intended, so a
-## heavily armoured target heals the attacker less - which is the honest reading
-## of "steal life from the damage you deal" and stops armor on the victim from
-## inflating the attacker's healing.
+## LIFESTEAL is a CHANCE that a hit gives its attacker 1 HP, whatever it dealt:
+## numbers here are small, and a share of the damage let one heavy blow fill the
+## whole bar. Above 100% it is one for certain and a chance of another.
 ##
 ## HITS only, like dodge and for the same reason: a bleed applied once would
 ## otherwise keep healing its applier for the rest of its duration, and every
@@ -675,9 +677,14 @@ func tick_regen(delta: float) -> void:
 func _apply_lifesteal(event: DamageEvent, landed: float) -> void:
 	if landed <= 0.0 or event.source == null or not event.is_hit():
 		return
-	var share := event.source.stats.get_stat(StatTypes.Stat.LIFESTEAL)
-	if share > 0.0:
-		event.source.heal(landed * share, event.source)
+	var odds := event.source.stats.get_stat(StatTypes.Stat.LIFESTEAL)
+	if odds <= 0.0:
+		return
+	var healed := floorf(odds)
+	if event.source.rng.chance(RunRandom.Stream.COMBAT, odds - healed):
+		healed += 1.0
+	if healed > 0.0:
+		event.source.heal(healed, event.source)
 
 ## DODGE is a chance to take NOTHING, so it belongs to hits alone - see
 ## DamageEvent.is_hit(). Rolled BEFORE armor is applied because avoiding a blow

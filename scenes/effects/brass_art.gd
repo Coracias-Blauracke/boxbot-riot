@@ -46,8 +46,12 @@ const STAR_HEART := [
 ]
 const CHIP := [Vector2(-4, 0), Vector2(2, -1.4), Vector2(6, 0), Vector2(1, 1)]
 
+## How much bigger the round is drawn than authored above: at 1 it was too small
+## to see in flight. It grows BACKWARDS, so its nose still ends where it hits.
+const ROUND_SCALE := 2.0
+
 static func draw_round(canvas: CanvasItem, size: float) -> void:
-	var at := Transform2D(0.0, Vector2.ONE * size, 0.0, Vector2(NOSE * size, 0.0))
+	var at := Transform2D(0.0, Vector2.ONE * size * ROUND_SCALE, 0.0, Vector2(NOSE * size, 0.0))
 	_plate(canvas, at, SHELL, Color("a36337"))
 	draw_shape(canvas, at, SHELL_TOP, GOLD)
 	draw_shape(canvas, at, SHELL_GLINT, SHINE)

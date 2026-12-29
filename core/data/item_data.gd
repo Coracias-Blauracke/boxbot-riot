@@ -6,6 +6,10 @@ extends ShopEntryData
 ## display_key, icon, tier and base_price all come from ShopEntryData now: they
 ## were never item-specific, and a weapon needs every one of them to be sold.
 
+## How many copies one player may hold. At the limit it no longer turns up in
+## their shop; selling one brings it back. 0 is no limit.
+@export_range(0, 99) var max_copies: int = 0
+
 @export_group("Effects")
 ## Plain numbers - pushed into StatsManager immediately on acquisition.
 @export var static_stats: Array[StatModifier] = []
@@ -29,11 +33,14 @@ func effects() -> Array[DynamicEffect]:
 
 # --- acquisition -----------------------------------------------------------
 
-## Items stack without limit, so there is nothing to refuse. A weapon answers
-## this differently, and that difference is the whole reason the question is
-## asked of the entry rather than decided by the shop.
-func can_be_acquired_by(_host: Variant) -> bool:
-	return true
+## Items stack up to max_copies. A weapon answers this differently, and that
+## difference is the whole reason the question is asked of the entry rather than
+## decided by the shop.
+func can_be_acquired_by(host: Variant) -> bool:
+	return max_copies <= 0 or owned_quantity(host) < max_copies
+
+func is_offered_to(host: Variant) -> bool:
+	return can_be_acquired_by(host)
 
 func can_be_sold() -> bool:
 	return true

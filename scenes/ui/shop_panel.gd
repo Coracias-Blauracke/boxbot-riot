@@ -290,7 +290,11 @@ func _accept() -> void:
 		# nothing and therefore opens nothing, with no branch for it here.
 		_open_menu()
 	elif cursor < shop.offers.size():
-		shop.buy(model, cursor)
+		if shop.buy(model, cursor):
+			# Off the empty card: to the next one, or to the reroll button.
+			var next := shop.next_unsold(cursor)
+			cursor = next if next >= 0 else shop.offers.size()
+			queue_redraw()
 	else:
 		shop.reroll(model, model.rng)
 
@@ -555,8 +559,10 @@ func _draw_owned_card(regions: ShopLayout.Regions) -> void:
 	var body_size := _fitting_size(lines, width - pad * 2.0, room, text)
 	var body := minf(_flow(Vector2.ZERO, lines, width - pad * 2.0, body_size, false), room)
 	var height := title_height + body + foot + pad
+	# Beside the stats and never under them, where there are any.
+	var right := regions.stats.position.x if regions.stats.size != Vector2.ZERO else size.x
 	var card := Rect2(
-		clampf(tile.get_center().x - width * 0.5, 12.0, size.x - width - 12.0),
+		clampf(tile.get_center().x - width * 0.5, 12.0, right - width - 12.0),
 		maxf(8.0, tile.position.y - height - 8.0), width, height
 	)
 

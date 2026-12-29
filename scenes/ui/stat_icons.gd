@@ -123,6 +123,11 @@ static func draw(canvas: CanvasItem, stat: int, at: Vector2, half: float, textur
 			for i in 3:
 				var arm := Vector2.from_angle(PI * float(i) / 3.0 + PI / 6.0) * 0.95
 				pen.line([-arm.x, -arm.y, arm.x, arm.y], _SLOW, 0.2)
+		StatTypes.Stat.BOUNCE_SEEK:
+			pen.line([-0.9, -0.5, -0.2, 0.6, 0.45, -0.25], Color("7fd0e8"), 0.2)
+			pen.dot(0.6, -0.45, 0.32, _CRIT)
+		StatTypes.Stat.BOUNCE_KEEP:
+			pen.line([-0.95, -0.5, -0.45, 0.6, 0.05, -0.5, 0.5, 0.6, 0.95, -0.5], Color("7fd0e8"), 0.2)
 		StatTypes.Stat.AREA_SIZE:
 			pen.dot(0.0, 0.0, 0.4, Color("ffab4a"))
 			pen.ring(0.8, Color("ffab4a"), 0.14)

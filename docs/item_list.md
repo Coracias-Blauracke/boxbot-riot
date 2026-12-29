@@ -1,26 +1,27 @@
 # Item list
 
-The passive items as authored, 146 of them, in five tiers. The tables are printed
-from `content/items/` with the same text the shop shows, so when a number
-changes the file is right and this page is out of date.
+The 150 passive items, worded as the shop words them. **Bold** ones are settled for a build
+and live in `content/items/`; the rest wait in `content/old/items/`. When an item
+changes, change its row in the same commit.
 
-Two kinds, and the split decides the cost of a new one: a bundle of stat lines
-is a `.tres` and no code; a behaviour is one of the classes in
-`core/effects/library/`, which cover families ("on X, do Y") rather than items.
+A bundle of stat lines is a `.tres` and no code. A behaviour is one of the classes in
+`core/effects/library/`; they cover families ("on X, do Y"), so look there before writing
+a new one. Damage lands in whole points and the weakest enemies have 2 HP, so +1 damage on
+a fast weapon is a lot.
 
-Numbers are small on purpose. Damage lands in whole points and the weakest
-enemies have 2 HP, so +1 damage on a fast weapon is a lot.
+`max_copies` limits how many one player may hold; at the limit the item leaves their shop until
+they sell one. 0, the default, is no limit.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
-| 1 common | 39 | 100 | -3 |
+| 1 common | 40 | 100 | -3 |
 | 2 uncommon | 42 | 24 | +1 |
-| 3 rare | 36 | 4 | +1.2 |
+| 3 rare | 38 | 4 | +1.2 |
 | 4 epic | 20 | 0 | +0.9 |
-| 5 legendary | 9 | -3 | +0.35 |
+| 5 legendary | 10 | -3 | +0.35 |
 
-A weight at or below zero means "not yet": legendaries start to appear on wave
-10. Weapons have four tiers and never roll the fifth.
+A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
+have four tiers and never roll the fifth.
 
 ## Tier 1 - common
 
@@ -52,7 +53,7 @@ A weight at or below zero means "not yet": legendaries start to appear on wave
 | Fridge Magnet | 10 | +50 Pickup Range |
 | Short Fuse | 12 | +10% Area Size |
 | Spiked Bumper | 14 | Each hit you take: deal 4 damage to the enemy |
-| Duct Tape | 14 | Every 12 scrap you collect: heal 2 HP |
+| Duct Tape | 14 | Every 16 scrap pickups: heal 1 HP (up to 12 heals per wave) |
 | First Aid Kit | 14 | Every 3 hits you take: heal 6 HP |
 | Lunch Money | 16 | Each wave survived: +4 scrap |
 | Coupon Book | 18 | The first reroll of a visit is free |
@@ -65,6 +66,7 @@ A weight at or below zero means "not yet": legendaries start to appear on wave
 | Tally Marks | 16 | +1% Crit Chance for every 15 kills this wave, up to +10% Crit Chance |
 | Fresh Paint | 15 | +6% Dodge after 5s without being hurt |
 | Opening Statement | 15 | +20% damage to unhurt enemies |
+| **Spare Spring** | 14 | +1 Max HP; +3% Free Bounce |
 
 ## Tier 2 - uncommon
 
@@ -89,7 +91,6 @@ A weight at or below zero means "not yet": legendaries start to appear on wave
 | Nano Paste | 30 | +0.5 HP Regen |
 | Leech Wire | 32 | +2% Lifesteal |
 | Golden Gear | 36 | +10% Currency Gain |
-| Ricochet Kit | 38 | +1 Bouncing; -1 Ranged Damage |
 | Adrenal Injector | 34 | Each kill: +3% Attack Speed for 3s, up to 5 times |
 | Bull Bar | 30 | +2 Melee Damage after moving for 1.5s |
 | Sniper Nest | 32 | +25% Ranged Damage after standing still for 1s |
@@ -112,6 +113,7 @@ A weight at or below zero means "not yet": legendaries start to appear on wave
 | Loyalty Card | 28 | Each purchase: +2 scrap |
 | Training Dummy | 36 | Each wave survived: +2 Max HP for good |
 | Static Soles | 32 | Every 20 steps: deal 5 damage to the 2 nearest enemies |
+| **Tracking Chip** | 30 | +25% Bounce Homing |
 
 ## Tier 3 - rare
 
@@ -153,6 +155,8 @@ A weight at or below zero means "not yet": legendaries start to appear on wave
 | Quiet Night | 58 | -12% enemies |
 | Acid Rounds | 60 | Ignores 40% of armor |
 | Scar Tissue | 60 | +10 Max HP; Hits on you deal 1 less |
+| **Mirror Hull** | 64 | Your bouncing shots can also bounce off you, at no cost in bounces |
+| **Homing Core** | 62 | +100% Bounce Homing; -5% Lifesteal; -3 Armor |
 
 ## Tier 4 - epic
 
@@ -183,6 +187,7 @@ A weight at or below zero means "not yet": legendaries start to appear on wave
 
 | item | price | what it does |
 |---|---|---|
+| **Ricochet Kit** | 200 | +1 Bouncing; -35% damage |
 | Singularity Core | 200 | +20% Area Size; Every 10 kills: explode on the target for 20 damage in a 260 radius |
 | Infinite Magazine | 210 | +1 Piercing; One attack in 4 deals x3 damage |
 | Phoenix Drive | 220 | Survives a killing blow with 50% HP, once a wave |
@@ -193,11 +198,9 @@ A weight at or below zero means "not yet": legendaries start to appear on wave
 | Paradox Battery | 210 | Blocks one hit every 4s, No hit takes more than 20% of your max HP |
 | Arsenal Harness | 220 | +2 Weapon Slots; +3% Attack Speed for every weapon |
 
-## What it cannot say yet
+## What an item cannot do yet
 
-- **Luck, harvesting and engineering** still do nothing, so no item grants them.
-- **Turrets, drones and beams** have no delivery kind.
-- **Areas that stay** (a puddle that keeps hurting) do not exist; every
-  explosion is an instant.
-- **Items that replace a weapon's own axis** (a fan instead of a single shot):
-  the pellet count lives on the weapon's `SpreadPattern`, not in a stat.
+- Give LUCK, HARVESTING or ENGINEERING: nothing reads those stats.
+- Add projectiles: the count belongs to the weapon's `SpreadPattern`.
+- Add knockback: weapons have it, there is no stat for it.
+- Set down a turret or a drone: only a weapon does.

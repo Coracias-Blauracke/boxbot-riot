@@ -22,6 +22,19 @@ extends Resource
 ## owned strip. Naming it here means the detail block, the owned strip and the
 ## offer row stop knowing which kind of thing they are drawing at all.
 
+## Content settled for a build is in content/<kind>/. Everything designed before
+## that is in content/old/<kind>/ until it is adapted or thrown away, see
+## docs/builds.md.
+const OLD := "res://content/old/"
+
+## The file of one weapon, item or character by its name, wherever it is.
+static func path_of(kind: String, id: String) -> String:
+	var path := "res://content/%s/%s.tres" % [kind, id]
+	return path if ResourceLoader.exists(path) else OLD + "%s/%s.tres" % [kind, id]
+
+func is_old() -> bool:
+	return resource_path.begins_with(OLD)
+
 ## Translation key, not display text.
 @export var display_key: String = ""
 @export var icon: Texture2D
@@ -63,6 +76,11 @@ func effects() -> Array[DynamicEffect]:
 ## the shop is the last place that should fail quietly.
 func can_be_acquired_by(_host: Variant) -> bool:
 	return false
+
+## Whether it may be on sale for this buyer at all. Not the same question: a
+## weapon is shown to somebody with a full rack, who may sell one to make room.
+func is_offered_to(_host: Variant) -> bool:
+	return true
 
 ## Whether it can go back. False for a character: the owned strip carries one,
 ## and "you cannot sell yourself" falls out of this rather than out of a branch
