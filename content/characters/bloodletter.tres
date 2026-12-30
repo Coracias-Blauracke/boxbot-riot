@@ -8,7 +8,7 @@
 [ext_resource type="Script" path="res://core/effects/library/effect_heal_when_hitting_status.gd" id="effect_heal_when_hitting_status"]
 [ext_resource type="Resource" path="res://content/statuses/bleed.tres" id="bleed"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="weapon_data"]
-[ext_resource type="Resource" path="res://content/weapons/serrated_drill_1.tres" id="serrated_drill_1"]
+[ext_resource type="Resource" path="res://content/weapons/glaive_1.tres" id="glaive_1"]
 
 [sub_resource type="Resource" id="stat_modifier_1"]
 script = ExtResource("stat_modifier")
@@ -43,4 +43,4 @@ base_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1")
 innate_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1"), SubResource("effect_2")])
 weapon_slots = 6
 shop_slots = 4
-starting_weapons = Array[ExtResource("weapon_data")]([ExtResource("serrated_drill_1")])
+starting_weapons = Array[ExtResource("weapon_data")]([ExtResource("glaive_1")])

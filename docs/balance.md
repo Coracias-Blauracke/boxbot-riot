@@ -164,6 +164,23 @@ Slowing alone saves little health, because a player outruns everybody anyway. Si
 wave 5, 10 seeds: 11.1 bars, with Frost Vent 9.1, with Absolute Zero 9.8. It pays through the
 weapons that hit the slowed harder.
 
+Characters of the settled builds on wave 1 with the weapon they start with, 8 seeds:
+
+| character | weapon | bars | killed of 50 |
+|---|---|---|---|
+| Frostbite | Frost Sprayer | 0.02 | 49 |
+| Toxicologist | Toxic Dart | 0.20 | 47 |
+| Skewer | Crossbow | 0.24 | 50 |
+| Bank Shot | Carom Pistol | 0.31 | 45 |
+| Pyromaniac | Dragon Breath | 0.32 | 47 |
+| Pyromaniac | Flare Gun, too slow for a crowd alone | 1.81 | 22 |
+| Wrecker | Baseball Bat | 0.47 | 50 |
+| Standard Unit | Bolt Driver | 0.51 | 45 |
+| Brawler | Brass Knuckles | 0.64 | 50 |
+| Bloodletter | Glaive | 0.72 | 50 |
+| Bloodletter | Serrated Drill | 1.05 | 50 |
+| Bullseye | Hand Cannon | 1.16 | 39 |
+
 The four builds of statuses on the benches, six weapons of tier I, no class bonus, 3 seeds.
 Seconds to 80% of 45 bugs and to the end of a boss of 900 HP:
 

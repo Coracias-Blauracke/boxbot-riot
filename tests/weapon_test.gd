@@ -1142,6 +1142,7 @@ func _test_the_fire_build() -> void:
 
 	var pyro := EntityModel.new(load("res://content/characters/pyromaniac.tres") as CharacterData)
 	pyro.faction = WorldTypes.Faction.PLAYERS
+	_check_bool("Pyromaniac starts with more than one shot", (load("res://content/characters/pyromaniac.tres") as CharacterData).starting_weapons == [_family("dragon_breath", 1)], true)
 	_check("Pyromaniac: hits deal 40% less", _hit_by(pyro, StatTypes.DamageType.MELEE, -1), 12.0)
 	var hit := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
 	var event := DamageEvent.new()
@@ -1386,6 +1387,7 @@ func _test_the_bleed_build() -> void:
 
 	var letter := EntityModel.new(load("res://content/characters/bloodletter.tres") as CharacterData)
 	_check("Bloodletter: 15 HP", letter.get_max_hp(), 15.0)
+	_check_bool("and starts with a long reach", (load("res://content/characters/bloodletter.tres") as CharacterData).starting_weapons == [_family("glaive", 1)], true)
 	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO, 5000.0)
 	letter.faction = WorldTypes.Faction.PLAYERS
 	for i in 100:
