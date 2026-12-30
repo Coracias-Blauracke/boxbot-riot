@@ -17,5 +17,6 @@ status_id = &"shock"
 base_duration = 0.6
 max_stacks = 1
 tick_interval = 0.0
-refresh_mode = 0
+refresh_mode = 2
+rest_time = 2.0
 scaling = Array[ExtResource("2_scale")]([SubResource("s_chance")])

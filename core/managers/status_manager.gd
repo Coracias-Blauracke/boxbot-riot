@@ -10,6 +10,7 @@ signal status_applied(status_id: StringName, stacks: int)
 signal status_removed(status_id: StringName)
 
 var _active: Dictionary = {}  # StringName -> ActiveStatus
+var _resting: Dictionary = {}  # StringName -> seconds, see StatusEffect.rest_time
 
 ## Returns the ActiveStatus if the status landed, null if it was resisted,
 ## cancelled by a pipeline effect, or lost the chance roll.
@@ -23,6 +24,8 @@ func apply(
 ) -> ActiveStatus:
 	if definition == null or definition.status_id.is_empty():
 		push_warning("StatusManager.apply: status has no status_id")
+		return null
+	if _resting.has(definition.status_id):
 		return null
 
 	var event := StatusEvent.new()
@@ -105,6 +108,12 @@ func clear_all(host: EntityModel) -> void:
 ## Advances every active status. Called once per frame by the entity's view,
 ## or directly by tests.
 func tick(host: EntityModel, delta: float) -> void:
+	# Before the statuses, so one that ends now rests in full.
+	for status_id: StringName in _resting.keys():
+		_resting[status_id] -= delta
+		if _resting[status_id] <= 0.0:
+			_resting.erase(status_id)
+
 	for status in get_all():
 		var definition := status.definition()
 
@@ -182,6 +191,8 @@ func _expire(host: EntityModel, status: ActiveStatus) -> void:
 	host.stats.remove_all_from_source(status)
 	host.effects.unregister(status)
 	_active.erase(definition.status_id)
+	if definition.rest_time > 0.0:
+		_resting[definition.status_id] = definition.rest_time
 
 	host.notify(Hooks.Hook.ON_STATUS_EXPIRED, _describe(host, status))
 	status_removed.emit(definition.status_id)

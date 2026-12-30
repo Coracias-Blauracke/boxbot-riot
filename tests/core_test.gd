@@ -118,6 +118,8 @@ func _initialize() -> void:
 	_test_outgoing_damage_sees_the_target()
 	_test_hits_can_apply_a_status_but_ticks_cannot()
 	_test_damage_bonus_against_a_status()
+	_test_a_status_that_rests()
+	_test_copies_of_a_chance()
 	_test_healing_off_a_statused_target()
 	_test_doubling_stacks_only_on_the_applier_side()
 	_test_apply_tally_counts_fresh_targets_only()
@@ -1818,6 +1820,38 @@ func _test_hits_can_apply_a_status_but_ticks_cannot() -> void:
 	_hit(lucky, 1.0, miser)
 	_check_bool("a chance stat alone makes it land", lucky.statuses.has(&"bleed"), true)
 
+## Shock from many weapons at once must not hold anybody for ever.
+func _test_a_status_that_rests() -> void:
+	var shock := load("res://content/statuses/shock.tres") as StatusEffect
+	var bug := _living(200.0)
+	_check_bool("a jolt lands", bug.apply_status(shock) != null, true)
+	bug.tick_statuses(0.4)
+	bug.apply_status(shock)
+	bug.tick_statuses(0.3)
+	_check_bool("a second one does not make it longer", bug.statuses.has(&"shock"), false)
+	_check_bool("and none lands right after", bug.apply_status(shock) == null, true)
+	bug.tick_statuses(1.9)
+	_check_bool("nor just before two seconds", bug.apply_status(shock) == null, true)
+	_check_bool("everything else does", bug.apply_status(load("res://content/statuses/slow.tres")) != null, true)
+	bug.tick_statuses(0.2)
+	_check_bool("then it can again", bug.apply_status(shock) != null, true)
+
+## A slow has one stack, so more copies of an item have to mean more chance.
+func _test_copies_of_a_chance() -> void:
+	var landed := func(id: String, base: float, copies: int, needs: StringName = &"") -> int:
+		var effect := EffectApplyStatusOnHit.new()
+		effect.status = load("res://content/statuses/%s.tres" % id)
+		effect.base_chance = base
+		effect.required_status = needs
+		var attacker := _living()
+		attacker.effects.register(EffectInstance.new(effect, &"test", copies))
+		var victim := _living(200.0)
+		_hit(victim, 1.0, attacker)
+		return victim.statuses.get_stacks(StringName(id))
+	_check_int("two copies of half a chance to slow are a whole one", landed.call("slow", 0.5, 2), 1)
+	_check_int("three copies of a bleed are three stacks", landed.call("bleed", 1.0, 3), 3)
+	_check_int("nothing on a target without what it needs", landed.call("shock", 1.0, 1, &"slow"), 0)
+
 func _test_damage_bonus_against_a_status() -> void:
 	var burn := _make_bleed()
 	burn.status_id = &"burn"
@@ -1835,6 +1869,11 @@ func _test_damage_bonus_against_a_status() -> void:
 	var burning := _living(200.0)
 	burning.apply_status(burn, attacker)
 	_check("and +50% against a burning one", _hit(burning, 10.0, attacker), 15.0)
+	var tick := DamageEvent.new()
+	tick.source = attacker
+	tick.amount = 10.0
+	tick.damage_type = StatTypes.DamageType.BURN
+	_check("but not for the fire itself", burning.apply_damage(tick), 10.0)
 
 	# The count variant, which is the same class with the other field set.
 	var diverse := EffectDamageVersusStatus.new()
@@ -4433,7 +4472,7 @@ func _test_robot_base_layers() -> void:
 
 func _test_characters_with_a_look_of_their_own() -> void:
 	var base := load("res://content/appearances/robot_base.tres") as AppearanceData
-	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac"]:
+	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac", "frostbite"]:
 		var character := load("res://content/characters/%s.tres" % id) as CharacterData
 		var look := character.appearance
 		_check_bool("%s has a head and a torso of its own" % id,
@@ -4506,6 +4545,7 @@ func _test_the_items_of_finished_builds_have_a_look() -> void:
 		"whetstone", "hydraulic_arm", "domino", "follow_through", "dead_weight",
 		"hand_wraps", "close_quarters", "second_skin", "one_two", "title_belt",
 		"hot_coil", "dry_grass", "flash_point", "pyrojoy", "firestorm",
+		"damp_rag", "frost_vent", "black_ice", "frost_core", "absolute_zero",
 	]:
 		var item := load("res://content/items/%s.tres" % id) as ItemData
 		_check_bool("%s shows on the robot" % id, item.worn.is_empty(), false)

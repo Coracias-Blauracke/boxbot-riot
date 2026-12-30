@@ -2,7 +2,7 @@
 
 123 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists and fire ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire and cold ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -45,6 +45,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `bloody` | BLEED_CHANCE, BLEED_DAMAGE |
 | `fist` | ARMOR, DODGE |
 | `fire` | BURN_SPREAD_RADIUS, BURN_DAMAGE |
+| `cold` | SLOW_CHANCE, SLOW_POWER |
 | `elemental` | ELEMENTAL_DAMAGE, STATUS_CHANCE; on every weapon whose damage is elemental |
 
 A class bonus lands on the holder and reaches every weapon they carry, so prefer stats that
@@ -162,6 +163,15 @@ a small `share`. One activation rolls one crit.
 | Nest Torch | 3 / 5 / 7 / 11 | 1 s | 24 | The flamethrower: one wide breath of fire a second. |
 | Thermal Lance | 9 / 14 / 22 / 34 | 1.5 s | 20 | A long hot poke through the front rank. |
 
+### Cold (4)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
+| Frost Sprayer | 2 / 3 / 5 / 7 | 1 s | 22 | One cold breath a second. More than half of what it touches slows down. |
+| Cryo Grenade | 3 / 5 / 7 / 11 | 2.8 s | 20 | Leaves a patch of winter: whoever stands in it is slow. |
+| Icicle Rifle | 9 / 14 / 22 / 34 | 1.15 s | 18 | Shatters on what is already slow: half as much again. |
+| Ice Pick | 9 / 14 / 22 / 34 | 1.2 s | 16 | Stabs, and half as hard again at what is already slow. |
+
 ### Explosive (13)
 
 | family | damage, tiers I-IV | every | price I | what it is |
@@ -196,15 +206,6 @@ a small `share`. One activation rolls one crit.
 |---|---|---|---|---|
 | Plasma Cutter | 3 / 5 / 7 / 11 | 0.17 s | 24 | Short, white-hot, and shells do not matter. |
 | Angle Grinder | 2 / 3 / 5 / 7 | 1.45 s | 20 | Every shower of sparks may set the bug on fire. |
-
-### Cold (4)
-
-| family | damage, tiers I-IV | every | price I | what it is |
-|---|---|---|---|---|
-| Frost Sprayer | 2 / 3 / 5 / 7 | 0.3 s | 22 | A cold fog that slows whatever walks into it. |
-| Icicle Rifle | 17 / 26 / 41 / 63 | 1.05 s | 18 | Shatters on what is already slow: +70%. |
-| Cryo Grenade | 3 / 5 / 7 / 11 | 2.8 s | 20 | Leaves a patch of winter. |
-| Ice Pick | 9 / 14 / 22 / 34 | 1.05 s | 16 | Quick stabs, double against the slowed. |
 
 ### Chemical (5)
 

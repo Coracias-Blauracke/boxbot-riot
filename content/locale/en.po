@@ -150,7 +150,7 @@ msgid "CHAR_FROSTBITE"
 msgstr "Frostbite"
 
 msgid "CHAR_FROSTBITE_DESC"
-msgstr "Slows whatever it touches and hits the slowed much harder. Never in a hurry, because nothing else is either."
+msgstr "Slows whatever it touches and hits the slowed much harder. Whoever is not slow yet hardly feels it."
 
 msgid "CHAR_FURNACE"
 msgstr "Furnace"
@@ -385,6 +385,9 @@ msgstr "Bloody"
 
 msgid "CLASS_BOUNCY"
 msgstr "Bouncy"
+
+msgid "CLASS_COLD"
+msgstr "Cold"
 
 msgid "CLASS_ELEMENTAL"
 msgstr "Elemental"
@@ -1069,6 +1072,12 @@ msgstr "Flash Point"
 
 msgid "ITEM_FIRESTORM"
 msgstr "Firestorm"
+
+msgid "ITEM_BLACK_ICE"
+msgstr "Black Ice"
+
+msgid "ITEM_ABSOLUTE_ZERO"
+msgstr "Absolute Zero"
 
 msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
@@ -2012,6 +2021,63 @@ msgstr "Thermal Lance II"
 msgid "WEAPON_THERMAL_LANCE_I"
 msgstr "Thermal Lance I"
 
+msgid "PROJ_FROST_SPRAYER_SHOT"
+msgstr "Frost Sprayer Shot"
+
+msgid "WEAPON_FROST_SPRAYER_IV"
+msgstr "Frost Sprayer IV"
+
+msgid "WEAPON_FROST_SPRAYER_III"
+msgstr "Frost Sprayer III"
+
+msgid "WEAPON_FROST_SPRAYER_II"
+msgstr "Frost Sprayer II"
+
+msgid "WEAPON_FROST_SPRAYER_I"
+msgstr "Frost Sprayer I"
+
+msgid "PROJ_CRYO_GRENADE_SHOT"
+msgstr "Cryo Grenade Shot"
+
+msgid "WEAPON_CRYO_GRENADE_IV"
+msgstr "Cryo Grenade IV"
+
+msgid "WEAPON_CRYO_GRENADE_III"
+msgstr "Cryo Grenade III"
+
+msgid "WEAPON_CRYO_GRENADE_II"
+msgstr "Cryo Grenade II"
+
+msgid "WEAPON_CRYO_GRENADE_I"
+msgstr "Cryo Grenade I"
+
+msgid "PROJ_ICICLE_RIFLE_SHOT"
+msgstr "Icicle Rifle Shot"
+
+msgid "WEAPON_ICICLE_RIFLE_IV"
+msgstr "Icicle Rifle IV"
+
+msgid "WEAPON_ICICLE_RIFLE_III"
+msgstr "Icicle Rifle III"
+
+msgid "WEAPON_ICICLE_RIFLE_II"
+msgstr "Icicle Rifle II"
+
+msgid "WEAPON_ICICLE_RIFLE_I"
+msgstr "Icicle Rifle I"
+
+msgid "WEAPON_ICE_PICK_IV"
+msgstr "Ice Pick IV"
+
+msgid "WEAPON_ICE_PICK_III"
+msgstr "Ice Pick III"
+
+msgid "WEAPON_ICE_PICK_II"
+msgstr "Ice Pick II"
+
+msgid "WEAPON_ICE_PICK_I"
+msgstr "Ice Pick I"
+
 msgid "PROJ_SLAG_CHARGE"
 msgstr "Slag Charge"
 
@@ -2287,63 +2353,6 @@ msgstr "Angle Grinder II"
 
 msgid "WEAPON_ANGLE_GRINDER_I"
 msgstr "Angle Grinder I"
-
-msgid "PROJ_FROST_SPRAYER_SHOT"
-msgstr "Frost Sprayer Shot"
-
-msgid "WEAPON_FROST_SPRAYER_IV"
-msgstr "Frost Sprayer IV"
-
-msgid "WEAPON_FROST_SPRAYER_III"
-msgstr "Frost Sprayer III"
-
-msgid "WEAPON_FROST_SPRAYER_II"
-msgstr "Frost Sprayer II"
-
-msgid "WEAPON_FROST_SPRAYER_I"
-msgstr "Frost Sprayer I"
-
-msgid "PROJ_ICICLE_RIFLE_SHOT"
-msgstr "Icicle Rifle Shot"
-
-msgid "WEAPON_ICICLE_RIFLE_IV"
-msgstr "Icicle Rifle IV"
-
-msgid "WEAPON_ICICLE_RIFLE_III"
-msgstr "Icicle Rifle III"
-
-msgid "WEAPON_ICICLE_RIFLE_II"
-msgstr "Icicle Rifle II"
-
-msgid "WEAPON_ICICLE_RIFLE_I"
-msgstr "Icicle Rifle I"
-
-msgid "PROJ_CRYO_GRENADE_SHOT"
-msgstr "Cryo Grenade Shot"
-
-msgid "WEAPON_CRYO_GRENADE_IV"
-msgstr "Cryo Grenade IV"
-
-msgid "WEAPON_CRYO_GRENADE_III"
-msgstr "Cryo Grenade III"
-
-msgid "WEAPON_CRYO_GRENADE_II"
-msgstr "Cryo Grenade II"
-
-msgid "WEAPON_CRYO_GRENADE_I"
-msgstr "Cryo Grenade I"
-
-msgid "WEAPON_ICE_PICK_IV"
-msgstr "Ice Pick IV"
-
-msgid "WEAPON_ICE_PICK_III"
-msgstr "Ice Pick III"
-
-msgid "WEAPON_ICE_PICK_II"
-msgstr "Ice Pick II"
-
-msgid "WEAPON_ICE_PICK_I"
-msgstr "Ice Pick I"
 
 msgid "PROJ_PEST_SPRAYER_SHOT"
 msgstr "Pest Sprayer Shot"

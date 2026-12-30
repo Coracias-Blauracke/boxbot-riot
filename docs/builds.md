@@ -416,7 +416,62 @@ Grass), a gas burner with a blue flame (Flash Point), a stove door with a fire b
 |---|---|---|
 | Pyromaniac | every hit lights, whatever the weapon; hits deal 40% less | in game |
 
-## 7. Statuses
+## 7. Cold
+
+Makes room and lets something else hit harder. The best partner in co-op, and the weakest build
+alone.
+
+### How it should work
+
+| point | state |
+|---|---|
+| A slow takes 30% of an enemy's speed for 3 s. It does not pile up; Slow Power makes it stronger. | in game |
+| Two weapons slow, two hit the slowed harder and do not slow, so a rack needs both. | in game |
+| What is not slowed yet is the weak side. Frost Vent repairs it. | in game |
+| A shock stops somebody for 0.6 s and cannot land on them again for 2 s, whoever sends it. | in game |
+| An enemy shows nowhere that it is slowed. The user decides about a mark. | idea |
+
+### Weapons
+
+All four carry the classes `cold` and `elemental`.
+
+| weapon | pace | grows with | its own effect | state |
+|---|---|---|---|---|
+| Frost Sprayer | one breath a second | Elemental 20% | three puffs through four enemies each, 60% to slow | in game |
+| Cryo Grenade | very slow, one in 2.8 s | Elemental 20% | a patch of radius 120 for 3 s that always slows | in game |
+| Icicle Rifle | one in 1.15 s | Elemental 50% | +50% damage to the slowed | in game |
+| Ice Pick | one in 1.2 s | Elemental 50% | a melee weapon, a short stab: +50% damage to the slowed | in game |
+
+### Class
+
+| point | state |
+|---|---|
+| +5% Slow Chance at 2 and 4 weapons, +5% Slow Power at 3 and 5, both at 6. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Damp Rag | 1 | 3 | 10% of hits slow, and 10% more for each copy | in game |
+| Frost Vent | 2 | 1 | every 4 s everybody within 220 is slowed | in game |
+| Black Ice | 3 | 1 | 5% of hits on the slowed shock them. Status Chance of the elemental class counts | in game |
+| Frost Core | 4 | 1 | +15% damage to the slowed | in game |
+| Absolute Zero | 5 | 1 | every 0.5 s everybody within 250 is slowed, by 45% instead of 30%; -10% Movement Speed | in game |
+
+- "+% damage to the slowed" is for hits. The ticks of a fire or a poison do not get it.
+- **The combination**: Absolute Zero and Ice Picks, a cold build that fights with a blade.
+
+What each looks like on the robot: a wet towel round the neck (Damp Rag), a car's air vent with
+moving slats (Frost Vent), mirrored ski goggles (Black Ice), a block of ice on the lid (Frost
+Core), a fan with three turning blades on the back (Absolute Zero).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Frostbite | 40% of hits slow; hits deal 25% less, and 60% more to the slowed | in game |
+
+## 8. Statuses
 
 Not started. Noted while working on bouncing.
 

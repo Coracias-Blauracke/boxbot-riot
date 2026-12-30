@@ -10,11 +10,11 @@
 [ext_resource type="Resource" path="res://content/weapon_looks/frost_sprayer.tres" id="ext_8"]
 [ext_resource type="Resource" path="res://content/statuses/slow.tres" id="ext_9"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_10"]
-[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_11"]
+[ext_resource type="Script" path="res://core/weapons/spread_cone.gd" id="ext_11"]
 [ext_resource type="Resource" path="res://content/projectiles/frost_sprayer_shot.tres" id="ext_12"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_13"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_14"]
-[ext_resource type="Resource" path="res://content/old/weapons/frost_sprayer_2.tres" id="ext_15"]
+[ext_resource type="Resource" path="res://content/weapons/frost_sprayer_2.tres" id="ext_15"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
@@ -24,7 +24,7 @@ value = 2.0
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
 stat = 11
-value = 300.0
+value = 280.0
 
 [sub_resource type="Resource" id="sub_3"]
 script = ExtResource("ext_2")
@@ -39,24 +39,25 @@ value = 12.0
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_2")
 stat = 12
-value = 4.0
+value = 3.0
 
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_3")
 stat = 7
-coefficient = 0.35
+coefficient = 0.2
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_4")
-base_interval = 0.297
+base_interval = 1.0
 
 [sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_6")
 status = ExtResource("ext_9")
-base_chance = 0.35
+base_chance = 0.6
 
 [sub_resource type="Resource" id="sub_9"]
 script = ExtResource("ext_11")
+count = 3
 
 [sub_resource type="Resource" id="sub_10"]
 script = ExtResource("ext_14")
@@ -68,7 +69,7 @@ spread = SubResource("sub_9")
 targeting = SubResource("sub_10")
 projectile = ExtResource("ext_12")
 upgrades_into = ExtResource("ext_15")
-tags = Array[StringName]([&"rapid", &"elemental"])
+tags = Array[StringName]([&"cold", &"elemental"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_6")])
 elemental = true
 look = ExtResource("ext_8")

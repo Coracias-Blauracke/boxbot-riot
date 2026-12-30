@@ -36,6 +36,9 @@ enum RefreshMode {
 
 @export var refresh_mode: RefreshMode = RefreshMode.REFRESH
 
+## Seconds after it ends in which it cannot land on the same target again.
+@export var rest_time: float = 0.0
+
 ## Which of the applier's stats modify which axis of this status.
 ##
 ## Empty means the status is exactly what is authored above and nothing can

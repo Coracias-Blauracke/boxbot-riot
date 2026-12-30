@@ -23,6 +23,9 @@ extends DynamicEffect
 ## the status on every single hit and turn the stat into a penalty.
 @export var base_chance: float = 0.0
 
+## Only on a target that carries this one already. Empty is any target.
+@export var required_status: StringName = &""
+
 func get_hooks() -> Array:
 	return [Hooks.Hook.ON_DAMAGE_DEALT]
 
@@ -45,15 +48,28 @@ func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 	if not damage_types.is_empty() and not damage_types.has(damage.damage_type):
 		return
 
+	if not required_status.is_empty() and not damage.target.statuses.has(required_status):
+		return
+
 	var chosen := _choose(host as EntityModel)
 	if chosen == null:
 		return
 
 	# The roll lives in StatusManager, off the status' CHANCE axis, so this only
-	# has to ask. Stacks scale with copies held.
+	# has to ask.
 	damage.target.apply_status(
-		chosen, host as EntityModel, stacks * inst.stacks, -1.0, base_chance
+		chosen, host as EntityModel, _stacks(inst, chosen), -1.0, _chance(inst, chosen)
 	)
+
+## More copies are more stacks, and more chance for a status that has only one.
+static func _piles_up(chosen: StatusEffect) -> bool:
+	return chosen != null and chosen.max_stacks > 1
+
+func _stacks(inst: EffectInstance, chosen: StatusEffect) -> int:
+	return stacks * (inst.stacks if _piles_up(chosen) else 1)
+
+func _chance(inst: EffectInstance, chosen: StatusEffect) -> float:
+	return base_chance * (1.0 if _piles_up(chosen) else float(inst.stacks))
 
 func _choose(_host: EntityModel) -> StatusEffect:
 	return status
@@ -62,9 +78,12 @@ func _name() -> String:
 	return status.status_id if status != null else &"nothing"
 
 func describe(inst: EffectInstance) -> String:
+	var who := "Hits" if required_status.is_empty() else "Hits on enemies with %s" % required_status
+	var what := "%d %s" % [_stacks(inst, status), _name()]
+	var chance := _chance(inst, status)
 	# Only a stat raises it from nothing, so "a 0% chance" would read as broken.
-	if is_zero_approx(base_chance):
-		return "Hits can cause %d %s" % [stacks * inst.stacks, _name()]
-	if base_chance >= 1.0:
-		return "Hits cause %d %s" % [stacks * inst.stacks, _name()]
-	return "Hits have a %d%% base chance to cause %d %s" % [roundi(base_chance * 100.0), stacks * inst.stacks, _name()]
+	if is_zero_approx(chance):
+		return "%s can cause %s" % [who, what]
+	if chance >= 1.0:
+		return "%s cause %s" % [who, what]
+	return "%s have a %d%% base chance to cause %s" % [who, roundi(chance * 100.0), what]

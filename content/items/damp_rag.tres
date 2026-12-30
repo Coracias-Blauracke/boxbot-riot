@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="effect_apply_status_on_hit"]
+[ext_resource type="Resource" path="res://content/statuses/slow.tres" id="slow"]
+[ext_resource type="Resource" path="res://content/item_looks/damp_rag_neck.tres" id="damp_rag_neck"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_apply_status_on_hit")
+status = ExtResource("slow")
+base_chance = 0.1
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 3
+tags = Array[StringName]([&"cold"])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_DAMP_RAG"
+tier = 1
+base_price = 14
+worn = Array[ExtResource("appearance_layer")]([ExtResource("damp_rag_neck")])

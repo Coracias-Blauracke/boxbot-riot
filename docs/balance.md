@@ -143,6 +143,16 @@ bodies; blades by the `hunt` bot:
 | Nest Torch | 19 | 218 |
 | Dragon Breath | 17 | 198 |
 | Molotov | 14 | 232 |
+| Icicle Rifle | 46 | 130 |
+| Frost Sprayer | 39 | 172 |
+| Ice Pick | 38 | 220 |
+| the same with Absolute Zero | 27 | 223 |
+| Cryo Grenade | 30 | 197 |
+| three Frost Sprayers and three Icicle Rifles | 25 | 158 |
+
+Slowing alone saves little health, because a player outruns everybody anyway. Six Carom Pistols on
+wave 5, 10 seeds: 11.1 bars, with Frost Vent 9.1, with Absolute Zero 9.8. It pays through the
+weapons that hit the slowed harder.
 
 ## Open: a little more health for the crowd
 

@@ -188,7 +188,7 @@ own properties (`scale`, `visible`, `name`) must not be shadowed.
 | burn | always from a fire weapon | one stack, stronger with Elemental and Burn Damage | 5 ticks; jumps from a corpse to another |
 | poison | rarely, 2-5% | no limit | never |
 | slow | by item | - | on a timer |
-| shock | by weapon | - | 0.6 s of almost no movement |
+| shock | by weapon | - | 0.6 s of almost no movement, then 2 s without another (`rest_time`) |
 | corrode | by weapon | 5 stacks of -5 armour | on a timer |
 
 A status takes its numbers from whoever applied it, at that moment. The chance to apply one

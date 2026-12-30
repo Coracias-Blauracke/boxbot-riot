@@ -140,6 +140,13 @@ const FIRE: Array[Dictionary] = [
 	{"id": "thermal_lance", "build": "fire", "note": "A long hot poke through the front rank.", "dmg": 9, "delay": 0.6, "price": 20, "el": true, "share": 0.5, "swing": [{"m": "thrust", "reach": 240, "size": 34}], "fx": [["status", "burn", 1.0]], "tags": ["fire", "elemental"]},
 ]
 
+const COLD: Array[Dictionary] = [
+	{"id": "frost_sprayer", "build": "cold", "note": "One cold breath a second. More than half of what it touches slows down.", "dmg": 2, "every": 1.0, "price": 22, "range": 280, "el": true, "share": 0.2, "cone": 3, "spread": 12, "pierce": 3, "shot": {"shape": "PUFF", "size": 22, "speed": 560, "keep_pierce": 1.0, "tint": "a8dcff"}, "fx": [["status", "slow", 0.6]], "tags": ["cold", "elemental"]},
+	{"id": "cryo_grenade", "build": "cold", "note": "Leaves a patch of winter: whoever stands in it is slow.", "dmg": 3, "every": 2.8, "price": 20, "share": 0.2, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 850, "end": true, "tint": "e4f6ff", "blast": {"r": 120, "share": 0.7, "edge": 1.0, "linger": [3.0, 0.5], "tint": "bfe6ff"}}, "fx": [["status", "slow", 1.0]], "tags": ["cold", "elemental"]},
+	{"id": "icicle_rifle", "build": "cold", "note": "Shatters on what is already slow: half as much again.", "dmg": 9, "every": 1.15, "price": 18, "share": 0.5, "range": 620, "el": true, "kick": 14, "shot": {"shape": "SPINE", "size": 6, "length": 46, "speed": 2100, "tint": "c4ecff"}, "fx": [["vs", "slow", 0.5]], "tags": ["cold", "elemental"]},
+	{"id": "ice_pick", "build": "cold", "note": "Stabs, and half as hard again at what is already slow.", "dmg": 9, "delay": 0.3, "price": 16, "el": true, "share": 0.5, "swing": [{"m": "thrust", "reach": 140, "size": 33}], "fx": [["vs", "slow", 0.5]], "tags": ["cold", "elemental"]},
+]
+
 const EXPLOSIVE: Array[Dictionary] = [
 	{"id": "slag_mortar", "note": "A lobbed charge that bursts on the first thing it meets.", "dmg": 17, "every": 1.7, "price": 30, "share": 1.1, "range": 500, "spread": 4, "kick": 20, "shot_id": "slag_charge", "shot": {"size": 12, "speed": 1200, "blast": {"r": 160, "share": 0.6, "edge": 0.4, "tint": "ffa840"}}, "tags": ["gun"]},
 	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 18, "every": 1.9, "price": 30, "share": 1.1, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
@@ -167,13 +174,6 @@ const ARC: Array[Dictionary] = [
 const HEAT: Array[Dictionary] = [
 	{"id": "plasma_cutter", "note": "Short, white-hot, and shells do not matter.", "dmg": 3, "every": 0.165, "price": 24, "range": 230, "el": true, "share": 0.4, "pierce": 1, "beam": {"width": 12, "tint": "ffb0f0", "show": 0.16}, "fx": [["armor", 0.6]], "tags": ["rapid", "elemental"]},
 	{"id": "angle_grinder", "note": "Every shower of sparks may set the bug on fire.", "dmg": 2, "delay": 0.25, "price": 20, "el": true, "share": 0.35, "swing": [{"m": "grind", "reach": 158, "size": 49, "pulses": 6}], "fx": [["status", "burn", 0.15]], "tags": ["rapid", "elemental"]},
-]
-
-const COLD: Array[Dictionary] = [
-	{"id": "frost_sprayer", "note": "A cold fog that slows whatever walks into it.", "dmg": 2, "every": 0.297, "price": 22, "range": 300, "el": true, "share": 0.35, "spread": 12, "pierce": 4, "shot": {"shape": "PUFF", "size": 22, "speed": 560, "keep_pierce": 1.0, "tint": "a8dcff"}, "fx": [["status", "slow", 0.35]], "tags": ["rapid", "elemental"]},
-	{"id": "icicle_rifle", "note": "Shatters on what is already slow: +70%.", "dmg": 17, "every": 1.05, "price": 18, "share": 1.15, "range": 620, "pierce": 1, "el": true, "crit": 0.1, "kick": 14, "shot": {"shape": "SPINE", "size": 6, "length": 46, "speed": 2100, "tint": "c4ecff"}, "fx": [["status", "slow", 0.64], ["vs", "slow", 0.7]], "tags": ["gun", "elemental"]},
-	{"id": "cryo_grenade", "note": "Leaves a patch of winter.", "dmg": 3, "every": 2.8, "price": 20, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 850, "end": true, "tint": "e4f6ff", "blast": {"r": 150, "share": 0.7, "edge": 1.0, "linger": [3.0, 0.5], "tint": "bfe6ff"}}, "fx": [["status", "slow", 1.0]], "tags": ["elemental"]},
-	{"id": "ice_pick", "note": "Quick stabs, double against the slowed.", "dmg": 9, "delay": 0.15, "price": 16, "el": true, "crit": 0.15, "swing": [{"m": "thrust", "reach": 140, "size": 33}], "fx": [["status", "slow", 0.6], ["vs", "slow", 1.0]], "tags": ["elemental"]},
 ]
 
 const CHEMICAL: Array[Dictionary] = [
@@ -247,10 +247,10 @@ const THEMES: Array[Array] = [
 	["Heavy blows", HEAVY],
 	["Fists", FISTS],
 	["Fire", FIRE],
+	["Cold", COLD],
 	["Explosive", EXPLOSIVE],
 	["Lightning", ARC],
 	["Heat", HEAT],
-	["Cold", COLD],
 	["Chemical", CHEMICAL],
 	["Blood", BLOOD],
 	["Melee", MELEE],

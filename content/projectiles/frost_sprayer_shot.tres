@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("ext_2")
 speed = 560.0
-lifetime = 1.6
+lifetime = 1.5
 expires_at_range = true
 tint = Color(0.65882355, 0.8627451, 1, 1)
 shape = 3

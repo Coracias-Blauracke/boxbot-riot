@@ -1,6 +1,6 @@
 # Item list
 
-The 166 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 168 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -29,16 +29,17 @@ Chip, Mirror Hull, Homing Core and Ricochet Kit, `piercing` for Waxed Rounds, Ra
 Clean Exit, Dead End and Return Stroke, `precision` for Glass Eye, Spotting Scope, Exit Wound,
 Hollow Points and Overkill, `heavy` for Whetstone, Hydraulic Arm, Domino, Follow-Through and Dead
 Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Belt,
-`fire` for Hot Coil, Dry Grass, Flash Point, Pyrojoy and Firestorm. The shop offers it more often to whoever holds weapons of
+`fire` for Hot Coil, Dry Grass, Flash Point, Pyrojoy and Firestorm,
+`cold` for Damp Rag, Frost Vent, Black Ice, Frost Core and Absolute Zero. The shop offers it more often to whoever holds weapons of
 that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
 | 1 common | 42 | 100 | -3 |
 | 2 uncommon | 44 | 24 | +1 |
-| 3 rare | 43 | 4 | +1.2 |
+| 3 rare | 44 | 4 | +1.2 |
 | 4 epic | 22 | 0 | +0.9 |
-| 5 legendary | 15 | -3 | +0.35 |
+| 5 legendary | 16 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
 have four tiers and never roll the fifth.
@@ -55,7 +56,7 @@ have four tiers and never roll the fifth.
 | Serrated Rounds | 18 | +10% Bleed Chance; Hits have a 25% base chance to cause 1 bleed |
 | Incendiary Rounds | 18 | +10% Burn Chance; Hits have a 15% base chance to cause 1 burn |
 | Leaky Canister | 18 | +2% Poison Chance; Hits have a 3% base chance to cause 1 poison |
-| Damp Rag | 14 | +5% Slow Chance; Hits have a 12% base chance to cause 1 slow |
+| **Damp Rag** | 14 | Hits have a 10% base chance to cause 1 slow |
 | Blood Container | 18 | +1 Bleed Damage; -1 Melee Damage; -1 Ranged Damage |
 | **Hot Coil** | 18 | +1 Burn Damage; -1 Max HP |
 | Diverse Effect | 14 | +15% damage to targets with 2+ statuses |
@@ -131,7 +132,7 @@ have four tiers and never roll the fifth.
 | Gunner Manual | 30 | +2% Crit Chance for every Gun weapon |
 | Butcher Manual | 30 | +1 Melee Damage for every 2 Blade weapons |
 | Field Medic | 30 | Each kill, 2% chance: heal 1 HP |
-| Frost Vent | 30 | Every 4s: put 1 slow on enemies within 260 |
+| **Frost Vent** | 30 | Every 4s: put 1 slow on enemies within 220 |
 | Loyalty Card | 28 | Each purchase: +2 scrap |
 | Training Dummy | 36 | Each wave survived: +1 Max HP for good, up to 8 times |
 | Static Soles | 32 | Every 20 steps: deal 5 damage to the 2 nearest enemies |
@@ -186,6 +187,7 @@ have four tiers and never roll the fifth.
 | **Domino** | 60 | Whoever a melee blow hits falls on the nearest enemy behind them for 50% of the blow |
 | **Exit Wound** | 60 | A critical shot goes through one more enemy |
 | **Flash Point** | 60 | +1 Burn Max Stacks |
+| **Black Ice** | 60 | Hits on enemies with slow have a 5% base chance to cause 1 shock |
 
 ## Tier 4 - epic
 
@@ -211,7 +213,7 @@ have four tiers and never roll the fifth.
 | **Hollow Points** | 100 | +0.25 Crit Multiplier |
 | Black Market Pass | 100 | +50% odds of tier 4 and above in the shop |
 | Overtime Clause | 106 | +6% Attack Speed for every 10s of the wave |
-| Frost Core | 106 | +20% Slow Chance; Hits have a 10% base chance to cause 1 slow; +25% damage to targets with slow |
+| **Frost Core** | 106 | +15% damage to targets with slow |
 | Stim Pump | 104 | +4 HP Regen; Each heal: +15% Attack Speed for 5s |
 
 ## Tier 5 - legendary
@@ -233,6 +235,7 @@ have four tiers and never roll the fifth.
 | **Dead Weight** | 200 | -15% Attack Speed; +50% damage on melee blows |
 | **Overkill** | 200 | Damage a kill did not need goes to the nearest enemy within 250, up to 3 times |
 | **Firestorm** | 200 | +4 Burn Spread Targets; +30% Burn Spread Radius; -25% damage |
+| **Absolute Zero** | 200 | +50% Slow Power; -10% Movement Speed; Every 0.5s: put 1 slow on enemies within 250 |
 
 ## What an item cannot do yet
 

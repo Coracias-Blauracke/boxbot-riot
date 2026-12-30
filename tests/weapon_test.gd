@@ -84,6 +84,7 @@ func _initialize() -> void:
 	_test_a_domino_falls_on_one_more()
 	_test_the_fists_build()
 	_test_the_fire_build()
+	_test_the_cold_build()
 	_test_fire_is_not_lost_on_the_dead()
 	_test_a_blast_takes_the_weapons_share()
 	_test_a_killing_blow_shortens_the_pause_once()
@@ -1150,6 +1151,80 @@ func _body_with(id: String) -> EntityModel:
 	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
 	holder.add_item(_item(id))
 	return holder
+
+# --- cold --------------------------------------------------------------------
+
+## Family: [damage, pace, share of Elemental Damage, piercing].
+const COLD_WEAPONS := {
+	"frost_sprayer": [2, 1.0, 0.2, 3], "cryo_grenade": [3, 2.8, 0.2, 0],
+	"icicle_rifle": [9, 1.15, 0.5, 0], "ice_pick": [9, 0.3, 0.5, 0],
+}
+
+## Damage of a hit for 20 on a bug that is slowed, or not.
+func _hit_slowed(holder: EntityModel, slowed: bool, weapon: WeaponModel = null) -> float:
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+	if slowed:
+		bug.apply_status(load("res://content/statuses/slow.tres"))
+	var event := DamageEvent.new()
+	event.source = holder
+	event.weapon = weapon
+	event.amount = 20.0
+	event.damage_type = StatTypes.DamageType.ELEMENTAL
+	return bug.apply_damage(event)
+
+## The items, class, weapons and character of the cold build, as authored.
+func _test_the_cold_build() -> void:
+	const S := StatTypes.Stat
+	_check_families(COLD_WEAPONS, [&"cold", &"elemental"])
+	var plain := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	for id: String in COLD_WEAPONS:
+		var weapon := _weapon_from(_family(id, 1))
+		var slows := id in ["frost_sprayer", "cryo_grenade"]
+		_check("%s: a hit on the slowed" % id, _hit_slowed(plain, true, weapon), 20.0 if slows else 30.0)
+		var status := weapon._weapon_data.innate_effects[0] as EffectApplyStatusOnHit
+		_check("%s: chance to slow" % id, status.base_chance if status != null else 0.0, {"frost_sprayer": 0.6, "cryo_grenade": 1.0}.get(id, 0.0))
+
+	var core := _body_with("frost_core")
+	_check("Frost Core: 15% more to the slowed", _hit_slowed(core, true), 23.0)
+	_check("nothing to the rest", _hit_slowed(core, false), 20.0)
+	_check_bool("the card of Damp Rag", _says("damp_rag") == "Hits have a 10% base chance to cause 1 slow", true)
+	_check_bool("the card of Black Ice", _says("black_ice") == "Hits on enemies with slow have a 5% base chance to cause 1 shock", true)
+
+	# [item, seconds until it works, how far it reaches]
+	for row: Array in [["frost_vent", 4.0, 220.0], ["absolute_zero", 0.5, 250.0]]:
+		var holder := _body_with(row[0])
+		var near := _body(WorldTypes.Faction.ENEMIES, Vector2(row[2] - 1.0, 0.0))
+		var far := _body(WorldTypes.Faction.ENEMIES, Vector2(row[2] + 1.0, 0.0))
+		var census := _field([holder, near, far])
+		var tick := TickEvent.new()
+		tick.in_combat = true
+		tick.census = census
+		tick.delta = row[1] - 0.1
+		holder.notify(Hooks.Hook.ON_TICK, tick)
+		_check_bool("%s: not yet" % row[0], near.statuses.has(&"slow"), false)
+		tick.delta = 0.2
+		holder.notify(Hooks.Hook.ON_TICK, tick)
+		_check_bool("%s: slows whoever is near" % row[0], near.statuses.has(&"slow"), true)
+		_check_bool("and nobody else", far.statuses.has(&"slow"), false)
+	var zero := _body_with("absolute_zero")
+	zero.stats.add_modifier(S.MOVEMENT_SPEED, StatTypes.Modifier.BASE, 440.0, &"legs")
+	_check("Absolute Zero: slower itself", zero.stats.get_stat(S.MOVEMENT_SPEED), 396.0)
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+	bug.stats.add_modifier(S.MOVEMENT_SPEED, StatTypes.Modifier.BASE, 100.0, &"legs")
+	bug.apply_status(load("res://content/statuses/slow.tres"), zero)
+	_check("a slow takes 45% instead of 30%", bug.stats.get_stat(S.MOVEMENT_SPEED), 55.0)
+
+	var chance := [0.0, 0.05, 0.05, 0.1, 0.1, 0.15]
+	var power := [0.0, 0.0, 0.05, 0.05, 0.1, 0.15]
+	for i in 6:
+		var rack := _rack_of("ice_pick", i + 1)
+		_check("%d cold weapons: slow chance" % (i + 1), rack.stats.get_stat(S.SLOW_CHANCE), chance[i])
+		_check("%d cold weapons: slow power" % (i + 1), rack.stats.get_stat(S.SLOW_POWER), power[i])
+
+	var frostbite := EntityModel.new(load("res://content/characters/frostbite.tres") as CharacterData)
+	frostbite.faction = WorldTypes.Faction.PLAYERS
+	_check("Frostbite: a quarter less", _hit_slowed(frostbite, false), 15.0)
+	_check("60% more to the slowed", _hit_slowed(frostbite, true), 24.0)
 
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:

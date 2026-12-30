@@ -24,8 +24,8 @@ fire is skipped for now. Every number is a starting value.
 3. **A status reads the whole stat**, not the weapon's share: +1 Elemental Damage is +1 on every tick of a fire.
 4. **`cleave` above 1 is exponential.** Scythe Arm: 1.2^10 = 6 times. It gets a ceiling or loses it. `keep_pierce` and `keep_bounce` have one: a shot never grows past double (`ProjectileData.MOST_RETAINED`).
 5. **`EffectBlast` on a kill has no guard against its own kills**, so Chain Detonator runs through a pack without end. `EffectBlastOnEvent` has one (`busy`).
-6. **`EffectApplyStatusOnHit` on an item grows with the square of the copies** when the item also gives chance: 3 copies are 3 stacks at a higher chance. Items here give a base chance and no chance stat.
-7. **`EffectDamageVersusStatus` does not ask `is_hit()`**, so on an item or a character it also multiplies burn, bleed and poison ticks. Add the check before Cold ships.
+6. **More copies of an `EffectApplyStatusOnHit`** are more stacks, and more chance for a status that has only one (slow, shock, burn). Items here give a base chance and no chance stat.
+7. **`EffectDamageVersusStatus` counts hits only**, never the ticks of a status.
 8. **`STATUS_CHANCE` is read by bleed, shock and corrode only.** The `elemental` class steps at 3 and 5 do nothing for fire and cold.
 9. **Bleed and poison ticks are counted twice in DAMAGE_DEALT** (`damage_counter` is DAMAGE_DEALT and `apply_damage` adds it too). Harmless in play; bench "dealt" is too high for them.
 10. The Siege Gun in the game takes 66% of max health, 19 damage at 20 HP. The proposal below is 40%.
@@ -42,39 +42,11 @@ fire is skipped for now. Every number is a starting value.
 | `share` and `also` reach blasts (builder) | in the game | Poison, Cold, Explosions, Lightning, Runner, Machines, Regeneration |
 | `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | bridges |
 | `EffectPassStatusOnKill` {status, share, most, radius} | Poison | Bleed |
-| `is_hit()` check in `EffectDamageVersusStatus` | Cold | |
-| Shock cannot land again on the same enemy for 2 s after it ends | Lightning | Cold (Black Ice), Regeneration |
+| Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | Lightning, Regeneration |
 | ON_DAMAGE_TAKEN and ON_HEAL reach the effects of weapons held; flat `buff` in the builder | Tank | Regeneration |
 | `EffectDampenStats` may also amplify (`share_gained`) | in the game | Regeneration |
 
 ---
-
-## 5. Cold
-
-**How it plays.** Two weapons slow, two hit the slowed harder. Best partner in co-op.
-
-**Class `cold`** (new, beside `elemental`): 2: +5% Slow Chance; 3: +5% Slow Power; 4: +5% Slow Chance; 5: +5% Slow Power; 6: +5% of both.
-
-| weapon | from | dmg I | every | range | grows with | piercing, blast | its one effect | bench |
-|---|---|---|---|---|---|---|---|---|
-| Frost Sprayer | changed | 2 x 3 | **1.0 s** | 280 | Elemental 20% | 3 | one cold breath a second, 60% to slow | 7.3 / 27.8 |
-| Cryo Grenade | changed | 3 | 2.8 s | 440 | Elemental 20% | patch 150, 70% every 0.5 s for 3 s | always slows whoever stands in it | 12.4 / - |
-| Icicle Rifle | changed | 9 | 1.15 s | 620 | Elemental 50% | 0 | +50% to slowed enemies; does not slow | 15.3 / 16.3 (nobody slowed) |
-| Ice Pick | changed | 9 | 1.2 s (delay 0.3) | thrust 140, 33 | Elemental 50% | - | +50% to slowed enemies; does not slow | 2.6 / 15.6 (nobody slowed) |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Damp Rag | 1 | 3 | Hits have a 10% base chance to cause 1 slow | neck | a wet towel round the neck, drips |
-| Frost Vent | 2 | 1 | Every 4 s: put 1 slow on enemies within 220 | side_panel_head | a car's air vent with moving slats |
-| Black Ice | 3 | 1 | Hits on slowed enemies have a 5% base chance to shock **(code)** | visor | mirrored ski goggles |
-| Frost Core | 4 | 2 | +15% damage to slowed enemies | top_cover | a block of ice over the whole lid |
-| Absolute Zero | 5 | 1 | Every 0.5 s: put 1 slow on enemies within 250; +50% Slow Power; -10% Movement Speed | back | **a fan with three turning blades** and frost on its cage (animated) |
-
-**Frostbite**: hits have a 40% base chance to slow; hits deal 25% less, and 60% more to slowed enemies (1.2 times together). Starts with Frost Sprayer I.
-
-**Combination**: Absolute Zero and Ice Pick, a cold build that fights with a blade. **Weak side**: whatever is not slowed yet. **Repaired by**: Frost Vent.
-
-**Needs code**: Black Ice (a required status on `EffectApplyStatusOnHit`), the `is_hit()` fix.
 
 ## 3. Poison
 
@@ -185,7 +157,7 @@ fire is skipped for now. Every number is a starting value.
 
 **Combination**: Conductor with Static Soles, Storm Crown and the character. **Weak side**: armor, short reach. **Repaired by**: Grounding Rod.
 
-**Needs code**: stat ARC_TARGETS (appended), read by `EffectChain` and by `EffectDamageOnEvent` with `targets`; an arc flag for Grounding Rod (`echoed` for chains, set it on item arcs too); the pause between shocks.
+**Needs code**: stat ARC_TARGETS (appended), read by `EffectChain` and by `EffectDamageOnEvent` with `targets`; an arc flag for Grounding Rod (`echoed` for chains, set it on item arcs too).
 
 ## 13. Tank
 
@@ -364,7 +336,7 @@ piece for either side, stronger for whoever has both.
 | Battering Ram | new | 2 | 30 | 1 | heavy, swift | +1 Melee Damage for every 2 s on the move, up to +3 | nothing | forehead | an iron ram's head with curled horns, as on the end of a siege ram |
 | Ice Pack | new | 2 | 30 | 1 | cold, guard | Each hit you take: put 1 slow on enemies within 150 | nothing | temple | a blue rubber ice bag with a screw cap, on a strap |
 | Butcher's Apron | new, was Red Harvest | 2 | 30 | 1 | bloody, guard | You have +5 Armor against enemies with bleed | the effect of Weak Knees, with bleed and from 1 stack | core | a leather apron with a pocket and stains |
-| Diverse Effect | changed | 2 | 28 | 2 | fire, cold, chemical, bloody, elemental | +20% damage to targets with 2+ statuses | the `is_hit()` check (Cold) | forehead | a headband holding four glass vials: red, blue, green, yellow |
+| Diverse Effect | changed | 2 | 28 | 2 | fire, cold, chemical, bloody, elemental | +20% damage to targets with 2+ statuses | nothing | forehead | a headband holding four glass vials: red, blue, green, yellow |
 | Fresh Point | new | 3 | 60 | 1 | bouncy, piercing | Every bounce gives the shot 1 piercing | **code**, 1 | back_of_head | a big brass pencil sharpener with a pencil in it |
 | Straight Razor | new, was Whetted Edge | 3 | 58 | 1 | precision, bloody | Critical hits cause 2 bleed | **code**, 2 | waist | a barber's belt pouch with an open razor |
 | Spark Plug | new | 3 | 60 | 1 | precision, elemental | Each critical hit: deal 3 damage + 40% Elemental Damage to the 2 nearest enemies | nothing | above_head | a large spark plug screwed into the lid, sparks jump at its tip (animated) |
@@ -612,20 +584,17 @@ New: b = bridge, g = general. `ground` stays empty.
 | on-kill explosions x hordes | wave 19 has 1406 bodies | `busy`, a chance, every 15 kills |
 | Piercing x Bouncing | pierces are used first, then the shot bounces with a clean list | a bounce ends Return Stroke; watch Ricochet Kit with Skewer |
 | Piercing x Overkill x crit | each enemy passed may start its own chain | Overkill's hits are `echoed`; three at most |
-| Shock from three builds | six weapons hold a boss for ever | 2 s without shock after each |
+| Shock from three builds | six weapons hold a boss for ever | in the game: 2 s without shock after each |
 | Living Battery x Lifesteal x Stim Pump | damage heals, healing deals damage | one step a heal (`busy`) |
 | Golden Heart x Siege Gun x Juggernaut | one stat pays three times | caps of 10 HP, 40%, two copies |
 | Attack Speed from Pyrojoy, Flywheel, Stim Pump, Marathoner | all add up, and speed multiplies every chance on hit | caps of 12 to 15% an item |
 
 ## Order
 
-1. **Cold**: small, uses the same breath and patch.
-2. **Poison**: brings the passing on of stacks.
-3. **Bleed**: then needs no code of its own.
-4. **Explosions**: blasts are right by now.
-5. **Lightning**: the pause between shocks, then its second user Black Ice can be switched on.
-6. **Tank**, 7. **Runner**, 8. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
-9. **Regeneration**: needs `also` in blasts.
-10. **Machines**: two stats and most new behaviour. Then the bridges.
-
-Black Ice waits for step 6 or brings the shock pause forward.
+1. **Poison**: brings the passing on of stacks.
+2. **Bleed**: then needs no code of its own.
+3. **Explosions**: blasts are right by now.
+4. **Lightning**: arcs that a stat can multiply.
+5. **Tank**, 6. **Runner**, 7. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
+8. **Regeneration**: needs `also` in blasts.
+9. **Machines**: two stats and most new behaviour. Then the bridges.

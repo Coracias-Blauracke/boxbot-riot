@@ -25,7 +25,8 @@ func get_hooks() -> Array:
 
 func execute(_host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 	var damage := event as DamageEvent
-	if damage == null or damage.target == null:
+	# A status tick is not a blow, or a bonus against the burning would feed the fire.
+	if damage == null or damage.target == null or not damage.is_hit():
 		return
 
 	var matches := (
