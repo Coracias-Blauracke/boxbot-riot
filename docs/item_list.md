@@ -37,13 +37,14 @@ Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Be
 `elemental` for Soldering Iron, Static Soles, Grounding Rod, Conductor and Storm Crown,
 `guard` for Tin Bucket, Scrap Shrapnel, Thorn Matrix, Juggernaut Frame and Immovable,
 `swift` for Rubber Treads, Sprint Spikes, Flywheel, Mirror Plating and Slipstream.
-The shop offers it more often to whoever holds weapons of that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
+The shop offers it more often to whoever holds weapons of that class, and its card names the class. Items for anybody, those of
+the scrap build, which has no weapons, and all that wait in `old/` have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
 | 1 common | 42 | 100 | -3 |
-| 2 uncommon | 47 | 24 | +1 |
-| 3 rare | 46 | 4 | +1.2 |
+| 2 uncommon | 48 | 24 | +1 |
+| 3 rare | 45 | 4 | +1.2 |
 | 4 epic | 26 | 0 | +0.9 |
 | 5 legendary | 20 | -3 | +0.35 |
 
@@ -76,7 +77,7 @@ have four tiers and never roll the fifth.
 | Drip Feed | 14 | +1 HP Regen |
 | **Glass Eye** | 14 | +3% Crit Chance |
 | Cracked Lens | 15 | +8% Crit Chance; -30 Range |
-| Coin Slot | 16 | +5% Currency Gain |
+| **Coin Slot** | 16 | +5% Currency Gain |
 | Fridge Magnet | 10 | +50 Pickup Range |
 | **Short Fuse** | 12 | +10% Area Size |
 | Spiked Bumper | 14 | Each hit you take: deal 4 damage to the enemy |
@@ -148,6 +149,7 @@ have four tiers and never roll the fifth.
 | **Weak Knees** | 30 | +5 Armor against enemies with poison |
 | **Direct Hit** | 28 | +25% damage to the enemy nearest the centre of an explosion |
 | **Sprint Spikes** | 28 | +2% Dodge; Each dodge: +12% Attack Speed for 3s |
+| **Bounty Board** | 30 | Every 30 kills: +2 scrap |
 
 ## Tier 3 - rare
 
@@ -173,8 +175,7 @@ have four tiers and never roll the fifth.
 | Berserk Circuit | 62 | +4% Attack Speed for every 10% of HP missing |
 | **Flywheel** | 60 | +2% Attack Speed for every 1s on the move, up to +12% Attack Speed |
 | Bunker Mode | 58 | +2 Armor for every 1s standing still, up to +10 Armor |
-| Bounty Board | 60 | Every 25 kills: +3 scrap |
-| Investor's Ledger | 60 | +1% Attack Speed for every 20 scrap held, up to +15% Attack Speed |
+| **Investor's Ledger** | 60 | +1% Attack Speed for every 15 scrap held, up to +12% Attack Speed |
 | Trophy Rack | 62 | +1% Attack Speed for every 10 kills this wave, up to +25% Attack Speed |
 | Arc Lamp | 62 | Every 3s: deal 6 damage + 100% Elemental Damage to the 3 nearest enemies |
 | Emergency Shield | 66 | Blocks one hit every 12s |
@@ -214,7 +215,7 @@ have four tiers and never roll the fifth.
 | **Juggernaut Frame** | 112 | +6 Max HP; +3 Armor; -6% Movement Speed |
 | Perpetual Motion | 112 | Every 120 steps: +1% Attack Speed for good, up to 40 times |
 | Storm Coil | 115 | Every 10 attacks: deal 8 damage + 100% Elemental Damage to the 4 nearest enemies |
-| Compound Interest | 100 | Each wave survived: 15% interest on scrap held (max 35) |
+| **Compound Interest** | 100 | Each wave survived: 10% interest on scrap held (max 20) |
 | Trophy Hunter | 108 | Every 250 kills: +1 Max HP for good |
 | **Mirror Plating** | 108 | +5% Dodge; Each dodge: explode around you for 10 damage in a 150 radius |
 | Big Game License | 110 | +40% damage to enemies with 25+ max HP |
@@ -240,7 +241,7 @@ have four tiers and never roll the fifth.
 | Infinite Magazine | 210 | +1 Piercing; One attack in 4 deals x3 damage |
 | Phoenix Drive | 220 | Survives a killing blow with 50% HP, once a wave |
 | Swarm Engine | 200 | +1% Attack Speed for every living enemy, up to +80% Attack Speed |
-| Golden Heart | 190 | +20% Currency Gain; +1 Max HP for every 25 scrap held, up to +20 Max HP |
+| **Golden Heart** | 190 | +10% Currency Gain; +1 Max HP for every 30 scrap held, up to +10 Max HP |
 | Living Metal | 220 | Each wave survived: +1 Ranged Damage for good; Each wave survived: +1 Melee Damage for good; Each wave survived: +1 Elemental Damage for good |
 | **Storm Crown** | 210 | +2 Elemental Damage; Every 1.5s: deal 8 damage + 60% Elemental Damage to the 4 nearest enemies |
 | Paradox Battery | 210 | Blocks one hit every 4s, Hits on you deal 1 less |

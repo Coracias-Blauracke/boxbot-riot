@@ -15,7 +15,7 @@ share a screen. The players are box robots, the enemies are bugs of one nest.
 |---|---|
 | Run | 20 waves, 30 s growing to 65 s, a shop after each, victory and defeat, pause and restart |
 | Players | 1 to 4, keyboard and pads, lobby with character select |
-| Characters | 65; Bank Shot, Pinball, Skewer, Bullseye, Wrecker, Brawler, Pyromaniac, Frostbite, Toxicologist, Bloodletter, Demolitionist, Tesla, Porcupine and Marathoner have their own look, the rest wear the white [B1 robot](art_guide.md#the-robot); see [character_list.md](character_list.md) |
+| Characters | 65; Bank Shot, Pinball, Skewer, Bullseye, Wrecker, Brawler, Pyromaniac, Frostbite, Toxicologist, Bloodletter, Demolitionist, Tesla, Porcupine, Marathoner and Hoarder have their own look, the rest wear the white [B1 robot](art_guide.md#the-robot); see [character_list.md](character_list.md) |
 | Weapons | 126 families in four tiers, all drawn; see [weapon_list.md](weapon_list.md) |
 | Items | 181 in five tiers, those of the settled builds drawn on the robot; see [item_list.md](item_list.md) |
 | Enemies | 16 species, all drawn and animated; see [enemy_list.md](enemy_list.md) |
@@ -37,7 +37,7 @@ player can aim for. They are being gone through again, one way of playing at a t
 
 Notes and ideas are collected in [builds.md](builds.md). In the game: **bouncing**, **piercing**, **precision**,
 **heavy blows**, **fists**, **fire**,
-**cold**, **poison**, **bleed**, **explosions**, **lightning**, **tank** and **runner**.
+**cold**, **poison**, **bleed**, **explosions**, **lightning**, **tank**, **runner** and **scrap**.
 What is proposed for the rest is in [claude_builds.md](claude_builds.md).
 
 **What is settled lives in `content/weapons`, `items` and `characters`. Everything designed
@@ -64,6 +64,7 @@ build and is not a good general piece is removed at the very end, not before.
 | Lightning | in the game, waiting for the user to play it |
 | Tank | in the game, waiting for the user to play it |
 | Runner | in the game, waiting for the user to play it |
+| Scrap | in the game, waiting for the user to play it |
 
 ## Balance
 

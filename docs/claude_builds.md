@@ -77,24 +77,6 @@ fire is skipped for now. Every number is a starting value.
 
 **Needs code**: ON_HEAL passed on to weapons (see Tank); a flag on HealEvent so ON_HEAL fires with `applied` 0; HP_REGEN into the strike (`also` in blasts).
 
-## 16. Scrap
-
-**How it plays.** Spend it, or keep it because it makes you stronger. No weapons and no class: any rack.
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Coin Slot | 1 | | +5% Currency Gain | forehead | a vending machine's coin slot |
-| Bounty Board | 2 | 1 | Every 30 kills: +2 scrap | side_panel_head | a cork board with a notice |
-| Investor's Ledger | 3 | 1 | +1% Melee, Ranged and Elemental Damage for every 15 scrap held, up to +12% | core | a leather ledger with a clasp |
-| Compound Interest | 4 | 1 | Each wave survived: 10% interest on scrap held (max 20) | near_eye | a gold monocle |
-| Golden Heart | 5 | 1 | +10% Currency Gain; +1 Max HP for every 30 scrap held, up to +10 | chest_plate | a large gold heart |
-
-**Hoarder**: -20% Melee, Ranged and Elemental Damage; +1% of each for every 6 scrap held, up to +40%. Starts with Bolt Driver I, a general weapon, as the build has none.
-
-**Combination**: one full purse feeds all three, one shopping trip takes it away. **Weak side**: a coin kept is not spent. **Repaired by**: Golden Heart and Compound Interest.
-
-**Needs code**: nothing. Check that the ceiling is reached: a late wave earns several hundred.
-
 ## 12. Machines (build last)
 
 **How it plays.** Sets down turrets, then holds the place.
@@ -422,6 +404,5 @@ New: b = bridge, g = general. `ground` stays empty.
 
 ## Order
 
-1. **Scrap**: data only.
-2. **Regeneration**: needs `also` in blasts.
-3. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Regeneration**: needs `also` in blasts.
+2. **Machines**: two stats and most new behaviour. Then the bridges.

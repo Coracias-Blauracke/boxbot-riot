@@ -92,6 +92,7 @@ func _initialize() -> void:
 	_test_the_lightning_build()
 	_test_the_tank_build()
 	_test_the_runner_build()
+	_test_the_scrap_build()
 	_test_a_dodge_is_answered()
 	_test_a_weapon_answers_a_hit_on_its_holder()
 	_test_arcs_are_counted()
@@ -1778,6 +1779,54 @@ func _test_a_dodge_is_answered() -> void:
 	_run_for(holder, 3.2)
 	_check("and then no more", holder.stats.get_stat(S.ATTACK_SPEED), 1.0)
 	_check_int("both live", census.count_alive(), 2)
+
+# --- scrap ---------------------------------------------------------------------
+
+## The items and the character of the scrap build, as authored. It has no weapons.
+func _test_the_scrap_build() -> void:
+	const S := StatTypes.Stat
+	var hold := func(holder: EntityModel, scrap: int) -> void:
+		holder.counters.set_value(CounterTypes.Counter.CURRENCY, scrap)
+		var tick := TickEvent.new()
+		tick.in_combat = true
+		holder.notify(Hooks.Hook.ON_TICK, tick)
+	var wave_over := func(holder: EntityModel) -> int:
+		var before := holder.get_currency()
+		var wave := WaveEvent.new()
+		wave.ended = true
+		holder.notify(Hooks.Hook.ON_WAVE_ENDED, wave)
+		return holder.get_currency() - before
+
+	for id: String in ["coin_slot", "bounty_board", "investors_ledger", "compound_interest", "golden_heart"]:
+		_check_bool("%s has no class, as the build has none" % id, _item(id).tags.is_empty(), true)
+	var miser := _body_with("coin_slot")
+	for i in 20:
+		miser.add_currency(1)
+	_check_int("Coin Slot: 21 for 20", miser.get_currency(), 21)
+	_check_int("three slots and no more", _item("coin_slot").max_copies, 3)
+	_check_bool("the card of Bounty Board", _says("bounty_board") == "Every 30 kills: +2 scrap", true)
+
+	var saver := _body_with("compound_interest")
+	hold.call(saver, 95)
+	_check_int("Compound Interest: 9 on 95", wave_over.call(saver), 9)
+	hold.call(saver, 1000)
+	_check_int("and 20 at most", wave_over.call(saver), 20)
+
+	var ledger := _body_with("investors_ledger")
+	for row: Array in [[14, 1.0], [15, 1.01], [180, 1.12], [900, 1.12], [0, 1.0]]:
+		hold.call(ledger, row[0])
+		_check("Investor's Ledger with %d scrap" % row[0], ledger.stats.get_stat(S.ATTACK_SPEED), row[1])
+	var heart := _body_with("golden_heart")
+	for row: Array in [[29, 100.0], [60, 102.0], [900, 110.0], [0, 100.0]]:
+		hold.call(heart, row[0])
+		_check("Golden Heart with %d scrap" % row[0], heart.get_max_hp(), row[1])
+
+	var chassis := load("res://content/characters/hoarder.tres") as CharacterData
+	_check_bool("Hoarder starts with what goes through three", chassis.starting_weapons == [_family("crossbow", 1)], true)
+	var rich := EntityModel.new(chassis)
+	for row: Array in [[0, 0.8], [120, 1.0], [240, 1.2], [900, 1.2]]:
+		hold.call(rich, row[0])
+		_check("Hoarder with %d scrap" % row[0], rich.stats.get_stat(S.ATTACK_SPEED), row[1])
 
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:

@@ -31,7 +31,7 @@ commit.
 | Prospector | 19 Max HP; 440 Movement Speed; +30% Currency Gain; -20% Ranged Damage | Bolt Driver I |
 | Blood Bank | 44 Max HP; 410 Movement Speed; +2 HP Regen; -5% Crit Chance; Everything is paid for with Max HP | Bayonet I |
 | Pathfinder | 18 Max HP; 460 Movement Speed; -20% Attack Speed; +5% Attack Speed for every 10 steps this wave, up to +80% Attack Speed | Bolt Driver I |
-| Hoarder | 19 Max HP; 430 Movement Speed; -20% Ranged Damage; -20% Melee Damage; +1% Attack Speed for every 4 scrap held, up to +80% Attack Speed | Carom Pistol I |
+| **Hoarder** | 20 Max HP; 440 Movement Speed; -20% Attack Speed; +1% Attack Speed for every 6 scrap held, up to +40% Attack Speed | Crossbow I |
 | Turret | 24 Max HP; 340 Movement Speed; -25% Attack Speed; +15% Attack Speed for every 1s standing still, up to +120% Attack Speed | Rivet Repeater I |
 | Daredevil | 17 Max HP; 450 Movement Speed; -2 HP Regen; +9% Attack Speed for every 10% of HP missing | Circular Saw I |
 | Exterminator | 20 Max HP; 440 Movement Speed; -25% Melee Damage; -25% Ranged Damage; -25% Elemental Damage; Every 30 kills: +2% Ranged Damage for good; Every 30 kills: +2% Melee Damage for good | Bolt Driver I |

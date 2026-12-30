@@ -195,6 +195,7 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 | Tesla | Tesla Rifle | 0.02 | 50 |
 | Demolitionist | Slag Mortar | 0.07 | 50 |
 | Skewer | Crossbow | 0.24 | 50 |
+| Hoarder | Crossbow | 0.28 | 47 |
 | Bank Shot | Carom Pistol | 0.31 | 45 |
 | Pyromaniac | Dragon Breath | 0.32 | 47 |
 | Porcupine | Shield Bash | 0.38 | 50 |
@@ -260,6 +261,24 @@ copies of every item and thorns of the whole Armor it was 1.3 bars, and a boss d
 
 **Speed is no shield.** Six Kinetic Rifles on wave 8 lose 46 bars, with three Rubber Treads 43. A
 Marathoner with the whole set and Slipstream loses 28 of his smaller bars.
+
+**What the scrap items earn.** Six Carom Pistols of tier II on waves 3 to 8, nothing ever bought, 4
+seeds; "all" is three Coin Slots and one of each other item:
+
+| items | scrap earned | |
+|---|---|---|
+| none | 871 | |
+| Bounty Board | 944 | +8% |
+| Golden Heart | 955 | +10% |
+| Compound Interest | 980 | +12% |
+| three Coin Slots | 1002 | +15% |
+| all | 1381 | +59% |
+
+- On waves 11 to 14 with tier III "all" is +57%, so the share does not grow with the run.
+- A bot that shops keeps little: from wave 1 to 7 it earns 902, with three Coin Slots 967 and with
+  Bounty Board and Compound Interest 1031.
+- Hoarder with six Carom Pistols clears 45 bugs in 20.1 s with an empty purse, 16.3 with 120 scrap
+  and 13.9 with 240. Standard Unit takes 16.0.
 
 ## Open: a little more health for the crowd
 

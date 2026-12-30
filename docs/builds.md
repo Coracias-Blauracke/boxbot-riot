@@ -796,3 +796,41 @@ breastplate (Mirror Plating), mechanical wings that beat when walking (Slipstrea
 | character | what it does | state |
 |---|---|---|
 | Marathoner | -15% Attack Speed; +4% for every second on the move, up to 32%, lost on stopping; 16 Max HP | in game |
+
+## 14. Scrap
+
+Spend it, or keep it because it makes you stronger. It has no weapons and no class: any rack.
+
+### How it should work
+
+| point | state |
+|---|---|
+| What counts is the scrap in the purse right now. Buying something takes the bonus away at once. | in game |
+| Everything has a ceiling, reached at 180, 240 and 300 scrap. A bot earns 110 on wave 4, 170 on wave 8 and 250 on wave 12. | in game |
+| Income does not feed itself: gains are shares of what a wave pays, and interest stops at 20 a wave. | in game |
+| A piece kept is not spent, which is the weak side. Compound Interest and Golden Heart repair it. | in game |
+
+### Items
+
+They have no class, so the shop offers them equally often to everybody.
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Coin Slot | 1 | 3 | +5% Currency Gain | in game |
+| Bounty Board | 2 | 1 | 2 scrap for every 30 kills | in game |
+| Investor's Ledger | 3 | 1 | +1% Attack Speed for every 15 scrap held, up to 12% | in game |
+| Compound Interest | 4 | 1 | after a wave 10% interest on the scrap held, 20 at most | in game |
+| Golden Heart | 5 | 1 | +10% Currency Gain; +1 Max HP for every 30 scrap held, up to 10 | in game |
+
+- **The combination**: one full purse feeds the Ledger, the Heart and the character, and one
+  shopping trip takes it all away.
+
+What each looks like on the robot: a vending machine's coin slot (Coin Slot), a cork board with a
+notice (Bounty Board), a leather ledger with a clasp (Investor's Ledger), a gold monocle (Compound
+Interest), a large gold heart (Golden Heart).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Hoarder | -20% Attack Speed; +1% for every 6 scrap held, up to 40%. Starts with a Crossbow, as the build has no weapon of its own | in game |
