@@ -1,6 +1,6 @@
 # Character list
 
-The 64 characters. **Bold** ones are settled for a build and live in
+The 65 characters. **Bold** ones are settled for a build and live in
 `content/characters/`; the rest wait in `content/old/characters/`. When one changes, change its row in the same
 commit.
 
@@ -86,3 +86,4 @@ commit.
 | **Bank Shot** | 20 Max HP; 440 Movement Speed; -50% damage before a bounce; +50% damage after a bounce | Carom Pistol I |
 | **Pinball** | 20 Max HP; 440 Movement Speed; +1 Bouncing; -30% damage; Melee Damage, Ranged Damage and Elemental Damage you collect count 30% less | Carom Pistol I |
 | **Skewer** | 20 Max HP; 440 Movement Speed; +2 Piercing; -40% damage to the first enemy a shot hits | Crossbow I |
+| **Wrecker** | 20 Max HP; 440 Movement Speed; -50% Ranged Damage; -50% Elemental Damage; Melee Damage you collect counts 30% more | Baseball Bat I |

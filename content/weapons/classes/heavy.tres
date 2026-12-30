@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="WeaponClassData" format=3]
+
+[ext_resource type="Script" path="res://core/data/weapon_class_data.gd" id="1_class"]
+[ext_resource type="Script" path="res://core/data/weapon_class_tier.gd" id="2_tier"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="3_mod"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="4_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_conditional_damage.gd" id="5_damage"]
+
+[sub_resource type="Resource" id="m2"]
+script = ExtResource("3_mod")
+stat = 5
+modifier_type = 1
+value = 2.0
+
+[sub_resource type="Resource" id="t2"]
+script = ExtResource("2_tier")
+required = 2
+modifiers = Array[ExtResource("3_mod")]([SubResource("m2")])
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("5_damage")
+condition = 0
+armor_ignored = 0.2
+
+[sub_resource type="Resource" id="t3"]
+script = ExtResource("2_tier")
+required = 3
+effects = Array[ExtResource("4_effect")]([SubResource("e3")])
+
+[sub_resource type="Resource" id="m4"]
+script = ExtResource("3_mod")
+stat = 5
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="t4"]
+script = ExtResource("2_tier")
+required = 4
+modifiers = Array[ExtResource("3_mod")]([SubResource("m4")])
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("5_damage")
+condition = 0
+armor_ignored = 0.2
+
+[sub_resource type="Resource" id="t5"]
+script = ExtResource("2_tier")
+required = 5
+effects = Array[ExtResource("4_effect")]([SubResource("e5")])
+
+[sub_resource type="Resource" id="m6"]
+script = ExtResource("3_mod")
+stat = 5
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="t6"]
+script = ExtResource("2_tier")
+required = 6
+modifiers = Array[ExtResource("3_mod")]([SubResource("m6")])
+
+[resource]
+script = ExtResource("1_class")
+tag = &"heavy"
+display_key = "CLASS_HEAVY"
+tiers = Array[ExtResource("2_tier")]([SubResource("t2"), SubResource("t3"), SubResource("t4"), SubResource("t5"), SubResource("t6")])

@@ -1,6 +1,6 @@
 # Item list
 
-The 156 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 159 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -27,16 +27,17 @@ they sell one. 0, the default, is no limit.
 `tags` names the classes of the build an item belongs to: `bouncy` for Spare Spring, Tracking
 Chip, Mirror Hull, Homing Core and Ricochet Kit, `piercing` for Waxed Rounds, Railgun Coil,
 Clean Exit, Dead End and Return Stroke, `precision` for Glass Eye, Spotting Scope, Exit Wound,
-Hollow Points and Overkill. The shop offers it more often to whoever holds weapons of
+Hollow Points and Overkill, `heavy` for Whetstone, Hydraulic Arm, Domino, Follow-Through and Dead
+Weight. The shop offers it more often to whoever holds weapons of
 that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
 | 1 common | 41 | 100 | -3 |
 | 2 uncommon | 43 | 24 | +1 |
-| 3 rare | 40 | 4 | +1.2 |
-| 4 epic | 20 | 0 | +0.9 |
-| 5 legendary | 12 | -3 | +0.35 |
+| 3 rare | 41 | 4 | +1.2 |
+| 4 epic | 21 | 0 | +0.9 |
+| 5 legendary | 13 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
 have four tiers and never roll the fifth.
@@ -46,7 +47,7 @@ have four tiers and never roll the fifth.
 | item | price | what it does |
 |---|---|---|
 | Scrap Plating | 12 | +2 Max HP |
-| Whetstone | 14 | +1 Melee Damage |
+| **Whetstone** | 14 | +1 Melee Damage |
 | Machined Sights | 15 | +1 Ranged Damage; -20% Spread Angle |
 | Soldering Iron | 14 | +1 Elemental Damage |
 | Sharp Blade | 16 | +10% Bleed Chance; Hits have a 20% base chance to cause 1 bleed |
@@ -101,7 +102,7 @@ have four tiers and never roll the fifth.
 | Pacemaker | 26 | +25% Bleed Rate |
 | Shaped Charge | 32 | +20% Area Size; +2 Elemental Damage |
 | Long Barrel | 30 | +1 Ranged Damage; +70 Range |
-| Hydraulic Arm | 30 | +2 Melee Damage |
+| **Hydraulic Arm** | 30 | +3 Melee Damage; -4% Attack Speed |
 | Belt Feed | 30 | +10% Attack Speed |
 | Reinforced Chassis | 28 | +4 Max HP |
 | Gyroscope | 28 | +5% Dodge |
@@ -178,6 +179,7 @@ have four tiers and never roll the fifth.
 | **Homing Core** | 62 | +100% Bounce Homing; -1% Lifesteal; -3 Armor |
 | **Clean Exit** | 62 | An enemy your projectile kills does not use up its piercing |
 | **Dead End** | 60 | +10% damage to the first enemy a shot hits for every piercing it has, up to +50% |
+| **Domino** | 60 | Whoever a melee blow hits falls on the nearest enemy behind them for 50% of the blow |
 | **Exit Wound** | 60 | A critical shot goes through one more enemy |
 
 ## Tier 4 - epic
@@ -199,6 +201,7 @@ have four tiers and never roll the fifth.
 | Mirror Plating | 108 | +8% Dodge; Each dodge: explode around you for 12 damage in a 190 radius |
 | Big Game License | 110 | +40% damage to enemies with 25+ max HP |
 | Cluster Charge | 112 | +10% Area Size; Each kill, 20% chance: explode on the target for 8 damage in a 170 radius |
+| **Follow-Through** | 104 | A melee blow that kills: the pause before the next one is 33% shorter |
 | **Hollow Points** | 100 | +0.25 Crit Multiplier |
 | Black Market Pass | 100 | +50% odds of tier 4 and above in the shop |
 | Overtime Clause | 106 | +6% Attack Speed for every 10s of the wave |
@@ -220,6 +223,7 @@ have four tiers and never roll the fifth.
 | Paradox Battery | 210 | Blocks one hit every 4s, Hits on you deal 1 less |
 | Arsenal Harness | 220 | +2 Weapon Slots; +3% Attack Speed for every weapon |
 | **Return Stroke** | 200 | At the end of its range a projectile turns back once and can hit everybody again; -20% damage |
+| **Dead Weight** | 200 | -15% Attack Speed; +50% damage on melee blows |
 | **Overkill** | 200 | Damage a kill did not need goes to the nearest enemy within 250, up to 3 times |
 
 ## What an item cannot do yet

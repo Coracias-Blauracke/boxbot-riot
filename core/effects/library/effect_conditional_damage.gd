@@ -21,6 +21,7 @@ enum Condition {
 	PIERCED,         ## landed by a shot that has been through somebody
 	FIRST_HIT,       ## the first enemy a shot lands on; never a blow or a blast
 	NOT_CRITICAL,
+	MELEE_BLOW,      ## struck by hand; never a shot that a blow lets go
 }
 
 @export var condition: Condition = Condition.ALWAYS
@@ -81,6 +82,8 @@ func _holds(host: EntityModel, damage: DamageEvent) -> bool:
 			return damage.pierces_left >= 0 and damage.pierced <= 0 and damage.bounces <= 0
 		Condition.NOT_CRITICAL:
 			return not damage.is_crit
+		Condition.MELEE_BLOW:
+			return damage.is_blow()
 		_:
 			return true
 
@@ -132,5 +135,7 @@ func _condition_text() -> String:
 			return " to the first enemy a shot hits"
 		Condition.NOT_CRITICAL:
 			return " on hits that are not critical"
+		Condition.MELEE_BLOW:
+			return " on melee blows"
 		_:
 			return ""

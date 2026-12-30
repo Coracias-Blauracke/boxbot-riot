@@ -2,7 +2,7 @@
 
 123 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing and precision ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision and heavy blows ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -24,8 +24,8 @@
 - **Tune the pace (`every`), not the damage.** Damage is whole points, so a step on a weapon
   of 3 is a third. For a slow weapon it matters how many it hits, not how hard.
 - **What feeds the damage**: `share` is how much of the holder's own damage bonus counts,
-  `also` adds other stats. Three families use `also` today: Shield Bash (ARMOR), Kinetic
-  Rifle (MOVEMENT_SPEED) and Siege Gun (MAX_HP).
+  `also` adds other stats. Four families use `also` today: Shield Bash (ARMOR), Kinetic
+  Rifle (MOVEMENT_SPEED), Siege Gun (MAX_HP) and Slug Gun (MELEE_DAMAGE, and nothing else).
 
 ## Classes
 
@@ -40,6 +40,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `bouncy` | damage after a bounce, a very little LIFESTEAL |
 | `piercing` | damage to enemies behind the first, RANGE |
 | `precision` | CRIT_CHANCE, RANGE |
+| `heavy` | MELEE_DAMAGE, armor ignored |
 | `bloody` | BLEED_CHANCE, BLEED_DAMAGE |
 | `fist` | ARMOR, DODGE |
 | `elemental` | ELEMENTAL_DAMAGE, STATUS_CHANCE; on every weapon whose damage is elemental |
@@ -69,7 +70,7 @@ a small `share`. One activation rolls one crit.
 
 <!-- families: written by tools/build_weapons.gd -->
 
-### Plain guns (20)
+### Plain guns (19)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
@@ -87,7 +88,6 @@ a small `share`. One activation rolls one crit.
 | Scatter Vent | 5 / 8 / 12 / 19 | 1.5 s | 20 | Six pellets that fade with distance. |
 | Sawn Pipe | 5 / 8 / 12 / 19 | 1.45 s | 16 | Nine pellets at arm's length, and it shoves you backwards. |
 | Double Barrel | 5 / 8 / 12 / 19 | 2.7 s | 18 | Both barrels, one after the other, then a long reload. |
-| Slug Gun | 24 / 37 / 58 / 89 | 1.3 s | 18 | A shotgun with one fat slug that knocks bugs flying. |
 | Rear Guard | 8 / 12 / 19 / 30 | 1 s | 14 | One forwards, one backwards. |
 | Wide Load | 5 / 8 / 12 / 19 | 1.5 s | 18 | A wall of five, evenly spaced. |
 | Tommy Gun | 4 / 6 / 10 / 15 | 0.85 s | 16 | Every hit speeds it up, until you pause. |
@@ -131,6 +131,16 @@ a small `share`. One activation rolls one crit.
 | Anti Tank Rifle | 9 / 14 / 22 / 34 | 1.7 s | 22 | Each bug it goes through makes the next hit harder, up to double. |
 | Coil Lance | 20 / 31 / 48 / 74 | 2.2 s | 28 | Charges in your hand, then goes through everything. |
 | Rebar Spear | 8 / 12 / 19 / 30 | 1.45 s | 18 | A blow that lands sends a bar straight on through the rest. |
+
+### Heavy blows (5)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
+| Fire Axe | 18 / 28 / 43 / 67 | 2.1 s | 18 | The biggest plain blow there is, and then a long pause. |
+| Pickaxe | 15 / 23 / 36 / 56 | 1.98 s | 20 | Made for rock: goes through most of a shell. |
+| Baseball Bat | 12 / 19 / 29 / 45 | 1.6 s | 18 | Sends whoever it hits far away. |
+| Steel Pipe | 8 / 12 / 19 / 30 | 2.1 s | 18 | Down, and straight back up again. |
+| Slug Gun | 14 / 22 / 34 / 52 | 1.5 s | 18 | A shotgun with one fat slug that knocks bugs back. Grows with Melee Damage. |
 
 ### Explosive (13)
 
@@ -202,7 +212,7 @@ a small `share`. One activation rolls one crit.
 | Kukri | 6 / 9 / 14 / 22 | 1.7 s | 18 | Two crossed cuts, and two chances of a wound. |
 | Cargo Hook | 9 / 14 / 22 / 34 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
 
-### Melee (24)
+### Melee (20)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
@@ -211,14 +221,11 @@ a small `share`. One activation rolls one crit.
 | Chitin Rattler | 4 / 6 / 10 / 15 | 1.45 s | 18 | A jackhammer: every hit loosens the shell. |
 | Sledgehammer | 14 / 22 / 34 / 52 | 2.18 s | 20 | Goes up slowly, comes down once, and the floor comes up. |
 | Claw Hammer | 8 / 12 / 19 / 30 | 1.18 s | 14 | Light and quick. Every fourth swing drives the nail home. |
-| Pickaxe | 15 / 23 / 36 / 56 | 1.48 s | 20 | Made for rock. Shells do not even slow it down. |
 | Meat Tenderizer | 9 / 14 / 22 / 34 | 1.28 s | 16 | Softens the shell with every blow. |
 | Shovel | 11 / 17 / 26 / 41 | 1.5 s | 16 | Scoops up a whole shovelful and throws it back. |
 | Brass Knuckles | 8 / 12 / 19 / 30 | 1.15 s | 14 | Uppercuts, as fast as they come. A fifth of them crit. |
 | Katana | 8 / 12 / 19 / 30 | 2 s | 22 | Two long crossed cuts. A quarter of them crit. |
 | Monkey Wrench | 11 / 17 / 26 / 41 | 1.45 s | 14 | The right tool for everything. |
-| Steel Pipe | 8 / 12 / 19 / 30 | 1.95 s | 18 | Down, and straight back up again. Both send bugs flying. |
-| Baseball Bat | 12 / 19 / 29 / 45 | 1.45 s | 18 | Sends one bug to the other side of the arena. |
 | Garden Fork | 7 / 11 / 17 / 26 | 1.45 s | 16 | Wide enough for three. |
 | Chainsaw | 3 / 5 / 7 / 11 | 1.4 s | 22 | Loud, and it does not let go. |
 | Box Cutter | 6 / 9 / 14 / 22 | 1.6 s | 14 | Small, quick, and it finds the gap: two cuts, 35% crits. |
@@ -227,7 +234,6 @@ a small `share`. One activation rolls one crit.
 | Combo Gloves | 7 / 11 / 17 / 26 | 1.08 s | 16 | Jab, jab, and then the one that lands. |
 | Scythe Arm | 9 / 14 / 22 / 34 | 1.8 s | 20 | Stolen from a Reaperclaw. The more it catches, the harder it cuts. |
 | Shield Bash | 9 / 14 / 22 / 34 | 1.4 s | 16 | Your armor is the weapon. |
-| Fire Axe | 18 / 28 / 43 / 67 | 1.7 s | 18 | In case of bugs, break glass. |
 | Hedge Trimmer | 4 / 6 / 10 / 15 | 1.2 s | 18 | Snips on the way out and on the way back. |
 | Tire Iron | 10 / 16 / 24 / 37 | 1.35 s | 12 | Cheap, and angrier the worse you are doing. |
 

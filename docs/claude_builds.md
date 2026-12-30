@@ -37,44 +37,17 @@ fire is skipped for now. Every number is a starting value.
 | piece | first needed by | used again by |
 |---|---|---|
 | `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED, FIRST_HIT and NOT_CRITICAL in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
-| Conditions MELEE_BLOW, NOT_BLAST (needs `DamageEvent.from_blast`) | Heavy, Explosions | |
+| `DamageEvent.is_blow()`, struck by hand and no shot; condition MELEE_BLOW | in the game | Fists |
+| Condition NOT_BLAST (needs `DamageEvent.from_blast`) | Explosions | |
 | `share` and `also` reach blasts (builder) | Fire | Poison, Cold, Explosions, Lightning, Runner, Machines, Regeneration |
 | `TargetWithoutStatus` selector | Fire | bridges |
 | `EffectPassStatusOnKill` {status, share, most, radius} | Poison | Bleed |
 | `is_hit()` check in `EffectDamageVersusStatus` | Cold | |
 | Shock cannot land again on the same enemy for 2 s after it ends | Lightning | Cold (Black Ice), Regeneration |
 | ON_DAMAGE_TAKEN and ON_HEAL reach the effects of weapons held; flat `buff` in the builder | Tank | Regeneration |
-| `EffectDampenStats` may also amplify (own field `share_gained`, own wording) | Heavy | Regeneration |
+| `EffectDampenStats` may also amplify (`share_gained`) | in the game | Regeneration |
 
 ---
-
-## 10. Heavy blows
-
-**How it plays.** One slow blow, then a pause to survive.
-
-**Class `heavy`** (new): 2: +1 Melee Damage; 3: hits ignore 5% of armor; 4: +1 Melee Damage; 5: ignore 5% more; 6: +1 Melee Damage.
-
-| weapon | from | dmg I | every | reach, size | grows with | its one effect | bench |
-|---|---|---|---|---|---|---|---|
-| Fire Axe | changed | 18 | 2.1 s (delay 1.1) | sweep 210, 60 | Melee 80% | none, the biggest plain blow | 2.3 / 14.8 |
-| Pickaxe | changed | 15 | 2.0 s (delay 0.9) | overhead 205, 60 | Melee 80% | ignores 60% of armor | 2.2 / 18.1 |
-| Baseball Bat | changed | 12 | 1.6 s (delay 0.6) | sweep 210, 60 | Melee 60% | knocks far away (knock 1200) | 3.2 / 25.9 |
-| Steel Pipe | changed | 8 | 2.1 s (delay 0.6) | cross cut 190, 44 | Melee 50% | two blows, down and back up | 2.3 / 19.1 |
-| Slug Gun | changed | 14 | 1.5 s | range 480 | Melee 60% (`share` 0, `also` MELEE_DAMAGE 0.6) | knocks back (700); no piercing | 16.7 / 15.1 |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Whetstone | 1 | | +1 Melee Damage | side_panel_torso | a small round grindstone with a crank |
-| Hydraulic Arm | 2 | | +2 Melee Damage; -4% Attack Speed | shoulder_top | an excavator piston, pumps on a blow (animated) |
-| Domino | 3 | 1 | An enemy knocked back by a blow hurts the first 2 enemies it runs into for 20% of the blow **(code)** | temple | a big domino tile hung as an ear |
-| Follow-Through | 4 | 1 | A melee blow that kills takes a third off the pause before the next one **(code)** | leg_links | a bicycle crank and chainring, turns when walking (animated) |
-| Dead Weight | 5 | 1 | Melee blows deal 50% more; -25% Attack Speed **(code**: MELEE_BLOW**)** | back | an anvil in a harness |
-
-**Wrecker**: Melee Damage you collect counts 30% more; -50% Ranged and Elemental Damage; -10% Attack Speed **(code)**. Starts with Baseball Bat I.
-
-**Combination**: Baseball Bat and Domino. **Weak side**: surrounded during the pause. **Repaired by**: Follow-Through and Domino.
-
-**Needs code**: Domino needs the view: a shoved enemy remembers who shoved it for 0.4 s and reports whom it meets; its damage is an `echoed` hit and starts no second Domino. If it takes more than an afternoon, leave Domino for the end. A `share` on `EffectReloadOnEvent`. Amplifying in `EffectDampenStats`.
 
 ## 11. Fists
 
@@ -327,7 +300,7 @@ fire is skipped for now. Every number is a starting value.
 
 **Combination**: Overflow Valve, Stim Pump and Living Battery: a heartbeat that hits. **Weak side**: nothing happens at full health. **Repaired by**: Overflow Valve.
 
-**Needs code**: ON_HEAL passed on to weapons (see Tank); a flag on HealEvent so ON_HEAL fires with `applied` 0; amplifying from Heavy; HP_REGEN into the strike (`also` in blasts).
+**Needs code**: ON_HEAL passed on to weapons (see Tank); a flag on HealEvent so ON_HEAL fires with `applied` 0; HP_REGEN into the strike (`also` in blasts).
 
 ## 15. Runner
 
@@ -703,16 +676,15 @@ New: b = bridge, g = general. `ground` stays empty.
 
 ## Order
 
-1. **Heavy blows**: brings the amplifier.
-2. **Fists**: nearly all data.
-3. **Fire**: `share` reaches blasts here; needed by six later builds.
-4. **Cold**: small, uses the same breath and patch.
-5. **Poison**: brings the passing on of stacks.
-6. **Bleed**: then needs no code of its own.
-7. **Explosions**: blasts are right by now.
-8. **Lightning**: the pause between shocks, then its second user Black Ice can be switched on.
-9. **Tank**, 10. **Runner**, 11. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
-12. **Regeneration**: needs the amplifier and `also` in blasts.
-13. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Fists**: nearly all data.
+2. **Fire**: `share` reaches blasts here; needed by six later builds.
+3. **Cold**: small, uses the same breath and patch.
+4. **Poison**: brings the passing on of stacks.
+5. **Bleed**: then needs no code of its own.
+6. **Explosions**: blasts are right by now.
+7. **Lightning**: the pause between shocks, then its second user Black Ice can be switched on.
+8. **Tank**, 9. **Runner**, 10. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
+11. **Regeneration**: needs `also` in blasts.
+12. **Machines**: two stats and most new behaviour. Then the bridges.
 
-Black Ice waits for step 8 or brings the shock pause forward.
+Black Ice waits for step 7 or brings the shock pause forward.

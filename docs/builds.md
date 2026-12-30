@@ -249,7 +249,64 @@ short ship's cannon on the shoulder (Overkill).
 |---|---|---|
 | Bullseye | +10% Crit Chance; critical hits deal 30% more, all others 30% less | in game |
 
-## 4. Statuses
+## 4. Heavy blows
+
+One slow blow that hits everybody in its way, then a pause to survive.
+
+### How it should work
+
+| point | state |
+|---|---|
+| A slow blow is a bigger one, so its damage for every second is that of any other melee weapon. | in game |
+| The weapons take 50 to 80% of Melee Damage, the gun of the build as well. | in game |
+| Being surrounded during the pause is the weak side. Follow-Through and Domino repair it. | in game |
+
+### Weapons
+
+All five carry the class `heavy` and nothing else.
+
+| weapon | pace | grows with | its own effect | state |
+|---|---|---|---|---|
+| Fire Axe | very slow, one in 2.1 s | Melee 80% | none, the biggest plain blow | in game |
+| Pickaxe | very slow, one in 2 s | Melee 80% | ignores 80% of armor | in game |
+| Baseball Bat | slow, one in 1.6 s | Melee 60% | knocks far away, so it is slow against a lone boss | in game |
+| Steel Pipe | very slow, one in 2.1 s | Melee 50% | two blows, down and back up | in game |
+| Slug Gun | one in 1.5 s | Melee 60%, no Ranged Damage | a gun: one slug that knocks back, no piercing | in game |
+
+### Class
+
+| point | state |
+|---|---|
+| +2 Melee Damage at 2 weapons, +1 at 4 and at 6. Hits ignore 20% of armor at 3 and again at 5. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Whetstone | 1 | any | +1 Melee Damage | in game |
+| Hydraulic Arm | 2 | any | +3 Melee Damage; -4% Attack Speed | in game |
+| Domino | 3 | 1 | whoever a melee blow hits falls on the nearest enemy behind them, within 160, for half of the blow | in game |
+| Follow-Through | 4 | 1 | a melee blow that kills makes the pause before the next one a third shorter, once a blow | in game |
+| Dead Weight | 5 | 1 | melee blows deal 50% more; -15% Attack Speed | in game |
+
+- A melee blow is what is struck by hand. The bar of the Rebar Spear and the spike of the Spike
+  Knuckles are shots.
+- Domino works for every enemy the blow hits, and what it knocks over knocks nobody over in turn.
+- A weapon takes only a share of Melee Damage and a hit loses its fraction, so one Whetstone
+  alone changes nothing and two do.
+- **The combination**: Fire Axe, Domino and Dead Weight.
+
+What each looks like on the robot: a grindstone with a crank (Whetstone), an excavator's piston
+that pumps when attacking (Hydraulic Arm), a domino tile for an ear (Domino), a bicycle crank
+that turns when walking (Follow-Through), an anvil in a harness (Dead Weight).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Wrecker | the Melee Damage they collect counts 30% more; -50% Ranged and Elemental Damage | in game |
+
+## 5. Statuses
 
 Not started. Noted while working on bouncing.
 

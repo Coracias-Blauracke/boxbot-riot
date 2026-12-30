@@ -258,7 +258,7 @@ static func _damage_line(weapon: WeaponData) -> Line:
 	if weapon.damage_scaling.is_empty():
 		line.parts.append(Part.new("100%", Tone.GOOD, own, true))
 	for scaling in weapon.damage_scaling:
-		if scaling != null:
+		if scaling != null and not is_zero_approx(scaling.coefficient):
 			line.parts.append(_share(scaling))
 	return line
 

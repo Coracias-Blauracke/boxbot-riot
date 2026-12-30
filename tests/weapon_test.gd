@@ -79,6 +79,9 @@ func _initialize() -> void:
 	_test_the_fist_and_elemental_classes()
 	_test_the_piercing_build()
 	_test_the_precision_build()
+	_test_the_heavy_build()
+	_test_a_domino_falls_on_one_more()
+	_test_a_killing_blow_shortens_the_pause_once()
 	_test_what_a_kill_did_not_need()
 	_test_overkill_is_not_boosted_twice()
 	_test_a_shot_grows_to_double()
@@ -828,6 +831,137 @@ func _test_a_crit_goes_through_one_more() -> void:
 	_check_int("so does the bar of a blow", (_spikes()[0] as Projectile).pierce_left, 3)
 	for node: Node in _spikes() + root.get_children().filter(func(one: Node) -> bool: return one is BeamFlash) + bugs + [laser, spear, player, plain]:
 		node.free()
+
+# --- heavy blows -------------------------------------------------------------
+
+## Family: [damage, pause after the blow, share of Melee Damage].
+const HEAVY_WEAPONS := {
+	"fire_axe": [18, 1.1, 0.8], "pickaxe": [15, 0.9, 0.8], "baseball_bat": [12, 0.6, 0.6],
+	"steel_pipe": [8, 0.6, 0.5], "slug_gun": [14, 1.5, 0.6],
+}
+
+## The items, class, weapons and character of the heavy build, as authored.
+func _test_the_heavy_build() -> void:
+	const S := StatTypes.Stat
+	for id: String in HEAVY_WEAPONS:
+		var row: Array = HEAVY_WEAPONS[id]
+		var data := _family(id, 1)
+		_check("%s: damage" % id, WeaponModel.new(data).stats.get_stat(data.own_damage_stat()), row[0])
+		_check("%s: seconds" % id, data.firing.base_interval, row[1])
+		_check_bool("%s is of its class alone" % id, data.tags == [&"heavy"], true)
+		var holder := EntityModel.new()
+		holder.stats.add_modifier(S.MELEE_DAMAGE, StatTypes.Modifier.FLAT, 10.0, &"item")
+		holder.stats.add_modifier(S.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 100.0, &"item")
+		var held := WeaponModel.new(data)
+		held.set_wielder(holder)
+		_check("%s grows with Melee Damage only" % id,
+			held._base_damage(holder, data.own_damage_type(), data), row[0] + 10.0 * row[2])
+	var sheet := load("res://content/stats/stat_sheet.tres") as StatSheet
+	_check_int("the card of the Slug Gun names one stat", EntryLines.build(_family("slug_gun", 1), sheet)[0].parts.size(), 3)
+
+	var melee := [0.0, 2.0, 2.0, 3.0, 3.0, 4.0]
+	var armor := [10.0, 10.0, 8.0, 8.0, 6.4, 6.4]
+	for i in 6:
+		var holder := EntityModel.new()
+		holder.stats.add_modifier(S.WEAPON_SLOTS, StatTypes.Modifier.BASE, 6.0, &"hands")
+		holder.weapon_classes = load("res://content/weapons/classes/default_classes.tres")
+		for copy in i + 1:
+			holder.add_weapon(_family("steel_pipe", 1))
+		_check("%d heavy weapons: Melee Damage" % (i + 1), holder.stats.get_stat(S.MELEE_DAMAGE), melee[i])
+		var hit := DamageEvent.new()
+		hit.source = holder
+		hit.target = _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+		hit.armor = 10.0
+		holder.pipeline(Hooks.Hook.ON_OUTGOING_DAMAGE, hit)
+		_check("%d heavy weapons: what is left of 10 armor" % (i + 1), hit.armor, armor[i])
+
+	_check("Whetstone", _holding("whetstone").stats.get_stat(S.MELEE_DAMAGE), 1.0)
+	var arm := _holding("hydraulic_arm")
+	_check("Hydraulic Arm: Melee Damage", arm.stats.get_stat(S.MELEE_DAMAGE), 3.0)
+	_check("and its price", arm.stats.get_stat(S.ATTACK_SPEED), 0.96)
+
+	var anvil := _holding("dead_weight")
+	_check("Dead Weight: slower", anvil.stats.get_stat(S.ATTACK_SPEED), 0.85)
+	_check("half as much again for a blow", _hit_by(anvil, StatTypes.DamageType.MELEE, -1), 30.0)
+	_check("nothing for what a blow lets go", _hit_by(anvil, StatTypes.DamageType.MELEE, 2), 20.0)
+	_check("nor for a gun", _hit_by(anvil, StatTypes.DamageType.RANGED, 0), 20.0)
+
+	var wrecker := EntityModel.new(load("res://content/characters/wrecker.tres") as CharacterData)
+	_check("Wrecker has collected nothing", wrecker.stats.get_stat(S.MELEE_DAMAGE), 0.0)
+	wrecker.stats.add_modifier(S.MELEE_DAMAGE, StatTypes.Modifier.FLAT, 10.0, &"item")
+	for tick in 5:
+		wrecker.notify(Hooks.Hook.ON_TICK, TickEvent.new())
+	_check("ten collected are worth thirteen", wrecker.stats.get_stat(S.MELEE_DAMAGE), 13.0)
+	wrecker.stats.remove_all_from_source(&"item")
+	wrecker.notify(Hooks.Hook.ON_TICK, TickEvent.new())
+	_check("and selling it leaves nothing behind", wrecker.stats.get_stat(S.MELEE_DAMAGE), 0.0)
+	wrecker.stats.add_modifier(S.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 10.0, &"item")
+	_check("half of what a gun collects", wrecker.stats.get_stat(S.RANGED_DAMAGE), 5.0)
+
+	var card := func(effect: DynamicEffect) -> String: return effect.describe(EffectInstance.new(effect, null, 1))
+	_check_bool("Wrecker's card", card.call(
+		(load("res://content/characters/wrecker.tres") as CharacterData).innate_effects[0]) \
+		== "Melee Damage you collect counts 30% more", true)
+	_check_bool("the card of Follow-Through", card.call(_item("follow_through").dynamic_effects[0]) \
+		== "A melee blow that kills: the pause before the next one is 33% shorter", true)
+
+## What 20 damage of `holder` does to somebody without armor.
+func _hit_by(holder: EntityModel, type: StatTypes.DamageType, left: int) -> float:
+	var event := DamageEvent.new()
+	event.source = holder
+	event.amount = 20.0
+	event.damage_type = type
+	event.pierces_left = left
+	return _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO).apply_damage(event)
+
+func _test_a_domino_falls_on_one_more() -> void:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	holder.add_item(_item("domino"))
+	var struck := _body(WorldTypes.Faction.ENEMIES, Vector2(150.0, 0.0))
+	var beside := _body(WorldTypes.Faction.ENEMIES, Vector2(150.0, 60.0))
+	var behind := _body(WorldTypes.Faction.ENEMIES, Vector2(250.0, 30.0))
+	var last := _body(WorldTypes.Faction.ENEMIES, Vector2(330.0, 30.0))
+	var census := _field([holder, struck, beside, behind, last])
+	var strike := func(left: int) -> void:
+		var event := DamageEvent.new()
+		event.source = holder
+		event.amount = 20.0
+		event.damage_type = StatTypes.DamageType.MELEE
+		event.pierces_left = left
+		struck.apply_damage(event)
+	strike.call(1)
+	_check("a shot knocks nobody over", behind.current_hp, 100.0)
+	strike.call(-1)
+	_check("Domino: half of the blow for the one behind", behind.current_hp, 90.0)
+	_check("nobody beside", beside.current_hp, 100.0)
+	_check("and it stops there", last.current_hp, 100.0)
+	_check_int("all of them still stand", census.count_alive(), 5)
+
+func _test_a_killing_blow_shortens_the_pause_once() -> void:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	holder.add_item(_item("follow_through"))
+	var bat := WeaponModel.new(_family("baseball_bat", 1))
+	bat.set_wielder(holder)
+	bat.rng = holder.rng
+	bat.cooldown = 1.0
+	var land := func(shot: ShotSnapshot, hp: float) -> void:
+		_body(WorldTypes.Faction.ENEMIES, Vector2.ZERO, hp).apply_damage(shot.to_damage_event())
+	var blow := _shot_from(bat)
+	land.call(blow, 500.0)
+	_check("nobody died, nothing changes", bat.cooldown, 1.0)
+	land.call(blow, 1.0)
+	_check("Follow-Through: a third off", bat.cooldown, 0.67)
+	land.call(blow, 1.0)
+	_check("once a blow, however many it kills", bat.cooldown, 0.67)
+	bat.cooldown = 1.0
+	land.call(_shot_from(bat), 1.0)
+	_check("and again with the next blow", bat.cooldown, 0.67)
+	var gun := WeaponModel.new(_family("slug_gun", 1))
+	gun.set_wielder(holder)
+	gun.rng = holder.rng
+	gun.cooldown = 1.0
+	land.call(_shot_from(gun), 1.0)
+	_check("nothing for a gun", gun.cooldown, 1.0)
 
 ## Harder with every enemy passed is exponential, so it stops at double.
 func _test_a_shot_grows_to_double() -> void:
@@ -2161,7 +2295,7 @@ func _test_everything_on_sale_is_drawn() -> void:
 	_check_bool("every weapon on sale has a drawing, missing: %s" % [bare], bare.is_empty(), true)
 
 	# A blade ends where its blow does, and a circling one is as wide as it cuts.
-	var axe := load("res://content/old/weapons/fire_axe_1.tres") as WeaponData
+	var axe := load("res://content/weapons/fire_axe_1.tres") as WeaponData
 	var along := Vector2.from_angle(0.7)
 	var hit := axe.melee_combo[0].hitbox_radius
 	var fist := axe.look.blade_grip(Vector2(50.0, 20.0), along, hit)

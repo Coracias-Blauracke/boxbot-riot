@@ -395,6 +395,9 @@ msgstr "Fist"
 msgid "CLASS_GUN"
 msgstr "Gun"
 
+msgid "CLASS_HEAVY"
+msgstr "Heavy"
+
 msgid "CLASS_PIERCING"
 msgstr "Piercing"
 
@@ -1034,6 +1037,15 @@ msgstr "Exit Wound"
 msgid "ITEM_OVERKILL"
 msgstr "Overkill"
 
+msgid "ITEM_DOMINO"
+msgstr "Domino"
+
+msgid "ITEM_FOLLOW_THROUGH"
+msgstr "Follow-Through"
+
+msgid "ITEM_DEAD_WEIGHT"
+msgstr "Dead Weight"
+
 msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
 
@@ -1045,6 +1057,12 @@ msgstr "Pinball"
 
 msgid "CHAR_PINBALL_DESC"
 msgstr "Everything it fires comes back off something. Nothing it fires hits very hard."
+
+msgid "CHAR_WRECKER"
+msgstr "Wrecker"
+
+msgid "CHAR_WRECKER_DESC"
+msgstr "Swings once and takes its time about the next one. What it hits rarely minds the wait."
 
 msgid "CHAR_SKEWER"
 msgstr "Skewer"
@@ -1436,21 +1454,6 @@ msgstr "Double Barrel II"
 msgid "WEAPON_DOUBLE_BARREL_I"
 msgstr "Double Barrel I"
 
-msgid "PROJ_SLUG_GUN_SHOT"
-msgstr "Slug Gun Shot"
-
-msgid "WEAPON_SLUG_GUN_IV"
-msgstr "Slug Gun IV"
-
-msgid "WEAPON_SLUG_GUN_III"
-msgstr "Slug Gun III"
-
-msgid "WEAPON_SLUG_GUN_II"
-msgstr "Slug Gun II"
-
-msgid "WEAPON_SLUG_GUN_I"
-msgstr "Slug Gun I"
-
 msgid "WEAPON_REAR_GUARD_IV"
 msgstr "Rear Guard IV"
 
@@ -1813,6 +1816,69 @@ msgstr "Rebar Spear II"
 
 msgid "WEAPON_REBAR_SPEAR_I"
 msgstr "Rebar Spear I"
+
+msgid "WEAPON_FIRE_AXE_IV"
+msgstr "Fire Axe IV"
+
+msgid "WEAPON_FIRE_AXE_III"
+msgstr "Fire Axe III"
+
+msgid "WEAPON_FIRE_AXE_II"
+msgstr "Fire Axe II"
+
+msgid "WEAPON_FIRE_AXE_I"
+msgstr "Fire Axe I"
+
+msgid "WEAPON_PICKAXE_IV"
+msgstr "Pickaxe IV"
+
+msgid "WEAPON_PICKAXE_III"
+msgstr "Pickaxe III"
+
+msgid "WEAPON_PICKAXE_II"
+msgstr "Pickaxe II"
+
+msgid "WEAPON_PICKAXE_I"
+msgstr "Pickaxe I"
+
+msgid "WEAPON_BASEBALL_BAT_IV"
+msgstr "Baseball Bat IV"
+
+msgid "WEAPON_BASEBALL_BAT_III"
+msgstr "Baseball Bat III"
+
+msgid "WEAPON_BASEBALL_BAT_II"
+msgstr "Baseball Bat II"
+
+msgid "WEAPON_BASEBALL_BAT_I"
+msgstr "Baseball Bat I"
+
+msgid "WEAPON_STEEL_PIPE_IV"
+msgstr "Steel Pipe IV"
+
+msgid "WEAPON_STEEL_PIPE_III"
+msgstr "Steel Pipe III"
+
+msgid "WEAPON_STEEL_PIPE_II"
+msgstr "Steel Pipe II"
+
+msgid "WEAPON_STEEL_PIPE_I"
+msgstr "Steel Pipe I"
+
+msgid "PROJ_SLUG_GUN_SHOT"
+msgstr "Slug Gun Shot"
+
+msgid "WEAPON_SLUG_GUN_IV"
+msgstr "Slug Gun IV"
+
+msgid "WEAPON_SLUG_GUN_III"
+msgstr "Slug Gun III"
+
+msgid "WEAPON_SLUG_GUN_II"
+msgstr "Slug Gun II"
+
+msgid "WEAPON_SLUG_GUN_I"
+msgstr "Slug Gun I"
 
 msgid "PROJ_SLAG_CHARGE"
 msgstr "Slag Charge"
@@ -2423,18 +2489,6 @@ msgstr "Claw Hammer II"
 msgid "WEAPON_CLAW_HAMMER_I"
 msgstr "Claw Hammer I"
 
-msgid "WEAPON_PICKAXE_IV"
-msgstr "Pickaxe IV"
-
-msgid "WEAPON_PICKAXE_III"
-msgstr "Pickaxe III"
-
-msgid "WEAPON_PICKAXE_II"
-msgstr "Pickaxe II"
-
-msgid "WEAPON_PICKAXE_I"
-msgstr "Pickaxe I"
-
 msgid "WEAPON_MEAT_TENDERIZER_IV"
 msgstr "Meat Tenderizer IV"
 
@@ -2494,30 +2548,6 @@ msgstr "Monkey Wrench II"
 
 msgid "WEAPON_MONKEY_WRENCH_I"
 msgstr "Monkey Wrench I"
-
-msgid "WEAPON_STEEL_PIPE_IV"
-msgstr "Steel Pipe IV"
-
-msgid "WEAPON_STEEL_PIPE_III"
-msgstr "Steel Pipe III"
-
-msgid "WEAPON_STEEL_PIPE_II"
-msgstr "Steel Pipe II"
-
-msgid "WEAPON_STEEL_PIPE_I"
-msgstr "Steel Pipe I"
-
-msgid "WEAPON_BASEBALL_BAT_IV"
-msgstr "Baseball Bat IV"
-
-msgid "WEAPON_BASEBALL_BAT_III"
-msgstr "Baseball Bat III"
-
-msgid "WEAPON_BASEBALL_BAT_II"
-msgstr "Baseball Bat II"
-
-msgid "WEAPON_BASEBALL_BAT_I"
-msgstr "Baseball Bat I"
 
 msgid "WEAPON_GARDEN_FORK_IV"
 msgstr "Garden Fork IV"
@@ -2614,18 +2644,6 @@ msgstr "Shield Bash II"
 
 msgid "WEAPON_SHIELD_BASH_I"
 msgstr "Shield Bash I"
-
-msgid "WEAPON_FIRE_AXE_IV"
-msgstr "Fire Axe IV"
-
-msgid "WEAPON_FIRE_AXE_III"
-msgstr "Fire Axe III"
-
-msgid "WEAPON_FIRE_AXE_II"
-msgstr "Fire Axe II"
-
-msgid "WEAPON_FIRE_AXE_I"
-msgstr "Fire Axe I"
 
 msgid "WEAPON_HEDGE_TRIMMER_IV"
 msgstr "Hedge Trimmer IV"

@@ -11,12 +11,12 @@
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_9"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_11"]
-[ext_resource type="Resource" path="res://content/old/weapons/fire_axe_3.tres" id="ext_12"]
+[ext_resource type="Resource" path="res://content/weapons/fire_axe_2.tres" id="ext_12"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 5
-value = 28.0
+value = 18.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -26,40 +26,45 @@ value = 200.0
 [sub_resource type="Resource" id="sub_3"]
 script = ExtResource("ext_2")
 stat = 9
-value = 0.15
+value = 0.05
 
 [sub_resource type="Resource" id="sub_4"]
-script = ExtResource("ext_4")
-base_interval = 0.7
+script = ExtResource("ext_3")
+stat = 5
+coefficient = 0.8
 
 [sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_4")
+base_interval = 1.1
+
+[sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_7")
 reach = 210.0
-hitbox_radius = 76.0
+hitbox_radius = 60.0
 windup_time = 0.19
 strike_time = 0.46
 return_time = 0.35
 knockback = 300.0
 
-[sub_resource type="Resource" id="sub_6"]
+[sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_9")
 
-[sub_resource type="Resource" id="sub_7"]
+[sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_11")
 
 [resource]
 script = ExtResource("ext_8")
-firing = SubResource("sub_4")
-spread = SubResource("sub_6")
-targeting = SubResource("sub_7")
+firing = SubResource("sub_5")
+spread = SubResource("sub_7")
+targeting = SubResource("sub_8")
 delivery = 1
-melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_5")])
+melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_6")])
 upgrades_into = ExtResource("ext_12")
-tags = Array[StringName]([&"blade"])
+tags = Array[StringName]([&"heavy"])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_4")])
 look = ExtResource("ext_6")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
-display_key = "WEAPON_FIRE_AXE_II"
+display_key = "WEAPON_FIRE_AXE_I"
 icon = ExtResource("ext_1")
-tier = 2
-base_price = 40
+base_price = 18

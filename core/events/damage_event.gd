@@ -78,5 +78,9 @@ func is_hit() -> bool:
 		StatTypes.DamageType.ELEMENTAL,
 	]
 
+## A blow struck by hand, and what passes it on: not a shot it lets go.
+func is_blow() -> bool:
+	return damage_type == StatTypes.DamageType.MELEE and pierces_left < 0
+
 func final_amount() -> float:
 	return maxf(0.0, amount - absorbed)

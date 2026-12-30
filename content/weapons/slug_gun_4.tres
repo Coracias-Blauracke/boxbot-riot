@@ -12,12 +12,11 @@
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_11"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_12"]
-[ext_resource type="Resource" path="res://content/old/weapons/slug_gun_2.tres" id="ext_13"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 6
-value = 24.0
+value = 52.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -35,17 +34,17 @@ stat = 26
 value = 2.0
 
 [sub_resource type="Resource" id="sub_5"]
-script = ExtResource("ext_2")
-stat = 12
-value = 1.0
+script = ExtResource("ext_3")
+coefficient = 0.0
 
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_3")
-coefficient = 1.25
+stat = 5
+coefficient = 0.6
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_4")
-base_interval = 1.3
+base_interval = 1.21
 
 [sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_10")
@@ -59,14 +58,14 @@ firing = SubResource("sub_7")
 spread = SubResource("sub_8")
 targeting = SubResource("sub_9")
 projectile = ExtResource("ext_8")
-upgrades_into = ExtResource("ext_13")
-tags = Array[StringName]([&"gun"])
-damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_6")])
+tags = Array[StringName]([&"heavy"])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_5"), SubResource("sub_6")])
 look = ExtResource("ext_6")
 kick = 24.0
 shot_size = 1.3
 collider_radius = 13.0
-base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4"), SubResource("sub_5")])
-display_key = "WEAPON_SLUG_GUN_I"
+base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4")])
+display_key = "WEAPON_SLUG_GUN_IV"
 icon = ExtResource("ext_1")
-base_price = 18
+tier = 4
+base_price = 192

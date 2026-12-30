@@ -2,11 +2,14 @@ class_name EffectDampenStats
 extends DynamicEffect
 
 ## GENERIC: what the holder collects of some stats counts for less, so that 10
-## Ranged Damage is worth 7. Not a percent modifier: a holder's percent also
-## scales the weapon in hand, and this is about what they pick up.
+## Ranged Damage is worth 7, or for more, so that it is worth 13. Not a percent
+## modifier: a holder's percent also scales the weapon in hand, and this is about
+## what they pick up.
 
 @export var stats: Array[StatTypes.Stat] = []
 @export_range(0.0, 1.0) var share_lost: float = 0.3
+## Instead of share_lost, when above zero.
+@export var share_gained: float = 0.0
 
 func get_hooks() -> Array:
 	return [Hooks.Hook.ON_TICK]
@@ -20,7 +23,7 @@ func execute(host: Variant, inst: EffectInstance, _event: EventPayload) -> void:
 		# Without what it took last time, or it would take a little more every tick.
 		var collected: float = pool[StatTypes.Modifier.BASE] + pool[StatTypes.Modifier.FLAT] \
 			- float(taken.get(stat, 0.0))
-		wanted[stat] = -maxf(0.0, collected) * minf(1.0, share_lost * inst.stacks)
+		wanted[stat] = maxf(0.0, collected) * _change(inst)
 	if wanted == taken:
 		return
 	holder.stats.remove_all_from_source(inst)
@@ -28,10 +31,15 @@ func execute(host: Variant, inst: EffectInstance, _event: EventPayload) -> void:
 		holder.stats.add_modifier(stat, StatTypes.Modifier.FLAT, wanted[stat], inst)
 	inst.set_state(&"taken", wanted)
 
+## What is added to every point collected, below zero when points are lost.
+func _change(inst: EffectInstance) -> float:
+	return share_gained * inst.stacks if share_gained > 0.0 else -minf(1.0, share_lost * inst.stacks)
+
 func describe(inst: EffectInstance) -> String:
 	var lines: Array[String] = []
 	for stat in stats:
 		lines.append(tr("STAT_" + String(StatTypes.Stat.keys()[stat])))
 	var last: String = lines.pop_back() if lines.size() > 1 else ""
-	return "%s you collect count %d%% less" % [
-		", ".join(lines) + (" and " + last if not last.is_empty() else ""), roundi(minf(1.0, share_lost * inst.stacks) * 100.0)]
+	return "%s you collect count%s %d%% %s" % [
+		", ".join(lines) + (" and " + last if not last.is_empty() else ""), "s" if last.is_empty() else "",
+		roundi(absf(_change(inst)) * 100.0), "more" if share_gained > 0.0 else "less"]
