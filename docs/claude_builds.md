@@ -20,8 +20,8 @@ fire is skipped for now. Every number is a starting value.
 ## Facts the numbers rest on
 
 1. **Whole points swallow small percentages.** Damage is floored once, at the end. A 5-damage pistol with +10% is 5.5, so 5: nothing. A cut costs a whole point at once: 5 x 0.95 = 4. So small class steps here are flat (+1), and percentages below about 15% are used only where hits are big or the reward is not damage. An ordinary melee blow is 8 to 11 too: +10% of an 8 is nothing.
-2. **`share` does not reach explosions.** A weapon's blast reads `combined_stat`, which takes 100% of the holder's stat times the blast's own share. Every launcher, Molotov, cloud and strike breaks the "not 100%" rule today, whatever its row says. Fix once, in tools/build_weapons.gd: a row with a `share` and a blast or a strike also writes `stat_inheritance` for its own damage stat with that share. Tested in the copy; it is two lines.
-3. **`also` does not reach explosions either.** `_blast()` writes only the weapon's own stat. Needed by Mortar Nest and Pulse Emitter.
+2. **A blast takes the weapon's `share`** of the holder's stat, and `also` by the same share as the weapon's damage.
+3. **A status reads the whole stat**, not the weapon's share: +1 Elemental Damage is +1 on every tick of a fire.
 4. **`cleave` above 1 is exponential.** Scythe Arm: 1.2^10 = 6 times. It gets a ceiling or loses it. `keep_pierce` and `keep_bounce` have one: a shot never grows past double (`ProjectileData.MOST_RETAINED`).
 5. **`EffectBlast` on a kill has no guard against its own kills**, so Chain Detonator runs through a pack without end. `EffectBlastOnEvent` has one (`busy`).
 6. **`EffectApplyStatusOnHit` on an item grows with the square of the copies** when the item also gives chance: 3 copies are 3 stacks at a higher chance. Items here give a base chance and no chance stat.
@@ -39,8 +39,8 @@ fire is skipped for now. Every number is a starting value.
 | `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED, FIRST_HIT and NOT_CRITICAL in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
 | `DamageEvent.is_blow()`, struck by hand and no shot; condition MELEE_BLOW | in the game | bridges |
 | Condition NOT_BLAST (needs `DamageEvent.from_blast`) | Explosions | |
-| `share` and `also` reach blasts (builder) | Fire | Poison, Cold, Explosions, Lightning, Runner, Machines, Regeneration |
-| `TargetWithoutStatus` selector | Fire | bridges |
+| `share` and `also` reach blasts (builder) | in the game | Poison, Cold, Explosions, Lightning, Runner, Machines, Regeneration |
+| `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | bridges |
 | `EffectPassStatusOnKill` {status, share, most, radius} | Poison | Bleed |
 | `is_hit()` check in `EffectDamageVersusStatus` | Cold | |
 | Shock cannot land again on the same enemy for 2 s after it ends | Lightning | Cold (Black Ice), Regeneration |
@@ -48,34 +48,6 @@ fire is skipped for now. Every number is a starting value.
 | `EffectDampenStats` may also amplify (`share_gained`) | in the game | Regeneration |
 
 ---
-
-## 2. Fire
-
-**How it plays.** Every fire weapon always lights. One fire an enemy, so sweep over the crowd and let the dead pass it on.
-
-**Class `fire`** (new, beside `elemental`): +10% Burn Spread Radius at 2, 3, 5 and 6; +1 Burn Damage at 4.
-
-| weapon | from | dmg I | every | range | grows with | piercing, blast | its one effect (always lights) | bench |
-|---|---|---|---|---|---|---|---|---|
-| Flare Gun | changed | 8 | 1.3 s | 600 | Elemental 30% | 0, no blast | aims at the nearest enemy that is not burning **(code)** | 11.4 / 18.2 (nearest target) |
-| Dragon Breath | changed | 3 x 6 | 1.4 s | 360 | Elemental 20% | 0 | a wide shotgun | 9.4 / 9.8 |
-| Molotov | changed | 5 | 2.4 s | 440 | Elemental 20% | puddle 120, 60% every 0.5 s for 3 s | a burning puddle | 5.1 / 17.4 |
-| Nest Torch | changed | 4 x 3 | **1.0 s** | 260 | Elemental 25% | 3 | one breath a second, spread 12, no longer a stream | 6.4 / 10.8 |
-| Thermal Lance | changed | 9 | 1.5 s (delay 0.6) | thrust 240, 34 | Elemental 50% | - | a long thrust through a line; no armor effect | 3.1 / 19.5 |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Hot Coil | 1 | 3 | +1 Burn Damage; -1 Max HP | top_cover | a red-hot stove ring over the whole lid |
-| Dry Grass | 2 | 2 | +1 Burn Spread Targets | crown | a straw hat |
-| Flash Point | 3 | 2 | +1 Burn Max Stacks: one enemy can carry one fire more | lower_face | a gas burner with a blue flame (animated) |
-| Pyrojoy | 3 | 1 | +1% Attack Speed for every burning enemy, up to +15% **(code**: a ceiling**)** | core | a stove door, fire flickers behind the glass (animated) |
-| Firestorm | 5 | 1 | +4 Burn Spread Targets; +30% Burn Spread Radius; hits deal 25% less | back | two red propane bottles with a burner |
-
-**Pyromaniac**: every hit lights, whatever the weapon; hits deal 40% less. Starts with Flare Gun I.
-
-**Combination**: Firestorm, two Dry Grass and Hot Coils: measured with Flare Guns, mixed 11.4 to 6.9 s; the boss gets slower, 18 to 21. **Weak side**: a lone boss. **Repaired by**: Flash Point; two of them 18.2 to 15.1.
-
-**Needs code**: the selector, the ceiling, `share` in blasts.
 
 ## 5. Cold
 
@@ -102,7 +74,7 @@ fire is skipped for now. Every number is a starting value.
 
 **Combination**: Absolute Zero and Ice Pick, a cold build that fights with a blade. **Weak side**: whatever is not slowed yet. **Repaired by**: Frost Vent.
 
-**Needs code**: Black Ice (a required status on `EffectApplyStatusOnHit`), the `is_hit()` fix, `share` in blasts.
+**Needs code**: Black Ice (a required status on `EffectApplyStatusOnHit`), the `is_hit()` fix.
 
 ## 3. Poison
 
@@ -368,7 +340,7 @@ piece for either side, stronger for whoever has both.
 | Flame Turret | changed | machine, fire, elemental | 3 x 3 | machine: 1.2 s | 270, spread 12 | Engineering 25% | 2 | two turrets, 12 s, one set down every 6 s; always lights | 22 | 7.5 / 16.8 |
 | Tesla Post | changed | machine, elemental | 4 | machine: 1.2 s | 380 | Engineering 35% | - | two posts, 12 s, one set down every 6 s; jumps to two more within 190 at 70% | 22 | 15.7 / 25.3 |
 
-- Magnum: the blast belongs to the weapon and has the `busy` guard, so what a blast kills does not explode. Needs `share` in blasts (Fire).
+- Magnum: the blast belongs to the weapon and has the `busy` guard, so what a blast kills does not explode.
 - Both turrets: `share` 0 and `also: {"ENGINEERING": x}`, as every machine. Not Elemental Damage: a character with -40% of it would take a whole point off a 4.
 - The burn of the Flame Turret still grows with the player's Burn Damage, and Conductor and Grounding Rod reach the arcs of the Tesla Post.
 - **Needs**: no code of their own. Only the Needle Pistol has no picture: a slim pistol with a glass ampoule of green on top.
@@ -647,14 +619,13 @@ New: b = bridge, g = general. `ground` stays empty.
 
 ## Order
 
-1. **Fire**: `share` reaches blasts here; needed by six later builds.
-2. **Cold**: small, uses the same breath and patch.
-3. **Poison**: brings the passing on of stacks.
-4. **Bleed**: then needs no code of its own.
-5. **Explosions**: blasts are right by now.
-6. **Lightning**: the pause between shocks, then its second user Black Ice can be switched on.
-7. **Tank**, 8. **Runner**, 9. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
-10. **Regeneration**: needs `also` in blasts.
-11. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Cold**: small, uses the same breath and patch.
+2. **Poison**: brings the passing on of stacks.
+3. **Bleed**: then needs no code of its own.
+4. **Explosions**: blasts are right by now.
+5. **Lightning**: the pause between shocks, then its second user Black Ice can be switched on.
+6. **Tank**, 7. **Runner**, 8. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
+9. **Regeneration**: needs `also` in blasts.
+10. **Machines**: two stats and most new behaviour. Then the bridges.
 
 Black Ice waits for step 6 or brings the shock pause forward.

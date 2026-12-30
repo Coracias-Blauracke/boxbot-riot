@@ -65,4 +65,6 @@ func describe(inst: EffectInstance) -> String:
 	# Only a stat raises it from nothing, so "a 0% chance" would read as broken.
 	if is_zero_approx(base_chance):
 		return "Hits can cause %d %s" % [stacks * inst.stacks, _name()]
+	if base_chance >= 1.0:
+		return "Hits cause %d %s" % [stacks * inst.stacks, _name()]
 	return "Hits have a %d%% base chance to cause %d %s" % [roundi(base_chance * 100.0), stacks * inst.stacks, _name()]

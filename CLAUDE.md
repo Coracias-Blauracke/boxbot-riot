@@ -185,7 +185,7 @@ own properties (`scale`, `visible`, `name`) must not be shadowed.
 | status | how it lands | how it grows | how it ends |
 |---|---|---|---|
 | bleed | easily, 25-50% | 10 stacks | 5 ticks, refreshed |
-| burn | 20-35% | one stack, stronger with Elemental and Burn Damage | 5 ticks; jumps from a corpse to another |
+| burn | always from a fire weapon | one stack, stronger with Elemental and Burn Damage | 5 ticks; jumps from a corpse to another |
 | poison | rarely, 2-5% | no limit | never |
 | slow | by item | - | on a timer |
 | shock | by weapon | - | 0.6 s of almost no movement |
@@ -210,7 +210,8 @@ belongs to the hit: an item without a base chance grants none.
   that a hit heals 1 HP. A rack lands about ten hits a second, so 1% is a lot.
 - One point of HP_REGEN heals 1 HP every 20 seconds, one whole HP at a time.
 - An explosion is a shot: it crits, meets armour and earns kills like any other. One set off
-  by a bullet takes over the bullet's crit.
+  by a bullet takes over the bullet's crit, and one of a weapon takes the `share` of a stat that
+  the weapon takes.
 - **A holder's stats reach their weapons only through `WeaponModel.combined_stat()`.**
   `StatTypes.NEUTRALS` says whether they add or multiply. `damage_scaling` and
   `stat_inheritance` on the weapon say how much counts, from any stat.

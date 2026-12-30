@@ -26,6 +26,7 @@ func _initialize() -> void:
 	_test_spread_fan_is_even()
 	_test_target_nearest()
 	_test_target_by_health()
+	_test_target_without_a_status()
 	_test_shot_damage_sums_weapon_and_wielder()
 	_test_crit_is_rolled_once_per_shot()
 	_test_pipeline_can_force_a_crit()
@@ -82,6 +83,9 @@ func _initialize() -> void:
 	_test_the_heavy_build()
 	_test_a_domino_falls_on_one_more()
 	_test_the_fists_build()
+	_test_the_fire_build()
+	_test_fire_is_not_lost_on_the_dead()
+	_test_a_blast_takes_the_weapons_share()
 	_test_a_killing_blow_shortens_the_pause_once()
 	_test_what_a_kill_did_not_need()
 	_test_overkill_is_not_boosted_twice()
@@ -106,7 +110,7 @@ func _test_eighth_wave_damage_breakpoints() -> void:
 	var pace := func(id: String) -> float: return (load(ShopEntryData.path_of("weapons", id)) as WeaponData).firing.base_interval
 	_check("a starting pistol's pace", pace.call("bolt_driver_1"), 1.15)
 	_check_bool("a red one shoots faster", pace.call("bolt_driver_4") < 0.95, true)
-	_check("a sprayer does not", pace.call("nest_torch_4"), pace.call("nest_torch_1"))
+	_check("a machine gun does not", pace.call("heavy_stubber_4"), pace.call("heavy_stubber_1"))
 	_check("Sawn Pipe keeps its recoil", pipe.recoil, 380.0)
 	var rocket := load("res://content/old/weapons/bug_bazooka_1.tres") as WeaponData
 	var explosion := rocket.projectile.innate_effects[0] as EffectBlast
@@ -1048,6 +1052,140 @@ func _test_the_fists_build() -> void:
 		total += shot.amount / (2.0 if shot.is_crit else 1.0)
 	_check("One-Two: two attacks of eight are double", total, 100.0)
 
+# --- fire --------------------------------------------------------------------
+
+## Family: [damage, seconds between attacks or the pause after a blow, share of
+## Elemental Damage, piercing].
+const FIRE_WEAPONS := {
+	"flare_gun": [8, 1.3, 0.3, 0], "dragon_breath": [6, 1.4, 0.2, 0], "molotov": [5, 2.4, 0.2, 0],
+	"nest_torch": [3, 1.0, 0.25, 2], "thermal_lance": [9, 0.6, 0.5, 0],
+}
+
+## Damage, pace, share and piercing of a family, its classes, and that all tiers agree.
+func _check_families(rows: Dictionary, tags: Array[StringName]) -> void:
+	for id: String in rows:
+		var row: Array = rows[id]
+		var first := _family(id, 1)
+		_check("%s: damage" % id, WeaponModel.new(first).stats.get_stat(first.own_damage_stat()), row[0])
+		_check("%s: pace" % id, first.firing.base_interval, row[1])
+		for tier in range(1, 5):
+			var data := _family(id, tier)
+			_check("%s %d: share of the stat" % [id, tier], data.damage_scaling[0].coefficient, row[2])
+			_check("%s %d: piercing" % [id, tier], WeaponModel.new(data).stats.get_stat(StatTypes.Stat.PIERCING), row[3])
+			_check_bool("%s %d is of its classes alone" % [id, tier], data.tags == tags, true)
+
+## A holder with so many of one weapon and their class.
+func _rack_of(id: String, count: int) -> EntityModel:
+	var holder := EntityModel.new()
+	holder.stats.add_modifier(StatTypes.Stat.WEAPON_SLOTS, StatTypes.Modifier.BASE, 6.0, &"hands")
+	holder.weapon_classes = load("res://content/weapons/classes/default_classes.tres")
+	for copy in count:
+		holder.add_weapon(_family(id, 1))
+	return holder
+
+func _says(id: String) -> String:
+	var effect := _item(id).dynamic_effects[0]
+	return effect.describe(EffectInstance.new(effect, null, 1))
+
+## The items, class, weapons and character of the fire build, as authored.
+func _test_the_fire_build() -> void:
+	const S := StatTypes.Stat
+	_check_families(FIRE_WEAPONS, [&"fire", &"elemental"])
+	for id: String in FIRE_WEAPONS:
+		var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+		var weapon := _weapon_from(_family(id, 1))
+		weapon.set_wielder(holder)
+		weapon.rng = holder.rng
+		var lit := 0
+		for i in 20:
+			var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+			bug.apply_damage(_shot_from(weapon).to_damage_event())
+			lit += int(bug.statuses.has(&"burn"))
+		_check_int("%s always lights" % id, lit, 20)
+	_check_bool("Flare Gun looks for whoever does not burn", _family("flare_gun", 1).targeting is TargetWithoutStatus, true)
+
+	_check("Hot Coil: burn damage", _holding("hot_coil").stats.get_stat(S.BURN_DAMAGE), 1.0)
+	_check("and it costs health", _body_with("hot_coil").get_max_hp(), 99.0)
+	_check("Dry Grass: one more catches fire", _holding("dry_grass").stats.get_stat(S.BURN_SPREAD_TARGETS), 1.0)
+	_check("Firestorm: four more", _holding("firestorm").stats.get_stat(S.BURN_SPREAD_TARGETS), 4.0)
+	_check("and further", _holding("firestorm").stats.get_stat(S.BURN_SPREAD_RADIUS), 0.3)
+	_check("for a quarter of every hit", _hit_by(_holding("firestorm"), StatTypes.DamageType.MELEE, -1), 15.0)
+	_check("a fire is no hit", _hit_by(_holding("firestorm"), StatTypes.DamageType.BURN, -1), 20.0)
+	var flash := _holding("flash_point")
+	var twice := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+	for i in 3:
+		twice.apply_status(load("res://content/statuses/burn.tres"), flash)
+	_check_int("Flash Point: two fires on one bug", twice.statuses.get_stacks(&"burn"), 2)
+
+	var joy := _body_with("pyrojoy")
+	var crowd: Array = [joy]
+	for i in 20:
+		var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+		bug.apply_status(load("res://content/statuses/burn.tres"))
+		crowd.append(bug)
+		if i == 9 or i == 19:
+			var tick := TickEvent.new()
+			tick.census = _field(crowd)
+			joy.notify(Hooks.Hook.ON_TICK, tick)
+			_check("Pyrojoy: attack speed with %d burning" % (i + 1), joy.stats.get_stat(S.ATTACK_SPEED), 1.1 if i == 9 else 1.15)
+	_check_bool("the card says where it ends", _says("pyrojoy").ends_with("for every enemy with burn, up to +15% Attack Speed"), true)
+
+	var reach := [0.0, 0.1, 0.2, 0.2, 0.3, 0.4]
+	for i in 6:
+		var rack := _rack_of("flare_gun", i + 1)
+		_check("%d fire weapons: how far fire jumps" % (i + 1), rack.stats.get_stat(S.BURN_SPREAD_RADIUS), reach[i])
+		_check("%d fire weapons: burn damage" % (i + 1), rack.stats.get_stat(S.BURN_DAMAGE), 1.0 if i >= 3 else 0.0)
+
+	var pyro := EntityModel.new(load("res://content/characters/pyromaniac.tres") as CharacterData)
+	pyro.faction = WorldTypes.Faction.PLAYERS
+	_check("Pyromaniac: hits deal 40% less", _hit_by(pyro, StatTypes.DamageType.MELEE, -1), 12.0)
+	var hit := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+	var event := DamageEvent.new()
+	event.source = pyro
+	event.amount = 5.0
+	hit.apply_damage(event)
+	_check_bool("and light, whatever they are", hit.statuses.has(&"burn"), true)
+
+func _body_with(id: String) -> EntityModel:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	holder.add_item(_item(id))
+	return holder
+
+## The census lists whoever lived when the frame began.
+func _test_fire_is_not_lost_on_the_dead() -> void:
+	var burn := load("res://content/statuses/burn.tres") as StatusEffect
+	var bugs := _line_of_bugs(3, 50.0)
+	var census := _field(bugs)
+	_check_int("three stand", census.count_alive(), 3)
+	(bugs[0] as EntityModel).apply_status(burn)
+	(bugs[1] as EntityModel).set_hp(0.0)
+	(bugs[0] as EntityModel).set_hp(0.0)
+	_check_bool("fire jumps over one that died in the same frame", (bugs[2] as EntityModel).statuses.has(&"burn"), true)
+
+## A blast, a puddle and a strike take the share of a stat that the weapon takes, and
+## whatever else feeds the weapon.
+func _test_a_blast_takes_the_weapons_share() -> void:
+	const S := StatTypes.Stat
+	var Builder := load("res://tools/build_weapons.gd")
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	holder.stats.add_modifier(S.ELEMENTAL_DAMAGE, StatTypes.Modifier.FLAT, 20.0, &"test")
+	var bottle := _family("molotov", 1)
+	var model := _weapon_from(bottle)
+	model.set_wielder(holder)
+	model.rng = holder.rng
+	_check("the bottle: 5 and a fifth of 20", model._base_damage(holder, bottle.own_damage_type(), bottle), 9.0)
+	var puddle := (bottle.projectile.innate_effects[0] as EffectBlast).blast
+	_check("its puddle: 60% of that", puddle._damage_from(holder, model), 5.4)
+
+	holder.stats.add_modifier(S.MOVEMENT_SPEED, StatTypes.Modifier.FLAT, 100.0, &"test")
+	var fed: BlastData = Builder._blast({"r": 100, "share": 0.5}, S.ELEMENTAL_DAMAGE, StatTypes.DamageType.ELEMENTAL, {"MOVEMENT_SPEED": 0.1})
+	_check("and half of a tenth of another stat", fed._damage_from(holder, model), 0.5 * (9.0 + 10.0))
+	for row in WeaponFamilies.all():
+		if not row.has("share") or not Builder._explodes(row):
+			continue
+		var data := load(ShopEntryData.path_of("weapons", row["id"] + "_1")) as WeaponData
+		_check("%s: what its blast takes" % row["id"], _weapon_from(data).inheritance_share(data.own_damage_stat()), row["share"])
+
 ## Harder with every enemy passed is exponential, so it stops at double.
 func _test_a_shot_grows_to_double() -> void:
 	var share := _family("anti_tank_rifle", 1).projectile.damage_retained_on_pierce
@@ -1512,6 +1650,18 @@ func _test_target_by_health() -> void:
 
 	# Range still applies, so a sniper selector cannot reach past its range.
 	_check_int("out of range means no target", lowest.select(Vector2.ZERO, positions, models, 50.0), 1)
+
+func _test_target_without_a_status() -> void:
+	var positions := PackedVector2Array([Vector2(100, 0), Vector2(30, 0), Vector2(300, 0)])
+	var models: Array = [_body(WorldTypes.Faction.ENEMIES, positions[0]), _body(WorldTypes.Faction.ENEMIES, positions[1]), _body(WorldTypes.Faction.ENEMIES, positions[2])]
+	var selector := TargetWithoutStatus.new()
+	var burn := load("res://content/statuses/burn.tres") as StatusEffect
+	_check_int("the nearest while nobody burns", selector.select(Vector2.ZERO, positions, models, 200.0), 1)
+	(models[1] as EntityModel).apply_status(burn)
+	_check_int("then the nearest that does not", selector.select(Vector2.ZERO, positions, models, 200.0), 0)
+	(models[0] as EntityModel).apply_status(burn)
+	_check_int("the nearest again when all in range burn", selector.select(Vector2.ZERO, positions, models, 200.0), 1)
+	_check_int("nobody out of range", selector.select(Vector2.ZERO, positions, models, 20.0), -1)
 
 # --- shot construction -----------------------------------------------------
 

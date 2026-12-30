@@ -57,7 +57,9 @@ func execute(host: Variant, inst: EffectInstance, _event: EventPayload) -> void:
 			break
 		# Never re-light something already burning: that would let one death
 		# refresh an entire screen and make the status effectively permanent.
-		if neighbour.statuses.has(status_id):
+		# The census remembers who was alive when the frame began, and a fire handed
+		# to one that has died since is lost.
+		if not neighbour.is_alive or neighbour.statuses.has(status_id):
 			continue
 		neighbour.apply_status(self, applier, 1)
 		caught += 1

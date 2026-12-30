@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_stat_per_world_count.gd" id="effect_stat_per_world_count"]
+[ext_resource type="Resource" path="res://content/item_looks/pyrojoy_core.tres" id="pyrojoy_core"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_stat_per_world_count")
+status_id = &"burn"
+stat = 8
+modifier_type = 2
+value_per_target = 0.01
+most_targets = 15
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+tags = Array[StringName]([&"fire"])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_PYROJOY"
+tier = 3
+base_price = 60
+worn = Array[ExtResource("appearance_layer")]([ExtResource("pyrojoy_core")])

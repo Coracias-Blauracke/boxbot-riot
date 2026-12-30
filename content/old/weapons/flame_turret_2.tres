@@ -6,8 +6,8 @@
 [ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_4"]
 [ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
 [ext_resource type="Resource" path="res://content/weapon_looks/flame_turret.tres" id="ext_6"]
-[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_7"]
-[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="ext_8"]
+[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="ext_7"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_8"]
 [ext_resource type="Resource" path="res://content/statuses/burn.tres" id="ext_9"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_11"]
@@ -71,7 +71,7 @@ script = ExtResource("ext_4")
 base_interval = 0.15
 
 [sub_resource type="Resource" id="sub_12"]
-script = ExtResource("ext_8")
+script = ExtResource("ext_7")
 status = ExtResource("ext_9")
 base_chance = 0.1
 

@@ -12,7 +12,8 @@
 [ext_resource type="Resource" path="res://content/weapons/classes/piercing.tres" id="c_piercing"]
 [ext_resource type="Resource" path="res://content/weapons/classes/precision.tres" id="c_precision"]
 [ext_resource type="Resource" path="res://content/weapons/classes/heavy.tres" id="c_heavy"]
+[ext_resource type="Resource" path="res://content/weapons/classes/fire.tres" id="c_fire"]
 
 [resource]
 script = ExtResource("1_set")
-classes = Array[ExtResource("2_class")]([ExtResource("c_gun"), ExtResource("c_blade"), ExtResource("c_rapid"), ExtResource("c_bouncy"), ExtResource("c_bloody"), ExtResource("c_fist"), ExtResource("c_elemental"), ExtResource("c_piercing"), ExtResource("c_precision"), ExtResource("c_heavy")])
+classes = Array[ExtResource("2_class")]([ExtResource("c_gun"), ExtResource("c_blade"), ExtResource("c_rapid"), ExtResource("c_bouncy"), ExtResource("c_bloody"), ExtResource("c_fist"), ExtResource("c_elemental"), ExtResource("c_piercing"), ExtResource("c_precision"), ExtResource("c_heavy"), ExtResource("c_fire")])

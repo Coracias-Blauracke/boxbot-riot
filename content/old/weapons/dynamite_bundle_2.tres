@@ -41,29 +41,34 @@ script = ExtResource("ext_9")
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_3")
+coefficient = 1.05
 
 [sub_resource type="Resource" id="sub_8"]
+script = ExtResource("ext_3")
+
+[sub_resource type="Resource" id="sub_9"]
 script = ExtResource("ext_10")
 radius = 270.0
 edge_damage_share = 0.7
-damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_7")])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_8")])
 damage_type = 1
 fuse_time = 0.6
 flash_color = Color(1, 0.6039216, 0.23529412, 1)
 
-[sub_resource type="Resource" id="sub_9"]
+[sub_resource type="Resource" id="sub_10"]
 script = ExtResource("ext_11")
 
 [resource]
 script = ExtResource("ext_8")
 firing = SubResource("sub_5")
 spread = SubResource("sub_6")
-targeting = SubResource("sub_9")
+targeting = SubResource("sub_10")
 delivery = 4
-strikes = Array[ExtResource("ext_10")]([SubResource("sub_8")])
+strikes = Array[ExtResource("ext_10")]([SubResource("sub_9")])
 strikes_at_self = true
 upgrades_into = ExtResource("ext_12")
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_4")])
+stat_inheritance = Array[ExtResource("ext_3")]([SubResource("sub_7")])
 look = ExtResource("ext_6")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])

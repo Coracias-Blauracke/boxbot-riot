@@ -126,6 +126,24 @@ Six weapons of tier I in the hands of the `hunt` bot, 6 to 8 seeds:
 | the same with Second Skin | 0.60 | 3.06 |
 | Wrecker, Baseball Bats | 1.20 | 5.03 |
 
+Six of one weapon of tier I on wave 8, Standard Unit with nothing bought, 4 to 6 seeds. Of 249
+bodies; blades by the `hunt` bot:
+
+| rack | bars | kills |
+|---|---|---|
+| Hand Cannon | 45 | 166 |
+| Carom Pistol | 40 | 146 |
+| Crossbow | 37 | 177 |
+| Anti Tank Rifle | 26 | 202 |
+| Brass Knuckles | 24 | 221 |
+| Fire Axe | 23 | 223 |
+| Thermal Lance | 33 | 233 |
+| Flare Gun | 30 | 176 |
+| the same with Firestorm | 15 | 230 |
+| Nest Torch | 19 | 218 |
+| Dragon Breath | 17 | 198 |
+| Molotov | 14 | 232 |
+
 ## Open: a little more health for the crowd
 
 The user decides after playing. Everything else about enemies stays.

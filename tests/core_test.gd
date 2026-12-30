@@ -1579,6 +1579,10 @@ func _test_stat_per_world_count_tracks_a_live_number() -> void:
 	player.notify(Hooks.Hook.ON_TICK, tick)
 	_check("repeated ticks do not accumulate", player.stats.get_stat(StatTypes.Stat.ATTACK_SPEED), 1.02)
 
+	effect.most_targets = 1
+	player.notify(Hooks.Hook.ON_TICK, tick)
+	_check("no more than its limit counts", player.stats.get_stat(StatTypes.Stat.ATTACK_SPEED), 1.01)
+
 func _test_burn_spreads_off_a_corpse() -> void:
 	var burn := StatusSpreadOnDeath.new()
 	burn.status_id = &"burn"
@@ -4429,7 +4433,7 @@ func _test_robot_base_layers() -> void:
 
 func _test_characters_with_a_look_of_their_own() -> void:
 	var base := load("res://content/appearances/robot_base.tres") as AppearanceData
-	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler"]:
+	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac"]:
 		var character := load("res://content/characters/%s.tres" % id) as CharacterData
 		var look := character.appearance
 		_check_bool("%s has a head and a torso of its own" % id,
@@ -4501,6 +4505,7 @@ func _test_the_items_of_finished_builds_have_a_look() -> void:
 		"glass_eye", "spotting_scope", "exit_wound", "hollow_points", "overkill",
 		"whetstone", "hydraulic_arm", "domino", "follow_through", "dead_weight",
 		"hand_wraps", "close_quarters", "second_skin", "one_two", "title_belt",
+		"hot_coil", "dry_grass", "flash_point", "pyrojoy", "firestorm",
 	]:
 		var item := load("res://content/items/%s.tres" % id) as ItemData
 		_check_bool("%s shows on the robot" % id, item.worn.is_empty(), false)

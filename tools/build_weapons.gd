@@ -189,6 +189,9 @@ func _armed(row: Dictionary, damage: int, shot: ProjectileData) -> WeaponData:
 		weapon.damage_scaling.append(_scaling(own, row.get("share", 1.0)))
 		for name: String in row.get("also", {}):
 			weapon.damage_scaling.append(_scaling(StatTypes.Stat[name], row["also"][name]))
+		# A blast does not read that table but the stat itself, as it reaches the weapon.
+		if row.has("share") and _explodes(row):
+			weapon.stat_inheritance.append(_scaling(own, row["share"]))
 
 	weapon.firing = _firing(row)
 	weapon.spread = _spread(row)
@@ -232,12 +235,20 @@ func _armed(row: Dictionary, damage: int, shot: ProjectileData) -> WeaponData:
 			weapon.orbit.knockback = ring.get("knock", 0)
 			weapon.orbit.spin = ring.get("spin", 9.0)
 	if row.has("strike"):
-		weapon.strikes.append(_blast(row["strike"], own, weapon.own_damage_type()))
+		weapon.strikes.append(_blast(row["strike"], own, weapon.own_damage_type(), row.get("also", {})))
 		weapon.strikes_at_self = row.get("at_self", false)
 		weapon.strike_scatter = row.get("scatter", 0.0)
 	for entry: Array in row.get("fx", []):
-		weapon.innate_effects.append(_effect(entry, own))
+		weapon.innate_effects.append(_effect(entry, own, row.get("also", {})))
 	return weapon
+
+## Whether anything about it goes off with a radius: a strike, its shot, a fragment
+## of that, or an effect.
+static func _explodes(row: Dictionary) -> bool:
+	var shot: Dictionary = row.get("shot", {})
+	var fragment: Dictionary = shot["split"][2] if shot.has("split") else {}
+	return row.has("strike") or shot.has("blast") or fragment.has("blast") \
+		or row.get("fx", []).any(func(entry: Array) -> bool: return String(entry[0]).begins_with("blast"))
 
 func _delivery(row: Dictionary) -> WeaponData.DeliveryKind:
 	if row.has("swing"):
@@ -261,7 +272,7 @@ func _stat(weapon: WeaponData, stat: StatTypes.Stat, value: float) -> void:
 	modifier.value = value
 	weapon.base_stats.append(modifier)
 
-func _scaling(stat: StatTypes.Stat, coefficient: float) -> StatScaling:
+static func _scaling(stat: StatTypes.Stat, coefficient: float) -> StatScaling:
 	var scaling := StatScaling.new()
 	scaling.stat = stat
 	scaling.coefficient = coefficient
@@ -302,6 +313,10 @@ func _spread(row: Dictionary) -> SpreadPattern:
 	return SpreadSingle.new()
 
 func _targeting(at: String) -> TargetSelector:
+	if at.begins_with("no_"):
+		var clean := TargetWithoutStatus.new()
+		clean.status_id = at.trim_prefix("no_")
+		return clean
 	match at:
 		"weak", "tough":
 			var health := TargetByHealth.new()
@@ -333,11 +348,14 @@ func _swing(blow: Dictionary) -> SwingPattern:
 		swing.grind_turn_limit = blow.get("turn_limit", swing.grind_turn_limit)
 	return swing
 
-func _blast(row: Dictionary, own: StatTypes.Stat, type: StatTypes.DamageType) -> BlastData:
+## `also` is the weapon's: what feeds its damage feeds its blast, by the same share.
+static func _blast(row: Dictionary, own: StatTypes.Stat, type: StatTypes.DamageType, also: Dictionary = {}) -> BlastData:
 	var blast := BlastData.new()
 	blast.radius = row["r"]
 	blast.damage_type = type
 	blast.damage_scaling.append(_scaling(own, row["share"]))
+	for name: String in also:
+		blast.damage_scaling.append(_scaling(StatTypes.Stat[name], also[name] * row["share"]))
 	blast.edge_damage_share = row.get("edge", 0.5)
 	blast.fuse_time = row.get("fuse", 0.0)
 	blast.push = row.get("push", 0.0)
@@ -350,7 +368,7 @@ func _blast(row: Dictionary, own: StatTypes.Stat, type: StatTypes.DamageType) ->
 		blast.flash_color = Color(row["tint"])
 	return blast
 
-func _effect(row: Array, own: StatTypes.Stat) -> DynamicEffect:
+func _effect(row: Array, own: StatTypes.Stat, also: Dictionary) -> DynamicEffect:
 	match row[0]:
 		"status":
 			var status := EffectApplyStatusOnHit.new()
@@ -434,7 +452,7 @@ func _effect(row: Array, own: StatTypes.Stat) -> DynamicEffect:
 				burst.chance = row[2]
 			else:
 				burst.every = row[2]
-			burst.blast = _blast(row[3], own, StatTypes.DamageType.ELEMENTAL)
+			burst.blast = _blast(row[3], own, StatTypes.DamageType.ELEMENTAL, also)
 			burst.on_the_other = true
 			return burst
 	_problems.append("no such effect '%s'" % row[0])
@@ -485,13 +503,13 @@ func _shot_of(family: Dictionary, names: Dictionary, kept: Dictionary) -> Projec
 		return load(SHOTS + "bullet.tres")
 	var own := StatTypes.Stat.ELEMENTAL_DAMAGE if row.get("el", false) else StatTypes.Stat.RANGED_DAMAGE
 	var id: String = family.get("shot_id", "%s_shot" % family["id"])
-	var shot := _shot(row["shot"], own, "PROJ_%s" % id.to_upper(), row.get("range", 500.0))
+	var shot := _shot(row["shot"], own, "PROJ_%s" % id.to_upper(), row.get("range", 500.0), row.get("also", {}))
 	names[shot.display_key] = _title(id)
 	_write_resource(shot, SHOTS + id + ".tres")
 	kept[SHOTS + id + ".tres"] = true
 	return shot
 
-func _shot(row: Dictionary, own: StatTypes.Stat, key: String, reach: float) -> ProjectileData:
+func _shot(row: Dictionary, own: StatTypes.Stat, key: String, reach: float, also: Dictionary) -> ProjectileData:
 	var shot := ProjectileData.new()
 	shot.display_key = key
 	shot.collider_radius = row["size"]
@@ -515,12 +533,12 @@ func _shot(row: Dictionary, own: StatTypes.Stat, key: String, reach: float) -> P
 	if row.has("blast"):
 		var burst := EffectBlast.new()
 		burst.trigger = EffectBlast.Trigger.ON_IMPACT
-		burst.blast = _blast(row["blast"], own, StatTypes.DamageType.ELEMENTAL)
+		burst.blast = _blast(row["blast"], own, StatTypes.DamageType.ELEMENTAL, also)
 		shot.innate_effects.append(burst)
 	if row.has("split"):
 		shot.split_count = row["split"][0]
 		shot.split_share = row["split"][1]
-		shot.split_into = _shot(row["split"][2], own, key, reach)
+		shot.split_into = _shot(row["split"][2], own, key, reach, also)
 	return shot
 
 # --- files -----------------------------------------------------------------------

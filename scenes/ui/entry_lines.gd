@@ -167,7 +167,8 @@ static func _add_weapon(lines: Array[Line], weapon: WeaponData, sheet: StatSheet
 		lines.append(_row(TranslationServer.translate(meta.display_key), value))
 
 	for scaling in weapon.stat_inheritance:
-		if scaling == null:
+		# Its own damage is the chip on the first line already.
+		if scaling == null or scaling.stat == weapon.own_damage_stat():
 			continue
 		var line := _row("Uses only", "")
 		line.parts.append(_share(scaling))

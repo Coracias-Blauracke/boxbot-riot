@@ -5,8 +5,8 @@
 [ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_3"]
 [ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_4"]
 [ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
-[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_6"]
-[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="ext_7"]
+[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="ext_6"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_7"]
 [ext_resource type="Resource" path="res://content/weapon_looks/cattle_prod.tres" id="ext_8"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_9"]
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_10"]
@@ -34,12 +34,12 @@ script = ExtResource("ext_4")
 base_interval = 0.6
 
 [sub_resource type="Resource" id="sub_5"]
-script = ExtResource("ext_7")
+script = ExtResource("ext_6")
 status = ExtResource("ext_11")
 base_chance = 1.0
 
 [sub_resource type="Resource" id="sub_6"]
-script = ExtResource("ext_6")
+script = ExtResource("ext_7")
 motion = 1
 reach = 190.0
 windup_time = 0.16
@@ -58,7 +58,7 @@ firing = SubResource("sub_4")
 spread = SubResource("sub_7")
 targeting = SubResource("sub_8")
 delivery = 1
-melee_combo = Array[ExtResource("ext_6")]([SubResource("sub_6")])
+melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_6")])
 tags = Array[StringName]([&"elemental"])
 elemental = true
 look = ExtResource("ext_8")

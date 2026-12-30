@@ -38,7 +38,7 @@ commit.
 | Lone Gun | 20 Max HP; 450 Movement Speed; +100% Melee Damage; +100% Ranged Damage; +100% Elemental Damage; +100% Attack Speed | Rail Spike I |
 | Arsenal | 20 Max HP; 420 Movement Speed; -35% Attack Speed; -10% Ranged Damage; -10% Melee Damage | Bolt Driver I |
 | Shopkeeper | 18 Max HP; 430 Movement Speed; -20% Melee Damage; -20% Ranged Damage; -20% Elemental Damage; The first 2 rerolls of a visit are free | Servo Fists I |
-| Pyromaniac | 18 Max HP; 450 Movement Speed; +15% Burn Chance; +2 Burn Spread Targets; +2 Burn Damage; Hits have a 45% base chance to cause 1 burn; +3% Attack Speed for every enemy with burn | Scatter Vent I |
+| **Pyromaniac** | 20 Max HP; 440 Movement Speed; Hits cause 1 burn; -40% damage | Flare Gun I |
 | Toxicologist | 19 Max HP; 440 Movement Speed; +1 Poison Damage; -25% Ranged Damage; -25% Melee Damage; Hits have a 40% base chance to cause 1 poison | Suppressed SMG I |
 | Frostbite | 20 Max HP; 410 Movement Speed; +10% Slow Chance; -15% Attack Speed; Hits have a 35% base chance to cause 1 slow; +35% damage to targets with slow | Bolt Driver I |
 | Tesla | 17 Max HP; 430 Movement Speed; +1 Elemental Damage; Every 1s: deal 4 damage + 100% Elemental Damage to the 3 nearest enemies | Suppressed SMG I |

@@ -2,7 +2,7 @@
 
 123 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows and fists ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists and fire ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -23,7 +23,8 @@
   with them.
 - **Tune the pace (`every`), not the damage.** Damage is whole points, so a step on a weapon
   of 3 is a third. For a slow weapon it matters how many it hits, not how hard.
-- **What feeds the damage**: `share` is how much of the holder's own damage bonus counts,
+- **What feeds the damage**: `share` is how much of the holder's own damage bonus counts, in
+  the weapon's blast, puddle or strike as well,
   `also` adds other stats. Four families use `also` today: Shield Bash (ARMOR), Kinetic
   Rifle (MOVEMENT_SPEED), Siege Gun (MAX_HP) and Slug Gun (MELEE_DAMAGE, and nothing else).
 
@@ -43,6 +44,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `heavy` | MELEE_DAMAGE, armor ignored |
 | `bloody` | BLEED_CHANCE, BLEED_DAMAGE |
 | `fist` | ARMOR, DODGE |
+| `fire` | BURN_SPREAD_RADIUS, BURN_DAMAGE |
 | `elemental` | ELEMENTAL_DAMAGE, STATUS_CHANCE; on every weapon whose damage is elemental |
 
 A class bonus lands on the holder and reaches every weapon they carry, so prefer stats that
@@ -150,6 +152,16 @@ a small `share`. One activation rolls one crit.
 | Brass Knuckles | 8 / 12 / 19 / 30 | 1.2 s | 14 | Uppercuts. A fifth of them crit. |
 | Combo Gloves | 7 / 11 / 17 / 26 | 1.13 s | 16 | Jab, jab, and then one twice as hard that throws them back. |
 
+### Fire (5)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
+| Flare Gun | 8 / 12 / 19 / 30 | 1.3 s | 18 | Always picks a bug that is not burning yet. |
+| Dragon Breath | 6 / 9 / 14 / 22 | 1.4 s | 20 | A wide shotgun that sets fire to what it hits. |
+| Molotov | 5 / 8 / 12 / 19 | 2.4 s | 22 | Breaks into a puddle of fire. |
+| Nest Torch | 3 / 5 / 7 / 11 | 1 s | 24 | The flamethrower: one wide breath of fire a second. |
+| Thermal Lance | 9 / 14 / 22 / 34 | 1.5 s | 20 | A long hot poke through the front rank. |
+
 ### Explosive (13)
 
 | family | damage, tiers I-IV | every | price I | what it is |
@@ -178,17 +190,12 @@ a small `share`. One activation rolls one crit.
 | Stun Grenade | 7 / 11 / 17 / 26 | 1.9 s | 22 | Stuns half of what it catches. |
 | Cattle Prod | 10 / 16 / 24 / 37 | 1.5 s | 18 | One hard jolt. It will not be moving for a moment. |
 
-### Heat (7)
+### Heat (2)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Nest Torch | 3 / 5 / 7 / 11 | 0.22 s | 24 | The flamethrower. Bugs have never liked it. |
-| Dragon Breath | 4 / 6 / 10 / 15 | 1.3 s | 20 | A shotgun that sets fire to what it hits. |
 | Plasma Cutter | 3 / 5 / 7 / 11 | 0.17 s | 24 | Short, white-hot, and shells do not matter. |
-| Molotov | 6 / 9 / 14 / 22 | 2.4 s | 22 | Breaks into a puddle of fire. |
-| Flare Gun | 8 / 12 / 19 / 30 | 1.3 s | 18 | Sticks in a crowd and burns there. |
 | Angle Grinder | 2 / 3 / 5 / 7 | 1.45 s | 20 | Every shower of sparks may set the bug on fire. |
-| Thermal Lance | 9 / 14 / 22 / 34 | 1.5 s | 20 | A long hot poke through the front rank. |
 
 ### Cold (4)
 

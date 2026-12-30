@@ -5,8 +5,8 @@
 [ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_3"]
 [ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_4"]
 [ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
-[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_6"]
-[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="ext_7"]
+[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="ext_6"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_7"]
 [ext_resource type="Resource" path="res://content/weapon_looks/cryo_grenade.tres" id="ext_8"]
 [ext_resource type="Resource" path="res://content/statuses/slow.tres" id="ext_9"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_10"]
@@ -36,7 +36,7 @@ script = ExtResource("ext_4")
 base_interval = 2.8000000000000003
 
 [sub_resource type="Resource" id="sub_5"]
-script = ExtResource("ext_7")
+script = ExtResource("ext_6")
 status = ExtResource("ext_9")
 base_chance = 1.0
 

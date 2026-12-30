@@ -41,17 +41,22 @@ base_interval = 1.9000000000000001
 script = ExtResource("ext_10")
 
 [sub_resource type="Resource" id="sub_7"]
+script = ExtResource("ext_3")
+coefficient = 1.1
+
+[sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_12")
 
 [resource]
 script = ExtResource("ext_9")
 firing = SubResource("sub_5")
 spread = SubResource("sub_6")
-targeting = SubResource("sub_7")
+targeting = SubResource("sub_8")
 projectile = ExtResource("ext_8")
 upgrades_into = ExtResource("ext_13")
 tags = Array[StringName]([&"gun"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_4")])
+stat_inheritance = Array[ExtResource("ext_3")]([SubResource("sub_7")])
 look = ExtResource("ext_6")
 kick = 30.0
 shot_size = 1.3

@@ -38,7 +38,8 @@ class_name WeaponFamilies
 ##   pierce, bounce
 ##   burst [shots, gap], windup [up, down, least, rate], lead
 ##   heat [a shot, capacity, vented a second]
-##   target              near (default), weak, tough, far, crowd
+##   target              near (default), weak, tough, far, crowd, or no_<status>: the
+##                       nearest without that status
 ##   shot {}             a projectile of its own instead of the plain bullet
 ##   look [size, tail]   how its round is drawn; left out, it follows the kick
 ##   swing []           a blow each: m, reach, size; a cross_cut lands
@@ -131,6 +132,14 @@ const FISTS: Array[Dictionary] = [
 	{"id": "combo_gloves", "build": "fists", "note": "Jab, jab, and then one twice as hard that throws them back.", "dmg": 7, "delay": 0.2, "price": 16, "share": 0.5, "swing": [{"m": "thrust", "reach": 125, "size": 46}, {"m": "thrust", "reach": 125, "size": 46}, {"m": "uppercut", "reach": 160, "size": 66, "knock": 600}], "fx": [["nth", 3, 2.0]], "tags": ["fist"]},
 ]
 
+const FIRE: Array[Dictionary] = [
+	{"id": "flare_gun", "build": "fire", "note": "Always picks a bug that is not burning yet.", "dmg": 8, "every": 1.3, "price": 18, "share": 0.3, "range": 600, "el": true, "target": "no_burn", "kick": 14, "shot": {"size": 8, "speed": 1100, "tint": "ff4f6a"}, "fx": [["status", "burn", 1.0]], "tags": ["fire", "elemental"]},
+	{"id": "dragon_breath", "build": "fire", "note": "A wide shotgun that sets fire to what it hits.", "dmg": 6, "every": 1.4, "price": 20, "share": 0.2, "range": 360, "el": true, "cone": 3, "spread": 20, "kick": 14, "shot": {"size": 7, "speed": 1100, "tint": "ff6a3a"}, "fx": [["status", "burn", 1.0]], "tags": ["fire", "elemental"]},
+	{"id": "molotov", "build": "fire", "note": "Breaks into a puddle of fire.", "dmg": 5, "every": 2.4, "price": 22, "share": 0.2, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 800, "end": true, "tint": "ffa03a", "blast": {"r": 100, "share": 0.6, "edge": 1.0, "linger": [3.0, 0.5], "tint": "ff6a30"}}, "fx": [["status", "burn", 1.0]], "tags": ["fire", "elemental"]},
+	{"id": "nest_torch", "build": "fire", "note": "The flamethrower: one wide breath of fire a second.", "dmg": 3, "every": 1.0, "price": 24, "range": 260, "el": true, "share": 0.25, "cone": 3, "spread": 12, "pierce": 2, "shot": {"shape": "PUFF", "size": 22, "speed": 620, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 1.0]], "tags": ["fire", "elemental"]},
+	{"id": "thermal_lance", "build": "fire", "note": "A long hot poke through the front rank.", "dmg": 9, "delay": 0.6, "price": 20, "el": true, "share": 0.5, "swing": [{"m": "thrust", "reach": 240, "size": 34}], "fx": [["status", "burn", 1.0]], "tags": ["fire", "elemental"]},
+]
+
 const EXPLOSIVE: Array[Dictionary] = [
 	{"id": "slag_mortar", "note": "A lobbed charge that bursts on the first thing it meets.", "dmg": 17, "every": 1.7, "price": 30, "share": 1.1, "range": 500, "spread": 4, "kick": 20, "shot_id": "slag_charge", "shot": {"size": 12, "speed": 1200, "blast": {"r": 160, "share": 0.6, "edge": 0.4, "tint": "ffa840"}}, "tags": ["gun"]},
 	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 18, "every": 1.9, "price": 30, "share": 1.1, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
@@ -156,13 +165,8 @@ const ARC: Array[Dictionary] = [
 ]
 
 const HEAT: Array[Dictionary] = [
-	{"id": "nest_torch", "note": "The flamethrower. Bugs have never liked it.", "dmg": 3, "every": 0.217, "price": 24, "range": 300, "el": true, "share": 0.3, "spread": 10, "pierce": 4, "shot": {"shape": "PUFF", "size": 22, "speed": 620, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 0.12]], "tags": ["rapid", "elemental"]},
-	{"id": "dragon_breath", "note": "A shotgun that sets fire to what it hits.", "dmg": 4, "every": 1.3, "price": 20, "share": 1.2, "range": 360, "el": true, "cone": 6, "spread": 20, "kick": 14, "shot": {"size": 7, "speed": 1100, "tint": "ff6a3a"}, "fx": [["status", "burn", 0.48]], "tags": ["elemental"]},
 	{"id": "plasma_cutter", "note": "Short, white-hot, and shells do not matter.", "dmg": 3, "every": 0.165, "price": 24, "range": 230, "el": true, "share": 0.4, "pierce": 1, "beam": {"width": 12, "tint": "ffb0f0", "show": 0.16}, "fx": [["armor", 0.6]], "tags": ["rapid", "elemental"]},
-	{"id": "molotov", "note": "Breaks into a puddle of fire.", "dmg": 6, "every": 2.4, "price": 22, "share": 1.05, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 800, "end": true, "tint": "ffa03a", "blast": {"r": 120, "share": 0.6, "edge": 1.0, "linger": [3.0, 0.5], "tint": "ff6a30"}}, "tags": ["elemental"]},
-	{"id": "flare_gun", "note": "Sticks in a crowd and burns there.", "dmg": 8, "every": 1.3, "price": 18, "share": 1.15, "range": 600, "el": true, "kick": 14, "shot": {"size": 8, "speed": 1100, "tint": "ff4f6a", "blast": {"r": 90, "share": 0.5, "tint": "ff4f6a"}}, "fx": [["status", "burn", 0.92]], "tags": ["elemental"]},
 	{"id": "angle_grinder", "note": "Every shower of sparks may set the bug on fire.", "dmg": 2, "delay": 0.25, "price": 20, "el": true, "share": 0.35, "swing": [{"m": "grind", "reach": 158, "size": 49, "pulses": 6}], "fx": [["status", "burn", 0.15]], "tags": ["rapid", "elemental"]},
-	{"id": "thermal_lance", "note": "A long hot poke through the front rank.", "dmg": 9, "delay": 0.6, "price": 20, "el": true, "swing": [{"m": "thrust", "reach": 260, "size": 34}], "fx": [["status", "burn", 0.3], ["armor", 0.4]], "tags": ["elemental"]},
 ]
 
 const COLD: Array[Dictionary] = [
@@ -242,6 +246,7 @@ const THEMES: Array[Array] = [
 	["Piercing", PIERCING],
 	["Heavy blows", HEAVY],
 	["Fists", FISTS],
+	["Fire", FIRE],
 	["Explosive", EXPLOSIVE],
 	["Lightning", ARC],
 	["Heat", HEAT],

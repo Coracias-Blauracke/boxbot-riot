@@ -357,22 +357,68 @@ only the bandages at the ankles show.
 |---|---|---|
 | Brawler | each hit: +1 Melee Damage for 2 s, up to 3 times; -50% Ranged and Elemental Damage | in game |
 
-## 6. Statuses
+## 6. Fire
 
-Not started. Noted while working on bouncing.
+Light as many as possible and let the dead pass it on. The hits barely matter.
 
-### Burn
+### How it should work
 
 | point | state |
 |---|---|
-| A weapon that is a FIRE weapon always sets fire. The elemental ball above is not one. | agreed |
-| One stack only, 5 ticks. A new hit starts them again. | in game |
-| It is a damage status: worth building on alone, through Burn Damage. | agreed |
-| When a burning enemy dies the fire jumps to ONE other, the nearest, within a short distance. The distance is for balancing. | in game |
+| Every fire weapon always lights whoever it hits. | in game |
+| One fire an enemy: 3 damage every half second, 5 times. A new hit starts them again. | in game |
+| Elemental Damage and Burn Damage count in full for every one of the five. | in game |
+| Whoever dies burning hands the fire to the nearest enemy without one, within 180. | in game |
+| An enemy that the hit itself kills does not burn, so it passes nothing on. | in game |
+| A lone boss is the weak side: one fire is all it can carry. Flash Point repairs it. | in game |
 
-Today: 3 damage a tick, a tick every half second, more with Burn Damage and Elemental Damage.
-The fire jumps up to 180 units, about three robots. Fire weapons light an enemy only by chance,
-from 10% a hit on the flamers to 92% on the Flare Gun.
+### Weapons
+
+All five carry the classes `fire` and `elemental`.
+
+| weapon | pace | grows with | its own effect besides the fire | state |
+|---|---|---|---|---|
+| Flare Gun | one in 1.3 s | Elemental 30% | aims at the nearest enemy that does not burn | in game |
+| Dragon Breath | one in 1.4 s | Elemental 20% | three wide pellets, close by | in game |
+| Molotov | very slow, one in 2.4 s | Elemental 20% | a burning puddle of radius 100 for 3 s | in game |
+| Nest Torch | one breath a second | Elemental 25% | three puffs through three enemies each, close by | in game |
+| Thermal Lance | one in 1.5 s | Elemental 50% | none, a long thrust of 240; a melee weapon | in game |
+
+The puddle takes the same 20% as the bottle. That is a rule for all: what goes off with a radius
+takes the share its weapon takes.
+
+### Class
+
+| point | state |
+|---|---|
+| +10% Burn Spread Radius at 2, 3, 5 and 6 weapons, +1 Burn Damage at 4. | in game |
+| `elemental` comes on top, so six fire weapons burn for 7 instead of 3. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Hot Coil | 1 | 3 | +1 Burn Damage; -1 Max HP | in game |
+| Dry Grass | 2 | 2 | +1 Burn Spread Targets: the fire jumps to one more | in game |
+| Flash Point | 3 | 2 | +1 Burn Max Stacks: an enemy can carry one fire more | in game |
+| Pyrojoy | 3 | 1 | +1% Attack Speed for every burning enemy, up to +15% | in game |
+| Firestorm | 5 | 1 | the fire jumps to four more and 30% further; hits deal 25% less, melee too | in game |
+
+- **The combination**: Firestorm and Dry Grass in a thick crowd, one death lights seven.
+
+What each looks like on the robot: a red-hot stove ring on the lid (Hot Coil), a straw hat (Dry
+Grass), a gas burner with a blue flame (Flash Point), a stove door with a fire behind the glass
+(Pyrojoy), two propane bottles with a burner (Firestorm).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Pyromaniac | every hit lights, whatever the weapon; hits deal 40% less | in game |
+
+## 7. Statuses
+
+Not started. Noted while working on bouncing.
 
 ### Poison
 

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Resource" path="res://content/item_looks/hot_coil_top_cover.tres" id="hot_coil_top_cover"]
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("stat_modifier")
+stat = 24
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="stat_modifier_2"]
+script = ExtResource("stat_modifier")
+stat = 0
+modifier_type = 1
+value = -1.0
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 3
+tags = Array[StringName]([&"fire"])
+static_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1"), SubResource("stat_modifier_2")])
+display_key = "ITEM_HOT_COIL"
+tier = 1
+base_price = 18
+worn = Array[ExtResource("appearance_layer")]([ExtResource("hot_coil_top_cover")])

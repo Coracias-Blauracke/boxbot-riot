@@ -294,7 +294,7 @@ msgid "CHAR_PYROMANIAC"
 msgstr "Pyromaniac"
 
 msgid "CHAR_PYROMANIAC_DESC"
-msgstr "Attacks faster for every enemy on fire, and sets fire to everything. The hits themselves barely matter."
+msgstr "Everything it hits catches fire, whatever it hits with. The hits themselves barely matter."
 
 msgid "CHAR_RIVETER"
 msgstr "Riveter"
@@ -388,6 +388,9 @@ msgstr "Bouncy"
 
 msgid "CLASS_ELEMENTAL"
 msgstr "Elemental"
+
+msgid "CLASS_FIRE"
+msgstr "Fire"
 
 msgid "CLASS_FIST"
 msgstr "Fist"
@@ -1057,6 +1060,15 @@ msgstr "Title Belt"
 
 msgid "ITEM_DEAD_WEIGHT"
 msgstr "Dead Weight"
+
+msgid "ITEM_DRY_GRASS"
+msgstr "Dry Grass"
+
+msgid "ITEM_FLASH_POINT"
+msgstr "Flash Point"
+
+msgid "ITEM_FIRESTORM"
+msgstr "Firestorm"
 
 msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
@@ -1928,6 +1940,78 @@ msgstr "Combo Gloves II"
 msgid "WEAPON_COMBO_GLOVES_I"
 msgstr "Combo Gloves I"
 
+msgid "PROJ_FLARE_GUN_SHOT"
+msgstr "Flare Gun Shot"
+
+msgid "WEAPON_FLARE_GUN_IV"
+msgstr "Flare Gun IV"
+
+msgid "WEAPON_FLARE_GUN_III"
+msgstr "Flare Gun III"
+
+msgid "WEAPON_FLARE_GUN_II"
+msgstr "Flare Gun II"
+
+msgid "WEAPON_FLARE_GUN_I"
+msgstr "Flare Gun I"
+
+msgid "PROJ_DRAGON_BREATH_SHOT"
+msgstr "Dragon Breath Shot"
+
+msgid "WEAPON_DRAGON_BREATH_IV"
+msgstr "Dragon Breath IV"
+
+msgid "WEAPON_DRAGON_BREATH_III"
+msgstr "Dragon Breath III"
+
+msgid "WEAPON_DRAGON_BREATH_II"
+msgstr "Dragon Breath II"
+
+msgid "WEAPON_DRAGON_BREATH_I"
+msgstr "Dragon Breath I"
+
+msgid "PROJ_MOLOTOV_SHOT"
+msgstr "Molotov Shot"
+
+msgid "WEAPON_MOLOTOV_IV"
+msgstr "Molotov IV"
+
+msgid "WEAPON_MOLOTOV_III"
+msgstr "Molotov III"
+
+msgid "WEAPON_MOLOTOV_II"
+msgstr "Molotov II"
+
+msgid "WEAPON_MOLOTOV_I"
+msgstr "Molotov I"
+
+msgid "PROJ_NEST_TORCH_SHOT"
+msgstr "Nest Torch Shot"
+
+msgid "WEAPON_NEST_TORCH_IV"
+msgstr "Nest Torch IV"
+
+msgid "WEAPON_NEST_TORCH_III"
+msgstr "Nest Torch III"
+
+msgid "WEAPON_NEST_TORCH_II"
+msgstr "Nest Torch II"
+
+msgid "WEAPON_NEST_TORCH_I"
+msgstr "Nest Torch I"
+
+msgid "WEAPON_THERMAL_LANCE_IV"
+msgstr "Thermal Lance IV"
+
+msgid "WEAPON_THERMAL_LANCE_III"
+msgstr "Thermal Lance III"
+
+msgid "WEAPON_THERMAL_LANCE_II"
+msgstr "Thermal Lance II"
+
+msgid "WEAPON_THERMAL_LANCE_I"
+msgstr "Thermal Lance I"
+
 msgid "PROJ_SLAG_CHARGE"
 msgstr "Slag Charge"
 
@@ -2180,36 +2264,6 @@ msgstr "Cattle Prod II"
 msgid "WEAPON_CATTLE_PROD_I"
 msgstr "Cattle Prod I"
 
-msgid "PROJ_NEST_TORCH_SHOT"
-msgstr "Nest Torch Shot"
-
-msgid "WEAPON_NEST_TORCH_IV"
-msgstr "Nest Torch IV"
-
-msgid "WEAPON_NEST_TORCH_III"
-msgstr "Nest Torch III"
-
-msgid "WEAPON_NEST_TORCH_II"
-msgstr "Nest Torch II"
-
-msgid "WEAPON_NEST_TORCH_I"
-msgstr "Nest Torch I"
-
-msgid "PROJ_DRAGON_BREATH_SHOT"
-msgstr "Dragon Breath Shot"
-
-msgid "WEAPON_DRAGON_BREATH_IV"
-msgstr "Dragon Breath IV"
-
-msgid "WEAPON_DRAGON_BREATH_III"
-msgstr "Dragon Breath III"
-
-msgid "WEAPON_DRAGON_BREATH_II"
-msgstr "Dragon Breath II"
-
-msgid "WEAPON_DRAGON_BREATH_I"
-msgstr "Dragon Breath I"
-
 msgid "WEAPON_PLASMA_CUTTER_IV"
 msgstr "Plasma Cutter IV"
 
@@ -2222,36 +2276,6 @@ msgstr "Plasma Cutter II"
 msgid "WEAPON_PLASMA_CUTTER_I"
 msgstr "Plasma Cutter I"
 
-msgid "PROJ_MOLOTOV_SHOT"
-msgstr "Molotov Shot"
-
-msgid "WEAPON_MOLOTOV_IV"
-msgstr "Molotov IV"
-
-msgid "WEAPON_MOLOTOV_III"
-msgstr "Molotov III"
-
-msgid "WEAPON_MOLOTOV_II"
-msgstr "Molotov II"
-
-msgid "WEAPON_MOLOTOV_I"
-msgstr "Molotov I"
-
-msgid "PROJ_FLARE_GUN_SHOT"
-msgstr "Flare Gun Shot"
-
-msgid "WEAPON_FLARE_GUN_IV"
-msgstr "Flare Gun IV"
-
-msgid "WEAPON_FLARE_GUN_III"
-msgstr "Flare Gun III"
-
-msgid "WEAPON_FLARE_GUN_II"
-msgstr "Flare Gun II"
-
-msgid "WEAPON_FLARE_GUN_I"
-msgstr "Flare Gun I"
-
 msgid "WEAPON_ANGLE_GRINDER_IV"
 msgstr "Angle Grinder IV"
 
@@ -2263,18 +2287,6 @@ msgstr "Angle Grinder II"
 
 msgid "WEAPON_ANGLE_GRINDER_I"
 msgstr "Angle Grinder I"
-
-msgid "WEAPON_THERMAL_LANCE_IV"
-msgstr "Thermal Lance IV"
-
-msgid "WEAPON_THERMAL_LANCE_III"
-msgstr "Thermal Lance III"
-
-msgid "WEAPON_THERMAL_LANCE_II"
-msgstr "Thermal Lance II"
-
-msgid "WEAPON_THERMAL_LANCE_I"
-msgstr "Thermal Lance I"
 
 msgid "PROJ_FROST_SPRAYER_SHOT"
 msgstr "Frost Sprayer Shot"

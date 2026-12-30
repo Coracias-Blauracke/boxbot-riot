@@ -22,6 +22,8 @@ extends DynamicEffect
 @export var stat: StatTypes.Stat = StatTypes.Stat.ATTACK_SPEED
 @export var modifier_type: StatTypes.Modifier = StatTypes.Modifier.PERCENT
 @export var value_per_target: float = 0.01
+## How many of them count. 0 is all.
+@export var most_targets: int = 0
 
 func get_hooks() -> Array:
 	return [Hooks.Hook.ON_TICK]
@@ -39,6 +41,9 @@ func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 	else:
 		count = tick.census.count_with_status(status_id)
 
+	if most_targets > 0:
+		count = mini(count, most_targets)
+
 	# Idempotent, exactly like EffectStatPerCounter: the whole contribution is
 	# replaced, so a missed frame or a count that goes DOWN both self-correct.
 	var value := value_per_target * float(count) * float(inst.stacks)
@@ -53,6 +58,9 @@ func describe(inst: EffectInstance) -> String:
 		subject = "enemy with %d+ statuses" % minimum_status_count
 	elif not status_id.is_empty():
 		subject = "enemy with %s" % status_id
-	return "%s for every %s" % [
+	var text := "%s for every %s" % [
 		stat_text(stat, modifier_type, value_per_target * inst.stacks), subject
 	]
+	if most_targets > 0:
+		text += ", up to %s" % stat_text(stat, modifier_type, value_per_target * most_targets * inst.stacks)
+	return text

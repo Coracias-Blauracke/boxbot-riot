@@ -64,17 +64,22 @@ every = 5
 script = ExtResource("ext_11")
 
 [sub_resource type="Resource" id="sub_11"]
+script = ExtResource("ext_3")
+coefficient = 1.15
+
+[sub_resource type="Resource" id="sub_12"]
 script = ExtResource("ext_13")
 
 [resource]
 script = ExtResource("ext_10")
 firing = SubResource("sub_6")
 spread = SubResource("sub_10")
-targeting = SubResource("sub_11")
+targeting = SubResource("sub_12")
 projectile = ExtResource("ext_8")
 upgrades_into = ExtResource("ext_14")
 tags = Array[StringName]([&"gun"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_5")])
+stat_inheritance = Array[ExtResource("ext_3")]([SubResource("sub_11")])
 look = ExtResource("ext_9")
 kick = 10.0
 shot_size = 0.9

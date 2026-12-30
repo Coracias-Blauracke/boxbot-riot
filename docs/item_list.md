@@ -1,6 +1,6 @@
 # Item list
 
-The 163 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 166 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -28,16 +28,17 @@ they sell one. 0, the default, is no limit.
 Chip, Mirror Hull, Homing Core and Ricochet Kit, `piercing` for Waxed Rounds, Railgun Coil,
 Clean Exit, Dead End and Return Stroke, `precision` for Glass Eye, Spotting Scope, Exit Wound,
 Hollow Points and Overkill, `heavy` for Whetstone, Hydraulic Arm, Domino, Follow-Through and Dead
-Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Belt. The shop offers it more often to whoever holds weapons of
+Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Belt,
+`fire` for Hot Coil, Dry Grass, Flash Point, Pyrojoy and Firestorm. The shop offers it more often to whoever holds weapons of
 that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
 | 1 common | 42 | 100 | -3 |
-| 2 uncommon | 43 | 24 | +1 |
-| 3 rare | 42 | 4 | +1.2 |
+| 2 uncommon | 44 | 24 | +1 |
+| 3 rare | 43 | 4 | +1.2 |
 | 4 epic | 22 | 0 | +0.9 |
-| 5 legendary | 14 | -3 | +0.35 |
+| 5 legendary | 15 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
 have four tiers and never roll the fifth.
@@ -56,7 +57,7 @@ have four tiers and never roll the fifth.
 | Leaky Canister | 18 | +2% Poison Chance; Hits have a 3% base chance to cause 1 poison |
 | Damp Rag | 14 | +5% Slow Chance; Hits have a 12% base chance to cause 1 slow |
 | Blood Container | 18 | +1 Bleed Damage; -1 Melee Damage; -1 Ranged Damage |
-| Hot Coil | 18 | +2 Burn Damage; -1 Max HP |
+| **Hot Coil** | 18 | +1 Burn Damage; -1 Max HP |
 | Diverse Effect | 14 | +15% damage to targets with 2+ statuses |
 | Loose Bolts | 15 | +5% Attack Speed |
 | Overclock Chip | 16 | +10% Attack Speed; -1 Max HP |
@@ -136,6 +137,7 @@ have four tiers and never roll the fifth.
 | Static Soles | 32 | Every 20 steps: deal 5 damage to the 2 nearest enemies |
 | **Tracking Chip** | 30 | +25% Bounce Homing |
 | **Railgun Coil** | 32 | +1 Piercing; -8% damage |
+| **Dry Grass** | 30 | +1 Burn Spread Targets |
 
 ## Tier 3 - rare
 
@@ -146,7 +148,7 @@ have four tiers and never roll the fifth.
 | Lucky Charm | 58 | +10% Crit Chance; +5% Currency Gain |
 | Molten Core | 60 | +2 Burn Damage; +1 Max HP for every 2000 burn damage dealt |
 | Overflowing Toxins | 62 | +3% Poison Chance; +1 HP Regen for every 100 poisonings |
-| Pyrojoy | 60 | +2% Attack Speed for every enemy with burn |
+| **Pyrojoy** | 60 | +1% Attack Speed for every enemy with burn, up to +15% Attack Speed |
 | Chain Detonator | 70 | Explodes on every kill for 3 damage in a 140 radius |
 | Heavy Press | 58 | +4 Melee Damage; -6% Attack Speed |
 | Gatling Motor | 62 | +18% Attack Speed; +20% Spread Angle |
@@ -183,6 +185,7 @@ have four tiers and never roll the fifth.
 | **Second Skin** | 60 | +1 Armor for every enemy within 200, up to +5 Armor |
 | **Domino** | 60 | Whoever a melee blow hits falls on the nearest enemy behind them for 50% of the blow |
 | **Exit Wound** | 60 | A critical shot goes through one more enemy |
+| **Flash Point** | 60 | +1 Burn Max Stacks |
 
 ## Tier 4 - epic
 
@@ -229,6 +232,7 @@ have four tiers and never roll the fifth.
 | **Title Belt** | 200 | Every 10 hits: +1 Melee Damage for the wave, up to 8 times |
 | **Dead Weight** | 200 | -15% Attack Speed; +50% damage on melee blows |
 | **Overkill** | 200 | Damage a kill did not need goes to the nearest enemy within 250, up to 3 times |
+| **Firestorm** | 200 | +4 Burn Spread Targets; +30% Burn Spread Radius; -25% damage |
 
 ## What an item cannot do yet
 
