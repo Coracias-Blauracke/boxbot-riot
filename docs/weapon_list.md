@@ -2,7 +2,7 @@
 
 124 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed and explosions ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed, explosions and lightning ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -204,6 +204,15 @@ a small `share`. One activation rolls one crit.
 | Rocket Pod | 4 / 6 / 10 / 15 | 2.6 s | 24 | Four little rockets that steer themselves. |
 | Sledgehammer | 14 / 22 / 34 / 52 | 2.18 s | 20 | Comes down once, and the floor comes up all round it. |
 
+### Lightning (4)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
+| Tesla Rifle | 4 / 6 / 10 / 15 | 1.1 s | 20 | One bug, then the next three. |
+| Capacitor Pistol | 7 / 11 / 17 / 26 | 1.1 s | 18 | Every fifth shot lets the whole charge go. |
+| Stun Grenade | 7 / 11 / 17 / 26 | 2 s | 22 | Stuns four in ten of those it catches. |
+| Cattle Prod | 10 / 16 / 24 / 37 | 1.5 s | 18 | One hard jolt. Four in ten do not move for a moment. |
+
 ### Explosive (9)
 
 | family | damage, tiers I-IV | every | price I | what it is |
@@ -218,15 +227,11 @@ a small `share`. One activation rolls one crit.
 | Blast SMG | 3 / 5 / 7 / 11 | 0.58 s | 18 | A quarter of its rounds go off with a bang. |
 | Dynamite Bundle | 25 / 39 / 60 / 93 | 1.8 s | 20 | Lit and dropped at your own feet. Walk away. |
 
-### Lightning (5)
+### Arcs (1)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Tesla Rifle | 3 / 5 / 7 / 11 | 1 s | 20 | One bug, then the next three. |
-| Capacitor Pistol | 5 / 8 / 12 / 19 | 1 s | 18 | Every fifth shot lets the whole charge go. |
 | Arc Welder | 5 / 8 / 12 / 19 | 0.14 s | 26 | A steady flame of light that sets things on fire. |
-| Stun Grenade | 7 / 11 / 17 / 26 | 1.9 s | 22 | Stuns half of what it catches. |
-| Cattle Prod | 10 / 16 / 24 / 37 | 1.5 s | 18 | One hard jolt. It will not be moving for a moment. |
 
 ### Heat (2)
 

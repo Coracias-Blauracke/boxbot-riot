@@ -636,3 +636,56 @@ plunger box whose handle goes down when attacking (Chain Detonator), a siren lam
 | character | what it does | state |
 |---|---|---|
 | Demolitionist | +20% Area Size; hits that are not explosions deal 30% less | in game |
+
+## 11. Lightning
+
+Arcs find the nearest enemies by themselves. Collect Elemental Damage and stand where it is thick.
+
+### How it should work
+
+| point | state |
+|---|---|
+| An arc is a jump of a weapon's hit, or what an item or the character strikes the nearest enemies with. It never starts another arc. | in game |
+| An arc of an item starts at the player, whatever they hold, and reaches 450. | in game |
+| Small hits, so armor is the weak side. Grounding Rod repairs it. | in game |
+| A lone boss is the other one: Tesla Rifle has nobody to jump to. Capacitor Pistol repairs it. | in game |
+
+### Weapons
+
+All four carry the class `elemental` and nothing else.
+
+| weapon | pace | grows with | its own effect | state |
+|---|---|---|---|---|
+| Tesla Rifle | one in 1.1 s | Elemental 40% | jumps to three more within 190 for 70% of the hit | in game |
+| Capacitor Pistol | one in 1.1 s | Elemental 50% | every fifth shot deals three times as much | in game |
+| Stun Grenade | slow, one in 2 s | Elemental 30% | an explosion of radius 140, 40% to shock | in game |
+| Cattle Prod | one in 1.5 s | Elemental 60% | a melee weapon: a thrust, 40% to shock | in game |
+
+### Class
+
+The class `elemental` with the steps it has: +1 Elemental Damage at 2, 4 and 6 weapons, +3%
+Status Chance at 3 and 5. Weapons of fire and cold count towards it too, and the shop shows
+these items to whoever holds those.
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Soldering Iron | 1 | any | +1 Elemental Damage | in game |
+| Static Soles | 2 | 2 | every 10 steps, so every 3 seconds, 3 damage and half of Elemental Damage to the 2 nearest enemies | in game |
+| Grounding Rod | 3 | 1 | arcs ignore armor | in game |
+| Conductor | 4 | 1 | +1 Arc Targets: every arc, from weapons and items, hits one more enemy | in game |
+| Storm Crown | 5 | 1 | +2 Elemental Damage; every 1.5 s 8 damage and 60% of Elemental Damage to the 4 nearest enemies | in game |
+
+- What a weapon hits first is no arc, only its jumps are.
+- **The combination**: Conductor with Static Soles, Storm Crown and the character.
+
+What each looks like on the robot: a soldering iron in its stand (Soldering Iron), rubber boots
+with a spark (Static Soles), a lightning rod with a copper ball (Grounding Rod), a fuse box with a
+knife switch (Conductor), a Tesla coil with sparks (Storm Crown).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Tesla | once a second 4 damage and 60% of Elemental Damage to the 3 nearest enemies; +1 Elemental Damage; -25% Melee and Ranged Damage | in game |

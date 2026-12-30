@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Resource" path="res://content/item_looks/conductor_side_panel_head.tres" id="conductor_side_panel_head"]
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("stat_modifier")
+stat = 49
+modifier_type = 1
+value = 1.0
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+tags = Array[StringName]([&"elemental"])
+static_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1")])
+display_key = "ITEM_CONDUCTOR"
+tier = 4
+base_price = 108
+worn = Array[ExtResource("appearance_layer")]([ExtResource("conductor_side_panel_head")])

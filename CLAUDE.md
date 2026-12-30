@@ -248,6 +248,8 @@ selector (at whom). A new one is usually a new combination and one line in
   `ProjectileData.can_turn_back()`: never one that homes, bursts or lies down where it ends.
 - `DamageEvent.is_blow()` is what is struck by hand, and never a shot that a blow lets go nor
   the blast it brings up from the floor.
+- An arc of lightning is `DamageEvent.is_arc`: a jump of `EffectChain`, or an elemental
+  `EffectDamageOnEvent` that picks its own `targets`. ARC_TARGETS adds to both.
 - `DamageEvent.from_blast` marks what goes off with a radius. `ON_BLAST` tells whoever set it off,
   once and not for every pulse of a puddle; an effect that repeats a blast marks it `echoed`.
 - A blow belongs to one target and never jumps to another. Melee motions stay small. It can

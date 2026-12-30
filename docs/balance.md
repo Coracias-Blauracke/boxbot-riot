@@ -166,6 +166,12 @@ bodies; blades by the `hunt` bot:
 | Cluster Bomb | 32 | 187 |
 | Sledgehammer | 34 | 212 |
 | Rocket Pod | 40 | 176 |
+| Tesla Rifle, 8 seeds | 38 | 161 |
+| the same with Conductor | 30 | 171 |
+| the same with Storm Crown | 23 | 187 |
+| Capacitor Pistol | 43 | 142 |
+| Stun Grenade | 28 | 191 |
+| Cattle Prod | 45 | 215 |
 | three Frost Sprayers and three Icicle Rifles | 25 | 158 |
 
 Slowing alone saves little health, because a player outruns everybody anyway. Six Carom Pistols on
@@ -178,6 +184,7 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 |---|---|---|---|
 | Frostbite | Frost Sprayer | 0.02 | 49 |
 | Toxicologist | Toxic Dart | 0.20 | 47 |
+| Tesla | Tesla Rifle | 0.02 | 50 |
 | Demolitionist | Slag Mortar | 0.07 | 50 |
 | Skewer | Crossbow | 0.24 | 50 |
 | Bank Shot | Carom Pistol | 0.31 | 45 |
@@ -217,8 +224,14 @@ the build at its limit and the class, without the legendary:
 | explosions | Cluster Bomb | 7.3 | not in 30 s | 4.8 | 21.1 |
 | explosions | Rocket Pod | 11.2 | 19.6 | 6.0 | 20.6 |
 | explosions | Sledgehammer | 4.4 | 14.8 | 2.3 | 16.9 |
+| lightning | Tesla Rifle | 13.6 | not in 30 s | 5.1 | 19.4 |
+| lightning | Capacitor Pistol | 15.9 | 15.8 | 9.9 | 10.1 |
+| lightning | Stun Grenade | 6.8 | 19.3 | 5.5 | 12.2 |
+| lightning | Cattle Prod | 4.1 | 20.5 | 3.0 | 12.7 |
 
-A Demolitionist with the full set and Sticky Charges loses 4.4 bars on wave 8 and kills 235 of 249.
+A Demolitionist with the full set and Sticky Charges loses 4.4 bars on wave 8 and kills 235 of 249,
+a Tesla with Tesla Rifles 5.9 and 234. Against 30 armored bugs Grounding Rod gives six Tesla Rifles
+67% more damage, and Tesla, whose own arcs count too, 2.2 times as much.
 
 ## Open: a little more health for the crowd
 

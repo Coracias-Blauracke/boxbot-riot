@@ -1,6 +1,6 @@
 # Item list
 
-The 176 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 178 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -33,15 +33,16 @@ Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Be
 `cold` for Damp Rag, Frost Vent, Black Ice, Frost Core and Absolute Zero,
 `chemical` for Leaky Canister, Weak Knees, Plague Vector, Terminal Dose and Concentrate,
 `bloody` for Sharp Blade, Pacemaker, Arterial Spray, Feeding Frenzy and Open Veins,
-`explosive` for Short Fuse, Direct Hit, Chain Detonator, Aftershock and Singularity Core.
+`explosive` for Short Fuse, Direct Hit, Chain Detonator, Aftershock and Singularity Core,
+`elemental` for Soldering Iron, Static Soles, Grounding Rod, Conductor and Storm Crown.
 The shop offers it more often to whoever holds weapons of that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
 | 1 common | 42 | 100 | -3 |
 | 2 uncommon | 46 | 24 | +1 |
-| 3 rare | 45 | 4 | +1.2 |
-| 4 epic | 25 | 0 | +0.9 |
+| 3 rare | 46 | 4 | +1.2 |
+| 4 epic | 26 | 0 | +0.9 |
 | 5 legendary | 18 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
@@ -54,7 +55,7 @@ have four tiers and never roll the fifth.
 | Scrap Plating | 12 | +2 Max HP |
 | **Whetstone** | 14 | +1 Melee Damage |
 | Machined Sights | 15 | +1 Ranged Damage; -20% Spread Angle |
-| Soldering Iron | 14 | +1 Elemental Damage |
+| **Soldering Iron** | 14 | +1 Elemental Damage |
 | **Sharp Blade** | 16 | Hits have a 10% base chance to cause 1 bleed |
 | Serrated Rounds | 18 | +10% Bleed Chance; Hits have a 25% base chance to cause 1 bleed |
 | Incendiary Rounds | 18 | +10% Burn Chance; Hits have a 15% base chance to cause 1 burn |
@@ -138,7 +139,7 @@ have four tiers and never roll the fifth.
 | **Frost Vent** | 30 | Every 4s: put 1 slow on enemies within 220 |
 | Loyalty Card | 28 | Each purchase: +2 scrap |
 | Training Dummy | 36 | Each wave survived: +1 Max HP for good, up to 8 times |
-| Static Soles | 32 | Every 20 steps: deal 5 damage to the 2 nearest enemies |
+| **Static Soles** | 30 | Every 10 steps: deal 3 damage + 50% Elemental Damage to the 2 nearest enemies |
 | **Tracking Chip** | 30 | +25% Bounce Homing |
 | **Railgun Coil** | 32 | +1 Piercing; -8% damage |
 | **Dry Grass** | 30 | +1 Burn Spread Targets |
@@ -194,6 +195,7 @@ have four tiers and never roll the fifth.
 | **Flash Point** | 60 | +1 Burn Max Stacks |
 | **Black Ice** | 60 | Hits on enemies with slow have a 5% base chance to cause 1 shock |
 | **Arterial Spray** | 58 | An enemy you kill hands 50% of its bleed, up to 5, to the nearest within 200 |
+| **Grounding Rod** | 58 | Ignores 100% of armor with arcs of lightning |
 
 ## Tier 4 - epic
 
@@ -224,6 +226,7 @@ have four tiers and never roll the fifth.
 | **Terminal Dose** | 106 | +30% Poison Rate |
 | **Feeding Frenzy** | 106 | 1% chance to heal 1 when hitting an enemy with bleed |
 | **Aftershock** | 108 | Explosions of your weapons go off again after 0.5s for 50% of the damage |
+| **Conductor** | 108 | +1 Arc Targets |
 
 ## Tier 5 - legendary
 
@@ -236,7 +239,7 @@ have four tiers and never roll the fifth.
 | Swarm Engine | 200 | +1% Attack Speed for every living enemy, up to +80% Attack Speed |
 | Golden Heart | 190 | +20% Currency Gain; +1 Max HP for every 25 scrap held, up to +20 Max HP |
 | Living Metal | 220 | Each wave survived: +1 Ranged Damage for good; Each wave survived: +1 Melee Damage for good; Each wave survived: +1 Elemental Damage for good |
-| Storm Crown | 210 | +3 Elemental Damage; Every 1s: deal 8 damage + 100% Elemental Damage to the 4 nearest enemies |
+| **Storm Crown** | 210 | +2 Elemental Damage; Every 1.5s: deal 8 damage + 60% Elemental Damage to the 4 nearest enemies |
 | Paradox Battery | 210 | Blocks one hit every 4s, Hits on you deal 1 less |
 | Arsenal Harness | 220 | +2 Weapon Slots; +3% Attack Speed for every weapon |
 | **Return Stroke** | 200 | At the end of its range a projectile turns back once and can hit everybody again; -20% damage |

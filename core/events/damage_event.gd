@@ -66,6 +66,8 @@ var pierced: int = 0
 ## blast, a jump of lightning.
 var pierces_left: int = -1
 
+## An arc of lightning: a jump of a weapon's hit, or what an item strikes with.
+var is_arc: bool = false
 ## Landed by something that goes off with a radius.
 var from_blast: bool = false
 ## The one of all it caught that stood nearest its centre.

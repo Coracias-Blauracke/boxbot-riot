@@ -88,6 +88,8 @@ enum Stat {
 	BOUNCE_SEEK,
 	## Chance that a bounce is not used up.
 	BOUNCE_KEEP,
+	## How many MORE enemies an arc of lightning hits, a weapon's or an item's.
+	ARC_TARGETS,
 }
 
 ## get_stat() computes: (base + flat) * (1.0 + percent) * mult

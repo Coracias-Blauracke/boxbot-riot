@@ -17,7 +17,7 @@
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 7
-value = 11.0
+value = 15.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -38,11 +38,11 @@ tint = Color(0.56078434, 0.8156863, 1, 1)
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_3")
 stat = 7
-coefficient = 1.1
+coefficient = 0.4
 
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_5")
-base_interval = 0.8
+base_interval = 0.88
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_8")

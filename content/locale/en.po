@@ -342,7 +342,7 @@ msgid "CHAR_TESLA"
 msgstr "Tesla"
 
 msgid "CHAR_TESLA_DESC"
-msgstr "Lightning leaves it once a second whether or not it is holding anything. There is only room for three weapons beside the coil."
+msgstr "Lightning leaves it once a second, whatever it is holding. Blades and bullets it handles badly."
 
 msgid "CHAR_TEST"
 msgstr "Test Rig"
@@ -1019,6 +1019,12 @@ msgstr "Free Bounce"
 msgid "STAT_BOUNCE_KEEP_DESC"
 msgstr "Chance that a bounce is not used up. At most 80%."
 
+msgid "STAT_ARC_TARGETS"
+msgstr "Arc Targets"
+
+msgid "STAT_ARC_TARGETS_DESC"
+msgstr "How many more enemies an arc of lightning hits."
+
 msgid "ITEM_MIRROR_HULL"
 msgstr "Mirror Hull"
 
@@ -1108,6 +1114,12 @@ msgstr "Direct Hit"
 
 msgid "ITEM_AFTERSHOCK"
 msgstr "Aftershock"
+
+msgid "ITEM_GROUNDING_ROD"
+msgstr "Grounding Rod"
+
+msgid "ITEM_CONDUCTOR"
+msgstr "Conductor"
 
 msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
@@ -2312,6 +2324,60 @@ msgstr "Sledgehammer II"
 msgid "WEAPON_SLEDGEHAMMER_I"
 msgstr "Sledgehammer I"
 
+msgid "WEAPON_TESLA_RIFLE_IV"
+msgstr "Tesla Rifle IV"
+
+msgid "WEAPON_TESLA_RIFLE_III"
+msgstr "Tesla Rifle III"
+
+msgid "WEAPON_TESLA_RIFLE_II"
+msgstr "Tesla Rifle II"
+
+msgid "WEAPON_TESLA_RIFLE_I"
+msgstr "Tesla Rifle I"
+
+msgid "PROJ_CAPACITOR_PISTOL_SHOT"
+msgstr "Capacitor Pistol Shot"
+
+msgid "WEAPON_CAPACITOR_PISTOL_IV"
+msgstr "Capacitor Pistol IV"
+
+msgid "WEAPON_CAPACITOR_PISTOL_III"
+msgstr "Capacitor Pistol III"
+
+msgid "WEAPON_CAPACITOR_PISTOL_II"
+msgstr "Capacitor Pistol II"
+
+msgid "WEAPON_CAPACITOR_PISTOL_I"
+msgstr "Capacitor Pistol I"
+
+msgid "PROJ_STUN_GRENADE_SHOT"
+msgstr "Stun Grenade Shot"
+
+msgid "WEAPON_STUN_GRENADE_IV"
+msgstr "Stun Grenade IV"
+
+msgid "WEAPON_STUN_GRENADE_III"
+msgstr "Stun Grenade III"
+
+msgid "WEAPON_STUN_GRENADE_II"
+msgstr "Stun Grenade II"
+
+msgid "WEAPON_STUN_GRENADE_I"
+msgstr "Stun Grenade I"
+
+msgid "WEAPON_CATTLE_PROD_IV"
+msgstr "Cattle Prod IV"
+
+msgid "WEAPON_CATTLE_PROD_III"
+msgstr "Cattle Prod III"
+
+msgid "WEAPON_CATTLE_PROD_II"
+msgstr "Cattle Prod II"
+
+msgid "WEAPON_CATTLE_PROD_I"
+msgstr "Cattle Prod I"
+
 msgid "PROJ_BUG_BAZOOKA_SHOT"
 msgstr "Bug Bazooka Shot"
 
@@ -2438,33 +2504,6 @@ msgstr "Dynamite Bundle II"
 msgid "WEAPON_DYNAMITE_BUNDLE_I"
 msgstr "Dynamite Bundle I"
 
-msgid "WEAPON_TESLA_RIFLE_IV"
-msgstr "Tesla Rifle IV"
-
-msgid "WEAPON_TESLA_RIFLE_III"
-msgstr "Tesla Rifle III"
-
-msgid "WEAPON_TESLA_RIFLE_II"
-msgstr "Tesla Rifle II"
-
-msgid "WEAPON_TESLA_RIFLE_I"
-msgstr "Tesla Rifle I"
-
-msgid "PROJ_CAPACITOR_PISTOL_SHOT"
-msgstr "Capacitor Pistol Shot"
-
-msgid "WEAPON_CAPACITOR_PISTOL_IV"
-msgstr "Capacitor Pistol IV"
-
-msgid "WEAPON_CAPACITOR_PISTOL_III"
-msgstr "Capacitor Pistol III"
-
-msgid "WEAPON_CAPACITOR_PISTOL_II"
-msgstr "Capacitor Pistol II"
-
-msgid "WEAPON_CAPACITOR_PISTOL_I"
-msgstr "Capacitor Pistol I"
-
 msgid "WEAPON_ARC_WELDER_IV"
 msgstr "Arc Welder IV"
 
@@ -2476,33 +2515,6 @@ msgstr "Arc Welder II"
 
 msgid "WEAPON_ARC_WELDER_I"
 msgstr "Arc Welder I"
-
-msgid "PROJ_STUN_GRENADE_SHOT"
-msgstr "Stun Grenade Shot"
-
-msgid "WEAPON_STUN_GRENADE_IV"
-msgstr "Stun Grenade IV"
-
-msgid "WEAPON_STUN_GRENADE_III"
-msgstr "Stun Grenade III"
-
-msgid "WEAPON_STUN_GRENADE_II"
-msgstr "Stun Grenade II"
-
-msgid "WEAPON_STUN_GRENADE_I"
-msgstr "Stun Grenade I"
-
-msgid "WEAPON_CATTLE_PROD_IV"
-msgstr "Cattle Prod IV"
-
-msgid "WEAPON_CATTLE_PROD_III"
-msgstr "Cattle Prod III"
-
-msgid "WEAPON_CATTLE_PROD_II"
-msgstr "Cattle Prod II"
-
-msgid "WEAPON_CATTLE_PROD_I"
-msgstr "Cattle Prod I"
 
 msgid "WEAPON_PLASMA_CUTTER_IV"
 msgstr "Plasma Cutter IV"

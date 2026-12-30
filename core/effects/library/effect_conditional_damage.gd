@@ -24,6 +24,7 @@ enum Condition {
 	MELEE_BLOW,      ## struck by hand; never a shot that a blow lets go
 	NOT_BLAST,       ## anything that did not go off with a radius
 	BLAST_CENTRE,    ## the one nearest the centre of an explosion
+	ARC,             ## an arc of lightning, see DamageEvent.is_arc
 }
 
 @export var condition: Condition = Condition.ALWAYS
@@ -90,6 +91,8 @@ func _holds(host: EntityModel, damage: DamageEvent) -> bool:
 			return not damage.from_blast
 		Condition.BLAST_CENTRE:
 			return damage.blast_centre
+		Condition.ARC:
+			return damage.is_arc
 		_:
 			return true
 
@@ -147,5 +150,7 @@ func _condition_text() -> String:
 			return " on hits that are not explosions"
 		Condition.BLAST_CENTRE:
 			return " to the enemy nearest the centre of an explosion"
+		Condition.ARC:
+			return " with arcs of lightning"
 		_:
 			return ""

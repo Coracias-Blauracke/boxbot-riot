@@ -183,12 +183,15 @@ const EXPLOSIVE: Array[Dictionary] = [
 	{"id": "dynamite_bundle", "note": "Lit and dropped at your own feet. Walk away.", "dmg": 25, "every": 1.8, "price": 20, "share": 1.05, "range": 260, "at_self": true, "strike": {"r": 270, "share": 1.0, "edge": 0.7, "fuse": 0.6, "tint": "ff9a3c"}},
 ]
 
+const LIGHTNING: Array[Dictionary] = [
+	{"id": "tesla_rifle", "build": "lightning", "note": "One bug, then the next three.", "dmg": 4, "every": 1.1, "price": 20, "share": 0.4, "range": 420, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 190, 0.7]], "tags": ["elemental"]},
+	{"id": "capacitor_pistol", "build": "lightning", "note": "Every fifth shot lets the whole charge go.", "dmg": 7, "every": 1.1, "price": 18, "share": 0.5, "range": 520, "el": true, "spread": 3, "kick": 10, "shot": {"size": 6, "speed": 2000, "tint": "7fe0ff"}, "fx": [["nth", 5, 3.0]], "tags": ["elemental"]},
+	{"id": "stun_grenade", "build": "lightning", "note": "Stuns four in ten of those it catches.", "dmg": 7, "every": 2.0, "price": 22, "share": 0.3, "range": 440, "el": true, "target": "crowd", "shot": {"size": 11, "speed": 950, "end": true, "tint": "8fd0ff", "blast": {"r": 140, "share": 1.0, "edge": 1.0, "tint": "8fd0ff"}}, "fx": [["status", "shock", 0.4]], "tags": ["elemental"]},
+	{"id": "cattle_prod", "build": "lightning", "note": "One hard jolt. Four in ten do not move for a moment.", "dmg": 10, "delay": 0.6, "price": 18, "share": 0.6, "el": true, "swing": [{"m": "thrust", "reach": 190, "size": 28}], "fx": [["status", "shock", 0.4]], "tags": ["elemental"]},
+]
+
 const ARC: Array[Dictionary] = [
-	{"id": "tesla_rifle", "note": "One bug, then the next three.", "dmg": 3, "every": 1, "price": 20, "share": 1.1, "range": 420, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 190, 0.7]], "tags": ["elemental"]},
-	{"id": "capacitor_pistol", "note": "Every fifth shot lets the whole charge go.", "dmg": 5, "every": 1, "price": 18, "share": 1.1, "range": 520, "el": true, "spread": 3, "kick": 10, "shot": {"size": 6, "speed": 2000, "tint": "7fe0ff"}, "fx": [["nth", 5, 4.0], ["chain", 1, 200, 0.6]], "tags": ["gun", "elemental"]},
 	{"id": "arc_welder", "note": "A steady flame of light that sets things on fire.", "dmg": 5, "every": 0.141, "price": 26, "range": 240, "el": true, "share": 0.3, "beam": {"width": 9, "tint": "9fe8ff", "jagged": true, "show": 0.1}, "fx": [["status", "burn", 0.1]], "tags": ["rapid", "elemental"]},
-	{"id": "stun_grenade", "note": "Stuns half of what it catches.", "dmg": 7, "every": 1.9, "price": 22, "share": 1.1, "range": 440, "el": true, "target": "crowd", "shot": {"size": 11, "speed": 950, "end": true, "tint": "8fd0ff", "blast": {"r": 160, "share": 1.0, "edge": 1.0, "tint": "8fd0ff"}}, "fx": [["status", "shock", 0.63]], "tags": ["elemental"]},
-	{"id": "cattle_prod", "note": "One hard jolt. It will not be moving for a moment.", "dmg": 10, "delay": 0.6, "price": 18, "el": true, "crit": 0.1, "swing": [{"m": "thrust", "reach": 190, "size": 28}], "fx": [["status", "shock", 1.0]], "tags": ["elemental"]},
 ]
 
 const HEAT: Array[Dictionary] = [
@@ -258,8 +261,9 @@ const THEMES: Array[Array] = [
 	["Poison", POISON],
 	["Bleed", BLEED],
 	["Explosions", EXPLOSIONS],
+	["Lightning", LIGHTNING],
 	["Explosive", EXPLOSIVE],
-	["Lightning", ARC],
+	["Arcs", ARC],
 	["Heat", HEAT],
 	["Chemical", CHEMICAL],
 	["Blood", BLOOD],

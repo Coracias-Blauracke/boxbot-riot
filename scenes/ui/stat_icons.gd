@@ -128,6 +128,9 @@ static func draw(canvas: CanvasItem, stat: int, at: Vector2, half: float, textur
 			pen.dot(0.6, -0.45, 0.32, _CRIT)
 		StatTypes.Stat.BOUNCE_KEEP:
 			pen.line([-0.95, -0.5, -0.45, 0.6, 0.05, -0.5, 0.5, 0.6, 0.95, -0.5], Color("7fd0e8"), 0.2)
+		StatTypes.Stat.ARC_TARGETS:
+			pen.line([-0.9, 0.5, -0.35, -0.35, -0.1, 0.35, 0.5, -0.4], Color("6fc3ff"), 0.2)
+			pen.dot(0.6, -0.45, 0.32, Color("6fc3ff"))
 		StatTypes.Stat.AREA_SIZE:
 			pen.dot(0.0, 0.0, 0.4, Color("ffab4a"))
 			pen.ring(0.8, Color("ffab4a"), 0.14)

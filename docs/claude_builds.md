@@ -39,41 +39,14 @@ fire is skipped for now. Every number is a starting value.
 | `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED, FIRST_HIT and NOT_CRITICAL in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
 | `DamageEvent.is_blow()`, struck by hand and no shot; condition MELEE_BLOW | in the game | bridges |
 | Condition NOT_BLAST and `DamageEvent.from_blast`; hook ON_BLAST | in the game | |
-| `share` and `also` reach blasts (builder) | in the game | Lightning, Runner, Machines, Regeneration |
+| `share` and `also` reach blasts (builder) | in the game | Runner, Machines, Regeneration |
 | `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | bridges |
 | `EffectPassStatusOnKill` {status, share, most, radius}; `EffectArmorVersusStatus`; points for every stack in `EffectDamageVersusStatus` | in the game | bridges |
-| Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | Lightning, Regeneration |
+| Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | Regeneration |
 | ON_DAMAGE_TAKEN and ON_HEAL reach the effects of weapons held; flat `buff` in the builder | Tank | Regeneration |
 | `EffectDampenStats` may also amplify (`share_gained`) | in the game | Regeneration |
 
 ---
-
-## 6. Lightning
-
-**How it plays.** Arcs find the nearest enemies by themselves. Collect Elemental Damage, stand where it is thick.
-
-**Class `elemental`**: in game, unchanged.
-
-| weapon | from | dmg I | every | range | grows with | its one effect | bench |
-|---|---|---|---|---|---|---|---|
-| Tesla Rifle | changed | 4 | 1.1 s | 420 | Elemental 40% | jumps to three more within 190 at 70% | 13.1 / - (668) |
-| Capacitor Pistol | changed | 7 | 1.1 s | 520 | Elemental 50% | every fifth shot x3; no chain | 20.4 / 19.3 with 6 damage |
-| Stun Grenade | changed | 7 | 2.0 s | 440 | Elemental 30% | blast 140, 40% to shock | 8.1 / 20.1 |
-| Cattle Prod | changed | 10 | 1.5 s (delay 0.6) | thrust 190, 28 | Elemental 60% | 40% to shock | 3.1 / 19.5 |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Soldering Iron | 1 | | +1 Elemental Damage | front_corner | a soldering iron in its stand |
-| Static Soles | 2 | 2 | Every 20 steps: deal 3 damage + 50% Elemental Damage to the 2 nearest enemies | feet | rubber boots with a spark |
-| Grounding Rod | 3 | 1 | Arcs ignore armor **(code)** | rear_corner | a lightning rod with a copper ball |
-| Conductor | 4 | 1 | Every arc, from weapons and items, hits one more enemy **(code)** | side_panel_head | a fuse box with a knife switch |
-| Storm Crown | 5 | 1 | +2 Elemental Damage; Every 1.5 s: deal 8 damage + 60% Elemental Damage to the 4 nearest enemies | crown | a Tesla coil, sparks jump on it (animated) |
-
-**Tesla**: +1 Elemental Damage; Every 1 s: deal 4 damage + 60% Elemental Damage to the 3 nearest enemies; -25% Melee and Ranged Damage. Starts with Tesla Rifle I.
-
-**Combination**: Conductor with Static Soles, Storm Crown and the character. **Weak side**: armor, short reach. **Repaired by**: Grounding Rod.
-
-**Needs code**: stat ARC_TARGETS (appended), read by `EffectChain` and by `EffectDamageOnEvent` with `targets`; an arc flag for Grounding Rod (`echoed` for chains, set it on item arcs too).
 
 ## 13. Tank
 
@@ -506,7 +479,6 @@ New: b = bridge, g = general. `ground` stays empty.
 
 ## Order
 
-1. **Lightning**: arcs that a stat can multiply.
-2. **Tank**, 3. **Runner**, 4. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
-5. **Regeneration**: needs `also` in blasts.
-6. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Tank**, 2. **Runner**, 3. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
+4. **Regeneration**: needs `also` in blasts.
+5. **Machines**: two stats and most new behaviour. Then the bridges.

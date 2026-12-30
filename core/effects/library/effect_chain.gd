@@ -27,7 +27,7 @@ func execute(host: Variant, _inst: EffectInstance, event: EventPayload) -> void:
 		return
 	var struck: Array[EntityModel] = [first.target]
 	var path := PackedVector2Array([first.target.world_position])
-	for jump in jumps:
+	for jump in jumps + roundi(holder.stats.get_stat(StatTypes.Stat.ARC_TARGETS)):
 		var next := census.nearest_hostile(path[path.size() - 1], radius, holder, struck)
 		if next == null:
 			break
@@ -40,6 +40,7 @@ func execute(host: Variant, _inst: EffectInstance, event: EventPayload) -> void:
 		blow.damage_type = first.damage_type
 		blow.is_crit = first.is_crit
 		blow.echoed = true
+		blow.is_arc = true
 		next.apply_damage(blow)
 	if path.size() > 1:
 		holder.arc_struck.emit(path, tint)

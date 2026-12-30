@@ -89,6 +89,8 @@ func _initialize() -> void:
 	_test_a_status_is_handed_on()
 	_test_the_bleed_build()
 	_test_the_explosions_build()
+	_test_the_lightning_build()
+	_test_arcs_are_counted()
 	_test_an_explosion_goes_off_again()
 	_test_fire_is_not_lost_on_the_dead()
 	_test_a_blast_takes_the_weapons_share()
@@ -1499,6 +1501,80 @@ func _test_an_explosion_goes_off_again() -> void:
 	_check_bool("a blow is a blow", ring.is_blow(), true)
 	ring.from_blast = true
 	_check_bool("the floor coming up round it is not", ring.is_blow(), false)
+
+# --- lightning -----------------------------------------------------------------
+
+## Family: [damage, pace, share of Elemental Damage, piercing].
+const LIGHTNING_WEAPONS := {
+	"tesla_rifle": [4, 1.1, 0.4, 0], "capacitor_pistol": [7, 1.1, 0.5, 0],
+	"stun_grenade": [7, 2.0, 0.3, 0], "cattle_prod": [10, 0.6, 0.6, 0],
+}
+
+## The items, weapons and character of the lightning build, as authored.
+func _test_the_lightning_build() -> void:
+	const S := StatTypes.Stat
+	_check_families(LIGHTNING_WEAPONS, [&"elemental"])
+	for id: String in ["stun_grenade", "cattle_prod"]:
+		var shock := _family(id, 1).innate_effects[0] as EffectApplyStatusOnHit
+		_check("%s: chance to shock" % id, shock.base_chance, 0.4)
+		_check_bool("which rests before the next", shock.status.rest_time >= 2.0, true)
+	var gun := _weapon_from(_family("capacitor_pistol", 1))
+	gun.stats.add_modifier(S.CRIT_CHANCE, StatTypes.Modifier.FLAT, -1.0, &"test")
+	var shots: Array = range(10).map(func(_i: int) -> int: return roundi(_shot_from(gun).amount))
+	_check_bool("every fifth shot of the Capacitor Pistol is three", shots == [7, 7, 7, 7, 21, 7, 7, 7, 7, 21], true)
+
+	_check("Soldering Iron", _holding("soldering_iron").stats.get_stat(S.ELEMENTAL_DAMAGE), 1.0)
+	_check("Storm Crown", _holding("storm_crown").stats.get_stat(S.ELEMENTAL_DAMAGE), 2.0)
+	_check_bool("the card of Static Soles", _says("static_soles") ==
+		"Every 10 steps: deal 3 damage + 50% Elemental Damage to the 2 nearest enemies", true)
+
+	# What ten armor leaves of 20, on an arc and on any other hit.
+	for arc in [false, true]:
+		var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+		bug.stats.add_modifier(S.ARMOR, StatTypes.Modifier.FLAT, 10.0, &"shell")
+		var event := DamageEvent.new()
+		event.source = _holding("grounding_rod")
+		event.amount = 20.0
+		event.damage_type = StatTypes.DamageType.ELEMENTAL
+		event.is_arc = arc
+		_check("Grounding Rod: %s" % ("an arc" if arc else "any other hit"), bug.apply_damage(event), 20.0 if arc else 12.0)
+
+	var tesla := EntityModel.new(load("res://content/characters/tesla.tres") as CharacterData)
+	_check("Tesla: Elemental Damage", tesla.stats.get_stat(S.ELEMENTAL_DAMAGE), 1.0)
+	tesla.stats.add_modifier(S.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 20.0, &"test")
+	_check("a quarter less of the others", tesla.stats.get_stat(S.RANGED_DAMAGE), 15.0)
+	_check_int("and a full rack", tesla.weapon_slots(), 6)
+
+## ARC_TARGETS counts for a weapon's jumps and for what an item strikes with.
+func _test_arcs_are_counted() -> void:
+	var hurt := func(items: Array[String], strike: Callable) -> int:
+		var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+		for id in items:
+			holder.add_item(_item(id))
+		var drawn: Array = []
+		holder.arc_struck.connect(func(path: PackedVector2Array, _tint: Color) -> void: drawn.append(path.size()))
+		var bugs: Array = []
+		for i in 7:
+			bugs.append(_body(WorldTypes.Faction.ENEMIES, Vector2(50.0 * (i + 1), 0.0)))
+		var census := _field([holder] + bugs)
+		strike.call(holder, bugs)
+		_check_int("all are counted", census.count_alive(), 8)
+		_check_bool("and every arc is drawn", drawn.is_empty(), false)
+		return bugs.filter(func(bug: EntityModel) -> bool: return bug.current_hp < 100.0).size()
+	var rifle := func(holder: EntityModel, bugs: Array) -> void:
+		var weapon := _weapon_from(_family("tesla_rifle", 1))
+		weapon.set_wielder(holder)
+		weapon.rng = holder.rng
+		(bugs[0] as EntityModel).apply_damage(_shot_from(weapon).to_damage_event())
+	var second := func(holder: EntityModel, _bugs: Array) -> void:
+		var tick := TickEvent.new()
+		tick.in_combat = true
+		tick.delta = 1.6
+		holder.notify(Hooks.Hook.ON_TICK, tick)
+	_check_int("Tesla Rifle: one and three more", hurt.call([] as Array[String], rifle), 4)
+	_check_int("with Conductor four more", hurt.call(["conductor"] as Array[String], rifle), 5)
+	_check_int("Storm Crown: four", hurt.call(["storm_crown"] as Array[String], second), 4)
+	_check_int("with Conductor five", hurt.call(["storm_crown", "conductor"] as Array[String], second), 5)
 
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:

@@ -15,10 +15,15 @@ extends EffectOnEvent
 @export var targets: int = 0
 @export var radius: float = 400.0
 
+const ARC_TINT := Color(0.55, 0.85, 1.0)
+
 func _reward(host: EntityModel, inst: EffectInstance, event: EventPayload) -> void:
 	var struck: Array[EntityModel] = []
+	# What picks its own targets is lightning, and ARC_TARGETS counts for it.
+	var is_arc := targets > 0 and damage_type == StatTypes.DamageType.ELEMENTAL
 	if targets > 0:
-		struck = _hostiles_near(host, radius).slice(0, targets)
+		var most := targets + (roundi(host.stats.get_stat(StatTypes.Stat.ARC_TARGETS)) if is_arc else 0)
+		struck = _hostiles_near(host, radius).slice(0, most)
 	else:
 		var other := _other_party(host, event)
 		if other != null and other.is_alive and other != host:
@@ -31,7 +36,10 @@ func _reward(host: EntityModel, inst: EffectInstance, event: EventPayload) -> vo
 		blow.source = host
 		blow.amount = amount * float(inst.stacks)
 		blow.damage_type = damage_type
+		blow.is_arc = is_arc
 		target.apply_damage(blow)
+		if is_arc:
+			host.arc_struck.emit(PackedVector2Array([host.world_position, target.world_position]), ARC_TINT)
 
 func describe(inst: EffectInstance) -> String:
 	var text := "%sdeal %s damage" % [_when(inst), number_text(damage * inst.stacks)]
