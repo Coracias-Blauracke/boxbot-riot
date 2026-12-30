@@ -26,7 +26,7 @@ scaling = SubResource("scaling")
 [resource]
 script = ExtResource("item_data")
 max_copies = 2
-tags = Array[StringName]([&"elemental"])
+tags = Array[StringName]([&"elemental", &"swift"])
 dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
 display_key = "ITEM_STATIC_SOLES"
 tier = 2

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_stat_per_value.gd" id="effect_stat_per_value"]
+[ext_resource type="Resource" path="res://content/item_looks/iron_gauntlet_front_corner.tres" id="iron_gauntlet_front_corner"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_stat_per_value")
+source = 4
+step = 3.0
+max_steps = 3
+read_stat = 3
+stat = 5
+modifier_type = 1
+value_per_step = 1.0
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+tags = Array[StringName]([&"fist", &"guard"])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_IRON_GAUNTLET"
+tier = 2
+base_price = 30
+worn = Array[ExtResource("appearance_layer")]([ExtResource("iron_gauntlet_front_corner")])

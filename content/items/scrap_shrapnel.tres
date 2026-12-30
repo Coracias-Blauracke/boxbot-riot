@@ -28,7 +28,7 @@ blast = SubResource("blast")
 [resource]
 script = ExtResource("item_data")
 max_copies = 1
-tags = Array[StringName]([&"guard"])
+tags = Array[StringName]([&"guard", &"explosive"])
 dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
 display_key = "ITEM_SCRAP_SHRAPNEL"
 tier = 2

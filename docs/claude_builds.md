@@ -1,6 +1,6 @@
 # Build proposals
 
-Proposals for what comes after the builds: bridges between them and general pieces. **What is
+Proposals for what comes after the builds and the bridges between them: the general pieces. **What is
 described here is not in the game yet.** What goes into the game moves to [builds.md](builds.md)
 and is deleted from here. Rapid fire is skipped for now. Every number is a starting value.
 
@@ -36,159 +36,18 @@ and is deleted from here. Rapid fire is skipped for now. Every number is a start
 
 | piece | first needed by | used again by |
 |---|---|---|
-| `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED, FIRST_HIT and NOT_CRITICAL in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
-| `DamageEvent.is_blow()`, struck by hand and no shot; condition MELEE_BLOW | in the game | bridges |
+| `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED, FIRST_HIT and NOT_CRITICAL in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | |
+| `DamageEvent.is_blow()`, struck by hand and no shot; condition MELEE_BLOW | in the game | |
 | Condition NOT_BLAST and `DamageEvent.from_blast`; hook ON_BLAST | in the game | |
-| `share` and `also` reach blasts (builder) | in the game | bridges |
-| `StatTypes` MACHINE_SPEED, MACHINE_COUNT and MACHINE_TOW; `WeaponModel.on_a_machine` | in the game | bridges |
-| `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | bridges |
-| `EffectPassStatusOnKill` {status, share, most, radius}; `EffectArmorVersusStatus`; points for every stack in `EffectDamageVersusStatus` | in the game | bridges |
+| `share` and `also` reach blasts (builder) | in the game | |
+| `StatTypes` MACHINE_SPEED, MACHINE_COUNT and MACHINE_TOW; `WeaponModel.on_a_machine` | in the game | |
+| `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | |
+| `EffectPassStatusOnKill` {status, share, most, radius}; `EffectArmorVersusStatus`; points for every stack in `EffectDamageVersusStatus` | in the game | |
 | Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | |
-| ON_DAMAGE_TAKEN and ON_HEAL reach the effects of weapons held (`EntityModel._notify_with_weapons`); flat `buff` in the builder | in the game | bridges |
+| ON_DAMAGE_TAKEN and ON_HEAL reach the effects of weapons held (`EntityModel._notify_with_weapons`); flat `buff` in the builder | in the game | |
 | `EffectDampenStats` may also amplify (`share_gained`) | in the game | |
 
 ---
-
-## Bridges
-
-A bridge is a reason to leave a build half way, or to hold two of them: weaker than a pure
-piece for either side, stronger for whoever has both.
-
-- An item carries the classes of BOTH builds in `tags`. The shop takes the best one held. Scrap has no class, so its bridges carry the other one alone.
-- A weapon carries both classes too, as Tri Core Cannon and Spike Knuckles do already.
-- Nothing here gives plain Attack Speed or Lifesteal.
-
-### Weapons
-
-| weapon | from | classes | dmg I | every | range | grows with | piercing | its one effect | price | bench |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Needle Pistol | new | bouncy, chemical | 4 | 1.25 s | 540 | Ranged 30% | 0, one bounce | every hit has a 25% chance to leave one dose; crit 5% | 18 | 16.5 / 22.8 |
-| Magnum | changed | precision, explosive | 10 | 1.4 s | 540 | Ranged 60% | 0 | what it kills explodes: 60% of the damage, 110 radius (edge 60%); crit 20% | 20 | 10.0 / 15.4 |
-| Combat Shotgun | changed | bloody, medical | 3 x 4 | 1.4 s | 380, spread 14 | Ranged 20% | 0 | each pellet 20% to wound; 1% chance to heal 1 when hitting an enemy with bleed | 22 | 12.6 / 12.6 |
-| Flame Turret | changed | machine, fire, elemental | 3 x 3 | machine: 1.2 s | 270, spread 12 | Engineering 25% | 2 | two turrets, 12 s, one set down every 6 s; always lights | 22 | 7.5 / 16.8 |
-| Tesla Post | changed | machine, elemental | 4 | machine: 1.2 s | 380 | Engineering 35% | - | two posts, 12 s, one set down every 6 s; jumps to two more within 190 at 70% | 22 | 15.7 / 25.3 |
-
-- Magnum: the blast belongs to the weapon and has the `busy` guard, so what a blast kills does not explode.
-- Both turrets: `share` 0 and `also: {"ENGINEERING": x}`, as every machine. Not Elemental Damage: a character with -40% of it would take a whole point off a 4.
-- The burn of the Flame Turret still grows with the player's Burn Damage, and Conductor and Grounding Rod reach the arcs of the Tesla Post.
-- **Needs**: no code of their own. Only the Needle Pistol has no picture: a slim pistol with a glass ampoule of green on top.
-
-**Second classes for weapons the builds bring already.** One word in `tags`, nothing else changes:
-
-| weapon | its build | add | why |
-|---|---|---|---|
-| Sledgehammer | explosive | heavy | a slow overhead blow that grows with Melee |
-| Grudge Hammer | guard | heavy | the same |
-| Stun Grenade | elemental | explosive | a blast of 140; Area Size is what it wants |
-| Mine Layer | swift | explosive | mines are explosions |
-| Throwing Knives | bloody | piercing | one piercing; Waxed Rounds and Railgun Coil work on it |
-
-### Items
-
-| item | from | tier | price | copies | tags | exact effect | needs | slot | looks like |
-|---|---|---|---|---|---|---|---|---|---|
-| Duct Tape | old | 1 | 14 | 1 | medical (joins Scrap) | Every 60 scrap pickups: heal 1 HP (up to 3 heals per wave) | nothing | hands, second layer on the feet | a roll of silver tape round each wrist, a strip round each shoe |
-| Iron Gauntlet | new | 2 | 30 | 1 | fist, guard | +1 Melee Damage for every 3 Armor, up to +4 | nothing | front_corner | a knight's plate gauntlet, clenched and standing on its cuff |
-| Battering Ram | new | 2 | 30 | 1 | heavy, swift | +1 Melee Damage for every 2 s on the move, up to +3 | nothing | forehead | an iron ram's head with curled horns, as on the end of a siege ram |
-| Ice Pack | new | 2 | 30 | 1 | cold, guard | Each hit you take: put 1 slow on enemies within 150 | nothing | temple | a blue rubber ice bag with a screw cap, on a strap |
-| Butcher's Apron | new, was Red Harvest | 2 | 30 | 1 | bloody, guard | You have +5 Armor against enemies with bleed | the effect of Weak Knees, with bleed | core | a leather apron with a pocket and stains |
-| Diverse Effect | changed | 2 | 28 | 2 | fire, cold, chemical, bloody, elemental | +20% damage to targets with 2+ statuses | nothing | forehead | a headband holding four glass vials: red, blue, green, yellow |
-| Fresh Point | new | 3 | 60 | 1 | bouncy, piercing | Every bounce gives the shot 1 piercing | **code**, 1 | back_of_head | a big brass pencil sharpener with a pencil in it |
-| Straight Razor | new, was Whetted Edge | 3 | 58 | 1 | precision, bloody | Critical hits cause 2 bleed | **code**, 2 | waist | a barber's belt pouch with an open razor |
-| Spark Plug | new | 3 | 60 | 1 | precision, elemental | Each critical hit: deal 3 damage + 40% Elemental Damage to the 2 nearest enemies | nothing | above_head | a large spark plug screwed into the lid, sparks jump at its tip (animated) |
-| Road Flares | new, was Burning Rubber | 3 | 58 | 1 | swift, fire | Every 12 steps: put 1 burn on enemies within 150 | nothing | rear_corner | a lit red road flare in a bracket (animated) |
-| Overflowing Toxins | changed | 3 | 62 | 1 | chemical, medical | +2% Poison Chance; +1 HP Regen for every 200 poisonings, up to +4 | nothing, 3 | shoulder_top | a round flask that boils over, green foam down its side |
-| Pressure Cooker | new | 3 | 60 | 1 | medical, explosive | Every 3 heals: explode around you for 12 damage in a 180 radius (edge 50%), no stat added | nothing | top_cover | the lid of a pressure cooker with its whistling valve, puffs (animated) |
-| Parking Meter | new | 3 | 58 | 1 | machine (joins Scrap) | +1 Engineering for every 40 scrap held, up to +4 | nothing | above_head | a parking meter, its post seated in the lid |
-| Universal Doubler | changed | 4 | 105 | 1 | chemical, bloody | 25% chance to apply x2 status stacks | nothing | far_eye | a jeweller's double loupe on a brass arm |
-
-How each is written:
-
-| item | effect |
-|---|---|
-| Duct Tape | as it is in content/old, plus `max_copies` 1 and the tag |
-| Iron Gauntlet | `EffectStatPerValue` STAT ARMOR, step 3, max_steps 4, MELEE_DAMAGE FLAT 1 |
-| Battering Ram | `EffectStatPerValue` MOVING_SECONDS, step 2, max_steps 3, MELEE_DAMAGE FLAT 1 |
-| Ice Pack | `EffectStatusOnEvent` HURT, slow, radius 150 |
-| Spark Plug | `EffectDamageOnEvent` CRIT, damage 3, ELEMENTAL_DAMAGE 0.4, targets 2, radius 400 |
-| Road Flares | `EffectStatusOnEvent` STEP, every 12, burn, radius 150. 12 steps are 4 s at 440 |
-| Overflowing Toxins | the second line is `EffectStatPerValue` COUNTER ENEMIES_POISONED, step 200, max_steps 4, HP_REGEN FLAT 1 |
-| Pressure Cooker | `EffectBlastOnEvent` HEAL, every 3; `damage_scaling` with a coefficient of 0 |
-| Parking Meter | `EffectStatPerValue` SCRAP_HELD, step 40, max_steps 4, ENGINEERING FLAT 1 |
-| Universal Doubler | the Status Chance line goes: only bleed, shock and corrode read it |
-
-1. A field on `ImpactEvent`, `pierce_after_bounce`, set by a small effect on ON_IMPACT and added to `pierce_left` in the bounce branch of `Projectile._hit`. It cannot raise `pierce_left` itself: the shot would then pierce instead of bouncing. A bounce off the player (Mirror Hull) gives none.
-2. A field on `EffectApplyStatusOnHit`, `only_critical`, and its wording. Base chance 100%, 2 stacks. Damage of status ticks is left out already.
-3. NOT `EffectStatPerCounter`, which the old item uses: that one has no ceiling.
-
-**Second classes for items the builds bring already.** One word in `tags`:
-
-| item | its build | add | why |
-|---|---|---|---|
-| Black Ice | cold | elemental | the shock grows with the Status Chance of that class |
-| Scrap Shrapnel | guard | explosive | an explosion for every hit taken; it makes "Blast Plating" needless |
-| Second Skin | fist | guard | up to +5 Armor |
-| Exit Wound | precision | piercing | one more enemy for a critical shot |
-| Mirror Plating | swift | explosive | an explosion for every dodge |
-| Static Soles | elemental | swift | paid by steps |
-| Feeding Frenzy | bloody | medical | every heal sets off what the other build has |
-| Golden Heart | (Scrap) | guard | Max HP for the Siege Gun |
-
-### Characters
-
-20 Max HP and 440 Movement Speed unless it says otherwise. None needs code but for one word on a card.
-
-| character | from | joins | exact effect | starts with | look |
-|---|---|---|---|---|---|
-| Alchemist | changed | fire, cold, poison, bleed | Hits have a 20% base chance to cause 1 burn, slow, bleed or poison; +50% damage to targets with 2+ statuses; -25% damage (1.12 times together) | Tri Core Cannon I | a Renaissance scholar: wine red velvet cap with ear flaps, gold pince-nez, forked white beard, a belt of coloured flasks |
-| Trapper | new | cold, machines | Hits have a 25% base chance to cause 1 slow; +1 Engineering; -40% Melee, Ranged and Elemental Damage, which machines do not feel | Pocket Turret I | a raccoon hat with its striped tail, a buckskin coat with fringes, a steel trap on the belt |
-| Sapper | new | explosions, runner | Every 12 steps: explode where you stood for 10 damage + 50% Ranged Damage in a 130 radius, 1 s later; -30% Melee, Ranged and Elemental Damage | Mine Layer I | an army engineer: olive steel helmet with a net and leaves, black paint under the eyes, a reel of wire on the back |
-| Lightning Rod | new | tank, lightning | +3 Armor; Each hit you take: deal 5 damage + 100% Elemental Damage to the 3 nearest enemies; -25% Melee and Ranged Damage | Cattle Prod I | a great helm of copper gone green, a lightning rod on top, a cable down to the ground clamp on his shoe |
-| Tycoon | changed | scrap, tank | 15 Max HP; +1 Armor for every 25 scrap held, up to +8 | Port Gun I | a black silk top hat, white side whiskers, a black coat with a fur collar and a gold watch chain |
-
-- Alchemist: `EffectRandomStatusOnHit`, `EffectDamageVersusStatus` with a count of 2, `EffectConditionalDamage` ALWAYS. 20% shared by four is 5% for a dose. Shock is left out, so nobody is held still.
-- Trapper: a machine's hits are the player's, so the plain effect reaches them.
-- Sapper: `EffectBlastOnEvent` STEP, every 12, `fuse_time` 1.0, scaling RANGED_DAMAGE 0.5. `BlastData.describe` has to name the fuse: "after 1 s". That is the one word.
-- Lightning Rod: `EffectDamageOnEvent` HURT, targets 3. A hit that Armor takes whole counts too. Conductor and Grounding Rod reach it.
-- Tycoon against Hoarder: one turns the purse into Armor, the other into damage. `EffectStatPerValue` SCRAP_HELD, step 25, max_steps 8.
-
-### How each build is reached
-
-In brackets: only a second class on what is there already.
-
-| build | weapons | items | characters |
-|---|---|---|---|
-| Bouncing | Needle Pistol (Tri Core Cannon, Spike Knuckles) | Fresh Point | |
-| Piercing | (Throwing Knives) | Fresh Point (Exit Wound) | |
-| Precision | Magnum | Straight Razor, Spark Plug (Exit Wound) | |
-| Heavy blows | (Sledgehammer, Grudge Hammer) | Battering Ram | |
-| Fists | (Spike Knuckles) | Iron Gauntlet (Second Skin) | |
-| Fire | Flame Turret | Road Flares, Diverse Effect | Alchemist |
-| Cold | | Ice Pack, Diverse Effect (Black Ice) | Alchemist, Trapper |
-| Poison | Needle Pistol | Overflowing Toxins, Universal Doubler, Diverse Effect | Alchemist |
-| Bleed | Combat Shotgun (Throwing Knives) | Straight Razor, Butcher's Apron, Universal Doubler, Diverse Effect | Alchemist |
-| Explosions | Magnum (Stun Grenade, Mine Layer, Sledgehammer) | Pressure Cooker (Scrap Shrapnel, Mirror Plating) | Sapper |
-| Lightning | Tesla Post (Tri Core Cannon, Stun Grenade) | Spark Plug, Diverse Effect (Black Ice, Static Soles) | Lightning Rod |
-| Tank | (Grudge Hammer) | Iron Gauntlet, Ice Pack, Butcher's Apron (Scrap Shrapnel, Second Skin, Golden Heart) | Lightning Rod, Tycoon |
-| Regeneration | Combat Shotgun | Overflowing Toxins, Pressure Cooker, Duct Tape (Feeding Frenzy) | |
-| Runner | (Mine Layer) | Battering Ram, Road Flares (Mirror Plating, Static Soles) | Sapper |
-| Scrap | | Duct Tape, Parking Meter (Golden Heart) | Tycoon |
-| Machines | Flame Turret, Tesla Post | Parking Meter | Trapper |
-
-### Checked against the dangers
-
-| meets | what happens | the guard |
-|---|---|---|
-| Fresh Point x Ricochet Kit x Clean Exit | each bounce is two hits instead of one, and kills are free | every shot hits an enemy once; the bounce off the player gives nothing; chance to keep a bounce stops at 80% |
-| Fresh Point x a lone boss | after a bounce the shot goes through the boss and out of the arena, and the bounces it had left are lost | none. It is the weak side of the item: it is for crowds |
-| Needle Pistol and Combat Shotgun x a chance on hit | two hits a shot, four pellets a shot | one bounce, four pellets, once in 1.25 and 1.4 s |
-| Combat Shotgun x Feeding Frenzy x Bloodletter | 1 + 1 + 0.5% on enemies with bleed; six shotguns land about 8 such hits a second, so 9 HP a wave | the most any bridge gives, and it takes three pieces. Look at it first when Bleed and Regeneration are played |
-| Pressure Cooker x Lifesteal x Living Battery | a blast heals, a heal feeds the blast | every 3rd heal only, and 20 victims at 1% are 0.2 heals: it dies out |
-| Overflowing Toxins x the medical items | +4 of the 12 points the build should end near | the ceiling, one copy |
-| Spark Plug x a critical build | six weapons at 25% are about one crit a second: 6 damage a second | it answers attacks and blasts, never its own arcs; one copy |
-| Road Flares x Dry Grass x Firestorm | 15 damage of fire each, every 4 s, to whoever is within 150 | one fire an enemy |
-| Parking Meter, Tycoon, Investor's Ledger, Golden Heart, Hoarder | one purse feeds five | ceilings of +4, +8, 12%, +10, 40%; a shopping trip empties all of them |
-| Iron Gauntlet x Shield Bash | Armor counts twice: at 12 Armor +9.6 and +1.2 | the ceiling of +4, of which that weapon takes 30% |
 
 ## General pieces
 
@@ -299,7 +158,7 @@ Why:
 
 ## Slots
 
-New: b = bridge, g = general. `ground` stays empty.
+b = bridge, in the game; g = general, not yet. `ground` stays empty.
 
 | slot | builds | added | together |
 |---|---|---|---|
@@ -345,4 +204,4 @@ New: b = bridge, g = general. `ground` stays empty.
 
 ## Order
 
-Every build above the bridges is in the game. The bridges come next, then the general pieces.
+The builds and the bridges are in the game. The general pieces come next.

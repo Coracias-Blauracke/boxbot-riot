@@ -26,6 +26,9 @@ extends DynamicEffect
 ## Only on a target that carries this one already. Empty is any target.
 @export var required_status: StringName = &""
 
+## Only a critical hit does it.
+@export var only_critical: bool = false
+
 func get_hooks() -> Array:
 	return [Hooks.Hook.ON_DAMAGE_DEALT]
 
@@ -46,6 +49,9 @@ func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 		return
 
 	if not damage_types.is_empty() and not damage_types.has(damage.damage_type):
+		return
+
+	if only_critical and not damage.is_crit:
 		return
 
 	if not required_status.is_empty() and not damage.target.statuses.has(required_status):
@@ -78,7 +84,9 @@ func _name() -> String:
 	return status.status_id if status != null else &"nothing"
 
 func describe(inst: EffectInstance) -> String:
-	var who := "Hits" if required_status.is_empty() else "Hits on enemies with %s" % required_status
+	var who := "Critical hits" if only_critical else "Hits"
+	if not required_status.is_empty():
+		who += " on enemies with %s" % required_status
 	var what := "%d %s" % [_stacks(inst, status), _name()]
 	var chance := _chance(inst, status)
 	# Only a stat raises it from nothing, so "a 0% chance" would read as broken.

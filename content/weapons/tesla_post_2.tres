@@ -15,7 +15,7 @@
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_13"]
 [ext_resource type="Script" path="res://core/data/summon_data.gd" id="ext_14"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_15"]
-[ext_resource type="Resource" path="res://content/old/weapons/tesla_post_3.tres" id="ext_16"]
+[ext_resource type="Resource" path="res://content/weapons/tesla_post_3.tres" id="ext_16"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
@@ -47,7 +47,7 @@ value = 6.0
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_2")
 stat = 11
-value = 360.0
+value = 380.0
 
 [sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_2")
@@ -61,55 +61,66 @@ jagged = true
 tint = Color(0.56078434, 0.8156863, 1, 1)
 
 [sub_resource type="Resource" id="sub_10"]
-script = ExtResource("ext_5")
-base_interval = 1.05
+script = ExtResource("ext_3")
+stat = 7
+coefficient = 0.0
 
 [sub_resource type="Resource" id="sub_11"]
-script = ExtResource("ext_9")
-jumps = 3
-share = 0.7
+script = ExtResource("ext_3")
+stat = 20
+coefficient = 0.35
 
 [sub_resource type="Resource" id="sub_12"]
-script = ExtResource("ext_11")
+script = ExtResource("ext_5")
+base_interval = 1.2
 
 [sub_resource type="Resource" id="sub_13"]
-script = ExtResource("ext_15")
+script = ExtResource("ext_9")
+radius = 190.0
+share = 0.7
 
 [sub_resource type="Resource" id="sub_14"]
+script = ExtResource("ext_11")
+
+[sub_resource type="Resource" id="sub_15"]
+script = ExtResource("ext_15")
+
+[sub_resource type="Resource" id="sub_16"]
 script = ExtResource("ext_10")
-firing = SubResource("sub_10")
-spread = SubResource("sub_12")
-targeting = SubResource("sub_13")
+firing = SubResource("sub_12")
+spread = SubResource("sub_14")
+targeting = SubResource("sub_15")
 delivery = 2
 beam = SubResource("sub_9")
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_10"), SubResource("sub_11")])
 elemental = true
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_6"), SubResource("sub_7"), SubResource("sub_8")])
-innate_effects = Array[ExtResource("ext_6")]([SubResource("sub_11")])
+innate_effects = Array[ExtResource("ext_6")]([SubResource("sub_13")])
 display_key = "WEAPON_TESLA_POST_II"
 tier = 2
 base_price = 48
 
-[sub_resource type="Resource" id="sub_15"]
+[sub_resource type="Resource" id="sub_17"]
 script = ExtResource("ext_14")
-weapon = SubResource("sub_14")
+weapon = SubResource("sub_16")
 max_alive = 2
 look = ExtResource("ext_12")
 size = 24.0
 tint = Color(0.56078434, 0.72156864, 0.84705883, 1)
 
-[sub_resource type="Resource" id="sub_16"]
+[sub_resource type="Resource" id="sub_18"]
 script = ExtResource("ext_15")
 
 [resource]
 script = ExtResource("ext_10")
 firing = SubResource("sub_4")
 spread = SubResource("sub_5")
-targeting = SubResource("sub_16")
+targeting = SubResource("sub_18")
 delivery = 3
-summon = SubResource("sub_15")
+summon = SubResource("sub_17")
 upgrades_into = ExtResource("ext_16")
-tags = Array[StringName]([&"elemental"])
+tags = Array[StringName]([&"machine", &"elemental"])
 look = ExtResource("ext_7")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])

@@ -1,8 +1,8 @@
 # Weapon list
 
-130 families of four tiers. The tables are written by `tools/build_weapons.gd` from
+131 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed, explosions, lightning, tank, runner, regeneration and machines ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed, explosions, lightning, tank, runner, regeneration, machines and the bridges between them ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -28,7 +28,8 @@
   `also` adds other stats. Seven families use `also` today: Shield Bash and Port Gun (ARMOR), Kinetic
   Rifle and Scythe Arm (MOVEMENT_SPEED), Siege Gun (MAX_HP), and with nothing else Slug Gun
   (MELEE_DAMAGE) and Pulse Emitter (HP_REGEN). What a machine
-  fires has `share` 0 and `also` ENGINEERING, so nothing else feeds it.
+  fires has `share` 0 and `also` ENGINEERING, so nothing else feeds it. The old Zap Drone is the
+  exception: Elemental Damage feeds it.
 
 ## Classes
 
@@ -254,7 +255,17 @@ a small `share`. One activation rolls one crit.
 | Wasp Drone | 4 / 6 / 10 / 15 | 1.1 s | 20 | Two that keep you company and shoot what you missed. |
 | Monkey Wrench | 11 / 17 / 26 / 41 | 1.5 s | 16 | A wide swing, and every machine you have works faster for a moment. |
 
-### Explosive (8)
+### Bridges (5)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
+| Needle Pistol | 4 / 6 / 10 / 15 | 1.25 s | 18 | A needle that finds one more. A quarter of them leave a dose. |
+| Magnum | 10 / 16 / 24 / 37 | 1.4 s | 20 | What it kills blows up. A fifth of its shots crit. |
+| Combat Shotgun | 3 / 5 / 7 / 11 | 1.4 s | 22 | Opens them up and heals you off the bleeding. |
+| Flame Turret | 3 / 5 / 7 / 11 | 1.2 s | 22 | Two that guard one spot very warmly. |
+| Tesla Post | 4 / 6 / 10 / 15 | 1.2 s | 22 | Two poles. Do not lean on them. |
+
+### Explosive (7)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
@@ -262,7 +273,6 @@ a small `share`. One activation rolls one crit.
 | Grenade Tosser | 10 / 16 / 24 / 37 | 2 s | 24 | Goes off at the end of its throw, hit or no hit. |
 | Auto Grenadier | 3 / 5 / 7 / 11 | 0.7 s | 22 | Small grenades, one after another. |
 | Frag Shotgun | 5 / 8 / 12 / 19 | 1.8 s | 28 | A shotgun whose every pellet is a grenade. |
-| Magnum | 7 / 11 / 17 / 26 | 1.3 s | 20 | What it kills blows up. |
 | Flak Cannon | 7 / 11 / 17 / 26 | 1.6 s | 22 | Bursts into eight splinters. |
 | Blast SMG | 3 / 5 / 7 / 11 | 0.58 s | 18 | A quarter of its rounds go off with a bang. |
 | Dynamite Bundle | 25 / 39 / 60 / 93 | 1.8 s | 20 | Lit and dropped at your own feet. Walk away. |
@@ -286,11 +296,10 @@ a small `share`. One activation rolls one crit.
 |---|---|---|---|---|
 | Acid Squirter | 7 / 11 / 17 / 26 | 0.8 s | 18 | Eats armor: five less for every splash. |
 
-### Blood (2)
+### Blood (1)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Combat Shotgun | 5 / 8 / 12 / 19 | 1.3 s | 32 | Opens them up and heals you off the bleeding. |
 | Cargo Hook | 9 / 14 / 22 / 34 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
 
 ### Melee (13)
@@ -311,12 +320,10 @@ a small `share`. One activation rolls one crit.
 | Hedge Trimmer | 4 / 6 / 10 / 15 | 1.2 s | 18 | Snips on the way out and on the way back. |
 | Tire Iron | 10 / 16 / 24 / 37 | 1.35 s | 12 | Cheap, and angrier the worse you are doing. |
 
-### Old machines (3)
+### Old machines (1)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Flame Turret | 6 / 9 / 14 / 22 | 0.15 s | 22 | Guards one spot very warmly. |
-| Tesla Post | 4 / 6 / 10 / 15 | 1.05 s | 22 | A pole. Do not lean on it. |
 | Zap Drone | 3 / 5 / 7 / 11 | 0.8 s | 22 | Follows you about, crackling. |
 
 ### Oddities (7)

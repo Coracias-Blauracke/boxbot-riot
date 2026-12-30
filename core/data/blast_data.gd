@@ -420,6 +420,8 @@ func describe(stacks: int = 1) -> String:
 				tr("STAT_%s" % StatTypes.Stat.keys()[scaling.stat])
 			])
 	var text := "%s in a %d radius" % [" + ".join(shares), roundi(radius)]
+	if fuse_time > 0.0:
+		text += ", after %ss" % ("%.2f" % fuse_time).rstrip("0").trim_suffix(".")
 	if linger_time > 0.0:
 		text += ", again every %.1fs for %.1fs" % [linger_interval, linger_time]
 	return text

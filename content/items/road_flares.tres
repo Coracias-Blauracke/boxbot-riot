@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_status_on_event.gd" id="effect_status_on_event"]
+[ext_resource type="Resource" path="res://content/statuses/burn.tres" id="burn"]
+[ext_resource type="Resource" path="res://content/item_looks/road_flares_rear_corner.tres" id="road_flares_rear_corner"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_status_on_event")
+status = ExtResource("burn")
+occasion = 13
+every = 12
+radius = 250.0
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+tags = Array[StringName]([&"swift", &"fire"])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_ROAD_FLARES"
+tier = 3
+base_price = 58
+worn = Array[ExtResource("appearance_layer")]([ExtResource("road_flares_rear_corner")])

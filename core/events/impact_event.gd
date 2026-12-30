@@ -29,6 +29,9 @@ var bounce_left: int = 0
 var bounces: int = 0
 ## The shot may pick whoever fired it as the next target and bounce off them.
 var may_return_to_shooter: bool = false
+## Enemies more the shot goes through once it has bounced off this one. Not added to
+## `pierce_left` here, or it would go through this one instead of bouncing.
+var pierce_after_bounce: int = 0
 ## Set on ON_RANGE_END: the shot flies back the way it came instead of ending.
 var turn_back: bool = false
 

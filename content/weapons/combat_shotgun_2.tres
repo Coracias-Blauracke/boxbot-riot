@@ -15,7 +15,7 @@
 [ext_resource type="Script" path="res://core/weapons/spread_cone.gd" id="ext_13"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_14"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_15"]
-[ext_resource type="Resource" path="res://content/old/weapons/combat_shotgun_2.tres" id="ext_16"]
+[ext_resource type="Resource" path="res://content/weapons/combat_shotgun_3.tres" id="ext_16"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
@@ -25,7 +25,7 @@ value = 5.0
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
 stat = 11
-value = 420.0
+value = 380.0
 
 [sub_resource type="Resource" id="sub_3"]
 script = ExtResource("ext_2")
@@ -39,7 +39,7 @@ value = 14.0
 
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_3")
-coefficient = 1.15
+coefficient = 0.2
 
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_4")
@@ -48,16 +48,16 @@ base_interval = 1.3
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_6")
 status = ExtResource("ext_8")
-base_chance = 0.47
+base_chance = 0.2
 
 [sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_9")
 status_id = &"bleed"
-chance = 0.01
+chance = 0.005
 
 [sub_resource type="Resource" id="sub_9"]
 script = ExtResource("ext_13")
-count = 5
+count = 4
 
 [sub_resource type="Resource" id="sub_10"]
 script = ExtResource("ext_15")
@@ -69,14 +69,15 @@ spread = SubResource("sub_9")
 targeting = SubResource("sub_10")
 projectile = ExtResource("ext_10")
 upgrades_into = ExtResource("ext_16")
-tags = Array[StringName]([&"bloody"])
+tags = Array[StringName]([&"bloody", &"medical"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_5")])
 look = ExtResource("ext_11")
-kick = 14.0
-shot_size = 0.7
+kick = 18.0
+shot_size = 0.78
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4")])
 innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_7"), SubResource("sub_8")])
-display_key = "WEAPON_COMBAT_SHOTGUN_I"
+display_key = "WEAPON_COMBAT_SHOTGUN_II"
 icon = ExtResource("ext_1")
-base_price = 32
+tier = 2
+base_price = 48

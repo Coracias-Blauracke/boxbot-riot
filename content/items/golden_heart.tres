@@ -25,6 +25,7 @@ value_per_step = 1.0
 [resource]
 script = ExtResource("item_data")
 max_copies = 1
+tags = Array[StringName]([&"guard"])
 static_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1")])
 dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
 display_key = "ITEM_GOLDEN_HEART"

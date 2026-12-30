@@ -98,6 +98,8 @@ func _initialize() -> void:
 	_test_the_regeneration_build()
 	_test_the_machine_build()
 	_test_machines_are_set_down()
+	_test_the_bridges()
+	_test_a_critical_hit_wounds()
 	_test_a_heal_is_heard()
 	_test_a_dodge_is_answered()
 	_test_a_weapon_answers_a_hit_on_its_holder()
@@ -160,6 +162,7 @@ func _finish() -> void:
 	_test_a_crit_goes_through_one_more()
 	_test_a_blow_sends_a_bar_ahead()
 	await _test_a_shot_turns_back_once()
+	_test_a_bounce_sharpens_the_shot()
 
 	print("\n=== RESULT: %d passed, %d failed ===" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -1155,9 +1158,18 @@ const FIRE_WEAPONS := {
 }
 
 ## Damage, pace, share and piercing of a family, its classes, and that all tiers agree.
+## Weapons of a build that carry the class of another one too.
+const SECOND_CLASSES := {
+	"sledgehammer": &"heavy", "grudge_hammer": &"heavy", "stun_grenade": &"explosive",
+	"mine_layer": &"explosive", "throwing_knives": &"piercing",
+}
+
 func _check_families(rows: Dictionary, tags: Array[StringName]) -> void:
 	for id: String in rows:
 		var row: Array = rows[id]
+		var expected := tags.duplicate()
+		if SECOND_CLASSES.has(id):
+			expected.append(SECOND_CLASSES[id])
 		var first := _family(id, 1)
 		_check("%s: damage" % id, WeaponModel.new(first).stats.get_stat(first.own_damage_stat()), row[0])
 		_check("%s: pace" % id, first.firing.base_interval, row[1])
@@ -1165,7 +1177,7 @@ func _check_families(rows: Dictionary, tags: Array[StringName]) -> void:
 			var data := _family(id, tier)
 			_check("%s %d: share of the stat" % [id, tier], data.damage_scaling[0].coefficient, row[2])
 			_check("%s %d: piercing" % [id, tier], WeaponModel.new(data).stats.get_stat(StatTypes.Stat.PIERCING), row[3])
-			_check_bool("%s %d is of its classes alone" % [id, tier], data.tags == tags, true)
+			_check_bool("%s %d is of its classes alone" % [id, tier], data.tags == expected, true)
 
 ## A holder with so many of one weapon and their class.
 func _rack_of(id: String, count: int) -> EntityModel:
@@ -1877,8 +1889,9 @@ func _test_the_scrap_build() -> void:
 		holder.notify(Hooks.Hook.ON_WAVE_ENDED, wave)
 		return holder.get_currency() - before
 
-	for id: String in ["coin_slot", "bounty_board", "investors_ledger", "compound_interest", "golden_heart"]:
+	for id: String in ["coin_slot", "bounty_board", "investors_ledger", "compound_interest"]:
 		_check_bool("%s has no class, as the build has none" % id, _item(id).tags.is_empty(), true)
+	_check_bool("Golden Heart is of use to a tank", _item("golden_heart").tags == [&"guard"], true)
 	var miser := _body_with("coin_slot")
 	for i in 20:
 		miser.add_currency(1)
@@ -2003,15 +2016,16 @@ const MACHINE_WEAPONS := {
 	"wasp_drone": [4, 1.1, 0.4, 2, 11.0],
 }
 
-## The items, class, weapons and character of the machine build, as authored.
-func _test_the_machine_build() -> void:
+## `more` is what a family is besides a machine.
+func _check_machines(rows: Dictionary, more: Dictionary) -> void:
 	const S := StatTypes.Stat
-	_check_families({"monkey_wrench": [11, 0.5, 0.5, 0]}, [&"machine"])
-	for id: String in MACHINE_WEAPONS:
-		var row: Array = MACHINE_WEAPONS[id]
+	for id: String in rows:
+		var row: Array = rows[id]
+		var tags: Array[StringName] = [&"machine"]
+		tags.append_array(more.get(id, []))
 		for tier in range(1, 5):
 			var data := _family(id, tier)
-			_check_bool("%s %d is of its class alone" % [id, tier], data.tags == ([&"machine"] as Array[StringName]), true)
+			_check_bool("%s %d is of its classes alone" % [id, tier], data.tags == tags, true)
 			_check_int("%s %d: how many" % [id, tier], data.summon.max_alive, row[3])
 		var summon := _family(id, 1).summon
 		_check("%s: its pace" % id, summon.weapon.firing.base_interval, row[1])
@@ -2028,6 +2042,12 @@ func _test_the_machine_build() -> void:
 			gun._base_damage(holder, summon.weapon.own_damage_type(), summon.weapon), row[0] + 10.0 * row[2])
 		var card := EntryLines.build(_family(id, 1), load("res://content/stats/stat_sheet.tres"))[0]
 		_check_int("%s: its card names Engineering" % id, card.parts[card.parts.size() - 1].stat, S.ENGINEERING)
+
+## The items, class, weapons and character of the machine build, as authored.
+func _test_the_machine_build() -> void:
+	const S := StatTypes.Stat
+	_check_families({"monkey_wrench": [11, 0.5, 0.5, 0]}, [&"machine"])
+	_check_machines(MACHINE_WEAPONS, {})
 
 	var smith := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
 	smith.stats.add_modifier(S.ENGINEERING, StatTypes.Modifier.FLAT, 4.0, &"test")
@@ -2115,6 +2135,158 @@ func _test_machines_are_set_down() -> void:
 	for machine: Summon in out.call():
 		machine.free()
 	player.free()
+
+# --- bridges -------------------------------------------------------------------
+
+const BRIDGE_CLASSES := {
+	"needle_pistol": [[4, 1.25, 0.3, 0], [&"bouncy", &"chemical"]],
+	"magnum": [[10, 1.4, 0.6, 0], [&"precision", &"explosive"]],
+	"combat_shotgun": [[3, 1.4, 0.2, 0], [&"bloody", &"medical"]],
+}
+## As MACHINE_WEAPONS.
+const BRIDGE_MACHINES := {"flame_turret": [3, 1.2, 0.25, 2, 12.0], "tesla_post": [4, 1.2, 0.35, 2, 12.0]}
+
+## The items, weapons and characters that join two builds, as authored.
+func _test_the_bridges() -> void:
+	const S := StatTypes.Stat
+	for id: String in BRIDGE_CLASSES:
+		var tags: Array[StringName] = []
+		tags.assign(BRIDGE_CLASSES[id][1])
+		_check_families({id: BRIDGE_CLASSES[id][0]}, tags)
+	_check_machines(BRIDGE_MACHINES, {"flame_turret": [&"fire", &"elemental"], "tesla_post": [&"elemental"]})
+	_check_int("Combat Shotgun: four pellets", (_family("combat_shotgun", 1).spread as SpreadCone).count, 4)
+
+	for row: Array in [
+		["iron_gauntlet", [&"fist", &"guard"]], ["battering_ram", [&"heavy", &"swift"]], ["ice_pack", [&"cold", &"guard"]],
+		["butchers_apron", [&"bloody", &"guard"]], ["fresh_point", [&"bouncy", &"piercing"]],
+		["straight_razor", [&"precision", &"bloody"]], ["spark_plug", [&"precision", &"elemental"]],
+		["road_flares", [&"swift", &"fire"]], ["overflowing_toxins", [&"chemical", &"medical"]],
+		["pressure_cooker", [&"medical", &"explosive"]], ["universal_doubler", [&"chemical", &"bloody"]],
+		["diverse_effect", [&"fire", &"cold", &"chemical", &"bloody", &"elemental"]],
+		["parking_meter", [&"machine"]], ["duct_tape", [&"medical"]],
+		# Of one build, and useful to another.
+		["black_ice", [&"cold", &"elemental"]], ["scrap_shrapnel", [&"guard", &"explosive"]],
+		["second_skin", [&"fist", &"guard"]], ["exit_wound", [&"precision", &"piercing"]],
+		["mirror_plating", [&"swift", &"explosive"]], ["static_soles", [&"elemental", &"swift"]],
+		["feeding_frenzy", [&"bloody", &"medical"]],
+	]:
+		_check_bool("%s carries its classes" % row[0], Array(_item(row[0]).tags) == row[1], true)
+		_check_bool("%s has a limit" % row[0], _item(row[0]).max_copies > 0, true)
+
+	var knight := _body_with("iron_gauntlet")
+	var tick := TickEvent.new()
+	tick.in_combat = true
+	for row: Array in [[2.0, 0.0], [3.0, 1.0], [30.0, 3.0]]:
+		knight.stats.replace_from_source(S.ARMOR, StatTypes.Modifier.FLAT, row[0], &"test")
+		knight.notify(Hooks.Hook.ON_TICK, tick)
+		_check("Iron Gauntlet with %d Armor" % row[0], knight.stats.get_stat(S.MELEE_DAMAGE), row[1])
+	var ram := _body_with("battering_ram")
+	_run_for(ram, 4.1)
+	_check("Battering Ram after four seconds", ram.stats.get_stat(S.MELEE_DAMAGE), 2.0)
+	_run_for(ram, 8.0)
+	_check("and three at most", ram.stats.get_stat(S.MELEE_DAMAGE), 3.0)
+	_run_for(ram, 0.5, false)
+	_check("lost on stopping", ram.stats.get_stat(S.MELEE_DAMAGE), 0.0)
+
+	var iced := _body_with("ice_pack")
+	var near := _body(WorldTypes.Faction.ENEMIES, Vector2(140.0, 0.0))
+	var far := _body(WorldTypes.Faction.ENEMIES, Vector2(160.0, 0.0))
+	var census := _field([iced, near, far])
+	var bite := DamageEvent.new()
+	bite.source = far
+	bite.amount = 1.0
+	iced.apply_damage(bite)
+	_check_bool("Ice Pack slows whoever is near", near.statuses.has(&"slow") and not far.statuses.has(&"slow"), true)
+
+	var butcher := _body_with("butchers_apron")
+	for wounded: bool in [false, true]:
+		if wounded:
+			near.apply_status(load("res://content/statuses/bleed.tres"), butcher)
+		var cut := DamageEvent.new()
+		cut.source = near
+		cut.amount = 10.0
+		butcher.set_hp(100.0)
+		butcher.apply_damage(cut)
+		_check("Butcher's Apron: armor%s" % (" against the wounded" if wounded else ", none against the rest"),
+			cut.armor, 5.0 if wounded else 0.0)
+	_check_int("all live", census.count_alive(), 3)
+
+	var nurse := _body_with("overflowing_toxins")
+	for row: Array in [[199, 0.0], [200, 1.0], [5000, 4.0]]:
+		nurse.counters.set_value(CounterTypes.Counter.ENEMIES_POISONED, row[0])
+		nurse.notify(Hooks.Hook.ON_TICK, tick)
+		_check("Overflowing Toxins after %d doses" % row[0], nurse.stats.get_stat(S.HP_REGEN), row[1])
+	var meter := _body_with("parking_meter")
+	for row: Array in [[39, 0.0], [40, 1.0], [1000, 4.0], [0, 0.0]]:
+		meter.counters.set_value(CounterTypes.Counter.CURRENCY, row[0])
+		meter.notify(Hooks.Hook.ON_TICK, tick)
+		_check("Parking Meter with %d scrap" % row[0], meter.stats.get_stat(S.ENGINEERING), row[1])
+	_check_bool("the card of Road Flares", _says("road_flares") == "Every 12 steps: put 1 burn on enemies within 250", true)
+	_check_bool("the card of Pressure Cooker",
+		_says("pressure_cooker") == "Every 3 heals: explode around you for 12 damage in a 180 radius", true)
+
+	var tycoon := EntityModel.new(load("res://content/characters/tycoon.tres") as CharacterData)
+	for row: Array in [[24, 0.0], [25, 1.0], [900, 8.0]]:
+		tycoon.counters.set_value(CounterTypes.Counter.CURRENCY, row[0])
+		tycoon.notify(Hooks.Hook.ON_TICK, tick)
+		_check("Tycoon with %d scrap" % row[0], tycoon.stats.get_stat(S.ARMOR), row[1])
+	var trapper := EntityModel.new(load("res://content/characters/trapper.tres") as CharacterData)
+	_check("Trapper", trapper.stats.get_stat(S.ENGINEERING), 1.0)
+	var sapper := (load("res://content/characters/sapper.tres") as CharacterData).innate_effects[0]
+	_check_bool("Sapper's card names the fuse", sapper.describe(EffectInstance.new(sapper))
+		== "Every 12 steps: explode around you for 10 damage + 50% of Ranged Damage in a 130 radius, after 1s", true)
+
+	var rod := EntityModel.new(load("res://content/characters/lightning_rod.tres") as CharacterData)
+	rod.rng = RunRandom.new(2)
+	rod.faction = WorldTypes.Faction.PLAYERS
+	rod.stats.add_modifier(S.ELEMENTAL_DAMAGE, StatTypes.Modifier.FLAT, 2.0, &"test")
+	var bugs: Array[EntityModel] = []
+	for x: float in [60.0, 120.0, 180.0, 240.0]:
+		bugs.append(_body(WorldTypes.Faction.ENEMIES, Vector2(x, 0.0)))
+	var field := _field([rod] + bugs)
+	var sting := DamageEvent.new()
+	sting.source = bugs[3]
+	sting.amount = 1.0
+	rod.apply_damage(sting)
+	_check_bool("Lightning Rod: 5 and all of Elemental Damage, to the three nearest",
+		bugs.map(func(bug: EntityModel) -> int: return roundi(100.0 - bug.current_hp)) == [7, 7, 7, 0], true)
+	_check_int("all of them live", field.count_alive(), 5)
+
+func _test_a_critical_hit_wounds() -> void:
+	var barber := _body_with("straight_razor")
+	var pistol := _weapon_from(_family("hand_cannon", 1))
+	pistol.set_wielder(barber)
+	for crit: bool in [false, true]:
+		var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+		var hit := _shot_from(pistol).to_damage_event()
+		hit.is_crit = crit
+		bug.apply_damage(hit)
+		_check_int("Straight Razor: %s" % ("two wounds from a crit" if crit else "none from an ordinary hit"),
+			bug.statuses.get_stacks(&"bleed"), 2 if crit else 0)
+	_check_bool("its card", _says("straight_razor") == "Critical hits cause 2 bleed", true)
+
+## Fresh Point: what a bounce adds counts from the bounce on, never before it.
+func _test_a_bounce_sharpens_the_shot() -> void:
+	var bolt := _family("carom_pistol", 1).projectile
+	var tough := func() -> EntityModel: return _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO, 1000.0)
+	for sharp: bool in [false, true]:
+		var items: Array[String] = []
+		if sharp:
+			items.append("fresh_point")
+		var player := _range_with(items)
+		var shot := _let_go(player, bolt, 0, 2, 560.0)
+		shot._hit(tough.call(), Vector2.ZERO)
+		_check_int("the first hit bounces", shot._bounces, 1)
+		_check_int("piercing after it", shot.pierce_left, 1 if sharp else 0)
+		if sharp:
+			shot._hit(tough.call(), Vector2.ZERO)
+			_check_int("the next one is gone through", shot._bounces, 1)
+			_check_int("at the cost of that point", shot.pierce_left, 0)
+		shot._hit(tough.call(), Vector2.ZERO)
+		_check_int("then it bounces again", shot._bounces, 2)
+		_check_int("and is sharp once more", shot.pierce_left, 1 if sharp else 0)
+		shot.free()
+		player.free()
 
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:

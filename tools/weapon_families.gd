@@ -159,7 +159,7 @@ const BLEED: Array[Dictionary] = [
 	{"id": "kukri", "build": "bleed", "note": "Two crossed cuts, and two chances of a wound.", "dmg": 6, "delay": 0.3, "price": 18, "share": 0.5, "swing": [{"m": "cross_cut", "reach": 200, "size": 38}], "fx": [["status", "bleed", 0.35]], "tags": ["bloody"]},
 	{"id": "glaive", "build": "bleed", "note": "A long blade on a longer pole. Half of those it catches bleed.", "dmg": 11, "delay": 0.6, "price": 20, "share": 0.5, "swing": [{"m": "sweep", "reach": 235, "size": 62}], "fx": [["status", "bleed", 0.5]], "tags": ["bloody"]},
 	{"id": "bone_saw", "build": "bleed", "note": "Leaves no wound itself and cuts the wounded 40% deeper.", "dmg": 10, "delay": 0.4, "price": 18, "share": 0.5, "swing": [{"m": "sweep", "reach": 195, "size": 70}], "fx": [["vs", "bleed", 0.4]], "tags": ["bloody"]},
-	{"id": "throwing_knives", "build": "bleed", "note": "Pocketfuls of them, through two bugs each.", "dmg": 6, "every": 1.0, "price": 14, "share": 0.4, "range": 460, "pierce": 1, "spread": 6, "shot": {"shape": "SPINE", "length": 34, "size": 8, "speed": 1300, "tint": "d5dde6"}, "fx": [["status", "bleed", 0.3]], "tags": ["bloody"]},
+	{"id": "throwing_knives", "build": "bleed", "note": "Pocketfuls of them, through two bugs each.", "dmg": 6, "every": 1.0, "price": 14, "share": 0.4, "range": 460, "pierce": 1, "spread": 6, "shot": {"shape": "SPINE", "length": 34, "size": 8, "speed": 1300, "tint": "d5dde6"}, "fx": [["status", "bleed", 0.3]], "tags": ["bloody", "piercing"]},
 ]
 
 const EXPLOSIONS: Array[Dictionary] = [
@@ -167,20 +167,20 @@ const EXPLOSIONS: Array[Dictionary] = [
 	{"id": "sticky_charge", "build": "explosions", "note": "Sticks, blinks, and takes the crowd with it.", "dmg": 8, "every": 2.0, "price": 22, "share": 0.5, "range": 520, "kick": 12, "shot": {"size": 9, "speed": 1300, "tint": "c94f3d", "blast": {"r": 150, "share": 1.5, "edge": 0.6, "fuse": 0.8, "tint": "ff7043"}}, "tags": ["explosive"]},
 	{"id": "cluster_bomb", "build": "explosions", "note": "One bomb, then five small ones.", "dmg": 9, "every": 3.0, "price": 24, "share": 0.4, "range": 480, "target": "crowd", "kick": 18, "shot": {"size": 13, "speed": 900, "end": true, "tint": "8f6f4a", "blast": {"r": 110, "share": 0.8}, "split": [5, 0.5, {"size": 7, "speed": 700, "life": 0.22, "end": true, "tint": "d08a4a", "blast": {"r": 70, "share": 0.5}}]}, "tags": ["explosive"]},
 	{"id": "rocket_pod", "build": "explosions", "note": "Four little rockets that steer themselves.", "dmg": 4, "every": 2.6, "price": 24, "share": 0.4, "range": 680, "burst": [4, 0.12], "spread": 28, "kick": 14, "shot": {"shape": "TRACER", "size": 6, "speed": 800, "homing": 320, "life": 2.0, "blast": {"r": 80, "share": 0.8}}, "tags": ["explosive"]},
-	{"id": "sledgehammer", "build": "explosions", "note": "Comes down once, and the floor comes up all round it.", "dmg": 14, "delay": 1.1, "price": 20, "share": 0.6, "swing": [{"m": "overhead", "reach": 190, "size": 56, "knock": 500}], "strike": {"r": 180, "share": 0.5, "push": 450, "tint": "c2a06a"}, "tags": ["explosive"]},
+	{"id": "sledgehammer", "build": "explosions", "note": "Comes down once, and the floor comes up all round it.", "dmg": 14, "delay": 1.1, "price": 20, "share": 0.6, "swing": [{"m": "overhead", "reach": 190, "size": 56, "knock": 500}], "strike": {"r": 180, "share": 0.5, "push": 450, "tint": "c2a06a"}, "tags": ["explosive", "heavy"]},
 ]
 
 const TANK: Array[Dictionary] = [
 	{"id": "shield_bash", "build": "tank", "note": "Your armor is the weapon.", "dmg": 9, "delay": 0.5, "price": 16, "share": 0.3, "also": {"ARMOR": 0.8}, "swing": [{"m": "thrust", "reach": 140, "size": 52, "knock": 800}], "tags": ["guard"]},
 	{"id": "siege_gun", "build": "tank", "note": "Fires a piece of you: 40% of max health on top of its damage.", "dmg": 6, "every": 1.5, "price": 18, "share": 0.3, "also": {"MAX_HP": 0.4}, "range": 560, "kick": 20, "shot": {"size": 10, "speed": 1700, "tint": "c0c8d0"}, "tags": ["guard"]},
 	{"id": "port_gun", "build": "tank", "note": "A gun behind a small shield. Armor makes it hit harder.", "dmg": 7, "every": 1.4, "price": 16, "share": 0.3, "also": {"ARMOR": 0.6}, "range": 420, "spread": 3, "kick": 14, "tags": ["guard"]},
-	{"id": "grudge_hammer", "build": "tank", "note": "Every hit you take makes it hit harder for a while.", "dmg": 13, "delay": 0.8, "price": 18, "share": 0.5, "swing": [{"m": "overhead", "reach": 175, "size": 60, "knock": 300}], "fx": [["buff", "HURT", "MELEE_DAMAGE", 2.0, 4.0, 4, "FLAT"]], "tags": ["guard"]},
+	{"id": "grudge_hammer", "build": "tank", "note": "Every hit you take makes it hit harder for a while.", "dmg": 13, "delay": 0.8, "price": 18, "share": 0.5, "swing": [{"m": "overhead", "reach": 175, "size": 60, "knock": 300}], "fx": [["buff", "HURT", "MELEE_DAMAGE", 2.0, 4.0, 4, "FLAT"]], "tags": ["guard", "heavy"]},
 ]
 
 const RUNNER: Array[Dictionary] = [
 	{"id": "kinetic_rifle", "build": "runner", "note": "The faster your legs, the harder it hits.", "dmg": 5, "every": 1.2, "price": 18, "share": 0.4, "also": {"MOVEMENT_SPEED": 0.018}, "range": 600, "kick": 16, "tags": ["swift"]},
 	{"id": "rear_guard", "build": "runner", "note": "One forwards, one backwards.", "dmg": 8, "every": 1.1, "price": 14, "share": 0.6, "range": 520, "ring": 2, "spread": 3, "kick": 11, "tags": ["swift"]},
-	{"id": "mine_layer", "build": "runner", "note": "Rolls out mines that wait for a foot.", "dmg": 10, "every": 2.2, "price": 20, "share": 0.4, "range": 220, "spread": 50, "kick": 6, "shot": {"size": 16, "speed": 600, "life": 14.0, "rest": 12.0, "tint": "5c6b57", "blast": {"r": 120, "share": 1.0, "edge": 0.6}}, "tags": ["swift"]},
+	{"id": "mine_layer", "build": "runner", "note": "Rolls out mines that wait for a foot.", "dmg": 10, "every": 2.2, "price": 20, "share": 0.4, "range": 220, "spread": 50, "kick": 6, "shot": {"size": 16, "speed": 600, "life": 14.0, "rest": 12.0, "tint": "5c6b57", "blast": {"r": 120, "share": 1.0, "edge": 0.6}}, "tags": ["swift", "explosive"]},
 	{"id": "scythe_arm", "build": "runner", "note": "Stolen from a Reaperclaw. One wide cut in passing, harder the faster you are.", "dmg": 9, "delay": 0.8, "price": 20, "share": 0.4, "also": {"MOVEMENT_SPEED": 0.01}, "swing": [{"m": "sweep", "reach": 230, "size": 55}], "tags": ["swift"]},
 ]
 
@@ -198,12 +198,19 @@ const MACHINES: Array[Dictionary] = [
 	{"id": "monkey_wrench", "build": "machines", "note": "A wide swing, and every machine you have works faster for a moment.", "dmg": 11, "delay": 0.5, "price": 16, "share": 0.5, "swing": [{"m": "sweep", "reach": 175, "size": 54, "knock": 200}], "fx": [["cheer", "HIT", "MACHINE_SPEED", 0.15, 2.0]], "tags": ["machine"]},
 ]
 
+const BRIDGES: Array[Dictionary] = [
+	{"id": "needle_pistol", "build": "bridges", "note": "A needle that finds one more. A quarter of them leave a dose.", "dmg": 4, "every": 1.25, "price": 18, "share": 0.3, "range": 540, "spread": 4, "bounce": 1, "kick": 8, "shot": {"shape": "SPINE", "size": 4, "length": 30, "speed": 1800, "tint": "8fd65a"}, "fx": [["status", "poison", 0.25]], "tags": ["bouncy", "chemical"]},
+	{"id": "magnum", "build": "bridges", "note": "What it kills blows up. A fifth of its shots crit.", "dmg": 10, "every": 1.4, "price": 20, "share": 0.6, "range": 540, "crit": 0.2, "spread": 3, "kick": 18, "fx": [["blast", "KILL", 1.0, {"r": 110, "share": 0.6, "edge": 0.6}]], "tags": ["precision", "explosive"]},
+	{"id": "combat_shotgun", "build": "bridges", "note": "Opens them up and heals you off the bleeding.", "dmg": 3, "every": 1.4, "price": 22, "share": 0.2, "range": 380, "cone": 4, "spread": 14, "kick": 18, "fx": [["status", "bleed", 0.2], ["drink", "bleed", 0.005, 1.0]], "tags": ["bloody", "medical"]},
+	{"id": "flame_turret", "build": "bridges", "note": "Two that guard one spot very warmly.", "dmg": 3, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "d88a4a", "weapon": {"every": 1.2, "share": 0.0, "also": {"ENGINEERING": 0.25}, "range": 270, "el": true, "cone": 3, "spread": 12, "pierce": 2, "shot": {"shape": "PUFF", "size": 20, "speed": 560, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 1.0]]}}, "tags": ["machine", "fire", "elemental"]},
+	{"id": "tesla_post", "build": "bridges", "note": "Two poles. Do not lean on them.", "dmg": 4, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8fb8d8", "weapon": {"every": 1.2, "share": 0.0, "also": {"ENGINEERING": 0.35}, "range": 380, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 2, 190, 0.7]]}}, "tags": ["machine", "elemental"]},
+]
+
 const EXPLOSIVE: Array[Dictionary] = [
 	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 18, "every": 1.9, "price": 30, "share": 1.1, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
 	{"id": "grenade_tosser", "note": "Goes off at the end of its throw, hit or no hit.", "dmg": 10, "every": 2, "price": 24, "share": 1.1, "range": 440, "target": "crowd", "spread": 4, "kick": 16, "shot": {"size": 11, "speed": 850, "end": true, "tint": "6f8a52", "blast": {"r": 170, "share": 1.0, "edge": 0.5}}, "tags": ["gun"]},
 	{"id": "auto_grenadier", "note": "Small grenades, one after another.", "dmg": 3, "every": 0.7, "price": 22, "share": 1.1, "range": 440, "spread": 12, "kick": 7, "shot": {"size": 6, "speed": 1100, "end": true, "tint": "8fa35a", "blast": {"r": 75, "share": 1.0, "edge": 0.8, "tint": "ffd15c"}}, "tags": ["rapid"]},
 	{"id": "frag_shotgun", "note": "A shotgun whose every pellet is a grenade.", "dmg": 5, "every": 1.8, "price": 28, "share": 1.05, "range": 400, "cone": 5, "spread": 16, "kick": 22, "shot": {"size": 7, "speed": 1300, "end": true, "tint": "e0a040", "blast": {"r": 70, "share": 1.0}}, "tags": ["gun"]},
-	{"id": "magnum", "note": "What it kills blows up.", "dmg": 7, "every": 1.3, "price": 20, "share": 1.15, "range": 540, "spread": 3, "kick": 11, "fx": [["blast", "KILL", 1.0, {"r": 130, "share": 1.0, "edge": 0.6}]], "tags": ["gun"]},
 	{"id": "flak_cannon", "note": "Bursts into eight splinters.", "dmg": 7, "every": 1.6, "price": 22, "share": 1.05, "range": 420, "kick": 20, "shot": {"size": 10, "speed": 1300, "tint": "9aa3ad", "split": [8, 0.6, {"shape": "TRACER", "size": 4, "speed": 1500, "life": 0.16}]}, "tags": ["gun"]},
 	{"id": "blast_smg", "note": "A quarter of its rounds go off with a bang.", "dmg": 3, "every": 0.58, "price": 18, "range": 460, "spread": 7, "kick": 8, "fx": [["blast", "HIT", 0.25, {"r": 100, "share": 1.5, "tint": "ffb04a"}]], "tags": ["gun", "rapid"]},
 	{"id": "dynamite_bundle", "note": "Lit and dropped at your own feet. Walk away.", "dmg": 25, "every": 1.8, "price": 20, "share": 1.05, "range": 260, "at_self": true, "strike": {"r": 270, "share": 1.0, "edge": 0.7, "fuse": 0.6, "tint": "ff9a3c"}},
@@ -212,7 +219,7 @@ const EXPLOSIVE: Array[Dictionary] = [
 const LIGHTNING: Array[Dictionary] = [
 	{"id": "tesla_rifle", "build": "lightning", "note": "One bug, then the next three.", "dmg": 4, "every": 1.1, "price": 20, "share": 0.4, "range": 420, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 190, 0.7]], "tags": ["elemental"]},
 	{"id": "capacitor_pistol", "build": "lightning", "note": "Every fifth shot lets the whole charge go.", "dmg": 7, "every": 1.1, "price": 18, "share": 0.5, "range": 520, "el": true, "spread": 3, "kick": 10, "shot": {"size": 6, "speed": 2000, "tint": "7fe0ff"}, "fx": [["nth", 5, 3.0]], "tags": ["elemental"]},
-	{"id": "stun_grenade", "build": "lightning", "note": "Stuns four in ten of those it catches.", "dmg": 7, "every": 2.0, "price": 22, "share": 0.3, "range": 440, "el": true, "target": "crowd", "shot": {"size": 11, "speed": 950, "end": true, "tint": "8fd0ff", "blast": {"r": 140, "share": 1.0, "edge": 1.0, "tint": "8fd0ff"}}, "fx": [["status", "shock", 0.4]], "tags": ["elemental"]},
+	{"id": "stun_grenade", "build": "lightning", "note": "Stuns four in ten of those it catches.", "dmg": 7, "every": 2.0, "price": 22, "share": 0.3, "range": 440, "el": true, "target": "crowd", "shot": {"size": 11, "speed": 950, "end": true, "tint": "8fd0ff", "blast": {"r": 140, "share": 1.0, "edge": 1.0, "tint": "8fd0ff"}}, "fx": [["status", "shock", 0.4]], "tags": ["elemental", "explosive"]},
 	{"id": "cattle_prod", "build": "lightning", "note": "One hard jolt. Four in ten do not move for a moment.", "dmg": 10, "delay": 0.6, "price": 18, "share": 0.6, "el": true, "swing": [{"m": "thrust", "reach": 190, "size": 28}], "fx": [["status", "shock", 0.4]], "tags": ["elemental"]},
 ]
 
@@ -230,7 +237,6 @@ const CHEMICAL: Array[Dictionary] = [
 ]
 
 const BLOOD: Array[Dictionary] = [
-	{"id": "combat_shotgun", "note": "Opens them up and heals you off the bleeding.", "dmg": 5, "every": 1.3, "price": 32, "share": 1.15, "range": 420, "cone": 5, "spread": 14, "kick": 14, "fx": [["status", "bleed", 0.47], ["drink", "bleed", 0.01, 1.0]], "tags": ["bloody"]},
 	{"id": "cargo_hook", "note": "Goes in low and comes out high. It leaves a wound.", "dmg": 9, "delay": 0.3, "price": 18, "swing": [{"m": "uppercut", "reach": 175, "size": 50}], "fx": [["status", "bleed", 0.7]], "tags": ["blade", "bloody"]},
 ]
 
@@ -251,8 +257,6 @@ const MELEE: Array[Dictionary] = [
 ]
 
 const OLD_MACHINES: Array[Dictionary] = [
-	{"id": "flame_turret", "note": "Guards one spot very warmly.", "dmg": 6, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "d88a4a", "weapon": {"every": 0.15, "range": 270, "el": true, "spread": 12, "pierce": 3, "shot": {"shape": "PUFF", "size": 20, "speed": 560, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 0.1]]}}, "tags": ["elemental"]},
-	{"id": "tesla_post", "note": "A pole. Do not lean on it.", "dmg": 4, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8fb8d8", "weapon": {"every": 1.05, "range": 360, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 200, 0.7]]}}, "tags": ["elemental"]},
 	{"id": "zap_drone", "note": "Follows you about, crackling.", "dmg": 3, "every": 8.0, "price": 22, "range": 700, "machine": {"moves": "FOLLOWS", "alive": 1, "lasts": 9, "speed": 620, "size": 18, "tint": "8fd0ff", "weapon": {"every": 0.8, "range": 380, "el": true, "beam": {"width": 5, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 2, 180, 0.8]]}}, "tags": ["elemental"]},
 ]
 
@@ -284,6 +288,7 @@ const THEMES: Array[Array] = [
 	["Runner", RUNNER],
 	["Regeneration", REGENERATION],
 	["Machines", MACHINES],
+	["Bridges", BRIDGES],
 	["Explosive", EXPLOSIVE],
 	["Arcs", ARC],
 	["Heat", HEAT],

@@ -7,7 +7,7 @@ players share one screen and one process: there is no networking.
 |---|---|
 | [docs/roadmap.md](docs/roadmap.md) | what exists, what is being worked on, what comes later. Start here. |
 | [docs/builds.md](docs/builds.md) | notes and ideas for each way of playing |
-| [docs/claude_builds.md](docs/claude_builds.md) | proposals for the remaining builds, not in the game yet |
+| [docs/claude_builds.md](docs/claude_builds.md) | proposals for the general pieces, not in the game yet |
 | [docs/weapon_list.md](docs/weapon_list.md) | weapons, classes, melee motions |
 | [docs/item_list.md](docs/item_list.md) | items |
 | [docs/character_list.md](docs/character_list.md) | characters |
@@ -241,7 +241,8 @@ selector (at whom). A new one is usually a new combination and one line in
   using it up.
 - **A shot uses up its piercing first**, then its bounces. `DamageEvent.pierced` and
   `pierces_left` say where in the line a hit was; `pierces_left` is -1 for a blow, a blast and
-  a jump of lightning. A crit may add piercing to its own shot (`ShotSnapshot.extra_pierce`). No
+  a jump of lightning. A bounce may add piercing for what comes after it
+  (`ImpactEvent.pierce_after_bounce`). A crit may add piercing to its own shot (`ShotSnapshot.extra_pierce`). No
   shot grows past double (`ProjectileData.MOST_RETAINED`).
 - A hit that kills leaves `DamageEvent.excess`, what the kill did not need. Passed on, it is
   `echoed` and `settled`: the attacker's effects have changed that number already.
@@ -258,7 +259,7 @@ selector (at whom). A new one is usually a new combination and one line in
   (`thrown_ahead`).
 - A creature's weapon sits at the point its `Armament` gives.
 - A machine's weapon is wielded by the player: kills, crits and items are theirs. Its damage grows
-  with ENGINEERING alone, its pace with MACHINE_SPEED on top of ATTACK_SPEED. MACHINE_COUNT is one
+  with ENGINEERING alone (the old Zap Drone still takes ELEMENTAL_DAMAGE), its pace with MACHINE_SPEED on top of ATTACK_SPEED. MACHINE_COUNT is one
   more from every weapon that sets them down (`SummonData.most_alive`), so it multiplies with six.
 - `FiringChannel` ignores ATTACK_SPEED, so nothing for sale uses it.
 - All gun rounds, flashes and sparks are drawn by `BrassArt`.

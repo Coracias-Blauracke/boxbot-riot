@@ -188,6 +188,11 @@ bodies; blades by the `hunt` bot:
 | Mortar Nest, 8 seeds | 20 | 219 |
 | Wasp Drone | 36 | 128 |
 | Monkey Wrench | 29 | 219 |
+| Needle Pistol | 38 | 140 |
+| Magnum | 41 | 162 |
+| Combat Shotgun | 36 | 141 |
+| Flame Turret | 16 | 222 |
+| Tesla Post | 37 | 175 |
 | three Frost Sprayers and three Icicle Rifles | 25 | 158 |
 
 Slowing alone saves little health, because a player outruns everybody anyway. Six Carom Pistols on
@@ -203,6 +208,12 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 | Tesla | Tesla Rifle | 0.02 | 50 |
 | Demolitionist | Slag Mortar | 0.07 | 50 |
 | Foreman | Mortar Nest | 0.16 | 50 |
+| Trapper | Mortar Nest | 0.14 | 50 |
+| Sapper | Mine Layer | 0.21 | 46 |
+| Lightning Rod | Cattle Prod | 0.36 | 50 |
+| Alchemist | Tri Core Cannon | 0.66 | 38 |
+| Tycoon | Shield Bash, with 15 health | 0.78 | 50 |
+| Tycoon | Port Gun, one bug at a time | 2.96 | 20 |
 | Skewer | Crossbow | 0.24 | 50 |
 | Hoarder | Crossbow | 0.28 | 47 |
 | Bank Shot | Carom Pistol | 0.31 | 45 |
@@ -266,6 +277,34 @@ the build at its limit and the class, without the legendary:
 | machines | Mortar Nest | 8.0 | 22.9, once not in 30 s | 7.6 | 15.5, once not in 30 s |
 | machines | Wasp Drone | 20.9 | 22.2 | 13.4 | 12.9 |
 | machines | Monkey Wrench | 2.7 | 19.0 | | |
+
+The bridges, 3 seeds. "Both builds" is the character named, every item of the two builds at its limit
+with the bridges between them and without a legendary, and the class:
+
+| weapon | 45 bugs | boss | both builds | 45 bugs | boss |
+|---|---|---|---|---|---|
+| Needle Pistol | 18.6 | 23.6 | Bank Shot, bouncing alone | 12.0 | 24.0 |
+| Magnum | 9.4 | 16.3 | Bullseye, precision and explosions | 4.3 | 7.4 |
+| Combat Shotgun | 14.6 | 12.0 | Bloodletter, bleed alone | 9.1 | 11.2 |
+| Flame Turret | 8.2 | 17.2 | Foreman, machines and fire | 5.0 | 7.9 |
+| Tesla Post | 20.1 | 25.3 | Foreman, machines and lightning | 7.5 | 14.1 |
+| Tri Core Cannon | | | Alchemist, bouncing | 6.9 | 13.4 |
+| Dragon Breath | | | Alchemist, fire and bleed | 4.6 | 5.8 |
+| Mortar Nest | | | Trapper, machines and cold | 7.4 | 12.1 |
+| Mine Layer | | | Sapper, explosions and runner | 4.8 | 14.1 |
+| Cattle Prod | | | Lightning Rod, lightning and tank | 2.0 | 9.1 |
+| Shield Bash | | | Tycoon, tank and scrap, 200 scrap held | 2.5 | 8.8 |
+
+- Dragon Breath with the sets of fire and bleed is the fastest rack of the game on a boss, in
+  anybody's hands: Standard Unit takes 5.6 s. Diverse Effect is limited to one copy because of it.
+- On wave 8 Foreman with Flame Turrets and both sets loses 3.8 bars, Trapper with Mortar Nests 5.8
+  and Sapper 7.8.
+- Six Combat Shotguns heal about 12 HP in the whole of wave 8 and Bloodletter with them and Feeding
+  Frenzy 23, three points of Regeneration from the class `medical` included.
+- One copy on wave 8, 4 seeds: Butcher's Apron takes six Glaives from 29 to 24 bars, Fresh Point six
+  Carom Pistols from 146 to 159 kills, Pressure Cooker a Field Surgeon with Suture Guns from 156 to 175.
+- A tank that stands still gains nothing from Ice Pack, Iron Gauntlet and Butcher's Apron together:
+  2.7 bars on wave 8 instead of 2.9. As Lightning Rod or as Tycoon with 200 scrap it is 2.8 and 3.0.
 
 A Demolitionist with the full set and Sticky Charges loses 4.4 bars on wave 8 and kills 235 of 249,
 a Tesla with Tesla Rifles 5.9 and 234. Against 30 armored bugs Grounding Rod gives six Tesla Rifles

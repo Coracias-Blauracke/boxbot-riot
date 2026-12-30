@@ -615,7 +615,7 @@ func _test_duct_tape() -> void:
 	var run := RunModel.new(3, null, _table())
 	var player := _player()
 	run.add_player(player)
-	var tape := load("res://content/old/items/duct_tape.tres") as ItemData
+	var tape := load("res://content/items/duct_tape.tres") as ItemData
 	player.add_item(tape, 4)
 	_wave(player, false)
 	for i in 60:

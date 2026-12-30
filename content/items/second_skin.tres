@@ -20,7 +20,7 @@ value_per_step = 1.0
 [resource]
 script = ExtResource("1_item_data")
 max_copies = 1
-tags = Array[StringName]([&"fist"])
+tags = Array[StringName]([&"fist", &"guard"])
 dynamic_effects = Array[ExtResource("3_dynamic_effect")]([SubResource("effect_1")])
 display_key = "ITEM_SECOND_SKIN"
 tier = 3

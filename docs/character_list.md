@@ -1,6 +1,6 @@
 # Character list
 
-The 66 characters. **Bold** ones are settled for a build and live in
+The 69 characters. **Bold** ones are settled for a build and live in
 `content/characters/`; the rest wait in `content/old/characters/`. When one changes, change its row in the same
 commit.
 
@@ -74,11 +74,11 @@ commit.
 | Bargain Bin | 20 Max HP; 430 Movement Speed; Everything costs 25% less | Servo Fists I |
 | Warden | 15 Max HP; 420 Movement Speed; Blocks one hit every 5s | Bayonet I |
 | Colossus | 44 Max HP; 320 Movement Speed; -20% Attack Speed; +1 Melee Damage for every 4 Max HP, up to +40 Melee Damage | Bayonet I |
-| Alchemist | 20 Max HP; 440 Movement Speed; +15% Status Chance; -15% Ranged Damage; -15% Melee Damage; Hits have a 25% base chance to cause 1 bleed; Hits have a 20% base chance to cause 1 burn; Hits have a 4% base chance to cause 1 poison; 30% chance to apply x2 status stacks | Suppressed SMG I |
+| **Alchemist** | 20 Max HP; 440 Movement Speed; Hits have a 20% base chance to cause 1 burn, slow, bleed or poison; +40% damage to targets with 2+ statuses; -30% damage | Tri Core Cannon I |
 | Tin Soldier | 20 Max HP; 410 Movement Speed; +2 Armor; -15% Attack Speed; +3% Attack Speed for every 1 Armor, up to +120% Attack Speed | Bolt Driver I |
 | **Bullseye** | 20 Max HP; 440 Movement Speed; +10% Crit Chance; -30% damage on hits that are not critical; +30% damage on critical hits | Hand Cannon I |
 | Drifter | 17 Max HP; 520 Movement Speed; -20% Attack Speed; Every 5 steps: deal 5 damage + 100% Elemental Damage to the 2 nearest enemies | Suppressed SMG I |
-| Tycoon | 13 Max HP; 420 Movement Speed; +10% Currency Gain; +1 Armor for every 10 scrap held, up to +20 Armor | Carom Pistol I |
+| **Tycoon** | 15 Max HP; 440 Movement Speed; +1 Armor for every 25 scrap held, up to +8 Armor | Shield Bash I |
 | Matador | 17 Max HP; 460 Movement Speed; +15% Dodge; Each dodge: explode around you for 14 damage in a 210 radius | Scatter Vent I |
 | Powder Keg | 28 Max HP; 400 Movement Speed; -15% Attack Speed; Each hit you take: explode around you for 14 damage in a 230 radius | Servo Fists I |
 | Pawnbroker | 17 Max HP; 430 Movement Speed; Each sale: +5 scrap; Each sale: +2% Attack Speed for good, up to 40 times | Carom Pistol I |
@@ -88,3 +88,6 @@ commit.
 | **Skewer** | 20 Max HP; 440 Movement Speed; +2 Piercing; -40% damage to the first enemy a shot hits | Crossbow I |
 | **Wrecker** | 20 Max HP; 440 Movement Speed; -50% Ranged Damage; -50% Elemental Damage; Melee Damage you collect counts 30% more | Baseball Bat I |
 | **Foreman** | 20 Max HP; 440 Movement Speed; +1 Machine Count; -20% Machine Attack Speed; -40% Melee Damage; -40% Ranged Damage; -40% Elemental Damage | Mortar Nest I |
+| **Trapper** | 20 Max HP; 440 Movement Speed; +1 Engineering; -40% Melee Damage; -40% Ranged Damage; -40% Elemental Damage; Hits have a 25% base chance to cause 1 slow | Mortar Nest I |
+| **Sapper** | 20 Max HP; 440 Movement Speed; -30% Melee Damage; -30% Ranged Damage; -30% Elemental Damage; Every 12 steps: explode around you for 10 damage + 50% of Ranged Damage in a 130 radius, after 1s | Mine Layer I |
+| **Lightning Rod** | 20 Max HP; 440 Movement Speed; +3 Armor; -25% Melee Damage; -25% Ranged Damage; Each hit you take: deal 5 damage + 100% Elemental Damage to the 3 nearest enemies | Cattle Prod I |

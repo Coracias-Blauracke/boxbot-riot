@@ -542,7 +542,7 @@ ceiling, where poison starts from nothing and has none.
 
 ### Weapons
 
-All five carry the class `bloody` and nothing else.
+All five carry the class `bloody`, Throwing Knives `piercing` as well.
 
 | weapon | pace | grows with | its own effect | state |
 |---|---|---|---|---|
@@ -596,7 +596,7 @@ Gather a crowd by walking round it, then one shot.
 
 ### Weapons
 
-All five carry the class `explosive` and nothing else.
+All five carry the class `explosive`, Sledgehammer `heavy` as well.
 
 | weapon | pace | grows with | explosion | its own effect | state |
 |---|---|---|---|---|---|
@@ -652,7 +652,7 @@ Arcs find the nearest enemies by themselves. Collect Elemental Damage and stand 
 
 ### Weapons
 
-All four carry the class `elemental` and nothing else.
+All four carry the class `elemental`, Stun Grenade `explosive` as well.
 
 | weapon | pace | grows with | its own effect | state |
 |---|---|---|---|---|
@@ -705,7 +705,7 @@ Wants to be hit. Armor and health feed the weapons, attackers hurt themselves.
 
 ### Weapons
 
-All four carry the class `guard` and nothing else.
+All four carry the class `guard`, Grudge Hammer `heavy` as well.
 
 | weapon | pace | grows with | its own effect | state |
 |---|---|---|---|---|
@@ -760,7 +760,7 @@ Never stands. Shoots behind itself and leaves things on the floor.
 
 ### Weapons
 
-All four carry the class `swift` and nothing else.
+All four carry the class `swift`, Mine Layer `explosive` as well.
 
 | weapon | pace | grows with | its own effect | state |
 |---|---|---|---|---|
@@ -812,7 +812,8 @@ Spend it, or keep it because it makes you stronger. It has no weapons and no cla
 
 ### Items
 
-They have no class, so the shop offers them equally often to everybody.
+They have no class, so the shop offers them equally often to everybody. Golden Heart alone carries
+`guard`, because a tank has use for its health.
 
 | item | tier | copies | what it does | state |
 |---|---|---|---|---|
@@ -898,7 +899,7 @@ Sets down turrets, then holds the place.
 
 | point | state |
 |---|---|
-| A machine takes its damage from Engineering and from no other damage stat. Pace it takes from Machine Attack Speed and from the player's own Attack Speed. | in game |
+| A machine takes its damage from Engineering and from no other damage stat, the old Zap Drone excepted. Pace it takes from Machine Attack Speed and from the player's own Attack Speed. | in game |
 | Whatever a machine hits, the player hit: kills, crits, statuses and every item that answers a hit. | in game |
 | One weapon keeps two out. Foreman and Blueprint add one each, so six weapons have 12, 18 or 24. | in game |
 | With one more to keep, each lasts that much longer, because a weapon sets them down no faster. | in game |
@@ -945,3 +946,87 @@ belt that runs (Assembly Line).
 | character | what it does | state |
 |---|---|---|
 | Foreman | +1 Machine Count; -20% Machine Attack Speed; -40% to Melee, Ranged and Elemental Damage, which machines do not feel. Starts with a Mortar Nest | in game |
+
+## 17. Bridges
+
+A reason to leave a build half way, or to hold two of them: weaker than a pure piece for either
+side, stronger for whoever has both.
+
+| point | state |
+|---|---|
+| A weapon and an item carry the classes of both builds. The shop counts the better held one. Scrap has no class, so its bridges carry the other one alone. | in game |
+| None of them gives plain Attack Speed or Lifesteal. | in game |
+
+### Weapons
+
+| weapon | classes | pace | grows with | its own effect | state |
+|---|---|---|---|---|---|
+| Needle Pistol | bouncy, chemical | one in 1.25 s | Ranged 30% | one bounce, and every hit has a 25% chance to leave a dose of poison | in game |
+| Magnum | precision, explosive | one in 1.4 s | Ranged 60% | 20% crit; what it kills explodes for 60% of the damage, radius 110. What an explosion kills does not | in game |
+| Combat Shotgun | bloody, medical | one in 1.4 s | Ranged 20% | four pellets, each 20% to wound; a hit on a bleeding enemy has a 0.5% chance to heal 1 HP | in game |
+| Flame Turret | machine, fire, elemental | sets one down every 6 s, which fires every 1.2 s | Engineering 25% | two that stand 12 s and set fire to whoever is within 270 | in game |
+| Tesla Post | machine, elemental | one every 6 s, which strikes every 1.2 s | Engineering 35% | two that stand 12 s; the strike jumps to two more within 190 for 70% | in game |
+
+The fire of a Flame Turret grows with the player's Burn Damage, and Conductor and Grounding Rod
+reach the arcs of a Tesla Post.
+
+### Items
+
+| item | tier | copies | classes | what it does | state |
+|---|---|---|---|---|---|
+| Duct Tape | 1 | 1 | medical | every 60 scrap pickups heal 1 HP, three times a wave at most | in game |
+| Iron Gauntlet | 2 | 1 | fist, guard | +1 Melee Damage for every 3 Armor, up to 3 | in game |
+| Battering Ram | 2 | 1 | heavy, swift | +1 Melee Damage for every 2 s on the move, up to 3 | in game |
+| Ice Pack | 2 | 1 | cold, guard | each hit taken slows everybody within 150 | in game |
+| Butcher's Apron | 2 | 1 | bloody, guard | +5 Armor against enemies that bleed | in game |
+| Diverse Effect | 2 | 1 | fire, cold, chemical, bloody, elemental | +20% damage to enemies with two statuses or more | in game |
+| Fresh Point | 3 | 1 | bouncy, piercing | after a bounce the shot goes through one more enemy | in game |
+| Straight Razor | 3 | 1 | precision, bloody | a critical hit leaves two wounds | in game |
+| Spark Plug | 3 | 1 | precision, elemental | each critical hit strikes the 2 nearest for 3 and 40% of Elemental Damage | in game |
+| Road Flares | 3 | 1 | swift, fire | every 12 steps, so every 4 s, sets fire to everybody within 250 | in game |
+| Overflowing Toxins | 3 | 1 | chemical, medical | +2% Poison Chance; +1 HP Regen for every 200 poisonings of the run, up to 4 | in game |
+| Pressure Cooker | 3 | 1 | medical, explosive | every third heal explodes round the player for 12 damage, radius 180 | in game |
+| Parking Meter | 3 | 1 | machine | +1 Engineering for every 40 scrap held, up to 4 | in game |
+| Universal Doubler | 4 | 1 | chemical, bloody | 25% of all statuses land twice | in game |
+
+- Fresh Point is for crowds. Against a lone boss the shot goes through it and out of the arena, and
+  its other bounces are lost. A bounce off the player gives nothing.
+- Spark Plug answers attacks and explosions, never its own arcs.
+- One purse feeds Parking Meter, Tycoon, Investor's Ledger, Golden Heart and Hoarder. Each has its
+  ceiling, and one shopping trip empties all of them.
+
+What each looks like on the robot: silver tape round wrists and shoes (Duct Tape), a plate
+gauntlet on a corner of the head (Iron Gauntlet), an iron ram's head (Battering Ram), an ice bag on
+a strap (Ice Pack), a leather apron (Butcher's Apron), four glass vials on a headband (Diverse
+Effect), a brass pencil sharpener (Fresh Point), a barber's pouch with a razor (Straight Razor), a
+spark plug that sparks (Spark Plug), a lit road flare (Road Flares), a flask that boils over
+(Overflowing Toxins), a lid with a whistling valve (Pressure Cooker), a parking meter (Parking
+Meter), a jeweller's double loupe (Universal Doubler).
+
+**Pieces of a build that carry a second class**, because another build has use for them:
+
+| piece | its build | also |
+|---|---|---|
+| Sledgehammer | explosions | heavy |
+| Grudge Hammer | tank | heavy |
+| Stun Grenade | lightning | explosive |
+| Mine Layer | runner | explosive |
+| Throwing Knives | bleed | piercing |
+| Black Ice | cold | elemental |
+| Scrap Shrapnel | tank | explosive |
+| Second Skin | fists | guard |
+| Exit Wound | precision | piercing |
+| Mirror Plating | runner | explosive |
+| Static Soles | lightning | swift |
+| Feeding Frenzy | bleed | medical |
+| Golden Heart | scrap | guard |
+
+### Characters
+
+| character | joins | what it does | state |
+|---|---|---|---|
+| Alchemist | fire, cold, poison, bleed | every hit has a 20% chance of one of burn, slow, bleed and poison; +40% damage to enemies with two statuses or more; -30% to all damage. Starts with a Tri Core Cannon | in game |
+| Trapper | cold, machines | every hit has a 25% chance to slow; +1 Engineering; -40% to Melee, Ranged and Elemental Damage, which machines do not feel. Starts with a Mortar Nest | in game |
+| Sapper | explosions, runner | every 12 steps leaves a charge that goes off a second later for 10 damage and half of Ranged Damage, radius 130; -30% to all damage stats. Starts with a Mine Layer | in game |
+| Lightning Rod | tank, lightning | +3 Armor; each hit taken strikes the 3 nearest for 5 and all of Elemental Damage; -25% Melee and Ranged Damage. Starts with a Cattle Prod | in game |
+| Tycoon | scrap, tank | 15 Max HP; +1 Armor for every 25 scrap held, up to 8. Starts with a Shield Bash | in game |

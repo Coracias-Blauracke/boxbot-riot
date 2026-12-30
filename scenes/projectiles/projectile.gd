@@ -441,6 +441,7 @@ func _hit(target: EntityModel, at: Vector2) -> void:
 			if not shooter.rng.chance(RunRandom.Stream.COMBAT, _keep_chance):
 				bounce_left -= 1
 			_bounces += 1
+			pierce_left += impact.pierce_after_bounce
 			if data != null:
 				_retained = ProjectileData.retained_after(_retained, data.damage_retained_on_bounce)
 			_bounce_from(at, impact.may_return_to_shooter)

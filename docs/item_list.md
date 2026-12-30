@@ -1,6 +1,6 @@
 # Item list
 
-The 188 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 198 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -38,15 +38,18 @@ Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Be
 `guard` for Tin Bucket, Scrap Shrapnel, Thorn Matrix, Juggernaut Frame and Immovable,
 `swift` for Rubber Treads, Sprint Spikes, Flywheel, Mirror Plating and Slipstream,
 `medical` for Drip Feed, Nano Paste, Overflow Valve, Stim Pump and Living Battery,
-`machine` for Spare Parts, Oil Can, Tow Cable, Blueprint and Assembly Line.
-The shop offers it more often to whoever holds weapons of that class, and its card names the class. Items for anybody, those of
-the scrap build, which has no weapons, and all that wait in `old/` have none.
+`machine` for Spare Parts, Oil Can, Tow Cable, Blueprint and Assembly Line. A bridge carries the
+classes of both its builds, and some items of a build carry the class of another one that has use
+for them: see [builds.md](builds.md#17-bridges).
+The shop offers it more often to whoever holds weapons of that class, the best held one when there
+are several, and its card names the classes. Items for anybody, most of the scrap build, which has
+no weapons, and all that wait in `old/` have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
-| 1 common | 43 | 100 | -3 |
-| 2 uncommon | 49 | 24 | +1 |
-| 3 rare | 47 | 4 | +1.2 |
+| 1 common | 42 | 100 | -3 |
+| 2 uncommon | 54 | 24 | +1 |
+| 3 rare | 53 | 4 | +1.2 |
 | 4 epic | 27 | 0 | +0.9 |
 | 5 legendary | 22 | -3 | +0.35 |
 
@@ -68,7 +71,6 @@ have four tiers and never roll the fifth.
 | **Damp Rag** | 14 | Hits have a 10% base chance to cause 1 slow |
 | Blood Container | 18 | +1 Bleed Damage; -1 Melee Damage; -1 Ranged Damage |
 | **Hot Coil** | 18 | +1 Burn Damage; -1 Max HP |
-| Diverse Effect | 14 | +15% damage to targets with 2+ statuses |
 | Loose Bolts | 15 | +5% Attack Speed |
 | Overclock Chip | 16 | +10% Attack Speed; -1 Max HP |
 | **Rubber Treads** | 12 | +3% Movement Speed |
@@ -83,7 +85,7 @@ have four tiers and never roll the fifth.
 | Fridge Magnet | 10 | +50 Pickup Range |
 | **Short Fuse** | 12 | +10% Area Size |
 | Spiked Bumper | 14 | Each hit you take: deal 4 damage to the enemy |
-| Duct Tape | 14 | Every 60 scrap pickups: heal 1 HP (up to 3 heals per wave) |
+| **Duct Tape** | 14 | Every 60 scrap pickups: heal 1 HP (up to 3 heals per wave) |
 | First Aid Kit | 14 | Every 6 hits you take: heal 1 HP |
 | Lunch Money | 16 | Each wave survived: +4 scrap |
 | Coupon Book | 18 | The first reroll of a visit is free |
@@ -154,6 +156,11 @@ have four tiers and never roll the fifth.
 | **Sprint Spikes** | 28 | +2% Dodge; Each dodge: +12% Attack Speed for 3s |
 | **Bounty Board** | 30 | Every 30 kills: +2 scrap |
 | **Oil Can** | 30 | +5% Machine Attack Speed |
+| **Iron Gauntlet** | 30 | +1 Melee Damage for every 3 Armor, up to +3 Melee Damage |
+| **Battering Ram** | 30 | +1 Melee Damage for every 2s on the move, up to +3 Melee Damage |
+| **Ice Pack** | 30 | Each hit you take: put 1 slow on enemies within 150 |
+| **Butcher's Apron** | 30 | +5 Armor against enemies with bleed |
+| **Diverse Effect** | 28 | +20% damage to targets with 2+ statuses |
 
 ## Tier 3 - rare
 
@@ -163,7 +170,7 @@ have four tiers and never roll the fifth.
 | Fuel | 55 | +5% Burn Chance; +25% damage to targets with burn |
 | Lucky Charm | 58 | +10% Crit Chance; +5% Currency Gain |
 | Molten Core | 60 | +2 Burn Damage; +1 Max HP for every 2000 burn damage dealt |
-| Overflowing Toxins | 62 | +3% Poison Chance; +1 HP Regen for every 100 poisonings |
+| **Overflowing Toxins** | 62 | +2% Poison Chance; +1 HP Regen for every 200 poisonings, up to +4 HP Regen |
 | **Pyrojoy** | 60 | +1% Attack Speed for every enemy with burn, up to +15% Attack Speed |
 | **Chain Detonator** | 62 | Each kill, 25% chance: explode on the target for 3 damage in a 110 radius |
 | Heavy Press | 58 | +4 Melee Damage; -6% Attack Speed |
@@ -206,13 +213,19 @@ have four tiers and never roll the fifth.
 | **Grounding Rod** | 58 | Ignores 100% of armor with arcs of lightning |
 | **Overflow Valve** | 54 | Healing at full health still counts as a heal |
 | **Tow Cable** | 54 | +90 Machine Tow Speed |
+| **Fresh Point** | 60 | Every bounce gives the shot 1 piercing |
+| **Straight Razor** | 58 | Critical hits cause 2 bleed |
+| **Spark Plug** | 60 | Each critical hit: deal 3 damage + 40% Elemental Damage to the 2 nearest enemies |
+| **Road Flares** | 58 | Every 12 steps: put 1 burn on enemies within 250 |
+| **Pressure Cooker** | 60 | Every 3 heals: explode around you for 12 damage in a 180 radius |
+| **Parking Meter** | 58 | +1 Engineering for every 40 scrap held, up to +4 Engineering |
 
 ## Tier 4 - epic
 
 | item | price | what it does |
 |---|---|---|
 | Reactor Core | 110 | +20% Attack Speed; +3 Max HP |
-| Universal Doubler | 105 | +10% Status Chance; 20% chance to apply x2 status stacks |
+| **Universal Doubler** | 105 | 25% chance to apply x2 status stacks |
 | Extra Arm | 130 | +1 Weapon Slots; -2 Max HP |
 | Vampire Engine | 108 | +1% Lifesteal; Every 40 kills: heal 1 HP |
 | Spare Core | 120 | Survives a killing blow with 40% HP, once a run |

@@ -11,18 +11,19 @@
 [ext_resource type="Resource" path="res://content/statuses/burn.tres" id="ext_9"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_11"]
-[ext_resource type="Resource" path="res://content/weapon_looks/flame_turret_machine.tres" id="ext_12"]
-[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_13"]
-[ext_resource type="Script" path="res://core/data/summon_data.gd" id="ext_14"]
-[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_15"]
-[ext_resource type="Resource" path="res://content/weapon_looks/flame_turret_gun.tres" id="ext_16"]
-[ext_resource type="Resource" path="res://content/projectiles/flame_turret_shot.tres" id="ext_17"]
-[ext_resource type="Resource" path="res://content/old/weapons/flame_turret_4.tres" id="ext_18"]
+[ext_resource type="Script" path="res://core/weapons/spread_cone.gd" id="ext_12"]
+[ext_resource type="Resource" path="res://content/weapon_looks/flame_turret_machine.tres" id="ext_13"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_14"]
+[ext_resource type="Script" path="res://core/data/summon_data.gd" id="ext_15"]
+[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_16"]
+[ext_resource type="Resource" path="res://content/weapon_looks/flame_turret_gun.tres" id="ext_17"]
+[ext_resource type="Resource" path="res://content/projectiles/flame_turret_shot.tres" id="ext_18"]
+[ext_resource type="Resource" path="res://content/weapons/flame_turret_3.tres" id="ext_19"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 6
-value = 14.0
+value = 5.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -44,7 +45,7 @@ script = ExtResource("ext_11")
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_2")
 stat = 7
-value = 14.0
+value = 5.0
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_2")
@@ -64,62 +65,74 @@ value = 12.0
 [sub_resource type="Resource" id="sub_10"]
 script = ExtResource("ext_2")
 stat = 12
-value = 3.0
+value = 2.0
 
 [sub_resource type="Resource" id="sub_11"]
-script = ExtResource("ext_4")
-base_interval = 0.15
+script = ExtResource("ext_3")
+stat = 7
+coefficient = 0.0
 
 [sub_resource type="Resource" id="sub_12"]
-script = ExtResource("ext_7")
-status = ExtResource("ext_9")
-base_chance = 0.1
+script = ExtResource("ext_3")
+stat = 20
+coefficient = 0.25
 
 [sub_resource type="Resource" id="sub_13"]
-script = ExtResource("ext_11")
+script = ExtResource("ext_4")
+base_interval = 1.2
 
 [sub_resource type="Resource" id="sub_14"]
-script = ExtResource("ext_15")
+script = ExtResource("ext_7")
+status = ExtResource("ext_9")
+base_chance = 1.0
 
 [sub_resource type="Resource" id="sub_15"]
-script = ExtResource("ext_10")
-firing = SubResource("sub_11")
-spread = SubResource("sub_13")
-targeting = SubResource("sub_14")
-projectile = ExtResource("ext_17")
-elemental = true
-look = ExtResource("ext_16")
-collider_radius = 13.0
-base_stats = Array[ExtResource("ext_2")]([SubResource("sub_6"), SubResource("sub_7"), SubResource("sub_8"), SubResource("sub_9"), SubResource("sub_10")])
-innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_12")])
-display_key = "WEAPON_FLAME_TURRET_III"
-tier = 3
-base_price = 106
+script = ExtResource("ext_12")
+count = 3
 
 [sub_resource type="Resource" id="sub_16"]
-script = ExtResource("ext_14")
-weapon = SubResource("sub_15")
+script = ExtResource("ext_16")
+
+[sub_resource type="Resource" id="sub_17"]
+script = ExtResource("ext_10")
+firing = SubResource("sub_13")
+spread = SubResource("sub_15")
+targeting = SubResource("sub_16")
+projectile = ExtResource("ext_18")
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_11"), SubResource("sub_12")])
+elemental = true
+look = ExtResource("ext_17")
+collider_radius = 13.0
+base_stats = Array[ExtResource("ext_2")]([SubResource("sub_6"), SubResource("sub_7"), SubResource("sub_8"), SubResource("sub_9"), SubResource("sub_10")])
+innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_14")])
+display_key = "WEAPON_FLAME_TURRET_II"
+tier = 2
+base_price = 48
+
+[sub_resource type="Resource" id="sub_18"]
+script = ExtResource("ext_15")
+weapon = SubResource("sub_17")
 max_alive = 2
-look = ExtResource("ext_12")
+look = ExtResource("ext_13")
 size = 24.0
 tint = Color(0.84705883, 0.5411765, 0.2901961, 1)
 
-[sub_resource type="Resource" id="sub_17"]
-script = ExtResource("ext_15")
+[sub_resource type="Resource" id="sub_19"]
+script = ExtResource("ext_16")
 
 [resource]
 script = ExtResource("ext_10")
 firing = SubResource("sub_4")
 spread = SubResource("sub_5")
-targeting = SubResource("sub_17")
+targeting = SubResource("sub_19")
 delivery = 3
-summon = SubResource("sub_16")
-upgrades_into = ExtResource("ext_18")
-tags = Array[StringName]([&"elemental"])
+summon = SubResource("sub_18")
+upgrades_into = ExtResource("ext_19")
+tags = Array[StringName]([&"machine", &"fire", &"elemental"])
 look = ExtResource("ext_6")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
-display_key = "WEAPON_FLAME_TURRET_III"
+display_key = "WEAPON_FLAME_TURRET_II"
 icon = ExtResource("ext_1")
-tier = 3
-base_price = 106
+tier = 2
+base_price = 48

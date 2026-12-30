@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_heal_on_event.gd" id="effect_heal_on_event"]
+[ext_resource type="Resource" path="res://content/item_looks/duct_tape_hands.tres" id="duct_tape_hands"]
+[ext_resource type="Resource" path="res://content/item_looks/duct_tape_feet.tres" id="duct_tape_feet"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_heal_on_event")
+occasion = 16
+every = 60
+successful_heals_per_wave = 3
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+tags = Array[StringName]([&"medical"])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_DUCT_TAPE"
+tier = 1
+base_price = 14
+worn = Array[ExtResource("appearance_layer")]([ExtResource("duct_tape_hands"), ExtResource("duct_tape_feet")])

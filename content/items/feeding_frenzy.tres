@@ -15,7 +15,7 @@ chance = 0.01
 [resource]
 script = ExtResource("item_data")
 max_copies = 1
-tags = Array[StringName]([&"bloody"])
+tags = Array[StringName]([&"bloody", &"medical"])
 dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
 display_key = "ITEM_FEEDING_FRENZY"
 tier = 4

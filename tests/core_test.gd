@@ -3578,8 +3578,8 @@ func _test_the_settled_items_carry_their_class() -> void:
 	_check_int("what waits in old/ has no class", old_ones, 0)
 	_check_int("every class named is a real one", unknown, 0)
 	_check_bool("the authored shop leans at all", shop_data.class_item_weight(1) > 1.0, true)
-	_check_int("five bouncing items", carried.get(&"bouncy", 0), 5)
-	_check_int("five piercing items", carried.get(&"piercing", 0), 5)
+	_check_int("five bouncing items and a bridge", carried.get(&"bouncy", 0), 6)
+	_check_int("five piercing items and two bridges", carried.get(&"piercing", 0), 7)
 
 ## THE SCALABILITY GUARANTEE. The mix comes from an authored chance, never from
 ## how much content happens to exist - so authoring ninety more weapons must not
@@ -4478,7 +4478,8 @@ func _test_robot_base_layers() -> void:
 
 func _test_characters_with_a_look_of_their_own() -> void:
 	var base := load("res://content/appearances/robot_base.tres") as AppearanceData
-	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac", "frostbite", "toxicologist", "bloodletter", "demolitionist", "tesla", "porcupine", "marathoner", "hoarder", "field_surgeon", "foreman"]:
+	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac", "frostbite", "toxicologist", "bloodletter", "demolitionist", "tesla", "porcupine", "marathoner", "hoarder", "field_surgeon", "foreman",
+			"alchemist", "trapper", "sapper", "lightning_rod", "tycoon"]:
 		var character := load("res://content/characters/%s.tres" % id) as CharacterData
 		var look := character.appearance
 		_check_bool("%s has a head and a torso of its own" % id,
@@ -4561,6 +4562,9 @@ func _test_the_items_of_finished_builds_have_a_look() -> void:
 		"coin_slot", "bounty_board", "investors_ledger", "compound_interest", "golden_heart",
 		"drip_feed", "nano_paste", "overflow_valve", "stim_pump", "living_battery",
 		"spare_parts", "oil_can", "tow_cable", "blueprint", "assembly_line",
+		"duct_tape", "iron_gauntlet", "battering_ram", "ice_pack", "butchers_apron", "diverse_effect",
+		"fresh_point", "straight_razor", "spark_plug", "road_flares", "overflowing_toxins",
+		"pressure_cooker", "parking_meter", "universal_doubler",
 	]:
 		var item := load("res://content/items/%s.tres" % id) as ItemData
 		_check_bool("%s shows on the robot" % id, item.worn.is_empty(), false)

@@ -12,7 +12,7 @@ msgid "CHAR_ALCHEMIST"
 msgstr "Alchemist"
 
 msgid "CHAR_ALCHEMIST_DESC"
-msgstr "Bleeds, burns and poisons, often all at once and often twice over. The bullets are only packaging."
+msgstr "Fire, cold, wounds or poison, whichever comes up. Two on the same bug and it hits far harder."
 
 msgid "CHAR_AMBUSHER"
 msgstr "Ambusher"
@@ -145,6 +145,24 @@ msgstr "Foreman"
 
 msgid "CHAR_FOREMAN_DESC"
 msgstr "Has one more machine out of everything that sets them down, and is not much use with a gun or a blade."
+
+msgid "CHAR_TRAPPER"
+msgstr "Trapper"
+
+msgid "CHAR_TRAPPER_DESC"
+msgstr "Sets things down and lets the cold hold whoever walks in. Not much use with a gun or a blade."
+
+msgid "CHAR_SAPPER"
+msgstr "Sapper"
+
+msgid "CHAR_SAPPER_DESC"
+msgstr "Leaves a charge behind every few steps. Whoever follows walks over it."
+
+msgid "CHAR_LIGHTNING_ROD"
+msgstr "Lightning Rod"
+
+msgid "CHAR_LIGHTNING_ROD_DESC"
+msgstr "Every hit taken goes on to the three nearest as lightning."
 
 msgid "CHAR_FILAMENT"
 msgstr "Filament"
@@ -1153,6 +1171,36 @@ msgstr "Blueprint"
 
 msgid "ITEM_ASSEMBLY_LINE"
 msgstr "Assembly Line"
+
+msgid "ITEM_IRON_GAUNTLET"
+msgstr "Iron Gauntlet"
+
+msgid "ITEM_BATTERING_RAM"
+msgstr "Battering Ram"
+
+msgid "ITEM_ICE_PACK"
+msgstr "Ice Pack"
+
+msgid "ITEM_BUTCHERS_APRON"
+msgstr "Butcher's Apron"
+
+msgid "ITEM_FRESH_POINT"
+msgstr "Fresh Point"
+
+msgid "ITEM_STRAIGHT_RAZOR"
+msgstr "Straight Razor"
+
+msgid "ITEM_SPARK_PLUG"
+msgstr "Spark Plug"
+
+msgid "ITEM_ROAD_FLARES"
+msgstr "Road Flares"
+
+msgid "ITEM_PRESSURE_COOKER"
+msgstr "Pressure Cooker"
+
+msgid "ITEM_PARKING_METER"
+msgstr "Parking Meter"
 
 msgid "ITEM_OVERFLOW_VALVE"
 msgstr "Overflow Valve"
@@ -2636,6 +2684,72 @@ msgstr "Monkey Wrench II"
 msgid "WEAPON_MONKEY_WRENCH_I"
 msgstr "Monkey Wrench I"
 
+msgid "PROJ_NEEDLE_PISTOL_SHOT"
+msgstr "Needle Pistol Shot"
+
+msgid "WEAPON_NEEDLE_PISTOL_IV"
+msgstr "Needle Pistol IV"
+
+msgid "WEAPON_NEEDLE_PISTOL_III"
+msgstr "Needle Pistol III"
+
+msgid "WEAPON_NEEDLE_PISTOL_II"
+msgstr "Needle Pistol II"
+
+msgid "WEAPON_NEEDLE_PISTOL_I"
+msgstr "Needle Pistol I"
+
+msgid "WEAPON_MAGNUM_IV"
+msgstr "Magnum IV"
+
+msgid "WEAPON_MAGNUM_III"
+msgstr "Magnum III"
+
+msgid "WEAPON_MAGNUM_II"
+msgstr "Magnum II"
+
+msgid "WEAPON_MAGNUM_I"
+msgstr "Magnum I"
+
+msgid "WEAPON_COMBAT_SHOTGUN_IV"
+msgstr "Combat Shotgun IV"
+
+msgid "WEAPON_COMBAT_SHOTGUN_III"
+msgstr "Combat Shotgun III"
+
+msgid "WEAPON_COMBAT_SHOTGUN_II"
+msgstr "Combat Shotgun II"
+
+msgid "WEAPON_COMBAT_SHOTGUN_I"
+msgstr "Combat Shotgun I"
+
+msgid "PROJ_FLAME_TURRET_SHOT"
+msgstr "Flame Turret Shot"
+
+msgid "WEAPON_FLAME_TURRET_IV"
+msgstr "Flame Turret IV"
+
+msgid "WEAPON_FLAME_TURRET_III"
+msgstr "Flame Turret III"
+
+msgid "WEAPON_FLAME_TURRET_II"
+msgstr "Flame Turret II"
+
+msgid "WEAPON_FLAME_TURRET_I"
+msgstr "Flame Turret I"
+
+msgid "WEAPON_TESLA_POST_IV"
+msgstr "Tesla Post IV"
+
+msgid "WEAPON_TESLA_POST_III"
+msgstr "Tesla Post III"
+
+msgid "WEAPON_TESLA_POST_II"
+msgstr "Tesla Post II"
+
+msgid "WEAPON_TESLA_POST_I"
+msgstr "Tesla Post I"
+
 msgid "PROJ_BUG_BAZOOKA_SHOT"
 msgstr "Bug Bazooka Shot"
 
@@ -2695,18 +2809,6 @@ msgstr "Frag Shotgun II"
 
 msgid "WEAPON_FRAG_SHOTGUN_I"
 msgstr "Frag Shotgun I"
-
-msgid "WEAPON_MAGNUM_IV"
-msgstr "Magnum IV"
-
-msgid "WEAPON_MAGNUM_III"
-msgstr "Magnum III"
-
-msgid "WEAPON_MAGNUM_II"
-msgstr "Magnum II"
-
-msgid "WEAPON_MAGNUM_I"
-msgstr "Magnum I"
 
 msgid "PROJ_FLAK_CANNON_SHOT"
 msgstr "Flak Cannon Shot"
@@ -2797,18 +2899,6 @@ msgstr "Acid Squirter II"
 
 msgid "WEAPON_ACID_SQUIRTER_I"
 msgstr "Acid Squirter I"
-
-msgid "WEAPON_COMBAT_SHOTGUN_IV"
-msgstr "Combat Shotgun IV"
-
-msgid "WEAPON_COMBAT_SHOTGUN_III"
-msgstr "Combat Shotgun III"
-
-msgid "WEAPON_COMBAT_SHOTGUN_II"
-msgstr "Combat Shotgun II"
-
-msgid "WEAPON_COMBAT_SHOTGUN_I"
-msgstr "Combat Shotgun I"
 
 msgid "WEAPON_CARGO_HOOK_IV"
 msgstr "Cargo Hook IV"
@@ -2977,33 +3067,6 @@ msgstr "Tire Iron II"
 
 msgid "WEAPON_TIRE_IRON_I"
 msgstr "Tire Iron I"
-
-msgid "PROJ_FLAME_TURRET_SHOT"
-msgstr "Flame Turret Shot"
-
-msgid "WEAPON_FLAME_TURRET_IV"
-msgstr "Flame Turret IV"
-
-msgid "WEAPON_FLAME_TURRET_III"
-msgstr "Flame Turret III"
-
-msgid "WEAPON_FLAME_TURRET_II"
-msgstr "Flame Turret II"
-
-msgid "WEAPON_FLAME_TURRET_I"
-msgstr "Flame Turret I"
-
-msgid "WEAPON_TESLA_POST_IV"
-msgstr "Tesla Post IV"
-
-msgid "WEAPON_TESLA_POST_III"
-msgstr "Tesla Post III"
-
-msgid "WEAPON_TESLA_POST_II"
-msgstr "Tesla Post II"
-
-msgid "WEAPON_TESLA_POST_I"
-msgstr "Tesla Post I"
 
 msgid "WEAPON_ZAP_DRONE_IV"
 msgstr "Zap Drone IV"

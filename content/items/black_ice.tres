@@ -17,7 +17,7 @@ required_status = &"slow"
 [resource]
 script = ExtResource("item_data")
 max_copies = 1
-tags = Array[StringName]([&"cold"])
+tags = Array[StringName]([&"cold", &"elemental"])
 dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
 display_key = "ITEM_BLACK_ICE"
 tier = 3
