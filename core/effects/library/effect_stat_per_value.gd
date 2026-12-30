@@ -111,9 +111,11 @@ func _read(holder: EntityModel, inst: EffectInstance, tick: TickEvent) -> float:
 		Source.WEAPONS_CARRIED:
 			return float(holder.weapons.size())
 		Source.DIFFERENT_WEAPONS:
-			var seen: Dictionary = {}
+			# Families: two tiers of one weapon are no two weapons.
+			var seen: Array[WeaponData] = []
 			for weapon in holder.weapons:
-				seen[weapon] = true
+				if not seen.any(weapon.shares_family_with):
+					seen.append(weapon)
 			return float(seen.size())
 		Source.FREE_WEAPON_SLOTS:
 			return float(maxi(0, holder.weapon_slots() - holder.weapons.size()))

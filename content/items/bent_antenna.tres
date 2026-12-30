@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Resource" path="res://content/item_looks/bent_antenna_crown.tres" id="bent_antenna_crown"]
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("stat_modifier")
+stat = 11
+modifier_type = 1
+value = 40.0
+
+[resource]
+script = ExtResource("item_data")
+static_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1")])
+display_key = "ITEM_BENT_ANTENNA"
+tier = 1
+base_price = 12
+worn = Array[ExtResource("appearance_layer")]([ExtResource("bent_antenna_crown")])

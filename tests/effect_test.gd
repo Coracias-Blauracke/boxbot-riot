@@ -457,7 +457,7 @@ func _test_conditional_damage() -> void:
 
 func _test_first_aid() -> void:
 	var player := _player()
-	var kit := load("res://content/old/items/first_aid_kit.tres") as ItemData
+	var kit := load("res://content/items/first_aid_kit.tres") as ItemData
 	player.add_item(kit)
 	var healed := 0
 	for i in 12:

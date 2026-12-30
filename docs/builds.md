@@ -1030,3 +1030,68 @@ Meter), a jeweller's double loupe (Universal Doubler).
 | Sapper | explosions, runner | every 12 steps leaves a charge that goes off a second later for 10 damage and half of Ranged Damage, radius 130; -30% to all damage stats. Starts with a Mine Layer | in game |
 | Lightning Rod | tank, lightning | +3 Armor; each hit taken strikes the 3 nearest for 5 and all of Elemental Damage; -25% Melee and Ranged Damage. Starts with a Cattle Prod | in game |
 | Tycoon | scrap, tank | 15 Max HP; +1 Armor for every 25 scrap held, up to 8. Starts with a Shield Bash | in game |
+
+## 18. For anybody
+
+What suits every build, so that nobody's shop is empty. None of it carries a class.
+
+### Items
+
+Most of them are a line or two of stats, listed in [item_list.md](item_list.md) with prices. What
+is worth knowing:
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Scrap Plating, Machined Sights, Bent Antenna | 1 | any | +2 Max HP; +1 Ranged Damage and a fifth less spread; +40 Range | in game |
+| Fridge Magnet | 1 | 3 | +50 Pickup Range | in game |
+| First Aid Kit | 1 | 1 | every sixth hit taken heals 1 HP, one that armor takes whole counts too | in game |
+| Lunch Money | 1 | 3 | 4 scrap after every wave | in game |
+| Coupon Book | 1 | 2 | the first reroll of a visit is free | in game |
+| Overclock Chip | 1 | 2 | +6% Attack Speed, -1 Max HP | in game |
+| Long Barrel, Reinforced Chassis, Gyroscope | 2 | any | +1 Ranged Damage and +70 Range; +4 Max HP; +5% Dodge | in game |
+| Belt Feed | 2 | 2 | +8% Attack Speed | in game |
+| Leech Wire | 2 | 2 | +0.5% Lifesteal | in game |
+| Crash Pad | 2 | 2 | blocks the first 3 hits of a wave | in game |
+| Training Dummy | 2 | 1 | +1 Max HP for good after every wave, six times | in game |
+| Titan Plate | 3 | 2 | +5 Armor, -5% Movement Speed | in game |
+| Magnum Load | 3 | 2 | +3 Ranged Damage, -5% Attack Speed | in game |
+| Emergency Shield | 3 | 1 | blocks one hit every 12 s | in game |
+| Growth Serum | 3 | 1 | one random stat after every wave | in game |
+| Display Case | 3 | 2 | one more offer in the shop | in game |
+| Silver Tongue | 3 | 2 | items cost 10% less | in game |
+| Extra Arm | 4 | 1 | one more weapon, -2 Max HP | in game |
+| Glass Cannon | 4 | 1 | +30% Melee, Ranged and Elemental Damage, -25% Max HP | in game |
+| Spare Core | 4 | 1 | survives a killing blow with 40% health, once a run | in game |
+| Big Game License | 4 | 1 | +20% damage to enemies of 25 Max HP and more | in game |
+| Black Market Pass | 4 | 1 | +50% odds of tiers 4 and 5 in the shop | in game |
+| Phoenix Drive | 5 | 1 | survives a killing blow with 50% health, once a wave | in game |
+| Arsenal Harness | 5 | 1 | two more weapons | in game |
+
+- Whatever gives plain damage or pace has a limit or a price, because it adds up with every build.
+  Glass Cannon is 30% and not less, because below that a gun that hits for 5 gains nothing.
+- Finishing Move, +damage to enemies below 40% health, waits in `old/`: it is the kind of condition
+  the user does not want.
+
+What each looks like on the robot: a dented hubcap (Scrap Plating), a ring sight on a hinged arm
+(Machined Sights), a TV's rabbit ears (Bent Antenna), horseshoe magnets on the shoes (Fridge
+Magnet), a green box with a white cross (First Aid Kit), a tin lunch box (Lunch Money), a hat folded
+from coupons (Coupon Book), a processor's cooler whose fan turns (Overclock Chip), a gun barrel
+behind the head (Long Barrel), an ammunition box (Belt Feed), axle stands over the feet (Reinforced
+Chassis), a toy gyroscope that spins (Gyroscope), jump leads (Leech Wire), a strapped pillow (Crash
+Pad), a fencing mask (Training Dummy), a knight's visor (Titan Plate), a cartridge held like a cigar
+(Magnum Load), an open umbrella (Emergency Shield), a seedling in a pot (Growth Serum), a glass dome
+over a gold gear (Display Case), a silver megaphone (Silver Tongue), a third hand (Extra Arm), a
+cannon of blue glass (Glass Cannon), a wind-up key that turns (Spare Core), a great tooth on a cord
+(Big Game License), a black eye patch (Black Market Pass), a fan of tail feathers (Phoenix Drive), a
+shoulder harness with holsters (Arsenal Harness).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Standard Unit | nothing; everybody else is measured against it | in game |
+| Lone Gun | one weapon slot, and nothing adds another; twice the damage stats, +60% Attack Speed, +3 Piercing. Starts with a Battle Rifle | in game |
+| Collector | -20% to all damage stats, +8% for every different weapon, up to 48%. Tiers of one family are one weapon | in game |
+| Bargain Bin | everything costs a quarter less, and the shop shows nothing of tier 4 and above. Merging still gets there. Starts with a Claw Hammer | in game |
+| Phoenix | 10 Max HP; survives a killing blow with full health once a wave. Starts with a Machete | in game |
+| Prototype | 18 Max HP; -10% to all damage stats; two random stats after every wave | in game |

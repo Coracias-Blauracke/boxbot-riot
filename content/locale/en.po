@@ -42,7 +42,7 @@ msgid "CHAR_BARGAIN_BIN"
 msgstr "Bargain Bin"
 
 msgid "CHAR_BARGAIN_BIN_DESC"
-msgstr "Everything costs it a quarter less. The shop shows it a little less of everything too."
+msgstr "Everything costs it a quarter less, and the best things never reach its stall."
 
 msgid "CHAR_BERSERKER"
 msgstr "Berserker"
@@ -234,7 +234,7 @@ msgid "CHAR_LONE_GUN"
 msgstr "Lone Gun"
 
 msgid "CHAR_LONE_GUN_DESC"
-msgstr "One weapon, and no room for another. Whatever it holds fires twice as fast and hits twice as hard."
+msgstr "One weapon, and no room for another, whatever it buys. That one hits twice as hard and goes through three more."
 
 msgid "CHAR_MARATHONER"
 msgstr "Marathoner"

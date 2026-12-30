@@ -42,7 +42,7 @@ Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Be
 classes of both its builds, and some items of a build carry the class of another one that has use
 for them: see [builds.md](builds.md#17-bridges).
 The shop offers it more often to whoever holds weapons of that class, the best held one when there
-are several, and its card names the classes. Items for anybody, most of the scrap build, which has
+are several, and its card names the classes. Items for anybody ([builds.md](builds.md#18-for-anybody)), most of the scrap build, which has
 no weapons, and all that wait in `old/` have none.
 
 | tier | items | weight on wave 1 | change per wave |
@@ -60,9 +60,9 @@ have four tiers and never roll the fifth.
 
 | item | price | what it does |
 |---|---|---|
-| Scrap Plating | 12 | +2 Max HP |
+| **Scrap Plating** | 12 | +2 Max HP |
 | **Whetstone** | 14 | +1 Melee Damage |
-| Machined Sights | 15 | +1 Ranged Damage; -20% Spread Angle |
+| **Machined Sights** | 15 | +1 Ranged Damage; -20% Spread Angle |
 | **Soldering Iron** | 14 | +1 Elemental Damage |
 | **Sharp Blade** | 16 | Hits have a 10% base chance to cause 1 bleed |
 | Serrated Rounds | 18 | +10% Bleed Chance; Hits have a 25% base chance to cause 1 bleed |
@@ -72,23 +72,23 @@ have four tiers and never roll the fifth.
 | Blood Container | 18 | +1 Bleed Damage; -1 Melee Damage; -1 Ranged Damage |
 | **Hot Coil** | 18 | +1 Burn Damage; -1 Max HP |
 | Loose Bolts | 15 | +5% Attack Speed |
-| Overclock Chip | 16 | +10% Attack Speed; -1 Max HP |
+| **Overclock Chip** | 16 | +6% Attack Speed; -1 Max HP |
 | **Rubber Treads** | 12 | +3% Movement Speed |
 | Light Frame | 13 | +6% Movement Speed; -1 Max HP |
 | Ballast | 14 | +3 Max HP; -3% Movement Speed |
-| Bent Antenna | 12 | +40 Range |
+| **Bent Antenna** | 12 | +40 Range |
 | **Tin Bucket** | 14 | +1 Armor |
 | **Drip Feed** | 14 | +1 HP Regen |
 | **Glass Eye** | 14 | +3% Crit Chance |
 | Cracked Lens | 15 | +8% Crit Chance; -30 Range |
 | **Coin Slot** | 16 | +5% Currency Gain |
-| Fridge Magnet | 10 | +50 Pickup Range |
+| **Fridge Magnet** | 10 | +50 Pickup Range |
 | **Short Fuse** | 12 | +10% Area Size |
 | Spiked Bumper | 14 | Each hit you take: deal 4 damage to the enemy |
 | **Duct Tape** | 14 | Every 60 scrap pickups: heal 1 HP (up to 3 heals per wave) |
-| First Aid Kit | 14 | Every 6 hits you take: heal 1 HP |
-| Lunch Money | 16 | Each wave survived: +4 scrap |
-| Coupon Book | 18 | The first reroll of a visit is free |
+| **First Aid Kit** | 14 | Every 6 hits you take: heal 1 HP |
+| **Lunch Money** | 16 | Each wave survived: +4 scrap |
+| **Coupon Book** | 18 | The first reroll of a visit is free |
 | Thrift Manual | 20 | Items cost 5% less |
 | Recycling Bin | 12 | Each sale: +3 scrap |
 | Warm Engine | 15 | +8% Attack Speed after moving for 2s |
@@ -116,15 +116,15 @@ have four tiers and never roll the fifth.
 | Green Sandwich | 28 | +2% Poison Chance; 2% chance to heal 1 when hitting an enemy with poison |
 | **Pacemaker** | 26 | +15% Bleed Rate |
 | Shaped Charge | 32 | +20% Area Size; +2 Elemental Damage |
-| Long Barrel | 30 | +1 Ranged Damage; +70 Range |
+| **Long Barrel** | 30 | +1 Ranged Damage; +70 Range |
 | **Hydraulic Arm** | 30 | +3 Melee Damage; -4% Attack Speed |
-| Belt Feed | 30 | +10% Attack Speed |
-| Reinforced Chassis | 28 | +4 Max HP |
-| Gyroscope | 28 | +5% Dodge |
+| **Belt Feed** | 30 | +8% Attack Speed |
+| **Reinforced Chassis** | 28 | +4 Max HP |
+| **Gyroscope** | 28 | +5% Dodge |
 | Targeting Module | 30 | +8% Crit Chance |
 | Capacitor | 28 | +2 Elemental Damage |
 | **Nano Paste** | 30 | +2 HP Regen |
-| Leech Wire | 32 | +0.5% Lifesteal |
+| **Leech Wire** | 32 | +0.5% Lifesteal |
 | Golden Gear | 36 | +10% Currency Gain |
 | Adrenal Injector | 34 | Each kill: +3% Attack Speed for 3s, up to 5 times |
 | Bull Bar | 30 | +2 Melee Damage after moving for 1.5s |
@@ -136,7 +136,7 @@ have four tiers and never roll the fifth.
 | **Close Quarters** | 30 | +15% damage to enemies within 200 |
 | **Spotting Scope** | 28 | +10% damage to enemies beyond 350 |
 | Can Opener | 32 | Ignores 35% of armor on armored enemies |
-| Crash Pad | 28 | Blocks the first hit of a wave |
+| **Crash Pad** | 28 | Blocks the first 3 hits of a wave |
 | Coiled Spring | 30 | +3% Dodge; Each dodge: +20% Attack Speed for 4s |
 | **Scrap Shrapnel** | 30 | Each hit you take: explode around you for 5 damage in a 140 radius |
 | Crowd Control | 34 | +1% Attack Speed for every 5 living enemies, up to +15% Attack Speed |
@@ -146,7 +146,7 @@ have four tiers and never roll the fifth.
 | Field Medic | 30 | Each kill, 2% chance: heal 1 HP |
 | **Frost Vent** | 30 | Every 4s: put 1 slow on enemies within 220 |
 | Loyalty Card | 28 | Each purchase: +2 scrap |
-| Training Dummy | 36 | Each wave survived: +1 Max HP for good, up to 8 times |
+| **Training Dummy** | 36 | Each wave survived: +1 Max HP for good, up to 6 times |
 | **Static Soles** | 30 | Every 10 steps: deal 3 damage + 50% Elemental Damage to the 2 nearest enemies |
 | **Tracking Chip** | 30 | +25% Bounce Homing |
 | **Railgun Coil** | 32 | +1 Piercing; -8% damage |
@@ -175,11 +175,11 @@ have four tiers and never roll the fifth.
 | **Chain Detonator** | 62 | Each kill, 25% chance: explode on the target for 3 damage in a 110 radius |
 | Heavy Press | 58 | +4 Melee Damage; -6% Attack Speed |
 | Gatling Motor | 62 | +18% Attack Speed; +20% Spread Angle |
-| Titan Plate | 60 | +5 Armor; -5% Movement Speed |
+| **Titan Plate** | 60 | +5 Armor; -5% Movement Speed |
 | Plasma Cell | 58 | +4 Elemental Damage |
 | Phase Shifter | 62 | +10% Dodge; -2 Max HP |
 | Surgeon Kit | 58 | +4 HP Regen |
-| Magnum Load | 62 | +3 Ranged Damage; -5% Attack Speed |
+| **Magnum Load** | 62 | +3 Ranged Damage; -5% Attack Speed |
 | Critical Mass | 60 | +4% Crit Chance; +30% damage on critical hits |
 | Fifth Round | 60 | One attack in 5 deals x2 damage |
 | Grudge Engine | 56 | Each hit you take: +5% Attack Speed for the wave, up to 8 times |
@@ -189,13 +189,13 @@ have four tiers and never roll the fifth.
 | **Investor's Ledger** | 60 | +1% Attack Speed for every 15 scrap held, up to +12% Attack Speed |
 | Trophy Rack | 62 | +1% Attack Speed for every 10 kills this wave, up to +25% Attack Speed |
 | Arc Lamp | 62 | Every 3s: deal 6 damage + 100% Elemental Damage to the 3 nearest enemies |
-| Emergency Shield | 66 | Blocks one hit every 12s |
+| **Emergency Shield** | 66 | Blocks one hit every 12s |
 | Specialist Badge | 56 | +3% Attack Speed for every different weapon |
 | **Plague Vector** | 58 | An enemy you kill hands 50% of its poison, up to 5, to the nearest within 200 |
 | **Thorn Matrix** | 58 | +1 Armor; Each hit you take: deal 4 damage + 50% Armor to the enemy |
-| Growth Serum | 72 | Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +1 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance |
-| Silver Tongue | 62 | Items cost 10% less |
-| Display Case | 64 | +1 Shop Slots |
+| **Growth Serum** | 72 | Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +1 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance |
+| **Silver Tongue** | 62 | Items cost 10% less |
+| **Display Case** | 64 | +1 Shop Slots |
 | Open Season | 54 | +5% Currency Gain; +15% enemies |
 | Quiet Night | 58 | -12% enemies |
 | Acid Rounds | 60 | Ignores 40% of armor |
@@ -226,23 +226,23 @@ have four tiers and never roll the fifth.
 |---|---|---|
 | Reactor Core | 110 | +20% Attack Speed; +3 Max HP |
 | **Universal Doubler** | 105 | 25% chance to apply x2 status stacks |
-| Extra Arm | 130 | +1 Weapon Slots; -2 Max HP |
+| **Extra Arm** | 130 | +1 Weapon Slots; -2 Max HP |
 | Vampire Engine | 108 | +1% Lifesteal; Every 40 kills: heal 1 HP |
-| Spare Core | 120 | Survives a killing blow with 40% HP, once a run |
+| **Spare Core** | 120 | Survives a killing blow with 40% HP, once a run |
 | War Drum | 110 | Each kill: +1% Attack Speed for the wave, up to 35 times |
-| Glass Cannon | 105 | +40% Melee Damage; +40% Ranged Damage; +40% Elemental Damage; -30% Max HP |
+| **Glass Cannon** | 105 | +30% Melee Damage; +30% Ranged Damage; +30% Elemental Damage; -25% Max HP |
 | **Juggernaut Frame** | 112 | +6 Max HP; +3 Armor; -6% Movement Speed |
 | Perpetual Motion | 112 | Every 120 steps: +1% Attack Speed for good, up to 40 times |
 | Storm Coil | 115 | Every 10 attacks: deal 8 damage + 100% Elemental Damage to the 4 nearest enemies |
 | **Compound Interest** | 100 | Each wave survived: 10% interest on scrap held (max 20) |
 | Trophy Hunter | 108 | Every 250 kills: +1 Max HP for good |
 | **Mirror Plating** | 108 | +5% Dodge; Each dodge: explode around you for 10 damage in a 150 radius |
-| Big Game License | 110 | +40% damage to enemies with 25+ max HP |
+| **Big Game License** | 110 | +20% damage to enemies with 25+ max HP |
 | Cluster Charge | 112 | +10% Area Size; Each kill, 20% chance: explode on the target for 8 damage in a 170 radius |
 | **One-Two** | 106 | One attack in 4 deals x2 damage |
 | **Follow-Through** | 104 | A melee blow that kills: the pause before the next one is 33% shorter |
 | **Hollow Points** | 100 | +0.25 Crit Multiplier |
-| Black Market Pass | 100 | +50% odds of tier 4 and above in the shop |
+| **Black Market Pass** | 100 | +50% odds of tier 4 and above in the shop |
 | Overtime Clause | 106 | +6% Attack Speed for every 10s of the wave |
 | **Frost Core** | 106 | +15% damage to targets with slow |
 | **Stim Pump** | 104 | +2 HP Regen; Each heal: +10% Attack Speed for 5s |
@@ -259,13 +259,13 @@ have four tiers and never roll the fifth.
 | **Ricochet Kit** | 200 | +1 Bouncing; -35% damage |
 | **Singularity Core** | 200 | +15% Area Size; Every 15 kills: explode on the target for 20 damage in a 220 radius |
 | Infinite Magazine | 210 | +1 Piercing; One attack in 4 deals x3 damage |
-| Phoenix Drive | 220 | Survives a killing blow with 50% HP, once a wave |
+| **Phoenix Drive** | 220 | Survives a killing blow with 50% HP, once a wave |
 | Swarm Engine | 200 | +1% Attack Speed for every living enemy, up to +80% Attack Speed |
 | **Golden Heart** | 190 | +10% Currency Gain; +1 Max HP for every 30 scrap held, up to +10 Max HP |
 | Living Metal | 220 | Each wave survived: +1 Ranged Damage for good; Each wave survived: +1 Melee Damage for good; Each wave survived: +1 Elemental Damage for good |
 | **Storm Crown** | 210 | +2 Elemental Damage; Every 1.5s: deal 8 damage + 60% Elemental Damage to the 4 nearest enemies |
 | Paradox Battery | 210 | Blocks one hit every 4s, Hits on you deal 1 less |
-| Arsenal Harness | 220 | +2 Weapon Slots; +3% Attack Speed for every weapon |
+| **Arsenal Harness** | 220 | +2 Weapon Slots |
 | **Return Stroke** | 200 | At the end of its range a projectile turns back once and can hit everybody again; -20% damage |
 | **Title Belt** | 200 | Every 10 hits: +1 Melee Damage for the wave, up to 8 times |
 | **Dead Weight** | 200 | -15% Attack Speed; +50% damage on melee blows |

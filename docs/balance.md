@@ -207,6 +207,7 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 | Toxicologist | Toxic Dart | 0.20 | 47 |
 | Tesla | Tesla Rifle | 0.02 | 50 |
 | Demolitionist | Slag Mortar | 0.07 | 50 |
+| Lone Gun | Battle Rifle | 0.07 | 50 |
 | Foreman | Mortar Nest | 0.16 | 50 |
 | Trapper | Mortar Nest | 0.14 | 50 |
 | Sapper | Mine Layer | 0.21 | 46 |
@@ -224,7 +225,11 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 | Marathoner | Kinetic Rifle, one bug at a time | 2.58 | 25 |
 | Wrecker | Baseball Bat | 0.47 | 50 |
 | Standard Unit | Bolt Driver | 0.51 | 45 |
+| Collector | Bolt Driver | 0.51 | 45 |
+| Prototype | Bolt Driver | 0.57 | 45 |
 | Brawler | Brass Knuckles | 0.64 | 50 |
+| Bargain Bin | Claw Hammer | 0.86 | 50 |
+| Phoenix | Machete, with 10 health and a second life | 1.41 | 50 |
 | Field Surgeon | Suture Gun, with 15 health | 0.68 | 47 |
 | Bloodletter | Glaive | 0.72 | 50 |
 | Bloodletter | Serrated Drill | 1.05 | 50 |
@@ -309,6 +314,26 @@ with the bridges between them and without a legendary, and the class:
 A Demolitionist with the full set and Sticky Charges loses 4.4 bars on wave 8 and kills 235 of 249,
 a Tesla with Tesla Rifles 5.9 and 234. Against 30 armored bugs Grounding Rod gives six Tesla Rifles
 67% more damage, and Tesla, whose own arcs count too, 2.2 times as much.
+
+**What suits everybody**, one or two copies on six Carom Pistols of tier I, which need 16.1 s for 45
+bugs and do not kill the boss in 30 s. 3 seeds:
+
+| items | 45 bugs | boss |
+|---|---|---|
+| two Overclock Chips | 14.4 | not in 30 s |
+| two Belt Feeds | 13.3 | not in 30 s |
+| Magnum Load | 12.1 | 25.7 |
+| Glass Cannon | 14.8 | 27.9, once not in 30 s |
+| Big Game License | 14.8 | 27.9, once not in 30 s |
+| Extra Arm, Arsenal Harness and nine Carom Pistols | 11.0 | 22.8 |
+
+- They add up with a build. Bullseye with the set of precision kills the boss in 7.0 s, with Glass
+  Cannon in 6.0, with License, Magnum Load and two Belt Feeds as well in 4.2; Brawler with Glass
+  Cannon, License and two Belt Feeds in 4.7. That is 340 scrap on top of a whole build, so it comes
+  late, and none of it is a legendary. The limit of two for pace and Magnum Load is there for it.
+- A bot that can die, with a mixed rack of guns, lives 27 s of wave 8 over 6 seeds. With one of
+  the items that keep it alive, or two where two are allowed, 29 to 32 s. Two Leech Wires do not
+  show: on slow guns they heal 2 or 3 HP.
 
 **A tank that stands still.** Porcupine with six Shield Bashes of tier I, three Tin Buckets and one
 of every other item, by the bot that never moves: 7.4 bars on wave 8 and 9.8 on wave 12, with

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_heal_on_event.gd" id="effect_heal_on_event"]
+[ext_resource type="Resource" path="res://content/item_looks/first_aid_kit_side_panel_torso.tres" id="first_aid_kit_side_panel_torso"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_heal_on_event")
+occasion = 2
+every = 6
+amount = 1.0
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_FIRST_AID_KIT"
+tier = 1
+base_price = 14
+worn = Array[ExtResource("appearance_layer")]([ExtResource("first_aid_kit_side_panel_torso")])

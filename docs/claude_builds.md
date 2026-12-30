@@ -51,7 +51,7 @@ and is deleted from here. Rapid fire is skipped for now. Every number is a start
 
 ## General pieces
 
-They suit every build, so nobody's shop is empty. They have no `tags`, weapons included: `gun`,
+The items and characters are in the game. Weapons have no `tags` either: `gun`,
 `blade` and `rapid` stay with the old content.
 
 ### Weapons
@@ -87,78 +87,11 @@ twice as hard for either as for the old rack it was made for. A Battle Rifle of 
 pellet did not help (30 bars). Do not make the guns stronger for it: look at waves 6 to 9 once
 the builds are in, and until then change these guns last.
 
-### Items
-
-Slots are chosen so that each holds something of another build. Not named: right as it is.
-
-| item | tier | price | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|---|
-| Scrap Plating | 1 | 12 | | +2 Max HP | chest_plate | a dented hubcap |
-| Machined Sights | 1 | 15 | | +1 Ranged Damage; -20% Spread Angle | near_eye | a ring sight with cross wires on a hinged arm |
-| Bent Antenna | 1 | 12 | | +40 Range | crown | a TV's rabbit ears, one of them bent |
-| Fridge Magnet | 1 | 10 | 3 | +50 Pickup Range | feet | a red horseshoe magnet on the toe of each shoe |
-| First Aid Kit | 1 | 14 | **1** | **Every 6 hits you take**: heal 1 HP | side_panel_torso | a green box with a white cross and a handle |
-| Lunch Money | 1 | 16 | **3** | Each wave survived: +4 scrap | waist | a tin lunch box hung on a belt |
-| Coupon Book | 1 | 18 | **2** | The first reroll of a visit is free | crown | a hat folded from a page of coupons |
-| Overclock Chip | 1 | 16 | **3** | **+6% Attack Speed**; -1 Max HP | top_cover | a processor's cooler with a turning fan (animated) |
-| Long Barrel | 2 | 30 | | +1 Ranged Damage; +70 Range | behind_head | a long gun barrel slung behind the head |
-| Belt Feed | 2 | 30 | **3** | **+8% Attack Speed** | shoulder_top | an olive ammunition box, its belt runs while shooting (animated) |
-| Reinforced Chassis | 2 | 28 | | +4 Max HP | leg_links | a pair of axle stands, one over each foot |
-| Gyroscope | 2 | 28 | | +5% Dodge | above_head | a toy gyroscope on its pin, spins (animated) |
-| Leech Wire | 2 | 32 | **2** | +0.5% Lifesteal | neck | red and black jump leads with crocodile clips |
-| Crash Pad | 2 | 28 | **2** | **Blocks the first 3 hits of a wave** | back_of_head | a striped pillow strapped on |
-| Training Dummy | 2 | 36 | **1** | Each wave survived: +1 Max HP for good, **up to 6 times** | visor | a fencing mask |
-| Titan Plate | 3 | 60 | 2 | +5 Armor; -5% Movement Speed | visor | a knight's steel visor |
-| Magnum Load | 3 | 62 | | +3 Ranged Damage; -5% Attack Speed | lower_face | one huge cartridge held in the mouth like a cigar |
-| Emergency Shield | 3 | 66 | **1** | Blocks one hit every 12 s | above_head | an open umbrella, its handle seated in the lid |
-| Growth Serum | 3 | 72 | **1** | as it is: one random stat a wave | crown | a seedling in a clay pot |
-| Display Case | 3 | 64 | **2** | +1 Shop Slots | top_cover | a glass dome with a gold gear under it |
-| Silver Tongue | 3 | 62 | **2** | Items cost 10% less | lower_face | a silver megaphone |
-| Extra Arm | 4 | 130 | **1** | +1 Weapon Slots; -2 Max HP | side_panel_torso | a third hand on a jointed arm |
-| Glass Cannon | 4 | 105 | **1** | **+25%** Melee, Ranged and Elemental Damage; **-25% Max HP** | shoulder_top | a small cannon of clear blue glass on wheels |
-| Spare Core | 4 | 120 | **1** | Survives a killing blow with 40% HP, once a run | back_of_head | a big brass wind-up key, turns (animated) |
-| Big Game License | 4 | 110 | **1** | **+25% damage** to enemies with 25+ max HP | neck | one great tooth on a leather cord |
-| Black Market Pass | 4 | 100 | **1** | +50% odds of tier 4 and above in the shop | far_eye | a black eye patch |
-| Phoenix Drive | 5 | 220 | **1** | Survives a killing blow with 50% HP, once a wave | behind_head | a wide fan of red and gold tail feathers |
-| Arsenal Harness | 5 | 220 | **1** | +2 Weapon Slots; **the Attack Speed goes** | chest_plate | a leather shoulder harness with a holster on each side |
-
-Why:
-
-- **First Aid Kit was the hole in the new scale.** Most hits are for 1, so 1 HP for every 3 hits gave back a third, two copies two thirds and three copies everything, for 42 scrap. A hit that Armor takes whole counts as well. One copy, every 6 hits, is about what 3 Armor do.
-- Crash Pad blocked 1 to 3 points for 28 scrap while Scrap Plating gives 2 for 12. Three hits are about 4 points.
-- Glass Cannon at +40% was a legendary's number. Arsenal Harness gave two weapons and +24% Attack Speed on top.
-- **Finishing Move leaves the list**: "enemies below 40% HP" is the kind of condition the user does not want. Tier 2 keeps seven.
-
-### Characters
-
-| character | exact effect | starts with | look |
-|---|---|---|---|
-| Standard Unit | none; the baseline | Bolt Driver I | the bare white robot, straight from the factory: a number on the chest, a tag on the ear |
-| Lone Gun | One weapon slot, and nothing adds another; +100% Melee, Ranged and Elemental Damage; **+60% Attack Speed; +3 Piercing** | Battle Rifle I (was Rail Spike) | a private eye: brown fedora, turned up collar of a trench coat, stubble |
-| Collector | -20% Melee, Ranged and Elemental Damage; **+8%** of each for every different weapon family, **up to +48%** | Bolt Driver I | a butterfly collector: pith helmet, round glasses, a net on the back |
-| Bargain Bin | Everything costs 25% less; no tier 4 and 5 in the shop | Claw Hammer I | a market trader: striped apron with price tags, paper cap, a pencil behind the ear |
-| Phoenix | **10 Max HP** (was 9); survives a killing blow with full health once a wave | Machete I | a golden beak and a crest of orange feathers, an ash grey body with glowing seams |
-| Prototype | **18 Max HP** (was 15); -10% Melee, Ranged and Elemental Damage; each wave survived: two random stats, as today | Bolt Driver I | bare unpainted steel, one panel open on coloured wires, black and yellow tape, two different eyes |
-
-- **Lone Gun was measured**, because multipliers do not save one gun from a crowd. A Battle Rifle of the tier the same scrap buys (II, III, IV), four seeds; bars and kills on waves 3, 5 and 8:
-
-| variant | wave 3 | wave 5 | wave 8 |
-|---|---|---|---|
-| an ordinary rack of new guns | 1.0, 126 | 3.2, 203 | 30, 172 |
-| +100% damage, +100% Attack Speed (the old proposal) | 1.9, 101 | 17.4, 144 | 26, 172 |
-| two slots, +80% damage, +20% Attack Speed | 2.8, 112 | 12.0, 160 | 27, 153 |
-| **+100% damage, +60% Attack Speed, +3 Piercing** | 0.7, 125 | 9.6, 203 | 15, 193 |
-
-  It was run with 14 damage on the rifle, not 11, so expect a little less. Wave 5 stays his hard one.
-- Lone Gun **needs a guard (code)**: Extra Arm would double him and the Arsenal Harness triple him. `EffectDampenStats` on WEAPON_SLOTS with 100% lost would take his own slot too, because it counts BASE. It has to leave BASE alone for that stat; Field Surgeon and Pinball do not notice.
-- Collector **needs one line**: DIFFERENT_WEAPONS counts tiers of one family as different, so two Bolt Drivers of tiers I and II pay twice. It has to compare families. Three `EffectStatPerValue`, max_steps 6.
-- Bargain Bin is data: `EffectTierOdds` from tier 4 with -100%. 4 shop slots (3 today). Merging to tier IV still works.
-
 ---
 
 ## Slots
 
-b = bridge, in the game; g = general, not yet. `ground` stays empty.
+b = bridge, in the game; g = general, in the game too. `ground` stays empty.
 
 | slot | builds | added | together |
 |---|---|---|---|
@@ -204,4 +137,4 @@ b = bridge, in the game; g = general, not yet. `ground` stays empty.
 
 ## Order
 
-The builds and the bridges are in the game. The general pieces come next.
+The builds and the bridges are in the game. So are the general items and characters. The general weapons come next.

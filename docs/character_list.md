@@ -22,7 +22,7 @@ commit.
 
 | character | what it is | starts with |
 |---|---|---|
-| Standard Unit | 20 Max HP; 440 Movement Speed | Bolt Driver I |
+| **Standard Unit** | 20 Max HP; 440 Movement Speed | Bolt Driver I |
 | Riveter | 18 Max HP; 440 Movement Speed; +25% Attack Speed; -15% Ranged Damage | Rivet Repeater I |
 | Bulwark | 33 Max HP; 360 Movement Speed; +6 Armor | Servo Fists I |
 | Skirmisher | 14 Max HP; 520 Movement Speed; +20% Dodge; +1 Melee Damage | Circular Saw I |
@@ -35,7 +35,7 @@ commit.
 | Turret | 24 Max HP; 340 Movement Speed; -25% Attack Speed; +15% Attack Speed for every 1s standing still, up to +120% Attack Speed | Rivet Repeater I |
 | Daredevil | 17 Max HP; 450 Movement Speed; -2 HP Regen; +9% Attack Speed for every 10% of HP missing | Circular Saw I |
 | Exterminator | 20 Max HP; 440 Movement Speed; -25% Melee Damage; -25% Ranged Damage; -25% Elemental Damage; Every 30 kills: +2% Ranged Damage for good; Every 30 kills: +2% Melee Damage for good | Bolt Driver I |
-| Lone Gun | 20 Max HP; 450 Movement Speed; +100% Melee Damage; +100% Ranged Damage; +100% Elemental Damage; +100% Attack Speed | Rail Spike I |
+| **Lone Gun** | 20 Max HP; 440 Movement Speed; 1 weapon slot; +100% Melee Damage; +100% Ranged Damage; +100% Elemental Damage; +60% Attack Speed; +3 Piercing; Weapon Slots you collect count for nothing | Battle Rifle I |
 | Arsenal | 20 Max HP; 420 Movement Speed; -35% Attack Speed; -10% Ranged Damage; -10% Melee Damage | Bolt Driver I |
 | Shopkeeper | 18 Max HP; 430 Movement Speed; -20% Melee Damage; -20% Ranged Damage; -20% Elemental Damage; The first 2 rerolls of a visit are free | Servo Fists I |
 | **Pyromaniac** | 20 Max HP; 440 Movement Speed; Hits cause 1 burn; -40% damage | Dragon Breath I |
@@ -43,7 +43,7 @@ commit.
 | **Frostbite** | 20 Max HP; 440 Movement Speed; Hits have a 40% base chance to cause 1 slow; -25% damage; +60% damage to targets with slow | Frost Sprayer I |
 | **Tesla** | 20 Max HP; 440 Movement Speed; +1 Elemental Damage; -25% Melee Damage; -25% Ranged Damage; Every 1s: deal 4 damage + 60% Elemental Damage to the 3 nearest enemies | Tesla Rifle I |
 | **Porcupine** | 20 Max HP; 440 Movement Speed; +3 Armor; -30% Melee Damage; -30% Ranged Damage; -30% Elemental Damage; Each hit you take: deal 4 damage + 50% Armor to the enemy | Shield Bash I |
-| Phoenix | 9 Max HP; 450 Movement Speed; Survives a killing blow with 100% HP, once a wave | Bayonet I |
+| **Phoenix** | 10 Max HP; 440 Movement Speed; Survives a killing blow with 100% HP, once a wave | Machete I |
 | Filament | 5 Max HP; 470 Movement Speed; +60% Melee Damage; +60% Ranged Damage; +60% Elemental Damage; Blocks the first 4 hits of a wave | Rail Spike I |
 | Ghost | 12 Max HP; 470 Movement Speed; +40% Dodge; -10 Armor | Circular Saw I |
 | Gambler | 18 Max HP; 440 Movement Speed; +15% Crit Chance; +0.5 Crit Multiplier; +100% odds of tier 3 and above in the shop; Items cost 25% more | Carom Pistol I |
@@ -56,12 +56,12 @@ commit.
 | Ambusher | 18 Max HP; 450 Movement Speed; -15% Attack Speed; -25% damage; +140% damage to unhurt enemies | Bayonet I |
 | **Demolitionist** | 20 Max HP; 440 Movement Speed; +20% Area Size; -30% damage on hits that are not explosions | Slag Mortar I |
 | Scavenger | 15 Max HP; 460 Movement Speed; +60 Pickup Range; -10% Currency Gain; Every 40 scrap pickups: +1 Max HP for good | Bolt Driver I |
-| **Field Surgeon** | 15 Max HP; 440 Movement Speed; +2 HP Regen; HP Regen you collect counts 25% more; Lifesteal you collect counts 100% less | Suture Gun I |
+| **Field Surgeon** | 15 Max HP; 440 Movement Speed; +2 HP Regen; HP Regen you collect counts 25% more; Lifesteal you collect counts for nothing | Suture Gun I |
 | Siphon | 14 Max HP; 440 Movement Speed; +2.5% Lifesteal; -5 Armor | Combat Shotgun I |
 | Metronome | 20 Max HP; 430 Movement Speed; -15% Attack Speed; One attack in 4 deals x3 damage | Bolt Driver I |
 | Auditor | 18 Max HP; 430 Movement Speed; +2% Attack Speed for every item, up to +120% Attack Speed | Carom Pistol I |
 | Minimalist | 20 Max HP; 440 Movement Speed; +20% Attack Speed for every empty weapon slot; +4% Crit Chance for every empty weapon slot | Rivet Repeater I |
-| Collector | 19 Max HP; 440 Movement Speed; -20% Attack Speed; +10% Attack Speed for every different weapon | Carom Pistol I |
+| **Collector** | 20 Max HP; 440 Movement Speed; -20% Melee Damage; -20% Ranged Damage; -20% Elemental Damage; +8% of each for every different weapon, up to +48% | Bolt Driver I |
 | Gunslinger | 17 Max HP; 450 Movement Speed; -50% Melee Damage; +4% Crit Chance for every Gun weapon; +1 Ranged Damage for every 2 Gun weapons | Bolt Driver I |
 | Butcher | 24 Max HP; 440 Movement Speed; -50% Ranged Damage; +1 Melee Damage for every Blade weapon | Circular Saw I |
 | Berserker | 19 Max HP; 450 Movement Speed; -4 Armor; Each kill: +3% Attack Speed for 4s, up to 25 times | Serrated Drill I |
@@ -69,9 +69,9 @@ commit.
 | Crash Dummy | 30 Max HP; 420 Movement Speed; -20% Attack Speed; Each hit you take: +8% Attack Speed for the wave, up to 12 times | Scatter Vent I |
 | **Marathoner** | 16 Max HP; 440 Movement Speed; -15% Attack Speed; +4% Attack Speed for every 1s on the move, up to +32% Attack Speed | Mine Layer I |
 | Late Shift | 22 Max HP; 430 Movement Speed; -30% Attack Speed; +8% Attack Speed for every 5s of the wave | Bolt Driver I |
-| Prototype | 15 Max HP; 430 Movement Speed; -10% Melee Damage; -10% Ranged Damage; -10% Elemental Damage; Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +1 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance; Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +1 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance | Bolt Driver I |
+| **Prototype** | 18 Max HP; 440 Movement Speed; -10% Melee Damage; -10% Ranged Damage; -10% Elemental Damage; twice, each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +1 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance | Bolt Driver I |
 | Mercenary | 20 Max HP; 440 Movement Speed; Every 8 kills: +1 scrap; Items cost 25% more | Bolt Driver I |
-| Bargain Bin | 20 Max HP; 430 Movement Speed; Everything costs 25% less | Servo Fists I |
+| **Bargain Bin** | 20 Max HP; 440 Movement Speed; Everything costs 25% less; Nothing of tier 4 and above in the shop | Claw Hammer I |
 | Warden | 15 Max HP; 420 Movement Speed; Blocks one hit every 5s | Bayonet I |
 | Colossus | 44 Max HP; 320 Movement Speed; -20% Attack Speed; +1 Melee Damage for every 4 Max HP, up to +40 Melee Damage | Bayonet I |
 | **Alchemist** | 20 Max HP; 440 Movement Speed; Hits have a 20% base chance to cause 1 burn, slow, bleed or poison; +40% damage to targets with 2+ statuses; -30% damage | Tri Core Cannon I |

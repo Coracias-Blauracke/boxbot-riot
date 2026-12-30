@@ -100,6 +100,8 @@ func _initialize() -> void:
 	_test_machines_are_set_down()
 	_test_the_bridges()
 	_test_a_critical_hit_wounds()
+	_test_the_general_pieces()
+	_test_lone_gun_stays_alone()
 	_test_a_heal_is_heard()
 	_test_a_dodge_is_answered()
 	_test_a_weapon_answers_a_hit_on_its_holder()
@@ -470,7 +472,7 @@ func _bouncing_shot(player: Actor, bounces: int, seek: float, keep: float) -> Pr
 func _test_a_shot_bounces_off_its_shooter() -> void:
 	var world := WorldModel.new()
 	var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
-	var chassis := load("res://content/old/characters/standard_unit.tres") as CharacterData
+	var chassis := load("res://content/characters/standard_unit.tres") as CharacterData
 	player.bind(EntityModel.new(chassis), chassis, world)
 	root.add_child(player)
 	player.model.rng = RunRandom.new(4)
@@ -594,7 +596,7 @@ func _spikes() -> Array:
 func _test_a_blow_throws_one_spike() -> void:
 	var world := WorldModel.new()
 	var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
-	var chassis := load("res://content/old/characters/standard_unit.tres") as CharacterData
+	var chassis := load("res://content/characters/standard_unit.tres") as CharacterData
 	player.bind(EntityModel.new(chassis), chassis, world)
 	root.add_child(player)
 	player.model.rng = RunRandom.new(4)
@@ -2087,7 +2089,7 @@ func _test_machines_are_set_down() -> void:
 	const S := StatTypes.Stat
 	var world := WorldModel.new()
 	var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
-	var chassis := load("res://content/old/characters/standard_unit.tres") as CharacterData
+	var chassis := load("res://content/characters/standard_unit.tres") as CharacterData
 	player.bind(EntityModel.new(chassis), chassis, world)
 	player.model.rng = RunRandom.new(4)
 	root.add_child(player)
@@ -2288,6 +2290,90 @@ func _test_a_bounce_sharpens_the_shot() -> void:
 		shot.free()
 		player.free()
 
+# --- for anybody -----------------------------------------------------------------
+
+## Item: [copies, {stat: what a holder with nothing else gets of it}].
+const GENERAL_ITEMS := {
+	"scrap_plating": [0, {StatTypes.Stat.MAX_HP: 102.0}], "reinforced_chassis": [0, {StatTypes.Stat.MAX_HP: 104.0}],
+	"bent_antenna": [0, {StatTypes.Stat.RANGE: 40.0}], "fridge_magnet": [3, {StatTypes.Stat.PICKUP_RANGE: 50.0}],
+	"machined_sights": [0, {StatTypes.Stat.RANGED_DAMAGE: 1.0}],
+	"long_barrel": [0, {StatTypes.Stat.RANGED_DAMAGE: 1.0, StatTypes.Stat.RANGE: 70.0}],
+	"overclock_chip": [2, {StatTypes.Stat.ATTACK_SPEED: 1.06, StatTypes.Stat.MAX_HP: 99.0}],
+	"belt_feed": [2, {StatTypes.Stat.ATTACK_SPEED: 1.08}], "gyroscope": [0, {StatTypes.Stat.DODGE: 0.05}],
+	"leech_wire": [2, {StatTypes.Stat.LIFESTEAL: 0.005}], "titan_plate": [2, {StatTypes.Stat.ARMOR: 5.0}],
+	"magnum_load": [2, {StatTypes.Stat.RANGED_DAMAGE: 3.0, StatTypes.Stat.ATTACK_SPEED: 0.95}],
+	"display_case": [2, {StatTypes.Stat.SHOP_SLOTS: 1.0}],
+	"extra_arm": [1, {StatTypes.Stat.WEAPON_SLOTS: 1.0, StatTypes.Stat.MAX_HP: 98.0}],
+	"arsenal_harness": [1, {StatTypes.Stat.WEAPON_SLOTS: 2.0, StatTypes.Stat.ATTACK_SPEED: 1.0}],
+	"glass_cannon": [1, {StatTypes.Stat.MAX_HP: 75.0}],
+	"first_aid_kit": [1, {}], "lunch_money": [3, {}], "coupon_book": [2, {}], "crash_pad": [2, {}],
+	"training_dummy": [1, {}], "emergency_shield": [1, {}], "growth_serum": [1, {}], "silver_tongue": [2, {}],
+	"spare_core": [1, {}], "big_game_license": [1, {}], "black_market_pass": [1, {}], "phoenix_drive": [1, {}],
+}
+
+## The items and characters that belong to no build, as authored.
+func _test_the_general_pieces() -> void:
+	const S := StatTypes.Stat
+	for id: String in GENERAL_ITEMS:
+		var row: Array = GENERAL_ITEMS[id]
+		_check_int("%s: how many" % id, _item(id).max_copies, row[0])
+		_check_bool("%s is for anybody" % id, _item(id).tags.is_empty(), true)
+		var holder := _body_with(id)
+		for stat: StatTypes.Stat in row[1]:
+			_check("%s: %s" % [id, S.keys()[stat]], holder.stats.get_stat(stat), row[1][stat])
+	var fragile := _body_with("glass_cannon")
+	fragile.stats.add_modifier(S.ELEMENTAL_DAMAGE, StatTypes.Modifier.FLAT, 10.0, &"test")
+	_check("Glass Cannon: 30% on whatever damage there is", fragile.stats.get_stat(S.ELEMENTAL_DAMAGE), 13.0)
+	for row: Array in [
+		["crash_pad", "Blocks the first 3 hits of a wave"], ["big_game_license", "+20% damage to enemies with 25+ max HP"],
+		["training_dummy", "Each wave survived: +1 Max HP for good, up to 6 times"],
+	]:
+		_check_bool("the card of %s" % row[0], _says(row[0]) == row[1], true)
+
+	var collector := EntityModel.new(load("res://content/characters/collector.tres") as CharacterData)
+	var tick := TickEvent.new()
+	var carry := func(weapon: WeaponData) -> float:
+		collector.add_weapon(weapon)
+		collector.notify(Hooks.Hook.ON_TICK, tick)
+		return collector.stats.get_pool_breakdown(S.RANGED_DAMAGE)[StatTypes.Modifier.PERCENT]
+	_check("Collector with one weapon", carry.call(_family("carom_pistol", 1)), -0.12)
+	_check("another tier of it is not another weapon", carry.call(_family("carom_pistol", 2)), -0.12)
+	_check("another family is", carry.call(_family("crossbow", 1)), -0.04)
+
+	var bargain := EntityModel.new(load("res://content/characters/bargain_bin.tres") as CharacterData)
+	var roll := ShopRollEvent.new()
+	roll.tier_weights = PackedFloat32Array([10.0, 20.0, 30.0, 40.0, 50.0])
+	bargain.pipeline(Hooks.Hook.ROLL_SHOP_ITEMS, roll)
+	_check_bool("Bargain Bin sees nothing above tier 3",
+		roll.tier_weights == PackedFloat32Array([10.0, 20.0, 30.0, 0.0, 0.0]), true)
+	for row: Array in [["phoenix", 10.0], ["prototype", 18.0], ["standard_unit", 20.0]]:
+		var chassis := load("res://content/characters/%s.tres" % row[0]) as CharacterData
+		_check("%s: health" % row[0], EntityModel.new(chassis).get_max_hp(), row[1])
+
+## One slot is what Lone Gun came with, and it stays the only one.
+func _test_lone_gun_stays_alone() -> void:
+	const S := StatTypes.Stat
+	var loner := EntityModel.new(load("res://content/characters/lone_gun.tres") as CharacterData)
+	var tick := TickEvent.new()
+	loner.notify(Hooks.Hook.ON_TICK, tick)
+	_check_int("the slot of the chassis stays", loner.weapon_slots(), 1)
+	_check("and what goes with it", loner.stats.get_stat(S.PIERCING), 3.0)
+	for id: String in ["extra_arm", "arsenal_harness"]:
+		loner.add_item(_item(id))
+		loner.notify(Hooks.Hook.ON_ITEM_BOUGHT, PriceEvent.new())
+		_check_int("%s adds none, not for a moment" % id, loner.weapon_slots(), 1)
+	for i in 3:
+		loner.notify(Hooks.Hook.ON_TICK, tick)
+	_check_int("nor does time take any", loner.weapon_slots(), 1)
+	loner.remove_item(_item("arsenal_harness"))
+	loner.notify(Hooks.Hook.ON_TICK, tick)
+	_check_int("selling one costs none either", loner.weapon_slots(), 1)
+
+	var pinball := EntityModel.new(load("res://content/characters/pinball.tres") as CharacterData)
+	pinball.stats.add_modifier(S.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 10.0, &"test")
+	pinball.notify(Hooks.Hook.ON_TICK, tick)
+	_check("what Pinball collects is still worth 70%", pinball.stats.get_stat(S.RANGED_DAMAGE), 7.0)
+
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:
 	var burn := load("res://content/statuses/burn.tres") as StatusEffect
@@ -2347,7 +2433,7 @@ func _test_which_shots_can_turn_back() -> void:
 ## A standing target in front of a player who fires nothing alone.
 func _range_with(items: Array[String]) -> Character:
 	var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
-	var chassis := load("res://content/old/characters/standard_unit.tres") as CharacterData
+	var chassis := load("res://content/characters/standard_unit.tres") as CharacterData
 	player.bind(EntityModel.new(chassis), chassis, WorldModel.new())
 	root.add_child(player)
 	player.model.rng = RunRandom.new(4)
@@ -3001,7 +3087,7 @@ func _test_a_blow_stays_with_its_target() -> void:
 	_check("a thrust is one straight line", thrust.tracking_rate(1.5), 0.0)
 	_check("out and back", thrust.tracking_rate(2.5), 0.0)
 	for id: String in ["ice_pick", "circular_saw"]:
-		var chassis := load("res://content/old/characters/standard_unit.tres") as CharacterData
+		var chassis := load("res://content/characters/standard_unit.tres") as CharacterData
 		var model := EntityModel.new(chassis)
 		model.rng = RunRandom.new(5)
 		var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
@@ -3447,7 +3533,7 @@ func _test_every_authored_card_reads() -> void:
 	var said := EntryLines.build(mortar, sheet)[-1].prose
 	_check_bool("a blast fed by a stat says which", said.contains("60%% of %s" % tr("STAT_RANGED_DAMAGE")), true)
 
-	var tuned := load("res://content/old/items/machined_sights.tres") as ItemData
+	var tuned := load("res://content/items/machined_sights.tres") as ItemData
 	var spread := 0
 	for line in EntryLines.build(tuned, sheet):
 		if not line.parts.is_empty() and line.parts[0].text.begins_with("-") and line.parts[0].tone == EntryLines.Tone.GOOD:

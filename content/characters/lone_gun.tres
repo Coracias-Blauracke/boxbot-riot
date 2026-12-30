@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://core/data/character_data.gd" id="character_data"]
+[ext_resource type="Resource" path="res://content/appearances/lone_gun.tres" id="appearance"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_dampen_stats.gd" id="effect_dampen_stats"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="weapon_data"]
+[ext_resource type="Resource" path="res://content/old/weapons/battle_rifle_1.tres" id="battle_rifle_1"]
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("stat_modifier")
+stat = 0
+modifier_type = 0
+value = 20.0
+
+[sub_resource type="Resource" id="stat_modifier_2"]
+script = ExtResource("stat_modifier")
+stat = 14
+modifier_type = 0
+value = 440.0
+
+[sub_resource type="Resource" id="stat_modifier_3"]
+script = ExtResource("stat_modifier")
+stat = 5
+modifier_type = 2
+value = 1.0
+
+[sub_resource type="Resource" id="stat_modifier_4"]
+script = ExtResource("stat_modifier")
+stat = 6
+modifier_type = 2
+value = 1.0
+
+[sub_resource type="Resource" id="stat_modifier_5"]
+script = ExtResource("stat_modifier")
+stat = 7
+modifier_type = 2
+value = 1.0
+
+[sub_resource type="Resource" id="stat_modifier_6"]
+script = ExtResource("stat_modifier")
+stat = 8
+modifier_type = 2
+value = 0.6
+
+[sub_resource type="Resource" id="stat_modifier_7"]
+script = ExtResource("stat_modifier")
+stat = 12
+modifier_type = 1
+value = 3.0
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_dampen_stats")
+stats = Array[int]([16])
+share_lost = 1.0
+
+[resource]
+script = ExtResource("character_data")
+display_key = "CHAR_LONE_GUN"
+description_key = "CHAR_LONE_GUN_DESC"
+collider_radius = 24.0
+visual_radius = 32.0
+appearance = ExtResource("appearance")
+base_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1"), SubResource("stat_modifier_2"), SubResource("stat_modifier_3"), SubResource("stat_modifier_4"), SubResource("stat_modifier_5"), SubResource("stat_modifier_6"), SubResource("stat_modifier_7")])
+innate_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+weapon_slots = 1
+shop_slots = 4
+starting_weapons = Array[ExtResource("weapon_data")]([ExtResource("battle_rifle_1")])

@@ -222,7 +222,7 @@ func _ready() -> void:
 	# put it back.
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--balance-standard":
-			character_data = load("res://content/old/characters/standard_unit.tres")
+			character_data = load("res://content/characters/standard_unit.tres")
 		elif arg.begins_with("--balance-rack="):
 			for id in arg.trim_prefix("--balance-rack=").split(",", false):
 				var path := ShopEntryData.path_of("weapons", id)

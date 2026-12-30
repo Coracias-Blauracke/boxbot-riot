@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Resource" path="res://content/item_looks/machined_sights_near_eye.tres" id="machined_sights_near_eye"]
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("stat_modifier")
+stat = 6
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="stat_modifier_2"]
+script = ExtResource("stat_modifier")
+stat = 26
+modifier_type = 2
+value = -0.2
+
+[resource]
+script = ExtResource("item_data")
+static_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1"), SubResource("stat_modifier_2")])
+display_key = "ITEM_MACHINED_SIGHTS"
+tier = 1
+base_price = 15
+worn = Array[ExtResource("appearance_layer")]([ExtResource("machined_sights_near_eye")])

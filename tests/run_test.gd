@@ -399,7 +399,7 @@ func _test_a_boss_wave_actually_puts_a_boss_on_the_floor() -> void:
 func _test_the_debug_menu_reaches_any_wave_or_shop() -> void:
 	var run := RunModel.new(3, null, load("res://content/waves/default_waves.tres"))
 	run.shop_data = load("res://content/shop/default_shop.tres")
-	var player := EntityModel.new(load("res://content/old/characters/standard_unit.tres"))
+	var player := EntityModel.new(load("res://content/characters/standard_unit.tres"))
 	run.add_player(player)
 	run.start_wave()
 	run.debug_go_to(7, true)
@@ -488,7 +488,7 @@ func _test_scheduled_campaign() -> void:
 	_check_bool("larvae have time to hatch", early_larvae, true)
 	var shop := ShopManager.new()
 	shop.data = load("res://content/shop/default_shop.tres")
-	var buyer := EntityModel.new(load("res://content/old/characters/standard_unit.tres"))
+	var buyer := EntityModel.new(load("res://content/characters/standard_unit.tres"))
 	buyer.add_currency(16)
 	shop.open(buyer, 1, rng)
 	_check_bool("first card is a cheap starter", shop.offers[0].entry is WeaponData and shop.offers[0].price <= 16, true)

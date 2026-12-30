@@ -18,4 +18,6 @@ func execute(_host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 		roll.tier_weights[index] *= maxf(0.0, 1.0 + bonus * inst.stacks)
 
 func describe(inst: EffectInstance) -> String:
+	if bonus * inst.stacks <= -1.0:
+		return "Nothing of tier %d and above in the shop" % from_tier
 	return "%+d%% odds of tier %d and above in the shop" % [roundi(bonus * 100.0 * inst.stacks), from_tier]

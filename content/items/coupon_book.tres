@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_price_modifier.gd" id="effect_price_modifier"]
+[ext_resource type="Resource" path="res://content/item_looks/coupon_book_crown.tres" id="coupon_book_crown"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_price_modifier")
+price_share = 0.0
+applies_to = 3
+first_rerolls = 1
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 2
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_COUPON_BOOK"
+tier = 1
+base_price = 18
+worn = Array[ExtResource("appearance_layer")]([ExtResource("coupon_book_crown")])

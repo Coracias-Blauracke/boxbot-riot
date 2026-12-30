@@ -1,0 +1,146 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://core/data/character_data.gd" id="character_data"]
+[ext_resource type="Resource" path="res://content/appearances/prototype.tres" id="appearance"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_random_stat_on_event.gd" id="effect_random_stat_on_event"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="weapon_data"]
+[ext_resource type="Resource" path="res://content/old/weapons/bolt_driver_1.tres" id="bolt_driver_1"]
+
+[sub_resource type="Resource" id="first_1"]
+script = ExtResource("stat_modifier")
+stat = 6
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="first_2"]
+script = ExtResource("stat_modifier")
+stat = 5
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="first_3"]
+script = ExtResource("stat_modifier")
+stat = 7
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="first_4"]
+script = ExtResource("stat_modifier")
+stat = 0
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="first_5"]
+script = ExtResource("stat_modifier")
+stat = 3
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="first_6"]
+script = ExtResource("stat_modifier")
+stat = 8
+modifier_type = 2
+value = 0.03
+
+[sub_resource type="Resource" id="first_7"]
+script = ExtResource("stat_modifier")
+stat = 9
+modifier_type = 1
+value = 0.02
+
+[sub_resource type="Resource" id="second_1"]
+script = ExtResource("stat_modifier")
+stat = 6
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="second_2"]
+script = ExtResource("stat_modifier")
+stat = 5
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="second_3"]
+script = ExtResource("stat_modifier")
+stat = 7
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="second_4"]
+script = ExtResource("stat_modifier")
+stat = 0
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="second_5"]
+script = ExtResource("stat_modifier")
+stat = 3
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="second_6"]
+script = ExtResource("stat_modifier")
+stat = 8
+modifier_type = 2
+value = 0.03
+
+[sub_resource type="Resource" id="second_7"]
+script = ExtResource("stat_modifier")
+stat = 9
+modifier_type = 1
+value = 0.02
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("stat_modifier")
+stat = 0
+modifier_type = 0
+value = 18.0
+
+[sub_resource type="Resource" id="stat_modifier_2"]
+script = ExtResource("stat_modifier")
+stat = 14
+modifier_type = 0
+value = 440.0
+
+[sub_resource type="Resource" id="stat_modifier_3"]
+script = ExtResource("stat_modifier")
+stat = 5
+modifier_type = 2
+value = -0.1
+
+[sub_resource type="Resource" id="stat_modifier_4"]
+script = ExtResource("stat_modifier")
+stat = 6
+modifier_type = 2
+value = -0.1
+
+[sub_resource type="Resource" id="stat_modifier_5"]
+script = ExtResource("stat_modifier")
+stat = 7
+modifier_type = 2
+value = -0.1
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_random_stat_on_event")
+occasion = 6
+options = Array[ExtResource("stat_modifier")]([SubResource("first_1"), SubResource("first_2"), SubResource("first_3"), SubResource("first_4"), SubResource("first_5"), SubResource("first_6"), SubResource("first_7")])
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("effect_random_stat_on_event")
+occasion = 6
+options = Array[ExtResource("stat_modifier")]([SubResource("second_1"), SubResource("second_2"), SubResource("second_3"), SubResource("second_4"), SubResource("second_5"), SubResource("second_6"), SubResource("second_7")])
+
+[resource]
+script = ExtResource("character_data")
+display_key = "CHAR_PROTOTYPE"
+description_key = "CHAR_PROTOTYPE_DESC"
+collider_radius = 24.0
+visual_radius = 32.0
+appearance = ExtResource("appearance")
+base_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1"), SubResource("stat_modifier_2"), SubResource("stat_modifier_3"), SubResource("stat_modifier_4"), SubResource("stat_modifier_5")])
+innate_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1"), SubResource("effect_2")])
+weapon_slots = 6
+shop_slots = 4
+starting_weapons = Array[ExtResource("weapon_data")]([ExtResource("bolt_driver_1")])

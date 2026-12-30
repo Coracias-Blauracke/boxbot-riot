@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_random_stat_on_event.gd" id="effect_random_stat_on_event"]
+[ext_resource type="Resource" path="res://content/item_looks/growth_serum_crown.tres" id="growth_serum_crown"]
+
+[sub_resource type="Resource" id="option_1"]
+script = ExtResource("stat_modifier")
+stat = 6
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="option_2"]
+script = ExtResource("stat_modifier")
+stat = 5
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="option_3"]
+script = ExtResource("stat_modifier")
+stat = 7
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="option_4"]
+script = ExtResource("stat_modifier")
+stat = 0
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="option_5"]
+script = ExtResource("stat_modifier")
+stat = 3
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="option_6"]
+script = ExtResource("stat_modifier")
+stat = 8
+modifier_type = 2
+value = 0.03
+
+[sub_resource type="Resource" id="option_7"]
+script = ExtResource("stat_modifier")
+stat = 9
+modifier_type = 1
+value = 0.02
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_random_stat_on_event")
+occasion = 6
+options = Array[ExtResource("stat_modifier")]([SubResource("option_1"), SubResource("option_2"), SubResource("option_3"), SubResource("option_4"), SubResource("option_5"), SubResource("option_6"), SubResource("option_7")])
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_GROWTH_SERUM"
+tier = 3
+base_price = 72
+worn = Array[ExtResource("appearance_layer")]([ExtResource("growth_serum_crown")])

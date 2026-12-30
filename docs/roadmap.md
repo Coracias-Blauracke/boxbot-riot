@@ -15,7 +15,7 @@ share a screen. The players are box robots, the enemies are bugs of one nest.
 |---|---|
 | Run | 20 waves, 30 s growing to 65 s, a shop after each, victory and defeat, pause and restart |
 | Players | 1 to 4, keyboard and pads, lobby with character select |
-| Characters | 69; Bank Shot, Pinball, Skewer, Bullseye, Wrecker, Brawler, Pyromaniac, Frostbite, Toxicologist, Bloodletter, Demolitionist, Tesla, Porcupine, Marathoner, Hoarder, Field Surgeon, Foreman, Alchemist, Trapper, Sapper, Lightning Rod and Tycoon have their own look, the rest wear the white [B1 robot](art_guide.md#the-robot); see [character_list.md](character_list.md) |
+| Characters | 69; Bank Shot, Pinball, Skewer, Bullseye, Wrecker, Brawler, Pyromaniac, Frostbite, Toxicologist, Bloodletter, Demolitionist, Tesla, Porcupine, Marathoner, Hoarder, Field Surgeon, Foreman, Alchemist, Trapper, Sapper, Lightning Rod, Tycoon, Standard Unit, Lone Gun, Collector, Bargain Bin, Phoenix and Prototype have their own look, the rest wear the white [B1 robot](art_guide.md#the-robot); see [character_list.md](character_list.md) |
 | Weapons | 131 families in four tiers, all drawn; see [weapon_list.md](weapon_list.md) |
 | Items | 198 in five tiers, those of the settled builds drawn on the robot; see [item_list.md](item_list.md) |
 | Enemies | 16 species, all drawn and animated; see [enemy_list.md](enemy_list.md) |
@@ -38,7 +38,7 @@ player can aim for. They are being gone through again, one way of playing at a t
 Notes and ideas are collected in [builds.md](builds.md). In the game: **bouncing**, **piercing**, **precision**,
 **heavy blows**, **fists**, **fire**,
 **cold**, **poison**, **bleed**, **explosions**, **lightning**, **tank**, **runner**, **scrap**, **regeneration** and **machines**, and
-the **bridges** between them. What is proposed next, the general pieces, is in [claude_builds.md](claude_builds.md).
+the **bridges** between them. **Items and characters for anybody** are in too. What is proposed next, the general weapons, is in [claude_builds.md](claude_builds.md).
 
 **What is settled lives in `content/weapons`, `items` and `characters`. Everything designed
 before waits in `content/old/`** and stays in the game until it is adapted or removed. The debug
@@ -68,6 +68,7 @@ build and is not a good general piece is removed at the very end, not before.
 | Regeneration | in the game, waiting for the user to play it |
 | Machines | in the game, waiting for the user to play it |
 | Bridges between the builds | in the game, waiting for the user to play them |
+| Items and characters for anybody | in the game, waiting for the user to play them |
 
 ## Balance
 

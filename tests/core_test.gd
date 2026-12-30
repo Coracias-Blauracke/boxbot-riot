@@ -1073,8 +1073,8 @@ func _test_modifier_text_reads_as_a_change_not_a_value() -> void:
 ## stat.
 func _test_buying_an_authored_item_actually_changes_the_stat() -> void:
 	var shop_data: ShopData = load("res://content/shop/default_shop.tres")
-	var plating: ItemData = load("res://content/old/items/scrap_plating.tres")
-	var sights: ItemData = load("res://content/old/items/machined_sights.tres")
+	var plating: ItemData = load("res://content/items/scrap_plating.tres")
+	var sights: ItemData = load("res://content/items/machined_sights.tres")
 	if shop_data == null or plating == null or sights == null:
 		_failed += 1
 		printerr("  FAIL  authored shop content did not load")
@@ -1526,7 +1526,7 @@ func _test_a_wall_closes_the_arena() -> void:
 ## must still be able to touch one, or the corner is a place nothing can hurt you.
 func _test_no_corner_is_out_of_reach() -> void:
 	var world := WorldModel.new()
-	var robot := load("res://content/old/characters/standard_unit.tres") as CharacterData
+	var robot := load("res://content/characters/standard_unit.tres") as CharacterData
 	for species in DirAccess.get_files_at("res://content/enemies"):
 		var enemy := load("res://content/enemies/" + species.trim_suffix(".remap")) as EnemyData
 		for corner: Vector2 in [Vector2(9999, 9999), Vector2(9999, -9999), Vector2(9999, 0)]:
@@ -2645,7 +2645,7 @@ func _test_the_authored_items_that_were_decorative_now_work() -> void:
 	var before_spread := weapon.combined_stat(StatTypes.Stat.SPREAD_ANGLE)
 
 	var lucky_charm := load("res://content/old/items/lucky_charm.tres") as ItemData
-	var sights := load("res://content/old/items/machined_sights.tres") as ItemData
+	var sights := load("res://content/items/machined_sights.tres") as ItemData
 	_check_bool("both items load", lucky_charm != null and sights != null, true)
 
 	wielder.add_item(lucky_charm)
@@ -4479,7 +4479,8 @@ func _test_robot_base_layers() -> void:
 func _test_characters_with_a_look_of_their_own() -> void:
 	var base := load("res://content/appearances/robot_base.tres") as AppearanceData
 	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac", "frostbite", "toxicologist", "bloodletter", "demolitionist", "tesla", "porcupine", "marathoner", "hoarder", "field_surgeon", "foreman",
-			"alchemist", "trapper", "sapper", "lightning_rod", "tycoon"]:
+			"alchemist", "trapper", "sapper", "lightning_rod", "tycoon",
+			"lone_gun", "collector", "bargain_bin", "phoenix", "prototype"]:
 		var character := load("res://content/characters/%s.tres" % id) as CharacterData
 		var look := character.appearance
 		_check_bool("%s has a head and a torso of its own" % id,
@@ -4565,6 +4566,11 @@ func _test_the_items_of_finished_builds_have_a_look() -> void:
 		"duct_tape", "iron_gauntlet", "battering_ram", "ice_pack", "butchers_apron", "diverse_effect",
 		"fresh_point", "straight_razor", "spark_plug", "road_flares", "overflowing_toxins",
 		"pressure_cooker", "parking_meter", "universal_doubler",
+		"scrap_plating", "machined_sights", "bent_antenna", "fridge_magnet", "first_aid_kit", "lunch_money",
+		"coupon_book", "overclock_chip", "long_barrel", "belt_feed", "reinforced_chassis", "gyroscope",
+		"leech_wire", "crash_pad", "training_dummy", "titan_plate", "magnum_load", "emergency_shield",
+		"growth_serum", "display_case", "silver_tongue", "extra_arm", "glass_cannon", "spare_core",
+		"big_game_license", "black_market_pass", "phoenix_drive", "arsenal_harness",
 	]:
 		var item := load("res://content/items/%s.tres" % id) as ItemData
 		_check_bool("%s shows on the robot" % id, item.worn.is_empty(), false)
@@ -5451,8 +5457,10 @@ func _test_the_authored_robot_is_drawable() -> void:
 		plain.hand_for(WeaponLook.Hold.TRIGGER) == look.hand, true)
 	_check_bool("at that hand's own size",
 		plain.hand_size_for(WeaponLook.Hold.TRIGGER) == plain.hand_size(), true)
-	var standard := load("res://content/old/characters/standard_unit.tres") as CharacterData
-	_check_bool("and the standard unit wears it", standard.appearance == look, true)
+	var standard := load("res://content/characters/standard_unit.tres") as CharacterData
+	_check_bool("and the standard unit is that robot with a number on it",
+		standard.appearance.foot == look.foot and standard.appearance.head != look.head \
+			and standard.appearance.head.get_size() == look.head.get_size(), true)
 
 ## "Picks one of two at random each time": uniform, repeats allowed, on the
 ## COMBAT stream so a seed replays the same choices.
