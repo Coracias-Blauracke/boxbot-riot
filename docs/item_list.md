@@ -15,6 +15,11 @@ a fast weapon is a lot.
 `max_copies` limits how many one player may hold; at the limit the item leaves their shop until
 they sell one. 0, the default, is no limit.
 
+`tags` names the classes of the build an item belongs to: `bouncy` for Spare Spring, Tracking
+Chip, Mirror Hull, Homing Core and Ricochet Kit, `piercing` for Waxed Rounds, Railgun Coil,
+Clean Exit, Dead End and Return Stroke. The shop offers it more often to whoever holds weapons of
+that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
+
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
 | 1 common | 41 | 100 | -3 |

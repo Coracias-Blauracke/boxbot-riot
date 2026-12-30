@@ -15,6 +15,7 @@ value = 0.25
 [resource]
 script = ExtResource("1_item_data")
 max_copies = 2
+tags = Array[StringName]([&"bouncy"])
 static_stats = Array[ExtResource("2_stat_modifier")]([SubResource("stat_modifier_1")])
 display_key = "ITEM_TRACKING_CHIP"
 tier = 2

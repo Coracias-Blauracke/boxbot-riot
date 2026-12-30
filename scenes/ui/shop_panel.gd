@@ -519,23 +519,31 @@ func _draw_title(card: Rect2, entry: ShopEntryData, text: int) -> float:
 	while title_size > 9 and _width(title, title_size) > room:
 		title_size -= 1
 	_text(Vector2(x, card.position.y + pad + float(text) * 1.35), title, title_size, tier_color(entry).lightened(0.25))
-	_text(
-		Vector2(x, card.position.y + pad + float(text) * 2.85), _kind_of(entry),
-		maxi(9, text - 2), DIM, room
-	)
+	var kind_size := maxi(9, text - 2)
+	var kind := _kind_of(entry)
+	# The colour of the card says how rare it is, so that word is the one left out.
+	if entry is ItemData and _width(kind, kind_size) > room and not (entry as ItemData).tags.is_empty():
+		kind = _classes_text((entry as ItemData).tags)
+	_text(Vector2(x, card.position.y + pad + float(text) * 2.85), kind, kind_size, DIM, room)
 	return card.position.y + pad * 1.8 + side
 
 ## Which classes a weapon counts toward, because that is a reason to buy it over
-## a stronger one; for anything else, how rare it is.
+## a stronger one. For anything else, how rare it is, and the classes of an item:
+## it turns up more often for whoever holds weapons of them.
 func _kind_of(entry: ShopEntryData) -> String:
 	if entry is CharacterData:
 		return "You"
 	if entry is WeaponData:
-		var names := PackedStringArray()
-		for tag in (entry as WeaponData).tags:
-			names.append(tr("CLASS_%s" % String(tag).to_upper()))
-		return " / ".join(names)
-	return TIER_NAMES[clampi(entry.tier - 1, 0, TIER_NAMES.size() - 1)]
+		return _classes_text((entry as WeaponData).tags)
+	var rarity := TIER_NAMES[clampi(entry.tier - 1, 0, TIER_NAMES.size() - 1)]
+	var item := entry as ItemData
+	return rarity if item == null or item.tags.is_empty() else "%s / %s" % [rarity, _classes_text(item.tags)]
+
+func _classes_text(tags: Array[StringName]) -> String:
+	var names := PackedStringArray()
+	for tag in tags:
+		names.append(tr("CLASS_%s" % String(tag).to_upper()))
+	return " / ".join(names)
 
 ## What the tile under the cursor is, in a card laid over the offers right above
 ## it - with the menu inside it while that is open.

@@ -46,6 +46,14 @@ extends Resource
 ## tier is offered. The other half of the offers stays open for a change of plan.
 @export_range(0.0, 1.0) var owned_family_chance: float = 0.4
 
+## How much likelier an ITEM is than another of its tier for every weapon the
+## buyer holds of a class it carries: 0.5 is 50%. Of several classes the best one
+## counts, never the sum. Like the family above it works INSIDE the tier rolled,
+## so rare things stay rare and the share of weapons stays what it is.
+@export var class_item_step: float = 0.0
+## The most all those weapons may add: at 3.0 the item is four times as likely.
+@export var class_item_most: float = 0.0
+
 ## Whether one roll may show the same item twice.
 ##
 ## Off by default. Items stack, so a repeat is not meaningless - but with a
@@ -110,6 +118,11 @@ func tier_weights_for(wave_number: int) -> PackedFloat32Array:
 		result.append(maxf(0.0, base + slope * waves_in))
 
 	return result
+
+## The weight of an item inside its tier, 1.0 being an item like any other, for
+## a buyer holding HELD weapons of its class.
+func class_item_weight(held: int) -> float:
+	return 1.0 + clampf(class_item_step * float(held), 0.0, maxf(0.0, class_item_most))
 
 func price_for(entry: ShopEntryData, wave_number: int) -> int:
 	if entry == null:

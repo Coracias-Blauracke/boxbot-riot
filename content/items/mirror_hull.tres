@@ -14,6 +14,7 @@ script = ExtResource("4_effect_bounce_off_self")
 [resource]
 script = ExtResource("1_item_data")
 max_copies = 1
+tags = Array[StringName]([&"bouncy"])
 dynamic_effects = Array[ExtResource("3_dynamic_effect")]([SubResource("effect_1")])
 display_key = "ITEM_MIRROR_HULL"
 tier = 3

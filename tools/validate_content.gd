@@ -269,13 +269,7 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 	if weapon.shot_size <= 0.0 or weapon.shot_trail < 0.0:
 		_errors.append("%s : a shot needs a positive shot_size and no negative shot_trail" % path)
 
-	for tag in weapon.tags:
-		if tag == &"":
-			_errors.append("%s : has an empty tag" % path)
-			continue
-		if not _used_tags.has(tag):
-			_used_tags[tag] = []
-		(_used_tags[tag] as Array).append(path)
+	_note_tags(path, weapon.tags)
 
 	# A null entry in either table is silently skipped at runtime, so a deleted
 	# resource turns into a weapon that quietly stops caring about a stat.
@@ -719,6 +713,7 @@ func _validate_shop(path: String, shop: ShopData) -> void:
 			)
 
 func _validate_item(path: String, item: ItemData) -> void:
+	_note_tags(path, item.tags)
 	if item.display_key.is_empty():
 		_errors.append("%s : empty display_key (translation key)" % path)
 	if item.tier < 1 or item.tier > ShopData.TIERS:
@@ -823,6 +818,16 @@ func _validate_weapon_class_set(path: String, set_data: WeaponClassSet) -> void:
 		if seen.has(entry.tag):
 			_errors.append("%s : two classes share the tag '%s'" % [path, entry.tag])
 		seen[entry.tag] = true
+
+## A weapon and an item name their classes the same way.
+func _note_tags(path: String, tags: Array[StringName]) -> void:
+	for tag in tags:
+		if tag == &"":
+			_errors.append("%s : has an empty tag" % path)
+			continue
+		if not _used_tags.has(tag):
+			_used_tags[tag] = []
+		(_used_tags[tag] as Array).append(path)
 
 func _validate_tags_name_real_classes() -> void:
 	for tag in _used_tags:

@@ -267,6 +267,9 @@ selector (at whom). A new one is usually a new combination and one line in
 - The share of weapons among offers is authored, and so are tier weights. A weight of zero
   or less means "not yet".
 - Four weapon offers in ten come from a family already carried.
+- An item names the classes of its build in `tags`, as a weapon does. Inside its tier it is
+  likelier with every weapon held of its best class (`ShopData.class_item_step`, `_most`). It
+  does not count towards the class.
 - Merging is the player's decision; only a purchase onto a full rack merges by itself.
 - Class bonuses are recomputed from the current count, never adjusted.
 - Number of offers and of weapon slots are stats.

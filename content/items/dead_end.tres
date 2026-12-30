@@ -16,6 +16,7 @@ most_from_pierce = 0.5
 [resource]
 script = ExtResource("1_item_data")
 max_copies = 1
+tags = Array[StringName]([&"piercing"])
 dynamic_effects = Array[ExtResource("3_dynamic_effect")]([SubResource("effect_1")])
 display_key = "ITEM_DEAD_END"
 tier = 3

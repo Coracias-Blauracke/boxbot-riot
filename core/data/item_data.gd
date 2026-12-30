@@ -10,6 +10,12 @@ extends ShopEntryData
 ## their shop; selling one brings it back. 0 is no limit.
 @export_range(0, 99) var max_copies: int = 0
 
+## The classes of the build it belongs to, the same tags weapons carry. Holding
+## weapons of one makes the item turn up more often, see
+## ShopData.class_item_step. It does NOT count towards the class. Empty is an
+## item for anybody.
+@export var tags: Array[StringName] = []
+
 @export_group("Effects")
 ## Plain numbers - pushed into StatsManager immediately on acquisition.
 @export var static_stats: Array[StatModifier] = []

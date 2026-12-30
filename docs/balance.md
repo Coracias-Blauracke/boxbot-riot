@@ -24,7 +24,8 @@ How the game is tuned, how it is measured, and what the measurements showed.
   249, 510, 391, 378, 443, 437, 815, 442, 501, 533, 550, 1406, 694.
 - Each wave has its own scrap chance. Above 1 it is one piece for certain and a chance of a
   second.
-- `content/shop/default_shop.tres`: prices, tier weights, how often a carried family returns.
+- `content/shop/default_shop.tres`: prices, tier weights, how often a carried family returns, how
+  far it leans towards the items of a build.
 - `tools/weapon_families.gd`: every weapon.
 
 ## Playing a chosen situation
@@ -71,6 +72,26 @@ node tools/balance_report.cjs .godot/run.json .godot/rack.json
   the bot alone it is too easy for a person.
 - Running the game with `-- --balance-trace` writes what a person does to user data;
   `--replay=` plays it back.
+
+## What the shop offers
+
+An item of a build is likelier with every weapon held of its class: `class_item_step` 0.5 for
+each and `class_item_most` 3.0 at most. It works inside the tier already rolled. On average one
+shop screen in so many shows an item of ONE build, before any reroll:
+
+| pool | wave | no weapon of its class | 1 | 3 | 6 | one weapon of each of six classes |
+|---|---|---|---|---|---|---|
+| all items of today, 154 | 8 | 15.2 | 10.1 | 6.4 | 4.4 | |
+| all items of today, 154 | 15 | 13.5 | 10.7 | 6.8 | 4.6 | |
+| planned, 130 with 17 builds of five | 3 | 19.4 | 16.3 | 9.8 | 6.5 | 16.7 |
+| planned, 130 with 17 builds of five | 8 | 10.0 | 7.4 | 4.7 | 3.3 | 8.1 |
+| planned, 130 with 17 builds of five | 15 | 11.5 | 7.8 | 4.9 | 3.4 | 8.2 |
+
+- Two or more items of the build on one screen, with six weapons: 2 to 3% in the planned pool, so
+  it does not flood.
+- With a step of 0.1 and at most 0.5, six weapons made it 7.4 instead of 10.0 on wave 8.
+- With the debug menu's "only new content" there are ten items in all, so nearly every screen
+  shows one of the build whatever these numbers are.
 
 ## What was found
 

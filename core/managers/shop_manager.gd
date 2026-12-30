@@ -312,9 +312,9 @@ func _roll(host: EntityModel, rng: RunRandom) -> void:
 			if not affordable.is_empty():
 				starters = affordable
 			if not starters.is_empty():
-				entry = _pick_within_tier(starters, rng, host.weapons)
+				entry = _pick_within_tier(starters, rng, host)
 		if entry == null:
-			entry = _draw(event, rng, taken, want_weapon or (opening and slot < 2), host.weapons)
+			entry = _draw(event, rng, taken, want_weapon or (opening and slot < 2), host)
 		if entry == null:
 			continue
 		taken.append(entry)
@@ -357,14 +357,14 @@ func _slots_for(host: EntityModel) -> int:
 ## in them. A slot is filled with something or the shop is lying about its size.
 func _draw(
 	event: ShopRollEvent, rng: RunRandom, taken: Array[ShopEntryData], want_weapon: bool,
-	owned: Array[WeaponData]
+	host: EntityModel
 ) -> ShopEntryData:
-	var picked := _draw_of_kind(event, rng, taken, want_weapon, owned)
-	return picked if picked != null else _draw_of_kind(event, rng, taken, not want_weapon, owned)
+	var picked := _draw_of_kind(event, rng, taken, want_weapon, host)
+	return picked if picked != null else _draw_of_kind(event, rng, taken, not want_weapon, host)
 
 func _draw_of_kind(
 	event: ShopRollEvent, rng: RunRandom, taken: Array[ShopEntryData], want_weapon: bool,
-	owned: Array[WeaponData]
+	host: EntityModel
 ) -> ShopEntryData:
 	# Two passes: distinct items first, then repeats if the pool cannot fill the
 	# shop. A pool smaller than the shop is an authoring choice, not an error.
@@ -409,11 +409,41 @@ func _draw_of_kind(
 		return null
 
 	var options: Array = by_tier[picked]
-	return _pick_within_tier(options, rng, owned)
+	return _pick_within_tier(options, rng, host)
 
-## Uniform within the tier, except that ShopData.owned_family_chance of the
-## weapons come from a family the buyer carries, weighted by copies carried.
-func _pick_within_tier(options: Array, rng: RunRandom, owned: Array[WeaponData]) -> ShopEntryData:
+## Uniform within the tier, except for what the buyer's rack makes likelier.
+## The options are all of one kind.
+func _pick_within_tier(options: Array, rng: RunRandom, host: EntityModel) -> ShopEntryData:
+	if not options.is_empty() and options[0] is ItemData:
+		return _pick_item(options, rng, host)
+	return _pick_weapon(options, rng, host.weapons)
+
+## An item of a class the buyer holds weapons of weighs more, see
+## ShopData.class_item_step.
+func _pick_item(options: Array, rng: RunRandom, host: EntityModel) -> ShopEntryData:
+	var weights := PackedFloat32Array()
+	var leans := false
+	for option in options:
+		var weight := data.class_item_weight(_held_of_class(option as ItemData, host))
+		weights.append(weight)
+		leans = leans or weight > 1.0
+	# As below: a rack that prefers nothing draws exactly what it always drew.
+	if leans:
+		return rng.weighted_pick(RunRandom.Stream.SHOP, options, weights, player_index) as ShopEntryData
+	return rng.pick(RunRandom.Stream.SHOP, options, player_index) as ShopEntryData
+
+## The best of the item's classes, not their sum: an item that joins two builds
+## must not beat the pure pieces of both.
+static func _held_of_class(item: ItemData, host: EntityModel) -> int:
+	var most := 0
+	if item != null:
+		for tag in item.tags:
+			most = maxi(most, host.weapon_tag_count(tag))
+	return most
+
+## ShopData.owned_family_chance of the weapons come from a family the buyer
+## carries, weighted by copies carried.
+func _pick_weapon(options: Array, rng: RunRandom, owned: Array[WeaponData]) -> ShopEntryData:
 	var weights := PackedFloat32Array()
 	var carried := false
 	for option in options:

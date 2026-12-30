@@ -27,7 +27,7 @@ the order of size, never a target.**
 | bonuses | Small numbers. A large one belongs to a legendary item. |
 | weapons | Plain ideas first. No odd conditions, such as +50% damage to unhurt enemies. |
 | items | Like the bouncing ones: a mechanic made for its build and not a strong general bonus. |
-| shop | It leans towards the build a player is on: an item that carries the class of the weapons they hold turns up more often, about +10% for each such weapon, +50% at most. A mixed rack changes next to nothing. Agreed, not in the game yet. |
+| shop | It leans towards the build a player is on. In the game: an item carries the class of its build, and among the items of its tier it is 50% likelier for each weapon of that class the player holds, +300% at most, so four times as likely with six. Counted for each player alone. A mixed rack changes little. How often it shows: [balance.md](balance.md#what-the-shop-offers). |
 | bridges | Items, weapons and characters that join two builds are made last, once the builds exist. |
 | slots | Items are spread over the slots of the robot, so that no slot is crowded and none is empty. |
 | size | The rarer the item, the bigger it looks. The key item of a build may take the back. |

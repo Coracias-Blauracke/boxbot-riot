@@ -128,6 +128,8 @@ func _initialize() -> void:
 	_test_buying_a_weapon_takes_a_slot_and_selling_frees_it()
 	_test_a_full_rack_refuses_the_purchase_and_keeps_the_money()
 	_test_a_weapon_family_already_carried_is_offered_more_often()
+	_test_items_of_the_class_held_are_offered_more_often()
+	_test_the_settled_items_carry_their_class()
 	_test_the_offer_mix_comes_from_the_chance_not_the_pool_sizes()
 	_test_every_purchasable_describes_itself_the_same_way()
 	_test_weapon_and_item_purchases_are_tallied_apart()
@@ -3346,6 +3348,117 @@ func _test_a_weapon_family_already_carried_is_offered_more_often() -> void:
 	holder.add_weapon(gun_1)
 	holder.add_weapon(other)
 	_check_bool("the family carried most is fed most", absf(share.call(holder, 1.0) - 0.75) < 0.04, true)
+
+## Each weapon held of an item's class makes the item likelier inside its tier, up
+## to a ceiling: at 0.1 and 0.5 the sixth weapon adds nothing any more.
+func _test_items_of_the_class_held_are_offered_more_often() -> void:
+	print("\n-- the shop leans towards the class held --")
+	var red := _make_weapon("RED", 1, 25)
+	red.tags = [&"red"]
+	var blue := _make_weapon("BLUE", 1, 25)
+	blue.tags = [&"blue"]
+
+	var shop := _make_weapon_shop()
+	var red_item := _make_priced_item("RED_ITEM", 1, 10)
+	red_item.tags = [&"red"]
+	var plain := _make_priced_item("PLAIN", 1, 10)
+	shop.data.pool = [red_item, plain]
+	shop.data.weapon_offer_chance = 0.0
+	shop.data.offer_count = 1
+	shop.data.class_item_step = 0.1
+	shop.data.class_item_most = 0.5
+
+	for expected: Array in [[0, 1.0], [1, 1.1], [5, 1.5], [6, 1.5]]:
+		_check("the weight at %d weapons" % expected[0], shop.data.class_item_weight(expected[0]), expected[1])
+
+	var holding := func(rack: Array[WeaponData]) -> EntityModel:
+		var buyer := _make_wielder(6, 0)
+		for weapon in rack:
+			buyer.add_weapon(weapon)
+		return buyer
+	# The share of the red item among two of its tier, over many one-slot shops.
+	var share := func(buyer: EntityModel) -> float:
+		var rng := RunRandom.new(31337)
+		var hits := 0
+		for attempt in 4000:
+			shop.open(buyer, 1, rng)
+			if shop.offers[0].entry == red_item:
+				hits += 1
+		return hits / 4000.0
+	var near := func(got: float, wanted: float) -> bool: return absf(got - wanted) < 0.03
+
+	var nobody: EntityModel = holding.call([] as Array[WeaponData])
+	var devoted: EntityModel = holding.call([red, red, red, red, red, red] as Array[WeaponData])
+	_check_bool("nothing held: an even draw", near.call(share.call(nobody), 0.5), true)
+	_check_bool("another class held: still even", near.call(share.call(holding.call([blue, blue] as Array[WeaponData])), 0.5), true)
+	_check_bool("six held: 1.5 against 1", near.call(share.call(devoted), 0.6), true)
+	shop.data.class_item_step = 1.0
+	shop.data.class_item_most = 9.0
+	_check_bool("three held at a step of 1: 4 against 1", near.call(share.call(holding.call([red, red, red] as Array[WeaponData])), 0.8), true)
+
+	# Both classes of one item: the better one, 1 + 4, and not 1 + 4 + 2.
+	red_item.tags = [&"blue", &"red"]
+	var both: EntityModel = holding.call([blue, blue, red, red, red, red] as Array[WeaponData])
+	_check_bool("the best of two classes, not their sum", near.call(share.call(both), 5.0 / 6.0), true)
+
+	# One weapon of each class: every class gains the same, so between their items
+	# nothing moves.
+	red_item.tags = [&"red"]
+	plain.tags = [&"blue"]
+	_check_bool("a mixed rack prefers neither", near.call(share.call(holding.call([red, blue] as Array[WeaponData])), 0.5), true)
+	plain.tags = []
+
+	# Every player's own rack decides, in their own shop on the same generator.
+	var other := ShopManager.new()
+	other.data = shop.data
+	other.player_index = 1
+	var rng := RunRandom.new(77)
+	var hits := [0, 0]
+	for attempt in 2000:
+		shop.open(devoted, 1, rng)
+		other.open(nobody, 1, rng)
+		hits[0] += 1 if shop.offers[0].entry == red_item else 0
+		hits[1] += 1 if other.offers[0].entry == red_item else 0
+	_check_bool("six red weapons: 7 against 1", near.call(hits[0] / 2000.0, 7.0 / 8.0), true)
+	_check_bool("and the other player's shop does not follow", near.call(hits[1] / 2000.0, 0.5), true)
+
+	# Tiers first: an item of a tier that is not on sale yet stays away.
+	red_item.tier = 4
+	_check("a rare item is not pulled in early", share.call(devoted), 0.0)
+	red_item.tier = 1
+	red_item.max_copies = 1
+	devoted.add_item(red_item)
+	_check("nor is one past its limit", share.call(devoted), 0.0)
+
+	# Whoever holds nothing that matters is offered what they always were.
+	red_item.max_copies = 0
+	var rolls: Array = []
+	for step: float in [0.0, 1.0]:
+		shop.data.class_item_step = step
+		var fresh := RunRandom.new(5)
+		var seen := []
+		for attempt in 50:
+			shop.open(nobody, 1, fresh)
+			seen.append(shop.offers[0].entry)
+		rolls.append(seen)
+	_check_bool("no weapon of a class, no change in the draw", rolls[0] == rolls[1], true)
+
+func _test_the_settled_items_carry_their_class() -> void:
+	var classes: WeaponClassSet = load("res://content/weapons/classes/default_classes.tres")
+	var shop_data: ShopData = load("res://content/shop/default_shop.tres")
+	var carried: Dictionary = {}
+	var old_ones := 0
+	var unknown := 0
+	for item in shop_data.pool:
+		for tag in item.tags:
+			carried[tag] = carried.get(tag, 0) + 1
+			old_ones += 1 if item.is_old() else 0
+			unknown += 1 if classes.class_for_tag(tag) == null else 0
+	_check_int("what waits in old/ has no class", old_ones, 0)
+	_check_int("every class named is a real one", unknown, 0)
+	_check_bool("the authored shop leans at all", shop_data.class_item_weight(1) > 1.0, true)
+	_check_int("five bouncing items", carried.get(&"bouncy", 0), 5)
+	_check_int("five piercing items", carried.get(&"piercing", 0), 5)
 
 ## THE SCALABILITY GUARANTEE. The mix comes from an authored chance, never from
 ## how much content happens to exist - so authoring ninety more weapons must not

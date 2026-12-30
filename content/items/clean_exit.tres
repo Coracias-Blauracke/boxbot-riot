@@ -13,6 +13,7 @@ script = ExtResource("4_effect_free_pierce_on_kill")
 [resource]
 script = ExtResource("1_item_data")
 max_copies = 1
+tags = Array[StringName]([&"piercing"])
 dynamic_effects = Array[ExtResource("3_dynamic_effect")]([SubResource("effect_1")])
 display_key = "ITEM_CLEAN_EXIT"
 tier = 3
