@@ -201,8 +201,10 @@ func _initialize() -> void:
 	_test_robot_base_layers()
 	_test_characters_with_a_look_of_their_own()
 	_test_the_top_counts_what_is_worn()
+	_test_a_worn_thing_can_move()
+	_test_what_is_on_a_limb_does_not_raise_the_top()
 	_test_bought_items_show_on_the_robot()
-	_test_the_bouncing_items_have_a_look()
+	_test_the_items_of_finished_builds_have_a_look()
 	_test_the_body_squashes_after_each_footfall()
 	_test_the_authored_robot_is_drawable()
 	_test_a_flipbook_steps_through_its_frames_by_distance()
@@ -4242,7 +4244,7 @@ func _test_robot_base_layers() -> void:
 
 func _test_characters_with_a_look_of_their_own() -> void:
 	var base := load("res://content/appearances/robot_base.tres") as AppearanceData
-	for id: String in ["bank_shot", "pinball"]:
+	for id: String in ["bank_shot", "pinball", "skewer"]:
 		var character := load("res://content/characters/%s.tres" % id) as CharacterData
 		var look := character.appearance
 		_check_bool("%s has a head and a torso of its own" % id,
@@ -4307,8 +4309,11 @@ func _test_bought_items_show_on_the_robot() -> void:
 	holder.add_item(second)
 	_check_bool("two do", look.wearing(holder.items).layers.has(second.worn[0]), true)
 
-func _test_the_bouncing_items_have_a_look() -> void:
-	for id: String in ["ricochet_kit", "mirror_hull", "tracking_chip", "homing_core", "spare_spring"]:
+func _test_the_items_of_finished_builds_have_a_look() -> void:
+	for id: String in [
+		"ricochet_kit", "mirror_hull", "tracking_chip", "homing_core", "spare_spring",
+		"waxed_rounds", "railgun_coil", "clean_exit", "dead_end", "return_stroke",
+	]:
 		var item := load("res://content/items/%s.tres" % id) as ItemData
 		_check_bool("%s shows on the robot" % id, item.worn.is_empty(), false)
 		for layer in item.worn:
@@ -4326,6 +4331,33 @@ func _test_the_top_counts_what_is_worn() -> void:
 	_check("a hat raises the top", look.top(), -59.0)
 	hat.offset = Vector2.ZERO
 	_check("a thing on the body does not", look.top(), -44.0)
+
+func _test_a_worn_thing_can_move() -> void:
+	var fan := AppearanceLayer.new()
+	fan.picture = PlaceholderTexture2D.new()
+	(fan.picture as PlaceholderTexture2D).size = Vector2(160.0, 80.0)
+	fan.height = 20.0
+	_check("a still picture is all of itself", fan.frame_region(3.0).size.x, 160.0)
+	fan.frames = 4
+	fan.frames_per_second = 8.0
+	_check("one frame is a share of the row", fan.size().x, 10.0)
+	_check("as high as before", fan.size().y, 20.0)
+	_check("it starts on the first", fan.frame_region(0.0).position.x, 0.0)
+	_check("moves on at its own speed", fan.frame_region(0.26).position.x, 80.0)
+	_check("and comes round", fan.frame_at(0.51), 0)
+
+func _test_what_is_on_a_limb_does_not_raise_the_top() -> void:
+	var look := AppearanceData.new()
+	look.body_height = 60.0
+	look.body_offset = Vector2(0.0, -14.0)
+	var glove := AppearanceLayer.new()
+	glove.offset = Vector2(0.0, -40.0)
+	look.layers = [glove]
+	for place: AppearanceLayer.Place in [
+		AppearanceLayer.Place.ON_HAND, AppearanceLayer.Place.ON_FOOT, AppearanceLayer.Place.ON_LEG,
+	]:
+		glove.place = place
+		_check("the top is still the head's (%d)" % place, look.top(), -44.0)
 
 ## The squash answers the FEET: nothing at a footfall, deepest partway into the
 ## step, then a smaller stretch - and nothing at all standing still.

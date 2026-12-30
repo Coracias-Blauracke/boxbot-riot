@@ -98,6 +98,20 @@ enum Shape { ORB, SPINE, TRACER, PUFF, SAW, WRENCH = 6 }
 @export var damage_retained_on_pierce: float = 1.0
 @export var damage_retained_on_bounce: float = 1.0
 
+## The most a shot can grow to, as a share of what it was fired with. Without it
+## a gain on every enemy passed is exponential.
+const MOST_RETAINED := 2.0
+
+## What a shot is worth after one more enemy passed, or one more ricochet.
+static func retained_after(so_far: float, share: float) -> float:
+	return minf(so_far * share, MOST_RETAINED)
+
+## Whether an effect may turn it back at the end of its range. Not what comes
+## back anyway, what goes off or lies down where its throw ends, nor what its
+## range never ends: a homing shot, one off the walls, a fragment.
+func can_turn_back() -> bool:
+	return expires_at_range and not returns and wall_bounces <= 0 and rest_time <= 0.0 and not bursts_at_end
+
 ## How far this shot flies when fired by a weapon reaching `weapon_range`; INF
 ## when its range is not what ends it.
 func flight_limit(weapon_range: float, has_bounced: bool = false) -> float:

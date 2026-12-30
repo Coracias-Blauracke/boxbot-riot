@@ -36,7 +36,7 @@ Run every script from the project root:
 | all weapons in hand | `node output/weapons/lineup.cjs` | the weapon lineup |
 | the robot base | `node output/robot_base/draw.cjs` | head, torso, foot, assembled preview and the V4 slot map |
 | a character's look | `node output/robot_looks/draw.cjs [look]` | its head, torso, layers and `content/appearances/<look>.tres` |
-| items on the robot | `node output/robot_items/draw.cjs` | `art/robots/items/` and `content/item_looks/` |
+| items on the robot | `node output/robot_items/draw.cjs [build]` | `art/robots/items/` and `content/item_looks/` |
 | the robot's hands | `node output/robot_base/hands/draw.cjs` | the hand pictures |
 | a floor | `node output/floors/desert/draw.cjs [floor]` | `floor.png` |
 | its wall | `node output/floors/desert/walls/draw.cjs [floor]` | `walls.png`, `walls.json` |
@@ -142,7 +142,7 @@ world units; the atlas is drawn at 2 pixels each.
 
 ## The robot
 
-Bank Shot and Pinball have looks of their own. Every other character wears the same white
+Bank Shot, Pinball, Skewer, Bullseye, Wrecker and Brawler have looks of their own. Every other character wears the same white
 base: a body, two feet and a hand at each
 weapon, drawn as separate floating parts (`AppearanceData`). It is a template. Characters
 get looks of their own later, so nothing else may be drawn as white as it is.
@@ -179,11 +179,42 @@ by hand.
 A plain, recognisable object with its own colours that the robot wears, not a change to its
 shell. It is one layer or more, like a character's, and the item names them in `worn`.
 
+The items of a build are one file in `output/robot_items/`; `parts.cjs` holds what they share,
+such as a tube standing out of a plane or a flat thing with a thickness.
+
 - **One thing to a slot, the last bought.** It covers what the character came with, and that
   comes back when the item is sold. Two items on one slot both work; one shows.
 - `from_copy` shows a layer from that many copies on.
+- Keep it inside the area of its slot. The slots beside it may be taken too, and the face of
+  the character stays free unless the slot is on it.
 - `head_lift` raises the head for as long as the layer shows.
 - Whatever joins two parts needs a seat on both: a spring ends in a socket, not in the air.
+
+### A layer that moves
+
+For a thing seen at an angle, such as a fan or wings: the generator draws every frame, because
+turning a flat picture looks wrong in this perspective.
+
+- In the build's file give the layer `frames` and `frames_per_second`; `paint(ctx, frame)` is called for
+  each. They become one picture, a row of equal frames without repeating the first.
+- `plays` says when it moves: `always` (the default), `walking`, or `attacking`, which goes on
+  for half a second after every attack of any weapon (`Actor.ATTACK_SHOWN`). When it stops it
+  stays on the frame it is on.
+- The first frame has to look right by itself: the shop and the lobby show only that one.
+- The clocks are in `Actor.layer_clocks`, never on the layer.
+
+### A layer on a hand, a foot or a leg
+
+The places `on_hand`, `on_foot` and `on_leg` draw one picture on both of the pair, moved and
+mirrored with each. Draw round (0, 0), which is the middle of that part, in world units, facing
+right.
+
+- The robot has no drawn legs. `on_leg` is drawn at each foot but under it, so a thing that
+  stands above the foot is seated in it.
+- The hand is `hand_back.png` the right way up. The other two hands of a gun have another
+  shape, so what is worn there has to suit all three.
+- A fist weapon has a hand of its own in its picture and shows no hand layer, so an item for
+  the hands needs a second layer elsewhere, as Hand Wraps have on the feet.
 
 The [V4 slot map](../output/robot_base/slot_map_v4.png) is a drawing reference.
 It groups paired parts such as feet under one number. The shoulder guard (13) is

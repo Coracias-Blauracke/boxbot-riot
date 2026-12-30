@@ -41,9 +41,14 @@ var _seen_on_screen: bool = false
 ## Damage kept so far, through every creature passed and every ricochet.
 var _retained: float = 1.0
 var _bounces: int = 0
+## Enemies it has been through.
+var _pierced: int = 0
 var _wall_bounces_left: int = 0
 var _until_pulse: float = 0.0
 var _returning: bool = false
+## Sent back by an effect, once in its life; `_turning` until the next step.
+var _turned: bool = false
+var _turning: bool = false
 ## Seconds left of lying in wait, or -1 while it flies.
 var _rest_left: float = -1.0
 
@@ -165,6 +170,10 @@ func _physics_process(delta: float) -> void:
 
 	if _returning and not _come_back():
 		return
+	if _turning:
+		_turn()
+		if is_queued_for_deletion():
+			return
 	if data != null and data.homing_turn > 0.0 and not _returning:
 		_home_in(delta)
 
@@ -209,8 +218,9 @@ func _physics_process(delta: float) -> void:
 			_reach_the_end()
 		else:
 			global_position = world.clamp_to_bounds(global_position)
-			_end()
-			return
+			if not _sent_back():
+				_end()
+				return
 
 	if data != null and data.expires_off_screen:
 		var on_screen := _visible_area().grow(data.collider_radius).has_point(global_position)
@@ -248,7 +258,7 @@ func _come_back() -> bool:
 func _rebound() -> void:
 	_wall_bounces_left -= 1
 	_bounces += 1
-	_retained *= data.damage_retained_on_bounce
+	_retained = ProjectileData.retained_after(_retained, data.damage_retained_on_bounce)
 	var kept := world.clamp_to_bounds(global_position)
 	var out := global_position - kept
 	if absf(out.x) > 0.0:
@@ -265,6 +275,8 @@ func _reach_the_end() -> void:
 		_returning = true
 		_reach = INF
 		_already_hit.clear()
+	elif _sent_back():
+		return
 	elif data != null and data.rest_time > 0.0 and _rest_left < 0.0:
 		_rest_left = data.rest_time
 		_capsule.height = _capsule.radius * 2.0
@@ -272,6 +284,35 @@ func _reach_the_end() -> void:
 		queue_redraw()
 	else:
 		_end()
+
+## Asks the shooter's effects whether it flies back the way it came, to where it
+## was fired. Never twice, and never after a bounce, which has no range to end.
+func _sent_back() -> bool:
+	if _turned or _bounces > 0 or data == null or not data.can_turn_back():
+		return false
+	if shooter == null or not shooter.listens_for(Hooks.Hook.ON_RANGE_END):
+		return false
+	var impact := _impact(null, global_position)
+	shooter.notify(Hooks.Hook.ON_RANGE_END, impact)
+	if not impact.turn_back:
+		return false
+	_turned = true
+	# Only at the next step: what the last one passed is still being reported.
+	_turning = true
+	# A step more than the way back: nothing its last step reaches is hit, and who
+	# stands at the muzzle is who chases the shooter.
+	_reach = _distance * 2.0 + speed * get_physics_process_delta_time()
+	_lifetime = maxf(_lifetime, _distance / maxf(speed, 1.0) + 0.2)
+	return true
+
+func _turn() -> void:
+	_turning = false
+	direction = -direction
+	rotation = direction.angle()
+	_already_hit.clear()
+	# Whoever it is still inside of does not enter it again.
+	for area in get_overlapping_areas():
+		_on_area_entered(area)
 
 ## The end of a flight that hit nothing last.
 func _end() -> void:
@@ -369,6 +410,8 @@ func _hit(target: EntityModel, at: Vector2) -> void:
 	# not mow down a whole line at full power.
 	var damage := snapshot.to_damage_event(_distance + _barrel, _retained)
 	damage.bounces = _bounces
+	damage.pierced = _pierced
+	damage.pierces_left = pierce_left
 	var dealt := target.apply_damage(damage)
 	if data != null and not is_zero_approx(data.knockback):
 		target.shove(direction * data.knockback)
@@ -390,15 +433,16 @@ func _hit(target: EntityModel, at: Vector2) -> void:
 	if not impact.consume_projectile:
 		if pierce_left > 0:
 			pierce_left -= 1
+			_pierced += 1
 			if data != null:
-				_retained *= data.damage_retained_on_pierce
+				_retained = ProjectileData.retained_after(_retained, data.damage_retained_on_pierce)
 			return
 		if bounce_left > 0 and shooter != null:
 			if not shooter.rng.chance(RunRandom.Stream.COMBAT, _keep_chance):
 				bounce_left -= 1
 			_bounces += 1
 			if data != null:
-				_retained *= data.damage_retained_on_bounce
+				_retained = ProjectileData.retained_after(_retained, data.damage_retained_on_bounce)
 			_bounce_from(at, impact.may_return_to_shooter)
 			return
 
@@ -430,6 +474,7 @@ func _bounce_from(at: Vector2, off_shooter: bool) -> void:
 	var nearest := shooter.rng.chance(RunRandom.Stream.COMBAT, _seek_chance)
 	var chosen := Ricochet.pick(spots, at, nearest, shooter.rng)
 	_homeward = null
+	_turning = false
 	if chosen < 0:
 		direction = Vector2.from_angle(randf() * TAU)
 	else:

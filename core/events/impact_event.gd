@@ -29,6 +29,8 @@ var bounce_left: int = 0
 var bounces: int = 0
 ## The shot may pick whoever fired it as the next target and bounce off them.
 var may_return_to_shooter: bool = false
+## Set on ON_RANGE_END: the shot flies back the way it came instead of ending.
+var turn_back: bool = false
 
 ## Damage actually dealt to this target, filled in after the target's pipeline.
 var damage_dealt: float = 0.0

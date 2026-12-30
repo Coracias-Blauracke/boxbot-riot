@@ -44,7 +44,7 @@ const KNOWN: Array[StringName] = [
 	&"id", &"note", &"tags", &"dmg", &"every", &"delay", &"price", &"range", &"crit", &"crit_x", &"el", &"share", &"also",
 	&"cone", &"fan", &"ring", &"spread", &"pierce", &"bounce", &"burst", &"windup", &"lead", &"heat", &"target",
 	&"shot", &"shot_id", &"beam", &"swing", &"orbit", &"machine", &"strike", &"at_self", &"pulses", &"scatter",
-	&"fx", &"stats", &"stats_per_tier", &"throw", &"falloff", &"recoil", &"kick", &"look", &"build",
+	&"fx", &"stats", &"stats_per_tier", &"throw", &"throw_ahead", &"falloff", &"recoil", &"kick", &"look", &"build",
 ]
 
 var _check_only := false
@@ -221,6 +221,7 @@ func _armed(row: Dictionary, damage: int, shot: ProjectileData) -> WeaponData:
 			if row.has("throw"):
 				weapon.thrown = shot
 				weapon.thrown_share = row["throw"]
+				weapon.thrown_ahead = row.get("throw_ahead", 0.0)
 		WeaponData.DeliveryKind.ORBIT:
 			var ring: Dictionary = row["orbit"]
 			weapon.orbit = OrbitData.new()

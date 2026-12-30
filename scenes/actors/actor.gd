@@ -170,6 +170,11 @@ const FACING_DEADZONE := 20.0
 ## horde bunched up. A real change of course lasts far longer than this.
 const FACING_HOLD := 0.15
 var _turn_pending: float = 0.0
+## How long each AppearanceLayer.Plays has gone on, in that order.
+var layer_clocks: Vector3 = Vector3.ZERO
+## A worn thing that moves with attacks goes on this long after each.
+const ATTACK_SHOWN := 0.5
+var _attack_shown: float = 0.0
 
 @onready var _shape: CollisionShape2D = $CollisionShape2D
 
@@ -191,6 +196,7 @@ func _ready() -> void:
 	# mipmaps. A creature's sheet is two, which the plain filter shrinks cleanly.
 	if data != null and data.appearance != null:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		$WeaponMount.child_entered_tree.connect(_on_weapon_mounted)
 	if data != null:
 		var circle := CircleShape2D.new()
 		circle.radius = data.collider_radius
@@ -257,6 +263,8 @@ func _advance_gait(moved: Vector2, delta: float) -> void:
 	_gait_motion = lerpf(_gait_motion, wanted, clampf(GAIT_EASE * delta, 0.0, 1.0))
 	if data.appearance != null:
 		_gait_phase = data.appearance.advance_phase(_gait_phase, travelled)
+		layer_clocks += Vector3(delta, delta * _gait_motion, minf(delta, _attack_shown))
+		_attack_shown = maxf(0.0, _attack_shown - delta)
 	else:
 		_gait_phase = look.advance_phase(_gait_phase, travelled, delta)
 	var heading := _facing_motion(moved)
@@ -274,6 +282,9 @@ func _advance_gait(moved: Vector2, delta: float) -> void:
 				_since_turn = 0.0
 				_facing = facing
 	_since_turn += delta
+
+func _on_weapon_mounted(weapon: Node) -> void:
+	(weapon as Weapon).attack_finished.connect(func(_done: Weapon) -> void: _attack_shown = ATTACK_SHOWN)
 
 ## Which way the figure turns to face, as this frame's movement. A player faces
 ## where they went; Enemy overrides it with where it MEANT to go.
@@ -311,7 +322,7 @@ func _draw() -> void:
 		return
 
 	if data.appearance != null and data.appearance.body != null:
-		_draw_parts(_worn_look())
+		_draw_parts(worn_look())
 		return
 	if look is LayeredFlipbookData and look.sheet != null:
 		_draw_layered(look as LayeredFlipbookData)
@@ -365,7 +376,7 @@ var _worn_version := -1
 
 ## The look with everything bought so far on it, put together again only when
 ## that changes.
-func _worn_look() -> AppearanceData:
+func worn_look() -> AppearanceData:
 	if model == null:
 		return data.appearance
 	if _worn == null or _worn_version != model.items.version:
@@ -390,11 +401,11 @@ func _draw_parts(look: AppearanceData) -> void:
 		draw_set_transform(
 			Vector2(0.0, RobotFigure.floor_y(look) - body_size.x * 0.5), PI * 0.5 * _facing, Vector2.ONE
 		)
-		RobotFigure.draw_body(self, look, Rect2(-body_size * 0.5, body_size), look.tint.darkened(0.6))
+		RobotFigure.draw_body(self, look, Rect2(-body_size * 0.5, body_size), look.tint.darkened(0.6), layer_clocks)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 
-	RobotFigure.draw(self, look, Transform2D.IDENTITY, _facing, _gait_phase, _gait_motion)
+	RobotFigure.draw(self, look, Transform2D.IDENTITY, _facing, _gait_phase, _gait_motion, layer_clocks)
 
 	if model != null:
 		_draw_health_bar(data.drawn_radius(), look.top() - 14.0)

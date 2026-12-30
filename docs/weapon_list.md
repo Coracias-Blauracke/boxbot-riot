@@ -2,7 +2,7 @@
 
 123 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far the Carom Pistol, Lucky Break, Tri Core Cannon and Spike Knuckles; the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing and piercing ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -32,6 +32,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `rapid` | ATTACK_SPEED |
 | `blade` | MELEE_DAMAGE, CRIT_CHANCE |
 | `bouncy` | damage after a bounce, a little LIFESTEAL |
+| `piercing` | damage to enemies behind the first, RANGE |
 | `bloody` | BLEED_CHANCE, BLEED_DAMAGE |
 | `fist` | ARMOR, DODGE |
 | `elemental` | ELEMENTAL_DAMAGE, STATUS_CHANCE; on every weapon whose damage is elemental |
@@ -87,7 +88,7 @@ a small `share`. One activation rolls one crit.
 | Nail Gun | 4 / 6 / 10 / 15 | 0.6 s | 16 | Short range, straight through the first bug. |
 | Last Word | 6 / 9 / 14 / 22 | 1.5 s | 18 | A kill lets it speak again at once. |
 
-### Precision (11)
+### Precision (10)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
@@ -100,7 +101,6 @@ a small `share`. One activation rolls one crit.
 | Trophy Rifle | 25 / 39 / 60 / 93 | 1.4 s | 20 | Big game only: +80% against anything with 40 health or more. |
 | Marksman Rifle | 14 / 22 / 34 / 52 | 0.95 s | 20 | Every hit on the same bug lands harder than the last. |
 | Jackpot Revolver | 13 / 20 / 31 / 48 | 1.1 s | 16 | One shot in eight pays five times over. |
-| Coil Lance | 31 / 48 / 74 / 115 | 1.9 s | 28 | Charges in your hand, then goes through everything. |
 | Laser Sight | 6 / 9 / 14 / 22 | 1 s | 18 | A thin red line that never misses. |
 
 ### Ricochet (6)
@@ -114,13 +114,15 @@ a small `share`. One activation rolls one crit.
 | Trick Pistol | 5 / 8 / 12 / 19 | 1.1 s | 16 | Weak on the first bug, three times as strong after a bounce. |
 | Echo Rifle | 13 / 20 / 31 / 48 | 1.5 s | 20 | Heavy round, one bounce, no strength lost. |
 
-### Piercing (3)
+### Piercing (5)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Anti Tank Rifle | 9 / 14 / 22 / 34 | 1.5 s | 22 | Each bug it goes through makes the next hit harder. |
-| Harpoon Gun | 15 / 23 / 36 / 56 | 1.6 s | 20 | Goes through two and drags them along. |
-| Crossbow | 8 / 12 / 19 / 30 | 1.15 s | 16 | One bolt through two bugs, and it slows them down. |
+| Crossbow | 9 / 14 / 22 / 34 | 1.15 s | 16 | One bolt through three bugs. |
+| Harpoon Gun | 14 / 22 / 34 / 52 | 1.6 s | 20 | Goes through three and shoves back whatever it hits. |
+| Anti Tank Rifle | 9 / 14 / 22 / 34 | 1.7 s | 22 | Each bug it goes through makes the next hit harder, up to double. |
+| Coil Lance | 20 / 31 / 48 / 74 | 2.2 s | 28 | Charges in your hand, then goes through everything. |
+| Rebar Spear | 12 / 19 / 29 / 45 | 1.45 s | 18 | A blow that lands sends a bar straight on through the rest. |
 
 ### Explosive (13)
 
@@ -192,7 +194,7 @@ a small `share`. One activation rolls one crit.
 | Kukri | 11 / 17 / 26 / 41 | 1.7 s | 18 | Two crossed cuts, and two chances of a wound. |
 | Cargo Hook | 17 / 26 / 41 / 63 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
 
-### Melee (26)
+### Melee (25)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
@@ -208,7 +210,6 @@ a small `share`. One activation rolls one crit.
 | Brass Knuckles | 23 / 36 / 55 / 86 | 1.15 s | 14 | Uppercuts, as fast as they come. A fifth of them crit. |
 | Katana | 15 / 23 / 36 / 56 | 2 s | 22 | Two long crossed cuts. A quarter of them crit. |
 | Monkey Wrench | 29 / 45 / 70 / 108 | 1.45 s | 14 | The right tool for everything. |
-| Rebar Spear | 5 / 8 / 12 / 19 | 1.45 s | 18 | Reaches further than anything with a handle should. |
 | Steel Pipe | 17 / 26 / 41 / 63 | 1.95 s | 18 | Down, and straight back up again. Both send bugs flying. |
 | Baseball Bat | 30 / 47 / 72 / 112 | 1.45 s | 18 | Sends one bug to the other side of the arena. |
 | Garden Fork | 7 / 11 / 17 / 26 | 1.45 s | 16 | Wide enough for three. |

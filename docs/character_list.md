@@ -1,6 +1,6 @@
 # Character list
 
-The 63 characters. **Bold** ones are settled for a build and live in
+The 64 characters. **Bold** ones are settled for a build and live in
 `content/characters/`; the rest wait in `content/old/characters/`. When one changes, change its row in the same
 commit.
 
@@ -84,3 +84,4 @@ commit.
 | Loaded Dice | 80 Max HP; 440 Movement Speed; -10% Melee Damage; -10% Ranged Damage; -10% Elemental Damage; Each reroll: gain 1 at random: +2 Max HP, +1% Attack Speed, +1% Crit Chance, +10 Range; Rerolls cost 20% less | Carom Pistol I |
 | **Bank Shot** | 100 Max HP; 440 Movement Speed; -50% damage before a bounce; +50% damage after a bounce | Carom Pistol I |
 | **Pinball** | 100 Max HP; 440 Movement Speed; +1 Bouncing; -30% damage; Melee Damage, Ranged Damage and Elemental Damage you collect count 30% less | Carom Pistol I |
+| **Skewer** | 100 Max HP; 440 Movement Speed; +2 Piercing; -40% damage to the first enemy a shot hits | Crossbow I |

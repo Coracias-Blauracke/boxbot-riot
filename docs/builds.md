@@ -10,6 +10,29 @@ Every number here is a starting value, class steps included. They are all balanc
 later, by simulation and by playing. Settled content is in `content/`, everything older in
 `content/old/`.
 
+## Rules for every build
+
+The user's, for everything designed from here on. **A number in them is an example that shows
+the order of size, never a target.**
+
+| about | rule |
+|---|---|
+| pace | An ordinary weapon attacks about once a second at the fastest. Fast ones are few, because they pile up statuses too easily. |
+| numbers | Small ones, for damage and for health. Nobody starts with large damage; it grows with the run. |
+| health | A player starts with about 20 HP and not 100. What enemies deal, and everything that gives or costs health, follows from that. |
+| melee | It hits everybody its motion covers, so it has piercing without a limit built in. It also has to come close, and has no mechanic such as bouncing. So it hits a LITTLE harder than a gun, no more. |
+| enemies | They do not die in one hit in masses. A special one takes many: in Brotato with raised health, wave 5 has an enemy with about 150 HP against pistols that hit for 4 or 5. |
+| no weapon | mows down everything at once. |
+| growth | Clearing fast is earned: by a player who puts everything into damage and survives by dodging. |
+| bonuses | Small numbers. A large one belongs to a legendary item. |
+| weapons | Plain ideas first. No odd conditions, such as +50% damage to unhurt enemies. |
+| items | Like the bouncing ones: a mechanic made for its build and not a strong general bonus. |
+| shop | It leans towards the build a player is on: an item that carries the class of the weapons they hold turns up more often, about +10% for each such weapon, +50% at most. A mixed rack changes next to nothing. Agreed, not in the game yet. |
+| bridges | Items, weapons and characters that join two builds are made last, once the builds exist. |
+| slots | Items are spread over the slots of the robot, so that no slot is crowded and none is empty. |
+| size | The rarer the item, the bigger it looks. The key item of a build may take the back. |
+| movement | An item on the robot may be animated: a fan with three blades, mechanical wings. |
+
 ## 1. Bouncing
 
 ### How it should work
@@ -110,7 +133,66 @@ sight in the far eye (Homing Core), the head on a spring (Spare Spring).
 | `LIFESTEAL` is the chance that a hit heals 1 HP, and no longer a share of the damage. | in game |
 | Items with a limit of copies: at the limit an item no longer turns up in that player's shop. For the whole game, not only this build. `ItemData.max_copies`. | in game |
 
-## 2. Statuses
+## 2. Piercing
+
+One shot goes through the queue. The player runs so that the crowd strings out behind them,
+turns and shoots along it: their path decides how many are hit.
+
+### How it should work
+
+| point | state |
+|---|---|
+| Piercing works for guns, for beams and for the bar of the Rebar Spear. A blow has none. | in game |
+| A shot uses up its piercing first and only then bounces. | in game |
+| The first enemy a shot hits is the first one only: nobody after it, after a bounce or on the way back counts as the first again. | in game |
+| A shot that grows with every enemy it passes stops at double damage. | in game |
+| A lone enemy is the weak side. Dead End repairs it, and Return Stroke hits a boss twice. | in game |
+
+### Weapons
+
+All five carry the class `piercing` and nothing else, and take 40 to 60% of their stat.
+
+| weapon | piercing | pace | grows with | its own effect | state |
+|---|---|---|---|---|---|
+| Crossbow | 2 | a bit slower than one a second | Ranged 60% | none, the plain one | in game |
+| Harpoon Gun | 3 | slow, one in 1.6 s | Ranged 50% | shoves back what it hits; loses nothing on the way through | in game |
+| Anti Tank Rifle | 6 | slow, one in 1.7 s | Ranged 40% | each enemy passed makes the next hit 20% harder, up to double | in game |
+| Coil Lance | 30, so everything | very slow, one in 2.2 s | Ranged 50% | charges for half a second | in game |
+| Rebar Spear | 2, for its bar | one in 1.45 s | Melee 60% | a melee weapon: a blow that lands sends ONE bar straight ahead, 400 far, for half the damage | in game |
+
+### Class
+
+| point | state |
+|---|---|
+| +1 damage to enemies behind the first at 2, 4 and 6 weapons, +15 Range at 3 and 5. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Waxed Rounds | 1 | any | +1 damage to enemies behind the first | in game |
+| Railgun Coil | 2 | any | +1 Piercing for every weapon; hits deal 8% less, melee too | in game |
+| Clean Exit | 3 | 1 | an enemy a projectile kills does not use up its piercing. A shot with none left still stops. Beams are left out | in game |
+| Dead End | 3 | 1 | the first enemy a shot hits takes 10% more damage for every piercing the shot has, up to 50% | in game |
+| Return Stroke | 5 | 1 | at the end of its range, or at the wall, a projectile turns back once with the piercing it has left and can hit everybody again; hits deal 20% less, melee too | in game |
+
+- A shot that has turned ends where it was fired. It does not follow the player.
+- Return Stroke works on whatever its range ends, rockets and shotguns too. It leaves alone
+  grenades and mines, homing shots, fragments, beams, and a shot that has bounced.
+- **The combination**: Return Stroke with the Coil Lance or the Anti Tank Rifle hits the queue
+  on the way out and on the way back.
+
+What each looks like on the robot: a wax candle (Waxed Rounds), a winding of copper wire
+(Railgun Coil), a gun-cleaning rod (Clean Exit), a no through road sign (Dead End), a
+weathervane that turns when shooting (Return Stroke).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Skewer | +2 Piercing for every weapon, shotguns too; the first enemy a shot hits takes 40% less | in game |
+
+## 3. Statuses
 
 Not started. Noted while working on bouncing.
 

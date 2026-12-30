@@ -11,6 +11,6 @@ lifetime = 0.9
 expires_at_range = true
 tint = Color(0.9372549, 0.72156864, 0.32941177, 1)
 shape = 2
-damage_retained_on_pierce = 1.3
+damage_retained_on_pierce = 1.2
 collider_radius = 8.0
 display_key = "PROJ_ANTI_TANK_RIFLE_SHOT"

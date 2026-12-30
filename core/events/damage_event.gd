@@ -49,6 +49,11 @@ var echoed: bool = false
 
 ## How many times the shot had ricocheted when it landed.
 var bounces: int = 0
+## How many enemies the shot had been through before this one.
+var pierced: int = 0
+## How many more it may still go through, or -1 for what is no shot: a blow, a
+## blast, a jump of lightning.
+var pierces_left: int = -1
 
 ## The amount as it was sent, before either side's effects had their say.
 var sent: float = 0.0

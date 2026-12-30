@@ -205,7 +205,9 @@ static func _delivery_text(weapon: WeaponData) -> Array[String]:
 		WeaponData.DeliveryKind.SUMMON:
 			if weapon.summon != null:
 				texts.append(weapon.summon.describe())
-	if weapon.thrown != null:
+	if weapon.thrown != null and weapon.thrown_ahead > 0.0:
+		texts.append("A blow that lands sends a bar straight ahead for %d%% damage" % roundi(weapon.thrown_share * 100.0))
+	elif weapon.thrown != null:
 		texts.append("A blow that lands throws a spike at a random other enemy for %d%% damage" % roundi(weapon.thrown_share * 100.0))
 	for strike in weapon.strikes:
 		if strike == null:
@@ -237,7 +239,9 @@ static func _flight_text(shot: ProjectileData) -> Array[String]:
 	if shot.damage_retained_on_bounce > 1.0:
 		texts.append("+%d%% damage per ricochet" % roundi((shot.damage_retained_on_bounce - 1.0) * 100.0))
 	if shot.damage_retained_on_pierce > 1.0:
-		texts.append("+%d%% damage per enemy pierced" % roundi((shot.damage_retained_on_pierce - 1.0) * 100.0))
+		texts.append("+%d%% damage per enemy pierced, up to +%d%%" % [
+			roundi((shot.damage_retained_on_pierce - 1.0) * 100.0), roundi((ProjectileData.MOST_RETAINED - 1.0) * 100.0)
+		])
 	if not is_zero_approx(shot.knockback):
 		texts.append("Pulls enemies in" if shot.knockback < 0.0 else "Knocks enemies back")
 	return texts

@@ -1,555 +1,426 @@
 # Build proposals
 
-Claude's proposal for every build after bouncing, for the user to go through. **Everything
-here is an idea and nothing is in the game.** What the user accepts moves to
-[builds.md](builds.md); what they reject is deleted from this file.
+Proposals for every build after bouncing. **What is described here is not in the game yet.** A
+build that goes into the game moves to [builds.md](builds.md) and is deleted from here. Rapid
+fire is skipped for now. Every number is a starting value.
 
 ## How to read it
 
-- Every number is a starting value. Tier multipliers of weapons stay as they are.
-- **From** says where a thing comes from: `old` is taken as it is from `content/old/`,
-  `changed` is an old one with a new rule, `new` does not exist. An old weapon keeps what it
-  does; its class and what it grows with are part of the proposal.
-- "Grows with": low is about 30% of the stat, medium 50 to 80%, full 100%.
-- **(code)** marks what the game cannot do yet. Everything else is data.
-- Characters have no starting weapon, as agreed for the whole game.
+- **every** is the whole time between attacks. For melee, `delay` for the table is given too; the motion takes the rest.
+- **grows with** is `share` (or `also`) in tools/weapon_families.gd. 50% = 0.5.
+- **bench** is `mixed / boss` in seconds: time from the first hit to 80% of 45 bugs dead, and to 900 HP dead, six tier I weapons, no stats, class bonuses off, seed 1. Guns by the `play` bot, melee by `hunt`. One seed, so only for comparing. `-` = not dead in 30 s. These were run with the NEW numbers in a throwaway copy of the project. "est." = not run in this form.
+- **Yardstick**, finished build: Carom Pistol 16.5 / - (785 of 900), Lucky Break 11.4 / -, Tri Core 10.5 / 22.7, Spike Knuckles 2.3 / 9.4.
+- A weapon carries ONLY its build's class, plus `elemental` when its damage is elemental. Drop `gun`, `blade` and `rapid` from what is taken over, as bouncing did.
+- "Hits deal N% less" = `EffectConditionalDamage`, ALWAYS, negative bonus. It does not touch status ticks.
+- Characters are 100 Max HP and 440 Movement Speed unless it says otherwise.
+- **(code)** = the game cannot do it yet. No mark = data only.
+- `copies` empty = any number.
 
-The same rules as in bouncing: classes are subtle and give something at every count from two
-to six, a weapon does one thing, and every build has a weak side that one of its own items
-repairs.
+## Facts the numbers rest on
 
-## The builds at a glance
+1. **Whole points swallow small percentages.** Damage is floored once, at the end. A 5-damage pistol with +10% is 5.5, so 5: nothing. A cut costs a whole point at once: 5 x 0.95 = 4. So small class steps here are flat (+1), and percentages below about 15% are used only where hits are big or the reward is not damage.
+2. **`share` does not reach explosions.** A weapon's blast reads `combined_stat`, which takes 100% of the holder's stat times the blast's own share. Every launcher, Molotov, cloud and strike breaks the "not 100%" rule today, whatever its row says. Fix once, in tools/build_weapons.gd: a row with a `share` and a blast or a strike also writes `stat_inheritance` for its own damage stat with that share. Tested in the copy; it is two lines.
+3. **`also` does not reach explosions either.** `_blast()` writes only the weapon's own stat. Needed by Mortar Nest and Pulse Emitter.
+4. **`cleave` above 1 is exponential.** Scythe Arm: 1.2^10 = 6 times. It gets a ceiling or loses it. `keep_pierce` and `keep_bounce` have one: a shot never grows past double (`ProjectileData.MOST_RETAINED`).
+5. **`EffectBlast` on a kill has no guard against its own kills**, so Chain Detonator runs through a pack without end. `EffectBlastOnEvent` has one (`busy`).
+6. **`EffectApplyStatusOnHit` on an item grows with the square of the copies** when the item also gives chance: 3 copies are 3 stacks at a higher chance. Items here give a base chance and no chance stat.
+7. **`EffectDamageVersusStatus` does not ask `is_hit()`**, so on an item or a character it also multiplies burn, bleed and poison ticks. Add the check before Cold ships.
+8. **`STATUS_CHANCE` is read by bleed, shock and corrode only.** The `elemental` class steps at 3 and 5 do nothing for fire and cold.
+9. **Bleed and poison ticks are counted twice in DAMAGE_DEALT** (`damage_counter` is DAMAGE_DEALT and `apply_damage` adds it too). Harmless in play; bench "dealt" is too high for them.
+10. Siege Gun's note says 6% of max health; the table gives 13.2%.
 
-| no. | build | in one sentence | weak side | what repairs it |
-|---|---|---|---|---|
-| 2 | Fire | light one, let the crowd burn | a lone boss carries one fire only | Flash Point |
-| 3 | Poison | every hit is a debt that never ends | the crowd dies before poison matters | Plague Vector |
-| 4 | Bleed | pick a victim and do not let go | changing the target loses everything | Arterial Spray |
-| 5 | Cold | slow them down, then shatter them | weak against what is not slowed yet | Frost Vent |
-| 6 | Lightning | the stat hits for you, not the weapon | armour, short reach | Grounding Rod |
-| 7 | Precision | few shots, each of them counts | crowds | Overkill |
-| 8 | Rapid fire | a wall of small bullets | armour | Acid Belt |
-| 9 | Explosions | one shot for the whole pack | a single fast target | Direct Hit |
-| 10 | Heavy blows | one swing, one corpse | being surrounded | Domino |
-| 11 | Fists | the longer the fight, the harder the punch | has to stand in the crowd | Second Skin |
-| 12 | Machines | build a fort and hold it | the fight moves away from the fort | Tow Cable |
-| 13 | Tank | armour is the weapon | kills slowly, so earns less scrap | Thorn Matrix |
-| 14 | Regeneration | healing is the ammunition | does nothing at full health | Overflow Valve |
-| 15 | Runner | never stop | stopping, and corners | Coiled Spring |
-| 16 | Scrap | rich now or strong now | every coin kept is a coin not spent | Golden Heart |
-| 17 | Piercing | line them up, one shot for the queue | a lone enemy | Dead End |
+## Shared code, and which build brings it
 
-Statuses are four builds here and not one, because they ask for different play: fire wants
-many targets, poison wants time, bleed wants one target, cold wants a partner.
+| piece | first needed by | used again by |
+|---|---|---|
+| `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED and FIRST_HIT in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
+| Conditions NOT_CRITICAL, MELEE_BLOW, NOT_BLAST (needs `DamageEvent.from_blast`) | Precision, Heavy, Explosions | |
+| `share` and `also` reach blasts (builder) | Fire | Poison, Cold, Explosions, Lightning, Runner, Machines, Regeneration |
+| `TargetWithoutStatus` selector | Fire | bridges |
+| `EffectPassStatusOnKill` {status, share, most, radius} | Poison | Bleed |
+| `is_hit()` check in `EffectDamageVersusStatus` | Cold | |
+| Shock cannot land again on the same enemy for 2 s after it ends | Lightning | Cold (Black Ice), Regeneration |
+| ON_DAMAGE_TAKEN and ON_HEAL reach the effects of weapons held; flat `buff` in the builder | Tank | Regeneration |
+| `EffectDampenStats` may also amplify (own field `share_gained`, own wording) | Heavy | Regeneration |
 
 ---
-
-## 2. Fire
-
-**How it plays.** Every fire weapon always lights what it hits. There is one fire per enemy,
-so a second hit on a burning one is half wasted. The player sweeps over the crowd instead of
-finishing anybody, and the dead pass the fire on.
-
-**Class `fire`**: 2: +10% Burn Spread Radius, 3: +1 Burn Damage, 4: +10% Burn Spread Radius,
-5: +10% Burn Spread Radius, 6: +1 Burn Damage. Burn deals 3 a tick, so one point is already a third.
-
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Flare Gun | changed | 1.3 s | Elemental, low | Always lights. Aims at an enemy that is not burning yet. **(code)**: such a target selector |
-| Dragon Breath | changed | 1.3 s | Elemental, low | A shotgun, short range. Every pellet lights, so it opens on a whole front rank. |
-| Molotov | changed | 2.4 s | Elemental, low | A puddle that lights whoever walks through it. |
-| Nest Torch | changed | stream | Elemental, low | Short range, always lights. The steady one, for armour and bosses. |
-| Thermal Lance | changed | 1.5 s | Melee, medium | Melee: a long thrust through a line, lights all of it. |
-
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Hot Coil | old | 1 | any | +2 Burn Damage; -4 Max HP |
-| Dry Grass | new | 2 | 2 | +1 Burn Spread Targets |
-| Flash Point | new | 3 | 1 | A hit on a burning enemy deals the five ticks of its fire at once, then lights it again if the weapon does. **(code)** |
-| Pyrojoy | changed | 3 | 1 | +2% Attack Speed for every burning enemy, up to +40%. **(code)** |
-| Firestorm | new | 5 | 1 | A burning enemy that dies lights EVERYBODY within the spread radius; hits deal 25% less |
-
-| character | from | what it does |
-|---|---|---|
-| Pyromaniac | changed | Every hit lights, whatever the weapon. Hits themselves deal 50% less. |
-
-**The combination**: Firestorm in a horde is a chain that runs through the whole arena.
-Flash Point does nothing there and everything on the boss, so a full build wants both.
-
-## 3. Poison
-
-**How it plays.** One dose is 1 damage a second for ever, and doses add up without a limit.
-The player looks for the most HITS, not the biggest ones, and then stays alive while the
-debt is collected. The best boss build in the game and the slowest start.
-
-**Class `chemical`**: 2: +1% Poison Chance, 3: +5% Poison Rate, 4: +1% Poison Chance,
-5: +5% Poison Rate, 6: +1% Poison Chance and +5% Poison Rate.
-
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Toxic Dart | old | 0.85 s | Ranged, low | One dart, one certain dose. |
-| Pest Sprayer | changed | stream | nothing | 1 damage and a 5% chance of a dose on every hit. |
-| Gas Grenade | old | 2.4 s | Elemental, low | A cloud that doses whoever stands in it. |
-| Poison Dagger | old | 1.15 s | Melee, low | Melee: two doses with every stab. |
-| Catalyst Rifle | new | 1.5 s | Ranged, medium | No poison of its own. +1 damage for every dose on the target, up to +20. **(code)** |
-
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Leaky Canister | old | 1 | any | +2% Poison Chance; Hits have a 3% base chance to cause 1 poison |
-| Weak Knees | new | 2 | 1 | Enemies with 5 or more doses deal 20% less damage. **(code)** |
-| Plague Vector | changed | 3 | 1 | A poisoned enemy that dies hands half its doses to the nearest one. **(code)** |
-| Terminal Dose | new | 4 | 1 | An enemy whose poison would kill it within 3 seconds dies at once. **(code)** |
-| Concentrate | new | 5 | 1 | +1 Poison Damage, so every dose counts twice; hits deal 50% less |
-
-| character | from | what it does |
-|---|---|---|
-| Toxicologist | changed | Every hit leaves a dose. Hits themselves deal 70% less. |
-
-**The combination**: Plague Vector lets the crowd carry the poison to the boss. Kill the
-little ones next to him and their doses land on him.
-
-## 4. Bleed
-
-**How it plays.** Up to ten stacks, gone after two and a half seconds without a new one. Ten
-stacks are 20 damage a second, so the player glues themselves to one strong enemy. Mostly
-melee.
-
-**Class `bloody`** (exists, new steps): 2: +4% Bleed Chance, 3: +4% Bleed Chance,
-4: +10% Bleed Rate, 5: +4% Bleed Chance, 6: +1 Bleed Damage. That last point doubles the
-status, so it comes only at the end.
-
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Serrated Drill | old | 1.5 s | Melee, low | Melee: seven small bites, each may wound. Fills the stacks fastest. |
-| Kukri | old | 1.7 s | Melee, medium | Melee: two crossed cuts, two chances. |
-| Glaive | old | 1.5 s | Melee, medium | Melee: long reach, everybody it catches bleeds. |
-| Bone Saw | old | 1.4 s | Melee, medium | Melee: half its cuts wound, +50% against the bleeding. |
-| Throwing Knives | changed | 0.85 s | Ranged, low | The ranged one: each knife has a 35% chance of a wound. |
-
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Sharp Blade | old | 1 | any | +10% Bleed Chance; Hits have a 20% base chance to cause 1 bleed |
-| Pacemaker | old | 2 | any | +25% Bleed Rate |
-| Arterial Spray | new | 3 | 1 | An enemy that dies with 5 or more stacks passes 5 to the nearest one. **(code)** |
-| Feeding Frenzy | new | 4 | 1 | +20% Attack Speed while any enemy carries a full 10 stacks. **(code)** |
-| Open Veins | new | 5 | 1 | Bleeding has no limit of stacks; hits deal 30% less |
-
-| character | from | what it does |
-|---|---|---|
-| Bloodletter | changed | Heals 1 HP for every 40 bleed damage dealt, and in no other way: no regeneration, no lifesteal. **(code)**: switching off the rest |
-
-**The combination**: Serrated Drill with Open Veins on a boss. Nothing is safer to give an
-absurd ceiling to, because it needs the player to stand next to him the whole time.
-
-## 5. Cold
-
-**How it plays.** Slow alone kills nobody. It buys room, and the weapons of this build hit
-much harder whatever is already slowed. One weapon slows, the rest shatter. The best partner
-in co-op, because everybody uses the slow.
-
-**Class `cold`**: 2: +5% Slow Chance, 3: +5% Slow Power, 4: +5% Slow Chance, 5: +5% Slow Power,
-6: +5% of both.
-
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Frost Sprayer | old | stream | Elemental, low | A short cold fog. Slows, hardly hurts. |
-| Cryo Grenade | old | 2.8 s | Elemental, low | Leaves a patch of winter. |
-| Icicle Rifle | old | 1.05 s | Ranged, medium | +70% against the slowed. |
-| Ice Pick | old | 1.05 s | Melee, medium | Melee: double against the slowed. |
-
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Damp Rag | old | 1 | any | +5% Slow Chance; Hits have a 12% base chance to cause 1 slow |
-| Frost Vent | old | 2 | 1 | Every 4s: put 1 slow on enemies within 260 |
-| Black Ice | new | 3 | 1 | A hit on a slowed enemy has a 10% chance to shock it, so it stops for 0.6 s. **(code)** |
-| Frost Core | old | 4 | any | +20% Slow Chance; Hits have a 10% base chance to cause 1 slow; +25% damage to targets with slow |
-| Absolute Zero | new | 5 | 1 | Everybody within 250 of you is always slowed, twice as strongly; -15% Movement Speed |
-
-| character | from | what it does |
-|---|---|---|
-| Frostbite | changed | Every hit slows. +40% damage to the slowed, -40% to everybody else. |
-
-**The combination**: Absolute Zero and Ice Pick turn the coldest build into a melee one.
-
-## 6. Lightning
-
-**How it plays.** Arcs jump to the nearest enemies by themselves. The weapon hardly matters;
-Elemental Damage does, because every arc earns all of it. The player collects one stat and
-walks where the crowd is thickest.
-
-**Class `elemental`**: as agreed in builds.md.
-
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Tesla Rifle | old | 1 s | Elemental, medium | One enemy, then the next three. |
-| Capacitor Pistol | old | 1 s | Elemental, medium | Every fifth shot lets the whole charge go. |
-| Stun Grenade | old | 1.9 s | Elemental, medium | Stuns half of what it catches. |
-| Cattle Prod | old | 1.5 s | Elemental, full | Melee: one hard jolt that always shocks. |
-
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Soldering Iron | old | 1 | any | +1 Elemental Damage |
-| Static Soles | changed | 2 | any | Every 20 steps: deal 3 damage + 50% Elemental Damage to the 2 nearest enemies |
-| Grounding Rod | new | 3 | 1 | Arcs ignore armour and have a 15% chance to shock. **(code)** |
-| Conductor | new | 4 | 2 | Every arc, from weapons and items, hits one more enemy. **(code)** |
-| Storm Crown | old | 5 | 1 | +3 Elemental Damage; Every 1s: deal 8 damage + 100% Elemental Damage to the 4 nearest enemies |
-
-| character | from | what it does |
-|---|---|---|
-| Tesla | changed | Every attack that hits also throws an arc at the 2 nearest enemies: 2 damage + 100% Elemental Damage, at most three times a second. Weapons deal 50% less. **(code)**: the limit |
-
-**The combination**: Conductor improves Static Soles, Storm Crown and the character at once.
 
 ## 7. Precision
 
-**How it plays.** A shot every second or two, and each one kills something that matters.
-Keeps its distance, stands still for a moment, lets the crowd come and picks out the
-dangerous ones.
+**How it plays.** One enemy at a time, the dangerous one first. Keeps its distance.
 
-**Class `precision`**: 2: +3% Crit Chance, 3: +30 Range, 4: +3% Crit Chance, 5: +30 Range,
-6: +5% Crit Chance.
+**Class `precision`** (new): 2: +2% Crit Chance; 3: +20 Range; 4: +2% Crit Chance; 5: +20 Range; 6: +3% Crit Chance.
 
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Long Rifle | old | 2.2 s | Ranged, full | The sniper. |
-| Overwatch Rifle | old | 1.6 s | Ranged, full | Shoots the farthest enemy, harder beyond 450. |
-| Marksman Rifle | old | 0.95 s | Ranged, medium | Every hit on the same enemy lands harder. The boss weapon. |
-| Hand Cannon | old | 1.3 s | Ranged, full | One big round through three. The crowd weapon. |
-| Bayonet | old | 1.25 s | Melee, full | Melee: one long thrust, a quarter of them crit. |
+| weapon | from | dmg I | every | range | grows with | piercing | its one effect | bench |
+|---|---|---|---|---|---|---|---|---|
+| Long Rifle | changed | 30 | 2.2 s | 1000 | Ranged 100% | 0 | none, the big single shot; crit 25% | 15.4 / 6.6 |
+| Overwatch Rifle | changed | 20 | 1.6 s | 950 | Ranged 90% | 0 | shoots the farthest enemy; crit 15% | 11.3 / 8.0 |
+| Marksman Rifle | changed | 9 | 1.1 s | 820 | Ranged 60% | 0 | each hit in a row on the same enemy +15%, up to +75%; aims at the toughest | 17.0 / 10.2 |
+| Hand Cannon | changed | 16 | 1.4 s | 520 | Ranged 70% | 1 | none, the crowd one; crit 25% | 8.4 / 8.4 |
+| Bayonet | changed | 18 | 1.4 s (delay 0.5) | thrust 210, size 35 | Melee 80% | - | crit 25% | 2.8 / 8.4 |
 
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Glass Eye | old | 1 | any | +4% Crit Chance |
-| Spotting Scope | old | 2 | 2 | +20% damage to enemies beyond 350 |
-| Exit Wound | new | 3 | 2 | A critical shot goes through one more enemy. **(code)** |
-| Hollow Points | old | 4 | any | +0.5 Crit Multiplier; +5% Crit Chance |
-| Overkill | new | 5 | 1 | Damage a kill did not need goes to the nearest enemy, and on while there is any left. **(code)** |
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Glass Eye | 1 | | +3% Crit Chance | near_eye | a big glass eye with a blue iris |
+| Spotting Scope | 2 | 2 | +10% damage to enemies beyond 350 | far_eye | a brass telescope |
+| Exit Wound | 3 | 1 | A critical shot goes through one more enemy **(code)** | back_of_head | a bent exhaust pipe |
+| Hollow Points | 4 | 2 | +0.25 Crit Multiplier (a crit is x2.5, then x3) | neck | a necklace of large cartridges |
+| Overkill | 5 | 1 | Damage a kill did not need goes to the nearest enemy within 250, at most 3 times **(code)** | shoulder_top | a short ship's cannon |
 
-| character | from | what it does |
-|---|---|---|
-| Bullseye | changed | Critical hits deal four times the damage instead of twice. All others deal half. |
+**Bullseye**: +10% Crit Chance; critical hits deal 50% more, all others 30% less **(code**: NOT_CRITICAL**)**. Starts with Hand Cannon I.
 
-**The combination**: Overkill with a Long Rifle. A shot of 200 into bugs of 2 HP cleans out a
-pack, which is exactly what this build cannot do otherwise.
+**Combination**: Long Rifle and Overkill: one shot and up to three more bugs. **Weak side**: crowds. **Repaired by**: Overkill, Exit Wound, Hand Cannon.
 
-## 8. Rapid fire
-
-**How it plays.** The noise build. Many small bullets, everything that counts attacks or
-hits works overtime. Each bullet is so small that an armoured shell shrugs it off.
-
-**Class `rapid`** (exists, new steps): +3% Attack Speed at 2, 3, 4 and 5, +6% at 6.
-
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Rivet Repeater | old | 0.5 s | Ranged, low | The plain one. |
-| Suppressed SMG | old | 0.24 s | Ranged, low | A stream at whatever is weakest. |
-| Heavy Stubber | old | 0.27 s | Ranged, low | Hard and fast until it overheats. |
-| Belt Feeder | old | 0.91 s | Ranged, low | Spins up to three times its pace. |
-| Tommy Gun | old | 0.85 s | Ranged, low | Every hit speeds it up, until you pause. |
-
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Loose Bolts | old | 1 | any | +5% Attack Speed |
-| Adrenal Injector | old | 2 | 2 | Each kill: +3% Attack Speed for 3s, up to 5 times |
-| Acid Belt | new | 3 | 2 | Hits have a 4% base chance to cause 1 corrode: -5 Armor, up to 5 times |
-| Tracer Belt | new | 4 | 1 | One attack in 10 deals x4 damage |
-| Red Line | new | 5 | 1 | +60% Attack Speed; every 40 attacks cost 1 HP. **(code)** |
-
-| character | from | what it does |
-|---|---|---|
-| Riveter | changed | +40% Attack Speed. The Melee, Ranged and Elemental Damage collected count 50% less. |
-
-**The combination**: Tracer Belt on a stream weapon is a heavy round several times a second.
-
-**Watch out**: this build multiplies every "chance on hit" of the others. Statuses from items
-have to be balanced against it first.
-
-## 9. Explosions
-
-**How it plays.** Slow, and the target is a place rather than an enemy. The player gathers a
-crowd by walking round it, then removes it with one shot.
-
-**Class `explosive`**: +4% Area Size at 2, 3, 4 and 5, +8% at 6.
-
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Slag Mortar | old | 1.7 s | Ranged, medium | Bursts on the first thing it meets. |
-| Sticky Charge | old | 1.9 s | Ranged, medium | Lands, blinks, then takes the crowd with it. |
-| Cluster Bomb | old | 2.8 s | Ranged, low | One bomb, then six small ones. |
-| Rocket Pod | old | 2.6 s | Ranged, low | Four small rockets that steer themselves. The answer to fast ones. |
-| Sledgehammer | old | 2.18 s | Melee, medium | Melee: comes down once, and the floor comes up. |
-
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Short Fuse | old | 1 | any | +10% Area Size |
-| Direct Hit | new | 2 | 2 | An explosion deals 30% more to the enemy nearest its centre. **(code)** |
-| Chain Detonator | old | 3 | 2 | Explodes on every kill for 3 damage in a 140 radius |
-| Aftershock | new | 4 | 1 | Every weapon explosion repeats after half a second, in the same place, at 40% damage. **(code)** |
-| Singularity Core | old | 5 | 1 | +20% Area Size; Every 10 kills: explode on the target for 20 damage in a 260 radius |
-
-| character | from | what it does |
-|---|---|---|
-| Demolitionist | changed | +25% Area Size, and every kill explodes for 3 in a 140 radius. Hits that are not explosions deal 40% less. **(code)** |
-
-**The combination**: Chain Detonator kills bugs of 2 HP, so one shot into a pack of
-Scuttlebacks can take all of it. An Aftershock never repeats itself.
+**Needs code**: NOT_CRITICAL; one more pierce at launch when the snapshot is a crit; Overkill as an ON_KILL effect that deals the excess as an `echoed` hit, which never starts another Overkill.
 
 ## 10. Heavy blows
 
-**How it plays.** Slow melee weapons that kill whatever they touch and send it flying. The
-player decides who dies next and has to survive the pause after it. Armour does not matter.
+**How it plays.** One slow blow, then a pause to survive.
 
-**Class `heavy`**: 2: +1 Melee Damage, 3: ignores 5% of armour, 4: +1 Melee Damage,
-5: ignores 5% of armour, 6: +2 Melee Damage.
+**Class `heavy`** (new): 2: +1 Melee Damage; 3: hits ignore 5% of armor; 4: +1 Melee Damage; 5: ignore 5% more; 6: +1 Melee Damage.
 
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Pickaxe | old | 1.48 s | Melee, full | Shells do not slow it down. |
-| Fire Axe | old | 1.7 s | Melee, full | The biggest plain blow. |
-| Baseball Bat | old | 1.45 s | Melee, full | Sends one enemy to the other side of the arena. |
-| Crowbar | old | 1.45 s | Melee, full | Extra damage to armoured ones. |
-| Slug Gun | changed | 1.3 s | Melee, medium | The ranged one: a fat slug that knocks them flying and grows with Melee. |
+| weapon | from | dmg I | every | reach, size | grows with | its one effect | bench |
+|---|---|---|---|---|---|---|---|
+| Fire Axe | changed | 32 | 2.1 s (delay 1.1) | sweep 210, 60 | Melee 80% | none, the biggest plain blow | 2.3 / 8.5 |
+| Pickaxe | changed | 26 | 2.0 s (delay 0.9) | overhead 205, 60 | Melee 80% | ignores 60% of armor | 4.0 / 10.1 |
+| Baseball Bat | changed | 22 | 1.6 s (delay 0.6) | sweep 210, 60 | Melee 60% | knocks far away (knock 1200) | 3.2 / 14.7 |
+| Steel Pipe | changed | 13 | 2.1 s (delay 0.6) | cross cut 190, 44 | Melee 50% | two blows, down and back up | 2.3 / 11.2 |
+| Slug Gun | changed | 18 | 1.5 s | range 480 | Melee 60% (`share` 0, `also` MELEE_DAMAGE 0.6) | knocks back (700); no piercing | 15.1 / 10.7 |
 
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Whetstone | old | 1 | any | +1 Melee Damage |
-| Hydraulic Arm | old | 2 | any | +2 Melee Damage |
-| Domino | new | 3 | 1 | An enemy knocked back hurts those it runs into, for 30% of the blow. **(code)** |
-| Follow-Through | new | 4 | 1 | A melee blow that kills skips half the pause before the next one. **(code)** |
-| Dead Weight | new | 5 | 1 | Melee blows deal twice the damage; -40% Attack Speed. **(code)** |
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Whetstone | 1 | | +1 Melee Damage | side_panel_torso | a small round grindstone with a crank |
+| Hydraulic Arm | 2 | | +2 Melee Damage; -4% Attack Speed | shoulder_top | an excavator piston, pumps on a blow (animated) |
+| Domino | 3 | 1 | An enemy knocked back by a blow hurts the first 2 enemies it runs into for 20% of the blow **(code)** | temple | a big domino tile hung as an ear |
+| Follow-Through | 4 | 1 | A melee blow that kills takes a third off the pause before the next one **(code)** | leg_links | a bicycle crank and chainring, turns when walking (animated) |
+| Dead Weight | 5 | 1 | Melee blows deal 50% more; -25% Attack Speed **(code**: MELEE_BLOW**)** | back | an anvil in a harness |
 
-| character | from | what it does |
-|---|---|---|
-| Wrecker | new | The Melee Damage collected counts 50% more, and blows knock twice as far. Ranged and elemental weapons deal half. **(code)**: the knockback |
+**Wrecker**: Melee Damage you collect counts 30% more; -50% Ranged and Elemental Damage; -10% Attack Speed **(code)**. Starts with Baseball Bat I.
 
-**The combination**: Baseball Bat and Domino. The bug that flies away is the projectile.
+**Combination**: Baseball Bat and Domino. **Weak side**: surrounded during the pause. **Repaired by**: Follow-Through and Domino.
+
+**Needs code**: Domino needs the view: a shoved enemy remembers who shoved it for 0.4 s and reports whom it meets; its damage is an `echoed` hit and starts no second Domino. If it takes more than an afternoon, leave Domino for the end. A `share` on `EffectReloadOnEvent`. Amplifying in `EffectDampenStats`.
 
 ## 11. Fists
 
-**How it plays.** Quick melee in the middle of the crowd. The punches are plain; what grows is
-the combo: hits without a pause make the next ones stronger, and a break of two seconds ends
-it. The opposite of heavy blows, which want room.
+**How it plays.** Stands in the crowd and does not stop hitting.
 
-**Class `fist`**: as agreed in builds.md.
+**Class `fist`**: in game, unchanged. Four weapons, the Spike Knuckles among them.
 
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Servo Fists | old | 1 s | Melee, medium | Left, right, left, right. |
-| Brass Knuckles | old | 1.15 s | Melee, medium | Uppercuts, a fifth of them crit. |
-| Combo Gloves | old | 1.08 s | Melee, medium | Jab, jab, and then the one that lands. |
-| Spike knuckles | agreed | open | Melee, medium | From the bouncing build. |
+| weapon | from | dmg I | every | reach, size | grows with | its one effect | bench |
+|---|---|---|---|---|---|---|---|
+| Servo Fists | changed | 17 | 1.1 s (delay 0.2) | thrust 120, 36 | Melee 70% | none, the plain one | 2.4 / 8.8 |
+| Brass Knuckles | changed | 15 | 1.2 s (delay 0.2) | uppercut 130, 43 | Melee 70% | crit 20% | 2.4 / 9.6 |
+| Combo Gloves | changed | 12 | 1.1 s (delay 0.2) | 125, 125, 160 | Melee 50% | every third blow deals double and shoves | 2.4 / 10.3 |
+| Spike Knuckles | in game | 16 | 1.15 s | thrust 125, 38 | Melee 70% | throws a spike | 2.3 / 9.4 |
 
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Hand Wraps | new | 1 | any | Combo: each melee hit gives +1% damage, up to +10%, until 2 s pass without one. **(code)** |
-| Close Quarters | old | 2 | 2 | +20% damage to enemies within 200 |
-| Second Skin | new | 3 | 1 | +1 Armor for every 2 enemies within 200, up to +6 |
-| One-Two | new | 4 | 1 | Every third melee attack strikes twice. **(code)** |
-| Title Belt | new | 5 | 1 | The combo has no limit and only ends when you are hit. **(code)** |
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Hand Wraps | 1 | 3 | Each hit: +1% Melee Damage for 2 s, up to 10 times | hands | white bandages round both hands |
+| Close Quarters | 2 | 2 | +10% damage to enemies within 200 | near_eye | a magnifying glass |
+| Second Skin | 3 | 1 | +1 Armor for every 2 enemies within 200, up to +4 | visor | a hockey mask |
+| One-Two | 4 | 1 | One attack in 4 deals x2 damage | neck | a pair of red boxing gloves hung by the laces |
+| Title Belt | 5 | 1 | Each hit: +1% Melee Damage, up to +40%, until you are hurt **(code)** | waist | a champion's belt with a gold plate |
 
-| character | from | what it does |
-|---|---|---|
-| Brawler | changed | Has a combo from the start, up to +40%. Range of all weapons is halved. **(code)** |
+**Brawler**: Each hit: +1% Melee Damage for 2 s, up to 20 times; -50% Ranged and Elemental Damage. Starts with Brass Knuckles I.
 
-**The combination**: Title Belt makes dodge and blocked hits an attacking stat.
+**Combination**: Title Belt with dodge and Second Skin. **Weak side**: must stand in the crowd. **Repaired by**: Second Skin and the class.
 
-## 12. Machines
+**Needs code**: `Lasts.UNTIL_HURT` appended in `EffectBuffOnEvent`. The rest is data.
 
-**How it plays.** Weapons that set down turrets and drones. The player chooses the place and
-then defends it, or carries the light ones along. It gives the stat ENGINEERING, which is
-read by nothing today, its meaning: **damage of machines**. **(code)**
+## 2. Fire
 
-**Class `machine`**: 2: +1 Engineering, 3: machines shoot 5% faster, 4: +1 Engineering,
-5: machines shoot 5% faster, 6: +2 Engineering.
+**How it plays.** Every fire weapon always lights. One fire an enemy, so sweep over the crowd and let the dead pass it on.
 
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Pocket Turret | old | 0.55 s | Engineering, medium | Two turrets that stand where you put them. |
-| Mortar Nest | old | 1.4 s | Engineering, full | Shells the crowd from far away. |
-| Wasp Drone | old | 0.45 s | Engineering, medium | Flies with you. For those who do not want to stand. |
-| Monkey Wrench | changed | 1.45 s | Melee and Engineering, medium | Melee: every blow that lands makes your machines shoot 15% faster for 2 s. **(code)** |
+**Class `fire`** (new, beside `elemental`): +10% Burn Spread Radius at 2, 3, 5 and 6; +1 Burn Damage at 4.
 
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Spare Parts | new | 1 | any | +1 Engineering |
-| Oil Can | new | 2 | any | Machines shoot 12% faster. **(code)** |
-| Tow Cable | new | 3 | 1 | Every 8s your standing machines are set down again around you. **(code)** |
-| Blueprint | new | 4 | 1 | Every weapon that sets down machines sets down one more. **(code)** |
-| Assembly Line | new | 5 | 1 | Every 30 kills by machines set down a Pocket Turret until the end of the wave, at most 5. **(code)** |
+| weapon | from | dmg I | every | range | grows with | piercing, blast | its one effect (always lights) | bench |
+|---|---|---|---|---|---|---|---|---|
+| Flare Gun | changed | 8 | 1.3 s | 600 | Elemental 30% | 0, no blast | aims at the nearest enemy that is not burning **(code)** | 11.4 / 18.2 (nearest target) |
+| Dragon Breath | changed | 3 x 6 | 1.4 s | 360 | Elemental 20% | 0 | a wide shotgun | 9.4 / 9.8 |
+| Molotov | changed | 5 | 2.4 s | 440 | Elemental 20% | puddle 120, 60% every 0.5 s for 3 s | a burning puddle | 5.1 / 17.4 |
+| Nest Torch | changed | 4 x 3 | **1.0 s** | 260 | Elemental 25% | 3 | one breath a second, spread 12, no longer a stream | 6.4 / 10.8 |
+| Thermal Lance | changed | 14 | 1.5 s (delay 0.6) | thrust 240, 34 | Elemental 50% | - | a long thrust through a line; no armor effect | 3.0 / 12.5 |
 
-| character | from | what it does |
-|---|---|---|
-| Foreman | new | +1 machine for every weapon that sets them down. Everything held in the hand deals 60% less. **(code)** |
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Hot Coil | 1 | 3 | +1 Burn Damage; -2 Max HP | top_cover | a red-hot stove ring over the whole lid |
+| Dry Grass | 2 | 2 | +1 Burn Spread Targets | crown | a straw hat |
+| Flash Point | 3 | 2 | +1 Burn Max Stacks: one enemy can carry one fire more | lower_face | a gas burner with a blue flame (animated) |
+| Pyrojoy | 3 | 1 | +1% Attack Speed for every burning enemy, up to +15% **(code**: a ceiling**)** | core | a stove door, fire flickers behind the glass (animated) |
+| Firestorm | 5 | 1 | +4 Burn Spread Targets; +30% Burn Spread Radius; hits deal 25% less | back | two red propane bottles with a burner |
 
-**The combination**: Tow Cable and Mortar Nest, a fort that walks. In co-op a fort is worth
-more, because the others can come back to it.
+**Pyromaniac**: every hit lights, whatever the weapon; hits deal 40% less. Starts with Flare Gun I.
 
-**The most expensive build to make**: nearly every item needs code. Best left for last.
+**Combination**: Firestorm, two Dry Grass and Hot Coils: measured with Flare Guns, mixed 11.4 to 6.9 s; the boss gets slower, 18 to 21. **Weak side**: a lone boss. **Repaired by**: Flash Point; two of them 18.2 to 15.1.
+
+**Needs code**: the selector, the ceiling, `share` in blasts.
+
+## 5. Cold
+
+**How it plays.** Two weapons slow, two hit the slowed harder. Best partner in co-op.
+
+**Class `cold`** (new, beside `elemental`): 2: +5% Slow Chance; 3: +5% Slow Power; 4: +5% Slow Chance; 5: +5% Slow Power; 6: +5% of both.
+
+| weapon | from | dmg I | every | range | grows with | piercing, blast | its one effect | bench |
+|---|---|---|---|---|---|---|---|---|
+| Frost Sprayer | changed | 2 x 3 | **1.0 s** | 280 | Elemental 20% | 3 | one cold breath a second, 60% to slow | 7.3 / 27.8 |
+| Cryo Grenade | changed | 3 | 2.8 s | 440 | Elemental 20% | patch 150, 70% every 0.5 s for 3 s | always slows whoever stands in it | 12.4 / - |
+| Icicle Rifle | changed | 11 | 1.15 s | 620 | Elemental 50% | 0 | +50% to slowed enemies; does not slow | 15.3 / 12.8 (nobody slowed) |
+| Ice Pick | changed | 15 | 1.2 s (delay 0.3) | thrust 140, 33 | Elemental 50% | - | +50% to slowed enemies; does not slow | 2.5 / 9.6 (nobody slowed) |
+
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Damp Rag | 1 | 3 | Hits have a 10% base chance to cause 1 slow | neck | a wet towel round the neck, drips |
+| Frost Vent | 2 | 1 | Every 4 s: put 1 slow on enemies within 220 | side_panel_head | a car's air vent with moving slats |
+| Black Ice | 3 | 1 | Hits on slowed enemies have a 5% base chance to shock **(code)** | visor | mirrored ski goggles |
+| Frost Core | 4 | 2 | +15% damage to slowed enemies | top_cover | a block of ice over the whole lid |
+| Absolute Zero | 5 | 1 | Every 0.5 s: put 1 slow on enemies within 250; +50% Slow Power; -10% Movement Speed | back | **a fan with three turning blades** and frost on its cage (animated) |
+
+**Frostbite**: hits have a 40% base chance to slow; hits deal 25% less, and 60% more to slowed enemies (1.2 times together). Starts with Frost Sprayer I.
+
+**Combination**: Absolute Zero and Ice Pick, a cold build that fights with a blade. **Weak side**: whatever is not slowed yet. **Repaired by**: Frost Vent.
+
+**Needs code**: Black Ice (a required status on `EffectApplyStatusOnHit`), the `is_hit()` fix, `share` in blasts.
+
+## 3. Poison
+
+**How it plays.** A dose is 1 damage a second for ever. Looks for many hits, then stays alive while the debt is paid.
+
+**Class `chemical`** (new): 2: +1% Poison Chance; 3: +5% Poison Rate; 4: +1% Poison Chance; 5: +5% Poison Rate; 6: +1% and +5%.
+
+| weapon | from | dmg I | every | range | grows with | piercing, blast | its one effect | bench |
+|---|---|---|---|---|---|---|---|---|
+| Toxic Dart | changed | 6 | 1.1 s | 600 | Ranged 30% | 0 | 50% to leave one dose | 23.9 / 15.9 with 5 damage |
+| Pest Sprayer | changed | 2 x 3 | **1.0 s** | 280 | Ranged 10% | 3 | one puff a second, 15% for a dose | 7.3 / 14.5 |
+| Gas Grenade | changed | 3 | 2.6 s | 480 | Ranged 20% | cloud 150, 100% every 0.75 s for 3 s | 25% for a dose, each time it bites | 5.3 / 16.1 |
+| Poison Dagger | changed | 16 | 1.15 s (delay 0.25) | thrust 150, 34 | Melee 40% | - | 40% to leave two doses | 2.4 / 8.0 |
+| Catalyst Rifle | new | 8 | 1.5 s | 640 | Ranged 50% | 0 | no poison; +1 damage for every dose on the target, up to +10 **(code)** | est. |
+
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Leaky Canister | 1 | | Hits have a 3% base chance to cause 1 poison | side_panel_torso | a green jerrycan that drips |
+| Weak Knees | 2 | 1 | Enemies with 3 or more doses deal 1 less damage to you **(code)** | leg_links | a pair of knee braces |
+| Plague Vector | 3 | 1 | A poisoned enemy that dies hands half its doses, at most 5, to the nearest within 200 **(code)** | lower_face | a gas mask with a big round filter |
+| Terminal Dose | 4 | 1 | +30% Poison Rate | visor | large chemist's goggles |
+| Concentrate | 5 | 1 | +1 Poison Damage, so a dose is worth two; hits deal 40% less | back | a dented chemical drum with a tap |
+
+**Toxicologist**: hits have a 20% base chance to leave a dose; hits deal 30% less. Starts with Toxic Dart I.
+
+**Combination**: Plague Vector beside a boss. **Weak side**: a crowd dies before poison matters. **Repaired by**: Plague Vector, which keeps those doses.
+
+**Needs code**: `EffectPassStatusOnKill` (it must also answer kills made by the poison itself); a per-stack `flat` and a ceiling on `EffectDamageVersusStatus`; Weak Knees, a TAKE_DAMAGE effect that looks at the attacker's status.
+
+## 4. Bleed
+
+**How it plays.** Up to ten stacks, gone 2.5 s after the last. Ten are 20 damage a second, so stay on one strong enemy.
+
+**Class `bloody`** (exists, new steps): 2: +3% Bleed Chance; 3: +3%; 4: +10% Bleed Rate; 5: +3%; 6: +10% Bleed Rate.
+
+| weapon | from | dmg I | every | reach, size | grows with | its one effect | bench |
+|---|---|---|---|---|---|---|---|
+| Serrated Drill | changed | 5 x 4 bites | 1.5 s (delay 0.3) | grind 165, 38 | Melee 25% | each bite 25% to wound | 2.3 / 8.0 |
+| Kukri | changed | 10 x 2 | 1.8 s (delay 0.3) | cross cut 200, 38 | Melee 50% | each cut 35% to wound | 2.2 / 7.8 |
+| Glaive | changed | 18 | 1.6 s (delay 0.6) | sweep 235, 62 | Melee 50% | 50% to wound everyone it catches | 3.2 / 9.7 |
+| Bone Saw | changed | 18 | 1.4 s (delay 0.4) | sweep 195, 70 | Melee 50% | +40% to bleeding enemies; does not wound | 2.8 / 8.5 |
+| Throwing Knives | changed | 6 | 1.0 s | range 460 | Ranged 40% | 30% to wound; piercing 1 | 12.4 / 15.6 |
+
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Sharp Blade | 1 | 3 | Hits have a 10% base chance to cause 1 bleed | temple | a circular saw blade on a hub |
+| Pacemaker | 2 | 3 | +15% Bleed Rate | chest_plate | a heart monitor with a running line (animated) |
+| Arterial Spray | 3 | 1 | A bleeding enemy that dies hands half its stacks, at most 5, to the nearest within 200 **(code, from Poison)** | behind_head | a red shower head on a bent pipe |
+| Feeding Frenzy | 4 | 1 | 10% chance to heal 1 when hitting an enemy with bleed | lower_face | a steel trap for a jaw, snaps (animated) |
+| Open Veins | 5 | 1 | +10 Bleed Max Stacks, so up to 20; hits deal 25% less | back | two blood bags on a frame |
+
+**Bloodletter**: hits have a 30% base chance to cause 1 bleed; 5% chance to heal 1 when hitting an enemy with bleed; 75 Max HP. Starts with Serrated Drill I.
+
+**Combination**: Serrated Drill and Open Veins on a boss, sustained by Feeding Frenzy. **Weak side**: changing the target loses everything. **Repaired by**: Arterial Spray.
+
+**Needs code**: only what Poison already brought.
+
+## 9. Explosions
+
+**How it plays.** Gather a crowd by walking round it, then one shot.
+
+**Class `explosive`** (new): +3% Area Size at 2, 3, 4, 5 and 6.
+
+| weapon | from | dmg I | every | range | grows with | blast | its one effect | bench |
+|---|---|---|---|---|---|---|---|---|
+| Slag Mortar | changed | 12 | 1.8 s | 500 | Ranged 50% | 130, 60% (edge 40%) | bursts on the first thing it meets | 11.0 / 14.4 |
+| Sticky Charge | changed | 8 | 2.0 s | 520 | Ranged 50% | 150, 150% (edge 60%), fuse 0.8 s | sticks, blinks, goes off | 10.2 / 16.8 |
+| Cluster Bomb | changed | 9 | 3.0 s | 480 | Ranged 40% | 110, 80%, then 5 of 70 at half | one bomb, then five small ones | 6.2 / - |
+| Rocket Pod | changed | 4 x 4 | 2.6 s | 680 | Ranged 40% | 80, 80% | four rockets that steer | 12.4 / 18.1 |
+| Sledgehammer | changed | 24 | 2.2 s (delay 1.1) | overhead 190, 56 | Melee 60% | ring 180, 50% | the floor comes up round the blow | 2.3 / 8.8 |
+
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Short Fuse | 1 | | +5% Area Size | front_corner | a lit fuse, sparks (animated) |
+| Direct Hit | 2 | 1 | An explosion deals 25% more to the enemy nearest its centre **(code)** | forehead | an archery target |
+| Chain Detonator | 3 | 1 | Each kill, 25% chance: explode on the target for 3 damage in a 110 radius, no stat added | side_panel_head | a plunger box, the handle goes down on a kill (animated) |
+| Aftershock | 4 | 1 | A weapon's explosion repeats after 0.5 s in the same place at 30% **(code)** | above_head | a siren lamp on a mast, turns (animated) |
+| Singularity Core | 5 | 1 | +15% Area Size; Every 15 kills: explode on the target for 20 damage in a 220 radius, no stat added | behind_head | a black steel ball in turning gyroscope rings (animated) |
+
+**Demolitionist**: +20% Area Size; hits that are not explosions deal 30% less **(code**: NOT_BLAST**)**. Starts with Slag Mortar I.
+
+**Combination**: Sticky Charge and Aftershock on a gathered crowd. **Weak side**: one fast target. **Repaired by**: Rocket Pod, Direct Hit.
+
+**Needs code**: `from_blast`; a multiplier for the nearest victim in `BlastData.resolve`; Aftershock through the existing `BlastFuse`, leaving alone puddles and its own echoes.
+
+## 6. Lightning
+
+**How it plays.** Arcs find the nearest enemies by themselves. Collect Elemental Damage, stand where it is thick.
+
+**Class `elemental`**: in game, unchanged.
+
+| weapon | from | dmg I | every | range | grows with | its one effect | bench |
+|---|---|---|---|---|---|---|---|
+| Tesla Rifle | changed | 4 | 1.1 s | 420 | Elemental 40% | jumps to three more within 190 at 70% | 13.1 / - (668) |
+| Capacitor Pistol | changed | 7 | 1.1 s | 520 | Elemental 50% | every fifth shot x3; no chain | 20.4 / 19.3 with 6 damage |
+| Stun Grenade | changed | 7 | 2.0 s | 440 | Elemental 30% | blast 140, 40% to shock | 8.1 / 20.1 |
+| Cattle Prod | changed | 16 | 1.5 s (delay 0.6) | thrust 190, 28 | Elemental 60% | 40% to shock | 3.0 / 12.0 |
+
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Soldering Iron | 1 | | +1 Elemental Damage | front_corner | a soldering iron in its stand |
+| Static Soles | 2 | 2 | Every 20 steps: deal 3 damage + 50% Elemental Damage to the 2 nearest enemies | feet | rubber boots with a spark |
+| Grounding Rod | 3 | 1 | Arcs ignore armor **(code)** | rear_corner | a lightning rod with a copper ball |
+| Conductor | 4 | 1 | Every arc, from weapons and items, hits one more enemy **(code)** | side_panel_head | a fuse box with a knife switch |
+| Storm Crown | 5 | 1 | +2 Elemental Damage; Every 1.5 s: deal 8 damage + 60% Elemental Damage to the 4 nearest enemies | crown | a Tesla coil, sparks jump on it (animated) |
+
+**Tesla**: +1 Elemental Damage; Every 1 s: deal 4 damage + 60% Elemental Damage to the 3 nearest enemies; -25% Melee and Ranged Damage. Starts with Tesla Rifle I.
+
+**Combination**: Conductor with Static Soles, Storm Crown and the character. **Weak side**: armor, short reach. **Repaired by**: Grounding Rod.
+
+**Needs code**: stat ARC_TARGETS (appended), read by `EffectChain` and by `EffectDamageOnEvent` with `targets`; an arc flag for Grounding Rod (`echoed` for chains, set it on item arcs too); the pause between shocks.
 
 ## 13. Tank
 
-**How it plays.** Wants to be hit. Armour and health are what the weapons grow with, and
-attackers hurt themselves. In co-op the one the crowd is busy with.
+**How it plays.** Wants to be hit. Armor and health feed the weapons, attackers hurt themselves.
 
-**Class `guard`**: 2: +1 Armor, 3: +5 Max HP, 4: +1 Armor, 5: +5 Max HP, 6: +2 Armor.
+**Class `guard`** (new): 2: +1 Armor; 3: +4 Max HP; 4: +1 Armor; 5: +4 Max HP; 6: +1 Armor.
 
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Shield Bash | old | 1.4 s | Armor | Melee: the armour is the weapon. |
-| Siege Gun | old | 1.3 s | Max HP, 6% | Fires a piece of you. |
-| Port Gun | new | 1.4 s | Armor | A gun behind a small shield: Shield Bash for those who want range. |
-| Grudge Hammer | new | 1.8 s | Melee, medium | Melee: all damage taken since the last blow is added to the next one, up to twice its own. **(code)** |
+| weapon | from | dmg I | every | range | grows with | its one effect | bench |
+|---|---|---|---|---|---|---|---|
+| Shield Bash | changed | 14 | 1.4 s (delay 0.5) | thrust 140, 52 | Armor 80%, Melee 30% | shoves (800) | 2.9 / 15.8 |
+| Siege Gun | changed | 6 | 1.5 s | 560 | Max HP 8%, Ranged 30% | 14 damage at 100 HP; no piercing | 15.1 / 13.5 |
+| Port Gun | new | 7 | 1.4 s | 420 | Armor 60%, Ranged 30% | a gun behind a small shield; none | est. |
+| Grudge Hammer | new | 20 | 1.9 s (delay 0.8) | overhead 175, 60 | Melee 50% | each hit you take: +3 damage on this weapon for 4 s, up to 4 times | est. |
 
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Tin Bucket | old | 1 | any | +1 Armor |
-| Loudspeaker | new | 2 | 1 | Enemies within 500 go for you and not for the other players; +2 Armor. Alone it is only the armour. **(code)** |
-| Thorn Matrix | old | 3 | any | +1 Armor; Each hit you take: deal 5 damage + 100% Armor to the enemy |
-| Juggernaut Frame | old | 4 | any | +45 Max HP; +4 Armor; -6% Movement Speed |
-| Immovable | new | 5 | 1 | No hit takes more than 8% of your max HP; -20% Movement Speed |
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Tin Bucket | 1 | | +1 Armor | crown | a bucket upside down on the head |
+| Scrap Shrapnel | 2 | 2 | Each hit you take: explode around you for 5 damage in a 140 radius, no stat added | leg_links | shin guards of bolted sheet metal |
+| Thorn Matrix | 3 | 2 | +1 Armor; Each hit you take: deal 4 damage + 50% Armor to the enemy | chest_plate | a plate with long steel spikes |
+| Juggernaut Frame | 4 | 2 | +30 Max HP; +3 Armor; -6% Movement Speed | behind_head | a roll cage |
+| Immovable | 5 | 1 | +4 Armor; Hits on you deal 2 less; -15% Movement Speed | feet | concrete blocks instead of shoes |
 
-| character | from | what it does |
-|---|---|---|
-| Porcupine | changed | Each hit taken deals 5 damage + 200% Armor to the attacker. Weapons deal 40% less. |
-| Colossus | old | 220 Max HP, 320 Movement Speed, -20% Attack Speed; +1 Melee Damage for every 20 Max HP, up to +40. |
+**Porcupine**: +3 Armor; Each hit you take: deal 4 damage + 100% Armor to the attacker; -30% Melee, Ranged and Elemental Damage. Starts with Shield Bash I.
 
-**The combination**: Siege Gun, Juggernaut Frame and Colossus make one stat pay three times.
+**Combination**: Thorn Matrix, Porcupine and Immovable: small ones die on him. **Weak side**: kills slowly, so earns less. **Repaired by**: Thorn Matrix, Scrap Shrapnel.
 
-**Watch out**: scrap falls from the dead, so a tank that only survives is poor. Thorns have to
-be good enough to kill the small ones by themselves.
+**Needs code**: Grudge Hammer only. A weapon's own effects are told of shots, hits, kills and the clock, not of a hit on its holder or a heal: pass ON_DAMAGE_TAKEN (here) and ON_HEAL (Feedback Rifle) on to the weapons held. The builder's `buff` also needs a flat variant, today it writes a percentage.
 
 ## 14. Regeneration
 
-**How it plays.** Loses health all the time and gets it back. The weapons are driven by
-healing that really happened: at full health nothing is healed, so this one steps INTO
-danger where everybody else steps out. That is what makes it different from the tank, who
-does not lose health in the first place.
+**How it plays.** Loses health and gets it back, and every heal does something.
 
-**Class `medical`**: 2: +0.2 HP Regen, 3: +4 Max HP, 4: +0.2 HP Regen, 5: +4 Max HP,
-6: +0.4 HP Regen.
+**Class `medical`** (new): 2: +0.2 HP Regen; 3: +3 Max HP; 4: +0.2 HP Regen; 5: +3 Max HP; 6: +0.2 HP Regen.
 
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Suture Gun | new | 0.9 s | Ranged, medium | The plain one. One kill in ten heals 1 HP. |
-| Feedback Rifle | new | 1.3 s | Ranged, medium | +2 damage for every HP healed in the last 5 seconds, up to +20. **(code)** |
-| Pulse Emitter | new | by healing | HP Regen | Has no pace: every 5 HP healed let go a shock wave round you. **(code)** |
-| Defibrillator | new | 1.5 s | Melee, medium | Melee: a jolt that shocks and heals 1 HP when it hits. |
+| weapon | from | dmg I | every | range | grows with | its one effect | bench |
+|---|---|---|---|---|---|---|---|
+| Suture Gun | new | 8 | 1.1 s | 540 | Ranged 60% | each kill, 5% chance: heal 1 | est., like Crossbow |
+| Feedback Rifle | new | 10 | 1.4 s | 620 | Ranged 60% | each heal: +1 damage on this weapon for 5 s, up to 10 times | est. |
+| Pulse Emitter | new | 5 | 2.0 s | ring 170 round you | HP Regen 300% | a shock wave round the wielder | est. |
+| Defibrillator | new | 18 | 1.5 s (delay 0.6) | thrust 150, 36 | Melee 60% | each hit, 6% chance: heal 1 | est. |
 
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Drip Feed | old | 1 | any | +0.2 HP Regen |
-| Nano Paste | old | 2 | any | +0.5 HP Regen |
-| Overflow Valve | new | 3 | 1 | Healing above full health becomes a shield, up to 20% of max HP, and counts as healing. **(code)** |
-| Stim Pump | old | 4 | 2 | +1 HP Regen; Each heal: +15% Attack Speed for 2s |
-| Living Battery | new | 5 | 1 | Every HP healed deals 4 damage to the nearest enemy. **(code)** |
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Drip Feed | 1 | | +0.2 HP Regen | rear_corner | an infusion bottle on a stand, drips |
+| Nano Paste | 2 | | +0.5 HP Regen | back_of_head | a thick tube of paste in a clip |
+| Overflow Valve | 3 | 1 | Healing at full health still counts as a heal **(code)** | temple | a red tap wheel, turns on a heal (animated) |
+| Stim Pump | 4 | 2 | +0.5 HP Regen; Each heal: +10% Attack Speed for 2 s | core | a glass pump with a moving piston (animated) |
+| Living Battery | 5 | 1 | Each heal: deal 6 damage + 200% HP Regen to the 2 nearest enemies | back | a car battery with thick cables |
 
-| character | from | what it does |
-|---|---|---|
-| Field Surgeon | changed | HP Regen counts double, and starts at +1. Lifesteal does nothing, -25 Max HP. **(code)** |
-| Medic | new | Half of what is healed also goes to every other living player within 300. +1 HP Regen, -20% damage. Alone it goes to nobody, so alone it regains the 20%. **(code)** |
+**Field Surgeon**: +1 HP Regen; HP Regen you collect counts 50% more; 75 Max HP; Lifesteal you collect counts 100% less. Starts with Suture Gun I.
 
-**The combination**: Overflow Valve and Pulse Emitter. The shield is always being chipped, so
-the healing never stops and neither do the waves.
+**Combination**: Overflow Valve, Stim Pump and Living Battery: a heartbeat that hits. **Weak side**: nothing happens at full health. **Repaired by**: Overflow Valve.
 
-**Watch out**: a build that cannot die is boring. The numbers have to leave it dead when it
-takes three strong hits in a row.
+**Needs code**: ON_HEAL passed on to weapons (see Tank); a flag on HealEvent so ON_HEAL fires with `applied` 0; amplifying from Heavy; HP_REGEN into the strike (`also` in blasts).
 
 ## 15. Runner
 
-**How it plays.** Damage and safety come from moving. It never fights where it stands, it
-shoots behind itself and leaves things on the floor. Stopping costs everything.
+**How it plays.** Never stands. Shoots behind itself and leaves things on the floor.
 
-**Class `swift`**: 2: +2% Movement Speed, 3: +2% Dodge, 4: +2% Movement Speed, 5: +2% Dodge,
-6: +3% Movement Speed.
+**Class `swift`** (new): 2: +1% Movement Speed; 3: +2% Dodge; 4: +1% Movement Speed; 5: +2% Dodge; 6: +1% of both.
 
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Kinetic Rifle | old | 1.1 s | Movement Speed | The faster your legs, the harder it hits. |
-| Rear Guard | old | 1 s | Ranged, medium | One forwards, one backwards. |
-| Mine Layer | old | 2 s | Ranged, medium | Mines left on the way, for whoever follows. |
-| Scythe Arm | changed | 1.8 s | Melee and Movement Speed, low | Melee: a cut in passing. The more it catches, the harder it cuts. |
+| weapon | from | dmg I | every | range | grows with | its one effect | bench |
+|---|---|---|---|---|---|---|---|
+| Kinetic Rifle | changed | 5 | 1.2 s | 600 | Movement Speed 1.8%, Ranged 40% | 13 damage at 440 speed; no piercing | 15.6 / 12.0 |
+| Rear Guard | changed | 8 | 1.1 s | 520 | Ranged 60% | one forwards, one backwards | 12.5 / 13.6 |
+| Mine Layer | changed | 10 | 2.2 s | 220 | Ranged 40% | mines, blast 120, wait 12 s | 8.8 / 16.0 |
+| Scythe Arm | changed | 16 | 1.8 s (delay 0.8) | sweep 230, 55 | Movement Speed 1%, Melee 40% | a wide cut in passing; no cleave bonus | 3.6 / 12.6 |
 
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Rubber Treads | old | 1 | any | +3% Movement Speed |
-| Coiled Spring | old | 2 | 2 | +3% Dodge; Each dodge: +20% Attack Speed for 4s |
-| Flywheel | old | 3 | 2 | +3% Attack Speed for every 1s on the move, up to +24% Attack Speed |
-| Mirror Plating | old | 4 | 1 | +8% Dodge; Each dodge: explode around you for 12 damage in a 190 radius |
-| Slipstream | new | 5 | 1 | While moving +20% Dodge and +25% damage; while standing -10 Armor |
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Rubber Treads | 1 | 3 | +2% Movement Speed | feet | small caterpillar tracks that run (animated) |
+| Sprint Spikes | 2 | 2 | +2% Dodge; Each dodge: +12% Attack Speed for 3 s | leg_links | running blades strapped to the legs |
+| Flywheel | 3 | 1 | +2% Attack Speed for every 1 s on the move, up to +12% | side_panel_torso | a spoked flywheel that spins with speed (animated) |
+| Mirror Plating | 4 | 1 | +5% Dodge; Each dodge: explode around you for 10 damage in a 150 radius, no stat added | chest_plate | a polished chrome breastplate |
+| Slipstream | 5 | 1 | After 1 s on the move: +12% Dodge and +15% Melee, Ranged and Elemental Damage; -5 Armor | back | **mechanical wings**, beat while running (animated) |
 
-| character | from | what it does |
-|---|---|---|
-| Marathoner | changed | +10% Attack Speed for every second on the move, up to +80%. Standing still for half a second loses all of it. 80 Max HP. |
-| Matador | old | +15% Dodge, and each dodge explodes round the player. |
+**Marathoner**: -15% Attack Speed; +4% Attack Speed for every 1 s on the move, up to +32%, lost on stopping; 80 Max HP. Starts with Kinetic Rifle I.
 
-**The combination**: Mirror Plating makes running THROUGH a pack an attack.
+**Combination**: Mirror Plating and Slipstream: running through a pack is an attack. **Weak side**: stopping, and corners. **Repaired by**: Sprint Spikes and dodge.
 
-**Watch out**: the player already outruns every chaser. Speed items make a safe thing safer,
-so the class gives little of it.
+**Needs code**: nothing. Slipstream is four `EffectStatPerValue` with one step.
 
 ## 16. Scrap
 
-**How it plays.** Every shop asks the same question: spend it, or keep it because it makes
-you stronger. **It has no weapons and no class on purpose**: money suits any rack, and four
-weapons about coins would be joke weapons.
+**How it plays.** Spend it, or keep it because it makes you stronger. No weapons and no class: any rack.
 
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Coin Slot | old | 1 | any | +5% Currency Gain |
-| Piggy Bank | old | 2 | 1 | Each wave survived: 10% interest on scrap held (max 10) |
-| Investor's Ledger | changed | 3 | 1 | +1% damage for every 10 scrap held, up to +25% |
-| Compound Interest | old | 4 | 1 | Each wave survived: 15% interest on scrap held (max 35) |
-| Golden Heart | old | 5 | 1 | +20% Currency Gain; +1 Max HP for every 5 scrap held, up to +100 Max HP |
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Coin Slot | 1 | | +5% Currency Gain | forehead | a vending machine's coin slot |
+| Bounty Board | 2 | 1 | Every 30 kills: +2 scrap | side_panel_head | a cork board with a notice |
+| Investor's Ledger | 3 | 1 | +1% Melee, Ranged and Elemental Damage for every 15 scrap held, up to +12% | core | a leather ledger with a clasp |
+| Compound Interest | 4 | 1 | Each wave survived: 10% interest on scrap held (max 20) | near_eye | a gold monocle |
+| Golden Heart | 5 | 1 | +10% Currency Gain; +1 Max HP for every 6 scrap held, up to +50 | chest_plate | a large gold heart |
 
-| character | from | what it does |
-|---|---|---|
-| Hoarder | changed | +1% damage for every 4 scrap held, up to +80%. Without scrap 30% less. |
-| Pawnbroker | old | Each sale gives +5 scrap and +2% Attack Speed for good, up to 40 times. |
+**Hoarder**: -20% Melee, Ranged and Elemental Damage; +1% of each for every 6 scrap held, up to +40%. Starts with Bolt Driver I, a general weapon, as the build has none.
 
-**The combination**: Hoarder with Investor's Ledger and Golden Heart: one full purse pays
-three times, and one shopping spree takes all of it away.
+**Combination**: one full purse feeds all three, one shopping trip takes it away. **Weak side**: a coin kept is not spent. **Repaired by**: Golden Heart and Compound Interest.
 
----
+**Needs code**: nothing. Check that the ceiling is reached: a late wave earns several hundred.
 
-## 17. Piercing
+## 12. Machines (build last)
 
-**How it plays.** One shot goes through the whole queue. The player runs so that the crowd
-strings out behind, turns round and shoots along it. Where bouncing leaves the target to
-chance, here the player's own path decides how many get hit.
+**How it plays.** Sets down turrets, then holds the place.
 
-**Rules.** Piercing counts for guns and beams. A blow has no piercing, because it already hits
-everything its motion covers. A shot uses up its piercing first and only then bounces. No
-weapon here grows with a full stat, for the same reason as in bouncing: every enemy on the way
-earns the bonus again.
+**ENGINEERING** = damage of machines. This needs no code: `share` 0 and `also: {"ENGINEERING": x}` on the machine's weapon.
 
-**Class `piercing`**: enemies behind the first one take more damage: 2: 3%, 3: 6%, 4: 9%,
-5: 12%, 6: 15%. **(code)**
+**Class `machine`** (new): 2: +1 Engineering; 3: +4% Machine Attack Speed; 4: +1 Engineering; 5: +4% Machine Attack Speed; 6: +1 Engineering.
 
-| weapon | from | pace | grows with | what it does |
-|---|---|---|---|---|
-| Crossbow | changed | 1.15 s | Ranged, medium | The plain one: a bolt through one enemy into the next. No longer slows. |
-| Anti Tank Rifle | old | 1.5 s | Ranged, low | Through six. Each one it passes makes the next hit 30% harder. |
-| Harpoon Gun | old | 1.6 s | Ranged, medium | Through two, and shoves them back hard. |
-| Coil Lance | old | 1.9 s | Ranged, medium | Charges for half a second, then goes through everything. |
-| Rebar Spear | changed | 1.45 s | Melee, medium | Melee: a long thrust. When it lands, a bar flies on straight ahead for half the damage, through two. **(code)** |
+| weapon | from | dmg I | machine attacks every | range | grows with | its one effect | bench |
+|---|---|---|---|---|---|---|---|
+| Pocket Turret | changed | 5 | 0.9 s | 520 | Engineering 40% | two turrets, 11 s, one set down every 5 s | 17.0 / 14.7 |
+| Mortar Nest | changed | 10 | 1.8 s | 700 | Engineering 50% | two, shells the crowd, blast 130, fuse 0.4 s | 5.4 / 21.1 |
+| Wasp Drone | changed | 6 | 0.9 s | 520 | Engineering 40% | one drone flies with you | 23.6 / 24.1 with 5 damage |
+| Monkey Wrench | changed | 18 | 1.5 s (delay 0.5) | sweep 175, 64 | Melee 50% | each hit: +15% Machine Attack Speed for 2 s, once | 3.0 / 9.2 |
 
-| item | from | tier | copies | what it does |
-|---|---|---|---|---|
-| Waxed Rounds | new | 1 | any | Enemies behind the first one take 5% more damage. **(code)** |
-| Line Finder | new | 2 | 1 | Guns with piercing aim where the most enemies stand in one line. **(code)** |
-| Railgun Coil | old | 3 | any | +1 Piercing; +1 Ranged Damage |
-| Dead End | new | 3 | 1 | With nobody behind the target, every piercing the shot has left adds 20% damage, up to +100%. **(code)** |
-| Return Stroke | new | 5 | 1 | At the end of its range a shot turns back once, with the piercing it has left, and may hit everybody again. **(code)** |
+| item | tier | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|
+| Spare Parts | 1 | | +1 Engineering | core | a small open toolbox |
+| Oil Can | 2 | 3 | +8% Machine Attack Speed | back_of_head | an oil can with a long spout |
+| Tow Cable | 3 | 1 | Machines that stand roll after you, slowly (90 a second, beyond 250) **(code)** | waist | a winch with a hook |
+| Blueprint | 4 | 1 | +1 Machine Count: one more from every weapon that sets them down | shoulder_top | rolled plans in a drawing tube |
+| Assembly Line | 5 | 1 | +1 Machine Count; +20% Machine Attack Speed; -25% Melee and Ranged Damage | top_cover | a conveyor belt with gears, runs (animated) |
 
-| character | from | what it does |
-|---|---|---|
-| Skewer | new | +3 Piercing. The first enemy a shot hits takes 50% less. **(code)** |
+**Foreman**: +1 Machine Count; -40% Melee, Ranged and Elemental Damage, which machines do not feel. Starts with Pocket Turret I.
 
-**The combination**: Return Stroke with an Anti Tank Rifle and Railgun Coils. The shot comes
-back through the same queue already at several times its damage.
+**Combination**: Tow Cable and Mortar Nest, a fort that walks. **Weak side**: the fight moves away. **Repaired by**: Tow Cable.
 
-**Next to precision**: Hand Cannon and Long Rifle pierce too, but they stay there. Precision
-picks one target and makes it count, piercing does not care who stands first.
+**Needs code**: stats MACHINE_SPEED and MACHINE_COUNT (appended; read in weapon.gd `_deploy` and by a machine's own weapon); Tow Cable, a few lines in summon.gd.
 
 ---
 
@@ -588,6 +459,8 @@ They suit every build, so nobody's shop is empty. All of them exist.
 | Prototype | changed | Each wave survived gives two random stats for good. Starts with 10% less damage. |
 
 ## Bridges
+
+Not judged against the rules for every build yet; they are made last.
 
 A bridge is a reason to leave a build half way, or to hold two of them. It is weaker than a
 pure piece for either side and stronger for whoever has both.
@@ -646,33 +519,67 @@ pure piece for either side and stronger for whoever has both.
 
 ---
 
-## How much of it there is
+## Slots
 
-| | with everything accepted | today |
+25 on the map. `ground` stays EMPTY on purpose: nothing worn can stand there without sliding or floating, which the user turned down. In brackets: what the game has already.
+
+| slot | items | together |
 |---|---|---|
-| items | 134 | 150 |
-| weapon families | 89 | 123 |
-| characters | 36 | 63 |
+| crown | Tin Bucket 1, Dry Grass 2, Storm Crown 5 | 3 |
+| rear_corner | Drip Feed 1, Grounding Rod 3 (Tracking Chip, Clean Exit) | 4 |
+| front_corner | Soldering Iron 1, Short Fuse 1 (Tracking Chip, Waxed Rounds) | 4 |
+| top_cover | Hot Coil 1, Frost Core 4, Assembly Line 5 | 3 |
+| forehead | Coin Slot 1, Direct Hit 2 (Dead End) | 3 |
+| temple | Sharp Blade 1, Domino 3, Overflow Valve 3 (Mirror Hull) | 4 |
+| near_eye | Glass Eye 1, Close Quarters 2, Compound Interest 4 | 3 |
+| far_eye | Spotting Scope 2 (Homing Core) | 2 |
+| visor | Second Skin 3, Black Ice 3, Terminal Dose 4 | 3 |
+| lower_face | Flash Point 3, Plague Vector 3, Feeding Frenzy 4 | 3 |
+| side_panel_head | Frost Vent 2, Bounty Board 2, Chain Detonator 3, Conductor 4 | 4 |
+| back_of_head | Nano Paste 2, Oil Can 2, Exit Wound 3 | 3 |
+| neck | Damp Rag 1, Hollow Points 4, One-Two 4 (Spare Spring) | 4 |
+| shoulder_top | Hydraulic Arm 2, Blueprint 4, Overkill 5 | 3 |
+| chest_plate | Pacemaker 2, Thorn Matrix 3, Mirror Plating 4, Golden Heart 5 | 4 |
+| core | Spare Parts 1, Pyrojoy 3, Investor's Ledger 3, Stim Pump 4 | 4 |
+| side_panel_torso | Whetstone 1, Leaky Canister 1, Flywheel 3 | 3 |
+| waist | Tow Cable 3, Title Belt 5 (Ricochet Kit, Railgun Coil) | 4 |
+| hands | Hand Wraps 1 | 1 |
+| leg_links | Weak Knees 2, Scrap Shrapnel 2, Sprint Spikes 2, Follow-Through 4 | 4 |
+| feet | Rubber Treads 1, Static Soles 2, Immovable 5 | 3 |
+| back | Dead Weight 5, Firestorm 5, Absolute Zero 5, Concentrate 5, Open Veins 5, Living Battery 5, Slipstream 5 | 7 |
+| behind_head | Arterial Spray 3, Juggernaut Frame 4, Singularity Core 5 (Mirror Hull) | 4 |
+| above_head | Aftershock 4 (Return Stroke), both on a mast seated in the lid | 2 |
 
-Whatever is in neither this file nor builds.md would go at the very end, as agreed.
+- No build has two items on one slot. The back is the fullest, but all seven are legendaries, and a run rarely holds two.
+- Best three to animate first: the fan (Absolute Zero), the wings (Slipstream), the flywheel. All three only turn or swing one part.
 
-## What has to be decided
+## Dangers across builds
 
-| question | Claude's proposal |
-|---|---|
-| **Will a player find their build in the shop?** A shop screen shows about 2.6 items. With this file accepted whole there are 134 in the pool and five of them belong to any one build, so one turns up about every tenth screen, bridges not counted. | Do for items what weapons already have: 2 item offers in 10 come from the classes on the rack. That is one about every other screen. Without it no build here comes together. |
-| Are sixteen builds too many? | Not to design, but to make at once. The order is below. |
-| Do slow and shock work on bosses? | Half as strong, or the cold build switches the boss off. |
-| May two builds have a character with the same idea ("every hit does X, hits deal less")? | Yes for fire, poison and cold. It is the clearest way to start a status build. |
+| what meets | why it runs away | the guard |
+|---|---|---|
+| any "chance on hit" x pellets, breaths, piercing, bounces, arcs | the chance is rolled for every hit: a Scatter Vent rolls six times a shot | item chances of 3 to 10%, characters 20 to 40%, no streams at all |
+| Elemental Damage x item explosions | an empty `damage_scaling` means 100% of it | coefficient 0 on Chain Detonator, Singularity Core, Scrap Shrapnel, Mirror Plating |
+| on-kill explosions x hordes | wave 19 has 1406 bodies | `busy`, a chance, every 15 kills |
+| Piercing x Bouncing | pierces are used first, then the shot bounces with a clean list | a bounce ends Return Stroke; watch Ricochet Kit with Skewer |
+| Piercing x Overkill x crit | each enemy passed may start its own chain | Overkill's hits are `echoed`; three at most |
+| Shock from three builds | six weapons hold a boss for ever | 2 s without shock after each |
+| Living Battery x Lifesteal x Stim Pump | damage heals, healing deals damage | one step a heal (`busy`) |
+| Golden Heart x Siege Gun x Juggernaut | one stat pays three times | caps of 50 HP, 8%, two copies |
+| Attack Speed from Pyrojoy, Flywheel, Stim Pump, Marathoner | all add up, and speed multiplies every chance on hit | caps of 12 to 15% an item |
 
-**Order**, by how much is ready and how little code it needs:
+## Order
 
-1. Precision, rapid fire, heavy blows: mostly old pieces, and the base the others are measured against.
-2. Fire, poison, bleed, cold: the statuses exist, one or two new rules each.
-3. Explosions, lightning, tank.
-4. Piercing, regeneration, runner, fists, scrap.
-5. Machines, then the bridges, once both sides of each are in the game.
+1. **Precision**: a handful of lines on top of the piercing fields; sets the scale for single shots.
+2. **Heavy blows**: sets the scale for melee; brings the amplifier.
+3. **Fists**: nearly all data once the melee scale stands.
+4. **Fire**: `share` reaches blasts here; needed by six later builds.
+5. **Cold**: small, uses the same breath and patch.
+6. **Poison**: brings the passing on of stacks.
+7. **Bleed**: then needs no code of its own.
+8. **Explosions**: blasts are right by now.
+9. **Lightning**: the pause between shocks, then its second user Black Ice can be switched on.
+10. **Tank**, 11. **Runner**, 12. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
+13. **Regeneration**: needs the amplifier and `also` in blasts.
+14. **Machines**: two stats and most new behaviour. Then the bridges.
 
-**The weakest three, in Claude's own opinion**: runner, because the player is already faster
-than everything; fists, which live off one mechanic, the combo; scrap, which is a way of
-shopping more than a way of fighting. If something has to go, these first.
+Black Ice waits for step 9 or brings the shock pause forward.

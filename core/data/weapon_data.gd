@@ -73,6 +73,10 @@ enum DeliveryKind {
 @export var thrown: ProjectileData
 ## The shot's share of the blow's damage. It takes over the blow's crit.
 @export var thrown_share: float = 0.5
+## How far it flies straight on along the blow instead, from whoever the blow
+## landed on; the wielder's RANGE lengthens it as it does the blow. 0 is the
+## random other enemy.
+@export var thrown_ahead: float = 0.0
 
 ## Used when delivery is GROUND_STRIKE: the blasts it lays, one per attack,
 ## cycling through the list in order - so "a cross, then a long wave" is two

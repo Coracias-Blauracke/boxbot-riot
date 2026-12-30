@@ -5,9 +5,9 @@
 [ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_3"]
 [ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_4"]
 [ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
-[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="ext_6"]
-[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_7"]
-[ext_resource type="Resource" path="res://content/statuses/bleed.tres" id="ext_8"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_6"]
+[ext_resource type="Resource" path="res://content/statuses/bleed.tres" id="ext_7"]
+[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="ext_8"]
 [ext_resource type="Script" path="res://core/effects/library/effect_damage_versus_status.gd" id="ext_9"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_10"]
 [ext_resource type="Resource" path="res://content/weapon_looks/bone_saw.tres" id="ext_11"]
@@ -36,8 +36,8 @@ script = ExtResource("ext_4")
 base_interval = 0.4
 
 [sub_resource type="Resource" id="sub_5"]
-script = ExtResource("ext_6")
-status = ExtResource("ext_8")
+script = ExtResource("ext_8")
+status = ExtResource("ext_7")
 base_chance = 0.5
 
 [sub_resource type="Resource" id="sub_6"]
@@ -46,7 +46,7 @@ status_id = &"bleed"
 bonus = 0.5
 
 [sub_resource type="Resource" id="sub_7"]
-script = ExtResource("ext_7")
+script = ExtResource("ext_6")
 reach = 195.0
 hitbox_radius = 70.0
 windup_time = 0.19
@@ -65,7 +65,7 @@ firing = SubResource("sub_4")
 spread = SubResource("sub_8")
 targeting = SubResource("sub_9")
 delivery = 1
-melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_7")])
+melee_combo = Array[ExtResource("ext_6")]([SubResource("sub_7")])
 upgrades_into = ExtResource("ext_15")
 tags = Array[StringName]([&"blade", &"bloody"])
 look = ExtResource("ext_11")

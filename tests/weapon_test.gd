@@ -77,6 +77,9 @@ func _initialize() -> void:
 	_test_the_new_bouncing_weapons()
 	_test_one_status_of_several()
 	_test_the_fist_and_elemental_classes()
+	_test_the_piercing_build()
+	_test_a_shot_grows_to_double()
+	_test_which_shots_can_turn_back()
 	_test_an_elemental_weapon_reads_elemental_damage()
 	_test_every_family_is_whole()
 
@@ -122,6 +125,10 @@ func _finish() -> void:
 	await process_frame
 	_test_a_shot_bounces_off_its_shooter()
 	_test_a_blow_throws_one_spike()
+	_test_a_kill_costs_no_piercing()
+	_test_a_beam_counts_who_it_passes()
+	_test_a_blow_sends_a_bar_ahead()
+	await _test_a_shot_turns_back_once()
 
 	print("\n=== RESULT: %d passed, %d failed ===" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -553,6 +560,265 @@ func _test_the_fist_and_elemental_classes() -> void:
 		_check("%d fists: dodge" % (i + 1), bonus.call("spike_knuckles", i + 1, StatTypes.Stat.DODGE), dodge[i])
 		_check("%d elemental: damage" % (i + 1), bonus.call("tri_core_cannon", i + 1, StatTypes.Stat.ELEMENTAL_DAMAGE), elemental[i])
 		_check("%d elemental: status chance" % (i + 1), bonus.call("tri_core_cannon", i + 1, StatTypes.Stat.STATUS_CHANCE), chance[i])
+
+# --- piercing ----------------------------------------------------------------
+
+const PIERCING_WEAPONS := {"crossbow": 2, "harpoon_gun": 3, "anti_tank_rifle": 6, "coil_lance": 30, "rebar_spear": 2}
+
+func _item(id: String) -> ItemData:
+	return load("res://content/items/%s.tres" % id) as ItemData
+
+func _holding(id: String) -> EntityModel:
+	var holder := EntityModel.new()
+	holder.add_item(_item(id))
+	return holder
+
+## The items, class, weapons and character of the piercing build, as authored.
+func _test_the_piercing_build() -> void:
+	# A hit of `amount` by a shot that has been through `pierced` enemies and may
+	# go through `left` more; -1 is no shot at all.
+	var hit := func(holder: EntityModel, amount: float, pierced: int, left: int, bounces: int = 0) -> float:
+		var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+		var event := _shot_from(_in_hands_of(holder, [])).to_damage_event()
+		event.amount = amount
+		event.pierced = pierced
+		event.pierces_left = left
+		event.bounces = bounces
+		return bug.apply_damage(event)
+
+	var waxed := _holding("waxed_rounds")
+	_check("Waxed Rounds: nothing for the first", hit.call(waxed, 10.0, 0, 2), 10.0)
+	_check("a point for the one behind", hit.call(waxed, 10.0, 1, 1), 11.0)
+	_check("and nothing for a blow", hit.call(waxed, 10.0, 0, -1), 10.0)
+	waxed.add_item(_item("waxed_rounds"))
+	_check("two copies are two points", hit.call(waxed, 10.0, 3, 0), 12.0)
+
+	var coil := _holding("railgun_coil")
+	_check("Railgun Coil: one more piercing", coil.stats.get_stat(StatTypes.Stat.PIERCING), 1.0)
+	_check("for 8% of every hit", hit.call(coil, 50.0, 0, 1), 46.0)
+	_check("a blow too", hit.call(coil, 50.0, 0, -1), 46.0)
+
+	var sign_post := _holding("dead_end")
+	_check("Dead End: 10% a piercing on the first", hit.call(sign_post, 20.0, 0, 2), 24.0)
+	_check("half as much again at most", hit.call(sign_post, 20.0, 0, 30), 30.0)
+	_check("nothing without piercing", hit.call(sign_post, 20.0, 0, 0), 20.0)
+	_check("nothing for the second", hit.call(sign_post, 20.0, 1, 5), 20.0)
+	_check("nothing after a bounce", hit.call(sign_post, 20.0, 0, 5, 1), 20.0)
+	_check("nothing for a blow", hit.call(sign_post, 20.0, 0, -1), 20.0)
+	_check("Return Stroke: a fifth off every hit", hit.call(_holding("return_stroke"), 20.0, 1, 1), 16.0)
+
+	var skewer := EntityModel.new(load("res://content/characters/skewer.tres") as CharacterData)
+	_check("Skewer: two piercing for every weapon", skewer.stats.get_stat(StatTypes.Stat.PIERCING), 2.0)
+	_check("40% off the first", hit.call(skewer, 20.0, 0, 2), 12.0)
+	_check("nothing off the next", hit.call(skewer, 20.0, 1, 1), 20.0)
+	_check("nothing off a blow or a blast", hit.call(skewer, 20.0, 0, -1), 20.0)
+
+	var behind := [0.0, 1.0, 1.0, 2.0, 2.0, 3.0]
+	var reach := [0.0, 0.0, 15.0, 15.0, 30.0, 30.0]
+	for i in 6:
+		var holder := EntityModel.new()
+		holder.stats.add_modifier(StatTypes.Stat.WEAPON_SLOTS, StatTypes.Modifier.BASE, 6.0, &"hands")
+		holder.weapon_classes = load("res://content/weapons/classes/default_classes.tres")
+		for copy in i + 1:
+			holder.add_weapon(_family("crossbow", 1))
+		_check("%d piercing weapons: behind the first" % (i + 1), hit.call(holder, 10.0, 1, 1), 10.0 + behind[i])
+		_check("%d piercing weapons: the first" % (i + 1), hit.call(holder, 10.0, 0, 2), 10.0)
+		_check("%d piercing weapons: range" % (i + 1), holder.stats.get_stat(StatTypes.Stat.RANGE), reach[i])
+
+	for id: String in PIERCING_WEAPONS:
+		for tier in range(1, 5):
+			var data := _family(id, tier)
+			_check("%s %d: piercing" % [id, tier],
+				WeaponModel.new(data).stats.get_stat(StatTypes.Stat.PIERCING), PIERCING_WEAPONS[id])
+			_check_bool("%s %d is of its class alone" % [id, tier], data.tags == [&"piercing"], true)
+			_check_bool("%s %d takes a share of the stat" % [id, tier], data.damage_scaling[0].coefficient <= 0.6, true)
+
+	var says := func(id: String, words: String) -> bool:
+		for effect in _item(id).dynamic_effects:
+			if effect.describe(EffectInstance.new(effect, null, 1)) == words:
+				return true
+		return false
+	_check_bool("the card of Waxed Rounds", says.call("waxed_rounds", "+1 damage to enemies behind the first"), true)
+	_check_bool("the card of Dead End", says.call("dead_end",
+		"+10% damage to the first enemy a shot hits for every piercing it has, up to +50%"), true)
+
+## Harder with every enemy passed is exponential, so it stops at double.
+func _test_a_shot_grows_to_double() -> void:
+	var share := _family("anti_tank_rifle", 1).projectile.damage_retained_on_pierce
+	var worth := 1.0
+	for passed in 6:
+		worth = ProjectileData.retained_after(worth, share)
+		if passed == 1:
+			_check("two passed", worth, 1.44)
+	_check("six passed are worth double", worth, 2.0)
+	_check("a shot that tapers still tapers", ProjectileData.retained_after(0.8, 0.8), 0.64)
+
+## What Return Stroke works on: a shot its RANGE ends, and nothing else.
+func _test_which_shots_can_turn_back() -> void:
+	for id: String in ["crossbow", "harpoon_gun", "anti_tank_rifle", "coil_lance"]:
+		_check_bool("%s can" % id, _family(id, 1).projectile.can_turn_back(), true)
+	_check_bool("the bar of the Rebar Spear can", _family("rebar_spear", 1).thrown.can_turn_back(), true)
+	for id: String in ["bug_bazooka", "flak_cannon", "scatter_vent"]:
+		_check_bool("%s can" % id, (load("res://content/old/weapons/%s_1.tres" % id) as WeaponData).projectile.can_turn_back(), true)
+	for id: String in ["grenade_tosser", "mine_layer", "seeker_missile"]:
+		_check_bool("%s cannot" % id, (load("res://content/old/weapons/%s_1.tres" % id) as WeaponData).projectile.can_turn_back(), false)
+
+## A standing target in front of a player who fires nothing alone.
+func _range_with(items: Array[String]) -> Character:
+	var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
+	var chassis := load("res://content/old/characters/standard_unit.tres") as CharacterData
+	player.bind(EntityModel.new(chassis), chassis, WorldModel.new())
+	root.add_child(player)
+	player.model.rng = RunRandom.new(4)
+	player.set_physics_process(false)
+	for id in items:
+		player.model.add_item(_item(id))
+	return player
+
+func _standing_bug(world: WorldModel, at: Vector2, hp: float = 1000.0) -> Enemy:
+	var bug := _bug_at(world, at)
+	bug.model.stats.add_modifier(StatTypes.Stat.MAX_HP, StatTypes.Modifier.FLAT, hp, &"test")
+	bug.model.set_hp(hp)
+	bug.set_physics_process(false)
+	return bug
+
+func _let_go(player: Character, data: ProjectileData, pierce: int, bounce: int, reach: float, amount: float = 10.0) -> Projectile:
+	var shot := (load("res://scenes/projectiles/projectile.tscn") as PackedScene).instantiate() as Projectile
+	var snapshot := ShotSnapshot.new()
+	snapshot.source = player.model
+	snapshot.amount = amount
+	shot.launch(data, snapshot, Vector2.RIGHT, pierce, bounce, 1.0, player.world, &"enemies",
+		Actor.LAYER_PLAYER_HITBOX, Actor.LAYER_ENEMY_HURTBOX, reach)
+	root.add_child(shot)
+	return shot
+
+## Flies `shot` with real physics. Returns [seconds, furthest x, last x].
+func _fly(shot: Projectile) -> Array:
+	var frames := 0
+	var furthest := -INF
+	var last := 0.0
+	while is_instance_valid(shot) and not shot.is_queued_for_deletion() and frames < 600:
+		last = shot.global_position.x
+		furthest = maxf(furthest, last)
+		frames += 1
+		await physics_frame
+	return [frames / float(Engine.physics_ticks_per_second), furthest, last]
+
+func _test_a_shot_turns_back_once() -> void:
+	var bolt := _family("crossbow", 1).projectile
+	var plain := _range_with([])
+	var bug := _standing_bug(plain.world, Vector2(300.0, 0.0))
+	var near := _standing_bug(plain.world, Vector2(100.0, 0.0))
+	await physics_frame
+
+	var flight: Array = await _fly(_let_go(plain, bolt, 5, 0, 560.0))
+	_check("without the item it hits once", bug.model.current_hp, 992.0)
+	_check_bool("and ends at its range (%d)" % flight[2], flight[2] > 480.0, true)
+
+	var player := _range_with(["return_stroke"])
+	for one: Enemy in [bug, near]:
+		one.model.set_hp(1000.0)
+	flight = await _fly(_let_go(player, bolt, 5, 0, 560.0))
+	# 10 a hit, a fifth off, and 20% less for every enemy passed: 8, 6, then 5, 4.
+	_check("with it, whoever is near is hit on the way out and back", near.model.current_hp, 1000.0 - 8.0 - 4.0)
+	_check("and so is the one behind", bug.model.current_hp, 1000.0 - 6.0 - 5.0)
+	_check_bool("it turns at its range (%d)" % flight[1], flight[1] > 480.0 and flight[1] < 640.0, true)
+	_check_bool("and ends where it was fired (%d)" % flight[2], absf(flight[2]) < 80.0, true)
+
+	near.model.set_hp(1000.0)
+	flight = await _fly(_let_go(player, bolt, 0, 0, 560.0))
+	_check("it turns with the piercing it has left: none", near.model.current_hp, 992.0)
+
+	# The wall is an end as well: Coil Lance reaches further than most rooms.
+	flight = await _fly(_let_go(player, _family("coil_lance", 1).projectile, 30, 0, 5000.0))
+	_check_bool("a wall turns it too (%d, %d)" % [flight[1], flight[2]], flight[1] > 900.0 and flight[2] < 100.0, true)
+
+	# Everything together, and nobody can be killed: it still ends.
+	for id: String in ["clean_exit", "mirror_hull", "railgun_coil", "ricochet_kit"]:
+		player.model.add_item(_item(id))
+	flight = await _fly(_let_go(player, _family("coil_lance", 1).projectile, 30, 0, 900.0))
+	_check_bool("with every item of the build it ends (%.1f s)" % flight[0], flight[0] < 2.0, true)
+
+	flight = await _fly(_let_go(player, bolt, 1, 3, 560.0))
+	_check_bool("one that bounces ends as well (%.1f s)" % flight[0], flight[0] < 6.0, true)
+
+	# A bounce has no range, so no end to turn at.
+	var bounced := _let_go(player, bolt, 0, 1, 560.0)
+	bounced._hit(bug.model, Vector2(300.0, 0.0))
+	_check_bool("a shot that has bounced is not sent back", bounced._sent_back(), false)
+	bounced.free()
+	var grenade := _let_go(player, (load("res://content/old/weapons/grenade_tosser_1.tres") as WeaponData).projectile, 0, 0, 440.0)
+	_check_bool("a grenade goes off where it lands", grenade._sent_back(), false)
+	grenade.free()
+	var seeker := _let_go(player, (load("res://content/old/weapons/seeker_missile_1.tres") as WeaponData).projectile, 0, 0, 800.0)
+	_check_bool("a homing shot is left alone", seeker._sent_back(), false)
+	seeker.free()
+	for node: Node in [bug, near, plain, player]:
+		node.free()
+
+func _test_a_kill_costs_no_piercing() -> void:
+	var bolt := _family("crossbow", 1).projectile
+	var player := _range_with(["clean_exit"])
+	var plain := _range_with([])
+	var weak := func() -> EntityModel: return _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO, 5.0)
+	var tough := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO, 1000.0)
+
+	var shot := _let_go(plain, bolt, 2, 0, 560.0)
+	shot._hit(weak.call(), Vector2.ZERO)
+	_check_int("a kill costs one piercing", shot.pierce_left, 1)
+	shot.free()
+	shot = _let_go(player, bolt, 2, 0, 560.0)
+	shot._hit(weak.call(), Vector2.ZERO)
+	_check_int("Clean Exit: a kill costs none", shot.pierce_left, 2)
+	_check("but the shot still tapers", shot._retained, 0.8)
+	shot._hit(tough, Vector2.ZERO)
+	_check_int("whoever lives costs one", shot.pierce_left, 1)
+	shot.free()
+	shot = _let_go(player, bolt, 0, 0, 560.0)
+	shot._hit(weak.call(), Vector2.ZERO)
+	_check_bool("a spent shot stops on its kill", shot.is_queued_for_deletion(), true)
+	for node: Node in [shot, player, plain]:
+		node.free()
+
+## A beam tells who is first in line exactly as a shot does.
+func _test_a_beam_counts_who_it_passes() -> void:
+	var player := _range_with(["waxed_rounds", "dead_end"])
+	var first := _standing_bug(player.world, Vector2(200.0, 0.0))
+	var second := _standing_bug(player.world, Vector2(400.0, 0.0))
+	var laser := Weapon.new()
+	laser.bind(load("res://content/old/weapons/laser_sight_1.tres"), player)
+	root.add_child(laser)
+	var shot := ShotSnapshot.new()
+	shot.source = player.model
+	shot.amount = 20.0
+	laser._fire_beam(shot, Vector2.RIGHT)
+	_check("the first, with one piercing left", first.model.current_hp, 1000.0 - 22.0)
+	_check("the one behind it", second.model.current_hp, 1000.0 - 21.0)
+	for node: Node in root.get_children().filter(func(one: Node) -> bool: return one is BeamFlash) + [laser, first, second, player]:
+		node.free()
+
+## Rebar Spear: the bar flies on along the blow, whoever else is about.
+func _test_a_blow_sends_a_bar_ahead() -> void:
+	var player := _range_with([])
+	var struck := _standing_bug(player.world, Vector2(150.0, 0.0))
+	var spear := Weapon.new()
+	spear.bind(_family("rebar_spear", 1), player)
+	spear.model.rng = player.model.rng
+	root.add_child(spear)
+	spear.rotation = 0.5
+	var shot := spear.model.build_shot(spear.data)
+	spear._start_swing(shot)
+	spear._land_swing_hit(struck, Vector2.ZERO)
+	spear._land_swing_hit(struck, Vector2.ZERO)
+	_check_int("one bar a blow, with nobody else about", _spikes().size(), 1)
+	var bar: Projectile = _spikes()[0]
+	_check("straight along the blow", bar.direction.angle(), 0.5)
+	_check("half as strong", bar.snapshot.amount, shot.amount * 0.5)
+	_check_int("through two", bar.pierce_left, 2)
+	_check("400 far", bar._reach, 400.0)
+	_check_bool("past whoever was struck", bar._already_hit.has(struck.model), true)
+	for node: Node in [bar, spear, struck, player]:
+		node.free()
 
 func _test_an_elemental_weapon_reads_elemental_damage() -> void:
 	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)

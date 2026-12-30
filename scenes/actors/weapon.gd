@@ -401,7 +401,10 @@ func _fire_beam(shot: ShotSnapshot, direction: Vector2) -> void:
 		var distance := maxf(0.0, (enemy.global_position - from).dot(direction))
 		if struck.size() >= limit:
 			length = distance
-		enemy.model.apply_damage(shot.to_damage_event(distance, pow(data.beam.damage_retained, float(i))))
+		var damage := shot.to_damage_event(distance, pow(data.beam.damage_retained, float(i)))
+		damage.pierced = i
+		damage.pierces_left = limit - 1 - i
+		enemy.model.apply_damage(damage)
 	var flash := BeamFlash.new()
 	flash.setup(
 		PackedVector2Array([
@@ -728,16 +731,21 @@ func _land_swing_hit(enemy: Actor, from: Vector2) -> void:
 
 ## Lets the blow's shot go from `struck`, which it leaves alone.
 func _throw_from(struck: Actor) -> void:
-	var others := _living_enemies().filter(func(enemy: Actor) -> bool: return enemy != struck)
-	if others.is_empty():
-		return
-	var target: Actor = others[model.rng.randi_in(RunRandom.Stream.COMBAT, 0, others.size() - 1)]
+	var towards := Vector2.RIGHT.rotated(rotation)
+	var reach := data.thrown_ahead * _reach_scale()
+	if data.thrown_ahead <= 0.0:
+		var others := _living_enemies().filter(func(enemy: Actor) -> bool: return enemy != struck)
+		if others.is_empty():
+			return
+		var target: Actor = others[model.rng.randi_in(RunRandom.Stream.COMBAT, 0, others.size() - 1)]
+		towards = target.global_position - struck.global_position
+		reach = INF
 	var projectile := PROJECTILE_SCENE.instantiate() as Projectile
 	projectile.launch(
-		data.thrown, _swing_snapshot.scaled(data.thrown_share), target.global_position - struck.global_position,
+		data.thrown, _swing_snapshot.scaled(data.thrown_share), towards,
 		roundi(model.combined_stat(StatTypes.Stat.PIERCING)), roundi(model.combined_stat(StatTypes.Stat.BOUNCING)),
 		model.combined_stat(StatTypes.Stat.PROJECTILE_SPEED),
-		wielder.world, wielder.hostile_group, wielder.attack_layer, wielder.attack_mask
+		wielder.world, wielder.hostile_group, wielder.attack_layer, wielder.attack_mask, reach
 	)
 	projectile.ricochet(model.combined_stat(StatTypes.Stat.BOUNCE_SEEK), model.combined_stat(StatTypes.Stat.BOUNCE_KEEP))
 	projectile.leave_alone(struck.model)
@@ -842,4 +850,7 @@ func _draw_hand(at: Vector2, along: float, mirror: float) -> void:
 	var turned := Transform2D(look.hand_turn_for(data.look.hold), data.look.hand_offset)
 	draw_set_transform_matrix(placed * flipped * turned)
 	draw_texture_rect(picture, Rect2(-size * 0.5, size), false, look.hand_tint)
+	RobotFigure.draw_on_limb(
+		self, wielder.worn_look(), AppearanceLayer.Place.ON_HAND, placed * flipped * turned, wielder.layer_clocks
+	)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

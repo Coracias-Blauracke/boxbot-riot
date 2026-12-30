@@ -18,6 +18,8 @@ enum Condition {
 	CRITICAL,
 	BOUNCED,         ## landed by a shot that has bounced
 	NOT_BOUNCED,     ## anything else, a blow or a blast included
+	PIERCED,         ## landed by a shot that has been through somebody
+	FIRST_HIT,       ## the first enemy a shot lands on; never a blow or a blast
 }
 
 @export var condition: Condition = Condition.ALWAYS
@@ -26,6 +28,10 @@ enum Condition {
 @export_group("Reward")
 @export var bonus: float = 0.0
 @export var flat: float = 0.0
+## On top of `bonus` for every enemy the shot may still go through, and the most
+## that adds up to.
+@export var bonus_per_pierce: float = 0.0
+@export var most_from_pierce: float = 0.0
 @export_range(0.0, 1.0) var armor_ignored: float = 0.0
 
 func get_hooks() -> Array:
@@ -38,7 +44,8 @@ func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 		return
 	if not _holds(host as EntityModel, damage):
 		return
-	damage.amount = damage.amount * (1.0 + bonus * inst.stacks) + flat * inst.stacks
+	var share := bonus + minf(most_from_pierce, bonus_per_pierce * maxi(0, damage.pierces_left))
+	damage.amount = damage.amount * (1.0 + share * inst.stacks) + flat * inst.stacks
 	if armor_ignored > 0.0 and damage.armor > 0.0:
 		damage.armor *= pow(1.0 - armor_ignored, inst.stacks)
 
@@ -67,6 +74,10 @@ func _holds(host: EntityModel, damage: DamageEvent) -> bool:
 			return damage.bounces > 0
 		Condition.NOT_BOUNCED:
 			return damage.bounces <= 0
+		Condition.PIERCED:
+			return damage.pierced > 0
+		Condition.FIRST_HIT:
+			return damage.pierces_left >= 0 and damage.pierced <= 0 and damage.bounces <= 0
 		_:
 			return true
 
@@ -76,6 +87,10 @@ func describe(inst: EffectInstance) -> String:
 		parts.append("%+d%% damage" % roundi(bonus * 100.0 * inst.stacks))
 	if not is_zero_approx(flat):
 		parts.append("%+d damage" % roundi(flat * inst.stacks))
+	if not is_zero_approx(bonus_per_pierce):
+		return "%+d%% damage%s for every piercing it has, up to %+d%%" % [
+			roundi(bonus_per_pierce * 100.0 * inst.stacks), _condition_text(), roundi(most_from_pierce * 100.0 * inst.stacks)
+		]
 	if armor_ignored > 0.0:
 		parts.append("ignores %d%% of armor" % roundi((1.0 - pow(1.0 - armor_ignored, inst.stacks)) * 100.0))
 	var text := ", ".join(parts)
@@ -108,5 +123,9 @@ func _condition_text() -> String:
 			return " after a bounce"
 		Condition.NOT_BOUNCED:
 			return " before a bounce"
+		Condition.PIERCED:
+			return " to enemies behind the first"
+		Condition.FIRST_HIT:
+			return " to the first enemy a shot hits"
 		_:
 			return ""

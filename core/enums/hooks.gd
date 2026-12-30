@@ -74,6 +74,10 @@ enum Hook {
 	ON_TICK,
 	## A player was credited with a piece of scrap. Notification, PickupEvent.
 	ON_PICKUP,
+	## A projectile is at the end of its range, or at the arena wall before it.
+	## Fired on the SHOOTER with an ImpactEvent that has no target, and only for a
+	## shot that can turn back - see ProjectileData.can_turn_back().
+	ON_RANGE_END,
 }
 
 const KINDS: Dictionary = {
@@ -109,6 +113,7 @@ const KINDS: Dictionary = {
 	Hook.ON_OUTGOING_DAMAGE: Kind.PIPELINE,
 	Hook.ON_TICK: Kind.NOTIFICATION,
 	Hook.ON_PICKUP: Kind.NOTIFICATION,
+	Hook.ON_RANGE_END: Kind.NOTIFICATION,
 }
 
 static func kind_of(hook: Hook) -> Kind:

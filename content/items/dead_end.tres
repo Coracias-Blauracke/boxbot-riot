@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="1_item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="3_dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_conditional_damage.gd" id="4_effect_conditional_damage"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Resource" path="res://content/item_looks/dead_end_forehead.tres" id="dead_end_forehead"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("4_effect_conditional_damage")
+condition = 13
+bonus_per_pierce = 0.1
+most_from_pierce = 0.5
+
+[resource]
+script = ExtResource("1_item_data")
+max_copies = 1
+dynamic_effects = Array[ExtResource("3_dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_DEAD_END"
+tier = 3
+base_price = 60
+worn = Array[ExtResource("appearance_layer")]([ExtResource("dead_end_forehead")])

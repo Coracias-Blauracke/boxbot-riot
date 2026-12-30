@@ -7,13 +7,14 @@ players share one screen and one process: there is no networking.
 |---|---|
 | [docs/roadmap.md](docs/roadmap.md) | what exists, what is being worked on, what comes later. Start here. |
 | [docs/builds.md](docs/builds.md) | notes and ideas for each way of playing |
-| [docs/claude_builds.md](docs/claude_builds.md) | proposals for the remaining builds, waiting for the user; nothing in it is decided |
+| [docs/claude_builds.md](docs/claude_builds.md) | proposals for the remaining builds, not in the game yet |
 | [docs/weapon_list.md](docs/weapon_list.md) | weapons, classes, melee motions |
 | [docs/item_list.md](docs/item_list.md) | items |
 | [docs/character_list.md](docs/character_list.md) | characters |
 | [docs/enemy_list.md](docs/enemy_list.md) | enemies, their roles, how to add one |
 | [docs/balance.md](docs/balance.md) | tuning rules, simulations, findings |
 | [docs/art_guide.md](docs/art_guide.md) | style, generators, previews |
+| [docs/sound_proposal.md](docs/sound_proposal.md) | how sounds could be made and played; an idea, not in the game |
 
 ## Working rules
 
@@ -229,8 +230,14 @@ selector (at whom). A new one is usually a new combination and one line in
 - **A bounce** goes to a random enemy anywhere in the arena (`Ricochet`), at full damage and
   without a range. BOUNCE_SEEK and BOUNCE_KEEP are the chances of the nearest one and of not
   using it up.
+- **A shot uses up its piercing first**, then its bounces. `DamageEvent.pierced` and
+  `pierces_left` say where in the line a hit was; `pierces_left` is -1 for a blow, a blast and
+  a jump of lightning. No shot grows past double (`ProjectileData.MOST_RETAINED`).
+- An effect may turn a shot back once at the end of its range (`ON_RANGE_END`), if
+  `ProjectileData.can_turn_back()`: never one that homes, bursts or lies down where it ends.
 - A blow belongs to one target and never jumps to another. Melee motions stay small. It can
-  throw one shot at somebody else as it lands (`WeaponData.thrown`).
+  throw one shot as it lands (`WeaponData.thrown`), at somebody else or straight ahead
+  (`thrown_ahead`).
 - A creature's weapon sits at the point its `Armament` gives.
 - A machine's weapon is wielded by the player: kills, crits and items are theirs.
 - `FiringChannel` ignores ATTACK_SPEED, so nothing for sale uses it.

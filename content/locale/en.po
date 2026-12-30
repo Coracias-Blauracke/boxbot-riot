@@ -395,6 +395,9 @@ msgstr "Fist"
 msgid "CLASS_GUN"
 msgstr "Gun"
 
+msgid "CLASS_PIERCING"
+msgstr "Piercing"
+
 msgid "CLASS_RAPID"
 msgstr "Rapid"
 
@@ -1010,6 +1013,18 @@ msgstr "Homing Core"
 msgid "ITEM_SPARE_SPRING"
 msgstr "Spare Spring"
 
+msgid "ITEM_WAXED_ROUNDS"
+msgstr "Waxed Rounds"
+
+msgid "ITEM_CLEAN_EXIT"
+msgstr "Clean Exit"
+
+msgid "ITEM_DEAD_END"
+msgstr "Dead End"
+
+msgid "ITEM_RETURN_STROKE"
+msgstr "Return Stroke"
+
 msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
 
@@ -1021,6 +1036,12 @@ msgstr "Pinball"
 
 msgid "CHAR_PINBALL_DESC"
 msgstr "Everything it fires comes back off something. Nothing it fires hits very hard."
+
+msgid "CHAR_SKEWER"
+msgstr "Skewer"
+
+msgid "CHAR_SKEWER_DESC"
+msgstr "Waits until they stand in a row. The first one in line is only in the way."
 
 msgid "STAT_CRIT_CHANCE"
 msgstr "Crit Chance"
@@ -1604,21 +1625,6 @@ msgstr "Jackpot Revolver II"
 msgid "WEAPON_JACKPOT_REVOLVER_I"
 msgstr "Jackpot Revolver I"
 
-msgid "PROJ_COIL_LANCE_SHOT"
-msgstr "Coil Lance Shot"
-
-msgid "WEAPON_COIL_LANCE_IV"
-msgstr "Coil Lance IV"
-
-msgid "WEAPON_COIL_LANCE_III"
-msgstr "Coil Lance III"
-
-msgid "WEAPON_COIL_LANCE_II"
-msgstr "Coil Lance II"
-
-msgid "WEAPON_COIL_LANCE_I"
-msgstr "Coil Lance I"
-
 msgid "WEAPON_LASER_SIGHT_IV"
 msgstr "Laser Sight IV"
 
@@ -1712,20 +1718,20 @@ msgstr "Echo Rifle II"
 msgid "WEAPON_ECHO_RIFLE_I"
 msgstr "Echo Rifle I"
 
-msgid "PROJ_ANTI_TANK_RIFLE_SHOT"
-msgstr "Anti Tank Rifle Shot"
+msgid "PROJ_CROSSBOW_SHOT"
+msgstr "Crossbow Shot"
 
-msgid "WEAPON_ANTI_TANK_RIFLE_IV"
-msgstr "Anti Tank Rifle IV"
+msgid "WEAPON_CROSSBOW_IV"
+msgstr "Crossbow IV"
 
-msgid "WEAPON_ANTI_TANK_RIFLE_III"
-msgstr "Anti Tank Rifle III"
+msgid "WEAPON_CROSSBOW_III"
+msgstr "Crossbow III"
 
-msgid "WEAPON_ANTI_TANK_RIFLE_II"
-msgstr "Anti Tank Rifle II"
+msgid "WEAPON_CROSSBOW_II"
+msgstr "Crossbow II"
 
-msgid "WEAPON_ANTI_TANK_RIFLE_I"
-msgstr "Anti Tank Rifle I"
+msgid "WEAPON_CROSSBOW_I"
+msgstr "Crossbow I"
 
 msgid "PROJ_HARPOON_GUN_SHOT"
 msgstr "Harpoon Gun Shot"
@@ -1742,20 +1748,50 @@ msgstr "Harpoon Gun II"
 msgid "WEAPON_HARPOON_GUN_I"
 msgstr "Harpoon Gun I"
 
-msgid "PROJ_CROSSBOW_SHOT"
-msgstr "Crossbow Shot"
+msgid "PROJ_ANTI_TANK_RIFLE_SHOT"
+msgstr "Anti Tank Rifle Shot"
 
-msgid "WEAPON_CROSSBOW_IV"
-msgstr "Crossbow IV"
+msgid "WEAPON_ANTI_TANK_RIFLE_IV"
+msgstr "Anti Tank Rifle IV"
 
-msgid "WEAPON_CROSSBOW_III"
-msgstr "Crossbow III"
+msgid "WEAPON_ANTI_TANK_RIFLE_III"
+msgstr "Anti Tank Rifle III"
 
-msgid "WEAPON_CROSSBOW_II"
-msgstr "Crossbow II"
+msgid "WEAPON_ANTI_TANK_RIFLE_II"
+msgstr "Anti Tank Rifle II"
 
-msgid "WEAPON_CROSSBOW_I"
-msgstr "Crossbow I"
+msgid "WEAPON_ANTI_TANK_RIFLE_I"
+msgstr "Anti Tank Rifle I"
+
+msgid "PROJ_COIL_LANCE_SHOT"
+msgstr "Coil Lance Shot"
+
+msgid "WEAPON_COIL_LANCE_IV"
+msgstr "Coil Lance IV"
+
+msgid "WEAPON_COIL_LANCE_III"
+msgstr "Coil Lance III"
+
+msgid "WEAPON_COIL_LANCE_II"
+msgstr "Coil Lance II"
+
+msgid "WEAPON_COIL_LANCE_I"
+msgstr "Coil Lance I"
+
+msgid "PROJ_REBAR_SPEAR_SHOT"
+msgstr "Rebar Spear Shot"
+
+msgid "WEAPON_REBAR_SPEAR_IV"
+msgstr "Rebar Spear IV"
+
+msgid "WEAPON_REBAR_SPEAR_III"
+msgstr "Rebar Spear III"
+
+msgid "WEAPON_REBAR_SPEAR_II"
+msgstr "Rebar Spear II"
+
+msgid "WEAPON_REBAR_SPEAR_I"
+msgstr "Rebar Spear I"
 
 msgid "PROJ_SLAG_CHARGE"
 msgstr "Slag Charge"
@@ -2449,18 +2485,6 @@ msgstr "Monkey Wrench II"
 
 msgid "WEAPON_MONKEY_WRENCH_I"
 msgstr "Monkey Wrench I"
-
-msgid "WEAPON_REBAR_SPEAR_IV"
-msgstr "Rebar Spear IV"
-
-msgid "WEAPON_REBAR_SPEAR_III"
-msgstr "Rebar Spear III"
-
-msgid "WEAPON_REBAR_SPEAR_II"
-msgstr "Rebar Spear II"
-
-msgid "WEAPON_REBAR_SPEAR_I"
-msgstr "Rebar Spear I"
 
 msgid "WEAPON_STEEL_PIPE_IV"
 msgstr "Steel Pipe IV"

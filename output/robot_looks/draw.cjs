@@ -3,11 +3,12 @@
 // always placed where it was drawn. A look is a file beside this one.
 const { createCanvas } = require('@napi-rs/canvas');
 const fs = require('node:fs');
+const path = require('node:path');
 const { FRAME, PIXELS_PER_UNIT, TORSO, HEAD, frameScale, enterFrame, shell } =
     require('../robot_base/shell.cjs');
 const { PLACES, save, layer } = require('../robot_base/layer.cjs');
 
-const LOOKS = ['bank_shot', 'pinball'];
+const SHARED = ['draw.cjs', 'paint.cjs'];
 const scale = frameScale(PIXELS_PER_UNIT);
 
 function box(file, part, look) {
@@ -59,4 +60,6 @@ function build(name) {
     console.log(name, layers.map(({ slot, offset, height }) => `${slot} ${offset} h${height}`).join(' | '));
 }
 
-for (const name of process.argv[2] ? [process.argv[2]] : LOOKS) build(name);
+const looks = process.argv[2] ? [process.argv[2]] : fs.readdirSync(__dirname)
+    .filter(file => file.endsWith('.cjs') && !SHARED.includes(file)).map(file => path.parse(file).name);
+looks.forEach(build);

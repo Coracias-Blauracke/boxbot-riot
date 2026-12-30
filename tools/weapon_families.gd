@@ -39,6 +39,7 @@ class_name WeaponFamilies
 ##   swing []           a blow each: m, reach, size; a cross_cut lands
 ##                       dmg TWICE, a grind once a pulse (docs/weapon_list.md)
 ##   throw               the share of a blow's damage that its `shot` carries on to another
+##   throw_ahead         that shot flies this far straight on instead
 ##   stats, stats_per_tier   {STAT: value} of its own, and what each tier adds
 ##   beam {} orbit {} machine {} strike {}   what it is instead of a gun
 ##   fx []               effects, by the names build_weapons.gd knows
@@ -91,7 +92,6 @@ const PRECISION: Array[Dictionary] = [
 	{"id": "trophy_rifle", "note": "Big game only: +80% against anything with 40 health or more.", "dmg": 25, "every": 1.4, "price": 20, "share": 1.3, "range": 760, "pierce": 1, "crit": 0.15, "target": "tough", "kick": 22, "fx": [["if", "TARGET_TOUGH", 40, 0.8]], "tags": ["gun"]},
 	{"id": "marksman_rifle", "note": "Every hit on the same bug lands harder than the last.", "dmg": 14, "every": 0.95, "price": 20, "share": 1.25, "range": 820, "pierce": 1, "crit": 0.1, "target": "tough", "kick": 18, "fx": [["focus", 0.4, 5]], "tags": ["gun"]},
 	{"id": "jackpot_revolver", "note": "One shot in eight pays five times over.", "dmg": 13, "every": 1.1, "price": 16, "share": 1.25, "range": 540, "pierce": 1, "crit": 0.12, "crit_x": 3.0, "spread": 3, "kick": 14, "tags": ["gun"]},
-	{"id": "coil_lance", "note": "Charges in your hand, then goes through everything.", "dmg": 31, "every": 1.9, "price": 28, "range": 900, "crit": 0.1, "pierce": 30, "share": 1.65, "kick": 26, "shot": {"shape": "SPINE", "size": 16, "length": 90, "speed": 2600, "charge": 0.5, "keep_pierce": 1.0, "tint": "8fd6ff"}, "tags": ["gun"]},
 	{"id": "laser_sight", "note": "A thin red line that never misses.", "dmg": 6, "every": 1, "price": 18, "range": 640, "pierce": 1, "share": 0.9, "beam": {"width": 5, "tint": "ff5a4a"}, "tags": ["gun"]},
 ]
 
@@ -105,9 +105,11 @@ const RICOCHET: Array[Dictionary] = [
 ]
 
 const PIERCING: Array[Dictionary] = [
-	{"id": "anti_tank_rifle", "note": "Each bug it goes through makes the next hit harder.", "dmg": 9, "every": 1.5, "price": 22, "share": 1.25, "range": 600, "pierce": 6, "kick": 16, "shot": {"shape": "TRACER", "size": 8, "speed": 2800, "keep_pierce": 1.3}, "look": [1.3, 64], "tags": ["gun"]},
-	{"id": "harpoon_gun", "note": "Goes through two and drags them along.", "dmg": 15, "every": 1.6, "price": 20, "share": 1.15, "range": 560, "pierce": 2, "kick": 22, "shot": {"shape": "SPINE", "size": 8, "length": 80, "speed": 1800, "knock": 800, "keep_pierce": 0.9, "tint": "ccd4de"}, "tags": ["gun"]},
-	{"id": "crossbow", "note": "One bolt through two bugs, and it slows them down.", "dmg": 8, "every": 1.15, "price": 16, "share": 1.15, "range": 560, "crit": 0.15, "pierce": 1, "kick": 6, "shot": {"shape": "SPINE", "size": 4, "length": 40, "speed": 2100, "tint": "d9c08a"}, "fx": [["status", "slow", 0.8]], "tags": ["gun"]},
+	{"id": "crossbow", "build": "piercing", "note": "One bolt through three bugs.", "dmg": 9, "every": 1.15, "price": 16, "share": 0.6, "range": 560, "pierce": 2, "kick": 6, "shot": {"shape": "SPINE", "size": 4, "length": 40, "speed": 2100, "tint": "d9c08a"}, "tags": ["piercing"]},
+	{"id": "harpoon_gun", "build": "piercing", "note": "Goes through three and shoves back whatever it hits.", "dmg": 14, "every": 1.6, "price": 20, "share": 0.5, "range": 560, "pierce": 3, "kick": 22, "shot": {"shape": "SPINE", "size": 8, "length": 80, "speed": 1800, "knock": 800, "keep_pierce": 1.0, "tint": "ccd4de"}, "tags": ["piercing"]},
+	{"id": "anti_tank_rifle", "build": "piercing", "note": "Each bug it goes through makes the next hit harder, up to double.", "dmg": 9, "every": 1.7, "price": 22, "share": 0.4, "range": 600, "pierce": 6, "kick": 16, "shot": {"shape": "TRACER", "size": 8, "speed": 2800, "keep_pierce": 1.2}, "look": [1.3, 64], "tags": ["piercing"]},
+	{"id": "coil_lance", "build": "piercing", "note": "Charges in your hand, then goes through everything.", "dmg": 20, "every": 2.2, "price": 28, "share": 0.5, "range": 900, "crit": 0.1, "pierce": 30, "kick": 26, "shot": {"shape": "SPINE", "size": 16, "length": 90, "speed": 2600, "charge": 0.5, "keep_pierce": 1.0, "tint": "8fd6ff"}, "tags": ["piercing"]},
+	{"id": "rebar_spear", "build": "piercing", "note": "A blow that lands sends a bar straight on through the rest.", "dmg": 12, "delay": 0.55, "price": 18, "share": 0.6, "swing": [{"m": "thrust", "reach": 260, "size": 28}], "pierce": 2, "throw": 0.5, "throw_ahead": 400, "shot": {"shape": "SPINE", "size": 7, "length": 60, "speed": 1900, "tint": "b98a6a"}, "tags": ["piercing"]},
 ]
 
 const EXPLOSIVE: Array[Dictionary] = [
@@ -181,7 +183,6 @@ const MELEE: Array[Dictionary] = [
 	{"id": "brass_knuckles", "note": "Uppercuts, as fast as they come. A fifth of them crit.", "dmg": 23, "delay": 0.15, "price": 14, "crit": 0.2, "share": 1.0, "swing": [{"m": "uppercut", "reach": 130, "size": 43}], "tags": ["blade", "rapid", "fist"]},
 	{"id": "katana", "note": "Two long crossed cuts. A quarter of them crit.", "dmg": 15, "delay": 0.5, "price": 22, "crit": 0.25, "swing": [{"m": "cross_cut", "reach": 240, "size": 38}], "tags": ["blade"]},
 	{"id": "monkey_wrench", "note": "The right tool for everything.", "dmg": 29, "delay": 0.45, "price": 14, "crit": 0.12, "swing": [{"m": "sweep", "reach": 175, "size": 64, "knock": 200}], "tags": ["blade"]},
-	{"id": "rebar_spear", "note": "Reaches further than anything with a handle should.", "dmg": 5, "delay": 0.55, "price": 18, "swing": [{"m": "thrust", "reach": 300, "size": 28}], "tags": ["blade"]},
 	{"id": "steel_pipe", "note": "Down, and straight back up again. Both send bugs flying.", "dmg": 17, "delay": 0.45, "price": 18, "swing": [{"m": "cross_cut", "reach": 190, "size": 44, "knock": 300}], "tags": ["blade"]},
 	{"id": "baseball_bat", "note": "Sends one bug to the other side of the arena.", "dmg": 30, "delay": 0.45, "price": 18, "swing": [{"m": "sweep", "reach": 210, "size": 74, "knock": 1500}], "tags": ["blade"]},
 	{"id": "garden_fork", "note": "Wide enough for three.", "dmg": 7, "delay": 0.55, "price": 16, "swing": [{"m": "thrust", "reach": 200, "size": 54}], "tags": ["blade"]},

@@ -122,6 +122,8 @@ func top() -> float:
 	var lift := head_lift()
 	var highest := -body_height * 0.5 - lift
 	for layer in layers:
+		if layer.is_on_limb():
+			continue
 		highest = minf(highest, layer.top() - (lift if layer.is_on_head() else 0.0))
 	return body_offset.y + highest
 

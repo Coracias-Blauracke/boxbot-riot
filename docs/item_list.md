@@ -1,6 +1,6 @@
 # Item list
 
-The 150 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 154 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -17,11 +17,11 @@ they sell one. 0, the default, is no limit.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
-| 1 common | 40 | 100 | -3 |
-| 2 uncommon | 42 | 24 | +1 |
-| 3 rare | 38 | 4 | +1.2 |
+| 1 common | 41 | 100 | -3 |
+| 2 uncommon | 43 | 24 | +1 |
+| 3 rare | 39 | 4 | +1.2 |
 | 4 epic | 20 | 0 | +0.9 |
-| 5 legendary | 10 | -3 | +0.35 |
+| 5 legendary | 11 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
 have four tiers and never roll the fifth.
@@ -70,6 +70,7 @@ have four tiers and never roll the fifth.
 | Fresh Paint | 15 | +6% Dodge after 5s without being hurt |
 | Opening Statement | 15 | +20% damage to unhurt enemies |
 | **Spare Spring** | 14 | +1 Max HP; +3% Free Bounce |
+| **Waxed Rounds** | 16 | +1 damage to enemies behind the first |
 
 ## Tier 2 - uncommon
 
@@ -117,6 +118,7 @@ have four tiers and never roll the fifth.
 | Training Dummy | 36 | Each wave survived: +2 Max HP for good |
 | Static Soles | 32 | Every 20 steps: deal 5 damage to the 2 nearest enemies |
 | **Tracking Chip** | 30 | +25% Bounce Homing |
+| **Railgun Coil** | 32 | +1 Piercing; -8% damage |
 
 ## Tier 3 - rare
 
@@ -129,7 +131,6 @@ have four tiers and never roll the fifth.
 | Overflowing Toxins | 62 | +3% Poison Chance; +0.2 HP Regen for every 100 poisonings |
 | Pyrojoy | 60 | +2% Attack Speed for every enemy with burn |
 | Chain Detonator | 70 | Explodes on every kill for 3 damage in a 140 radius |
-| Railgun Coil | 68 | +1 Piercing; +1 Ranged Damage |
 | Heavy Press | 58 | +4 Melee Damage; -6% Attack Speed |
 | Gatling Motor | 62 | +18% Attack Speed; +20% Spread Angle |
 | Titan Plate | 60 | +5 Armor; -5% Movement Speed |
@@ -160,6 +161,8 @@ have four tiers and never roll the fifth.
 | Scar Tissue | 60 | +10 Max HP; Hits on you deal 1 less |
 | **Mirror Hull** | 64 | Your bouncing shots can also bounce off you, at no cost in bounces |
 | **Homing Core** | 62 | +100% Bounce Homing; -5% Lifesteal; -3 Armor |
+| **Clean Exit** | 62 | An enemy your projectile kills does not use up its piercing |
+| **Dead End** | 60 | +10% damage to the first enemy a shot hits for every piercing it has, up to +50% |
 
 ## Tier 4 - epic
 
@@ -200,6 +203,7 @@ have four tiers and never roll the fifth.
 | Storm Crown | 210 | +3 Elemental Damage; Every 1s: deal 8 damage + 100% Elemental Damage to the 4 nearest enemies |
 | Paradox Battery | 210 | Blocks one hit every 4s, No hit takes more than 20% of your max HP |
 | Arsenal Harness | 220 | +2 Weapon Slots; +3% Attack Speed for every weapon |
+| **Return Stroke** | 200 | At the end of its range a projectile turns back once and can hit everybody again; -20% damage |
 
 ## What an item cannot do yet
 
