@@ -689,3 +689,58 @@ knife switch (Conductor), a Tesla coil with sparks (Storm Crown).
 | character | what it does | state |
 |---|---|---|
 | Tesla | once a second 4 damage and 60% of Elemental Damage to the 3 nearest enemies; +1 Elemental Damage; -25% Melee and Ranged Damage | in game |
+
+## 12. Tank
+
+Wants to be hit. Armor and health feed the weapons, attackers hurt themselves.
+
+### How it should work
+
+| point | state |
+|---|---|
+| What answers a hit also answers one that armor takes whole. | in game |
+| Small bugs die on the player. A big one bites seldom, so it hardly hurts itself. | in game |
+| Standing still kills nobody at once and saves nobody either: with everything the build has it costs 2.9 bars on wave 8 and 4.4 on wave 12, by a bot that never moves. | in game |
+| Its guns hit one bug at a time and have no piercing, which is the weak side. Scrap Shrapnel and Thorn Matrix repair it. | in game |
+
+### Weapons
+
+All four carry the class `guard` and nothing else.
+
+| weapon | pace | grows with | its own effect | state |
+|---|---|---|---|---|
+| Shield Bash | one in 1.4 s | 80% of Armor, Melee 30% | a melee weapon that shoves | in game |
+| Siege Gun | one in 1.5 s | 40% of Max HP, Ranged 30% | none: 14 damage with 20 health | in game |
+| Port Gun | one in 1.4 s | 60% of Armor, Ranged 30% | none, the gun of the build | in game |
+| Grudge Hammer | one in 1.9 s | Melee 50% | a melee weapon: each hit its holder takes gives it +2 damage for 4 s, four times at most | in game |
+
+### Class
+
+| point | state |
+|---|---|
+| +1 Armor at 2, 4 and 6 weapons, +1 Max HP at 3 and 5. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Tin Bucket | 1 | any | +1 Armor | in game |
+| Scrap Shrapnel | 2 | 1 | each hit taken explodes round the player for 5 damage, radius 140 | in game |
+| Thorn Matrix | 3 | 1 | +1 Armor; each hit taken deals 4 damage and half of Armor to whoever hit | in game |
+| Juggernaut Frame | 4 | 1 | +6 Max HP; +3 Armor; -6% Movement Speed | in game |
+| Immovable | 5 | 1 | +4 Armor; hits deal 1 less; -15% Movement Speed | in game |
+
+- "1 less" does nothing to a hit for 1. What gets a 1 down is Armor.
+- With Immovable and Juggernaut Frame a player still outruns Scuttlebacks, Archbacks and a
+  Reaperclaw, and no longer a Silkfang.
+- **The combination**: Thorn Matrix, Porcupine and Immovable.
+
+What each looks like on the robot: a bucket upside down on the head (Tin Bucket), shin guards of
+bolted sheet metal (Scrap Shrapnel), a plate with long spikes (Thorn Matrix), a roll cage on the
+back (Juggernaut Frame), concrete blocks for shoes (Immovable).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Porcupine | +3 Armor; each hit taken deals 4 damage and half of Armor to the attacker; -30% to all damage stats | in game |

@@ -14,6 +14,9 @@ extends RefCounted
 var effect: DynamicEffect          ## shared resource - DO NOT MUTATE
 var source: Variant                ## ItemData / CharacterData / weapon - who granted it
 var stacks: int = 1
+## The weapon model it sits on, when it came with a weapon. Two copies of one
+## weapon share a source and not this.
+var weapon: WeakRef = null
 var state: Dictionary = {}         ## per-holder state; this is what goes into the save
 
 func _init(p_effect: DynamicEffect, p_source: Variant = null, p_stacks: int = 1) -> void:

@@ -42,7 +42,7 @@ commit.
 | **Toxicologist** | 20 Max HP; 440 Movement Speed; Hits have a 20% base chance to cause 1 poison; -30% damage | Toxic Dart I |
 | **Frostbite** | 20 Max HP; 440 Movement Speed; Hits have a 40% base chance to cause 1 slow; -25% damage; +60% damage to targets with slow | Frost Sprayer I |
 | **Tesla** | 20 Max HP; 440 Movement Speed; +1 Elemental Damage; -25% Melee Damage; -25% Ranged Damage; Every 1s: deal 4 damage + 60% Elemental Damage to the 3 nearest enemies | Tesla Rifle I |
-| Porcupine | 28 Max HP; 410 Movement Speed; +4 Armor; -15% Attack Speed; Each hit you take: deal 5 damage + 150% Armor to the enemy | Scatter Vent I |
+| **Porcupine** | 20 Max HP; 440 Movement Speed; +3 Armor; -30% Melee Damage; -30% Ranged Damage; -30% Elemental Damage; Each hit you take: deal 4 damage + 50% Armor to the enemy | Shield Bash I |
 | Phoenix | 9 Max HP; 450 Movement Speed; Survives a killing blow with 100% HP, once a wave | Bayonet I |
 | Filament | 5 Max HP; 470 Movement Speed; +60% Melee Damage; +60% Ranged Damage; +60% Elemental Damage; Blocks the first 4 hits of a wave | Rail Spike I |
 | Ghost | 12 Max HP; 470 Movement Speed; +40% Dodge; -10 Armor | Circular Saw I |

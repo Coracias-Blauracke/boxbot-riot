@@ -1,8 +1,8 @@
 # Weapon list
 
-124 families of four tiers. The tables are written by `tools/build_weapons.gd` from
+126 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed, explosions and lightning ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed, explosions, lightning and tank ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -25,7 +25,7 @@
   of 3 is a third. For a slow weapon it matters how many it hits, not how hard.
 - **What feeds the damage**: `share` is how much of the holder's own damage bonus counts, in
   the weapon's blast, puddle or strike as well,
-  `also` adds other stats. Four families use `also` today: Shield Bash (ARMOR), Kinetic
+  `also` adds other stats. Five families use `also` today: Shield Bash and Port Gun (ARMOR), Kinetic
   Rifle (MOVEMENT_SPEED), Siege Gun (MAX_HP) and Slug Gun (MELEE_DAMAGE, and nothing else).
 
 ## Classes
@@ -48,6 +48,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `cold` | SLOW_CHANCE, SLOW_POWER |
 | `chemical` | POISON_CHANCE, POISON_RATE |
 | `explosive` | AREA_SIZE |
+| `guard` | ARMOR, MAX_HP |
 | `elemental` | ELEMENTAL_DAMAGE, STATUS_CHANCE; on every weapon whose damage is elemental |
 
 A class bonus lands on the holder and reaches every weapon they carry, so prefer stats that
@@ -213,6 +214,15 @@ a small `share`. One activation rolls one crit.
 | Stun Grenade | 7 / 11 / 17 / 26 | 2 s | 22 | Stuns four in ten of those it catches. |
 | Cattle Prod | 10 / 16 / 24 / 37 | 1.5 s | 18 | One hard jolt. Four in ten do not move for a moment. |
 
+### Tank (4)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
+| Shield Bash | 9 / 14 / 22 / 34 | 1.4 s | 16 | Your armor is the weapon. |
+| Siege Gun | 6 / 9 / 14 / 22 | 1.5 s | 18 | Fires a piece of you: 40% of max health on top of its damage. |
+| Port Gun | 7 / 11 / 17 / 26 | 1.4 s | 16 | A gun behind a small shield. Armor makes it hit harder. |
+| Grudge Hammer | 13 / 20 / 31 / 48 | 1.88 s | 18 | Every hit you take makes it hit harder for a while. |
+
 ### Explosive (9)
 
 | family | damage, tiers I-IV | every | price I | what it is |
@@ -253,7 +263,7 @@ a small `share`. One activation rolls one crit.
 | Combat Shotgun | 5 / 8 / 12 / 19 | 1.3 s | 32 | Opens them up and heals you off the bleeding. |
 | Cargo Hook | 9 / 14 / 22 / 34 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
 
-### Melee (16)
+### Melee (15)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
@@ -270,7 +280,6 @@ a small `share`. One activation rolls one crit.
 | Crowbar | 11 / 17 / 26 / 41 | 1.45 s | 16 | Opens crates and shells alike. |
 | Machete | 5 / 8 / 12 / 19 | 1.85 s | 20 | Below a third of their health it is over. |
 | Scythe Arm | 9 / 14 / 22 / 34 | 1.8 s | 20 | Stolen from a Reaperclaw. The more it catches, the harder it cuts. |
-| Shield Bash | 9 / 14 / 22 / 34 | 1.4 s | 16 | Your armor is the weapon. |
 | Hedge Trimmer | 4 / 6 / 10 / 15 | 1.2 s | 18 | Snips on the way out and on the way back. |
 | Tire Iron | 10 / 16 / 24 / 37 | 1.35 s | 12 | Cheap, and angrier the worse you are doing. |
 
@@ -285,13 +294,12 @@ a small `share`. One activation rolls one crit.
 | Wasp Drone | 5 / 8 / 12 / 19 | 0.45 s | 20 | Keeps you company and shoots what you missed. |
 | Zap Drone | 3 / 5 / 7 / 11 | 0.8 s | 22 | Follows you about, crackling. |
 
-### Oddities (9)
+### Oddities (8)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
 | Tip Jar Pistol | 11 / 17 / 26 / 41 | 1 s | 20 | One kill in ten tips you a piece of scrap. |
 | Kinetic Rifle | 6 / 9 / 14 / 22 | 1.1 s | 18 | The faster your legs, the harder it hits. |
-| Siege Gun | 6 / 9 / 14 / 22 | 1.3 s | 18 | Fires a piece of you: 66% of max health as damage. |
 | Show Off | 11 / 17 / 26 / 41 | 1 s | 16 | +60% for as long as nothing has touched you. |
 | Cornered Rat | 9 / 14 / 22 / 34 | 1.05 s | 14 | +100% below half health. |
 | Personal Space | 8 / 12 / 19 / 30 | 1.1 s | 14 | +80% to anything within 220. |

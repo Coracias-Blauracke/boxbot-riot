@@ -199,6 +199,24 @@ func notify_through(weapon: EntityModel, hook: Hooks.Hook, event: EventPayload) 
 		weapon.effects.dispatch(self, hook, event)
 	notify(hook, event)
 
+## The weapon models in its hands, weakly: their nodes own them.
+var _held: Array[WeakRef] = []
+
+func hold(weapon: EntityModel) -> void:
+	for known: WeakRef in _held.duplicate():
+		if known.get_ref() == null or known.get_ref() == weapon:
+			_held.erase(known)
+	_held.append(weakref(weapon))
+
+## A hit on the holder, told to the weapons they hold first and then to them:
+## a weapon can answer what is done to whoever carries it.
+func _notify_hit_taken(event: DamageEvent) -> void:
+	for held in _held:
+		var weapon := held.get_ref() as WeaponModel
+		if weapon != null and weapon.get_wielder() == self:
+			weapon.effects.dispatch(self, Hooks.Hook.ON_DAMAGE_TAKEN, event)
+	notify(Hooks.Hook.ON_DAMAGE_TAKEN, event)
+
 ## PIPELINE: "this is about to happen, change it". Effects mutate the payload
 ## one after another in `priority` order; the same object is returned carrying
 ## the result.
@@ -582,7 +600,7 @@ func apply_damage(event: DamageEvent) -> float:
 		event.dodged = true
 		event.cancelled = true
 		counters.add(CounterTypes.Counter.DODGES)
-		notify(Hooks.Hook.ON_DAMAGE_TAKEN, event)
+		_notify_hit_taken(event)
 		return 0.0
 
 	# Written back through `absorbed` so every listener reading final_amount()
@@ -606,7 +624,7 @@ func apply_damage(event: DamageEvent) -> float:
 		damage_landed.emit(world_position, final, event.damage_type, event.is_crit)
 		set_hp(current_hp - final)
 
-	notify(Hooks.Hook.ON_DAMAGE_TAKEN, event)
+	_notify_hit_taken(event)
 	if event.source != null:
 		event.source.counters.add(CounterTypes.Counter.DAMAGE_DEALT, roundi(final))
 		event.source.notify_through(event.weapon, Hooks.Hook.ON_DAMAGE_DEALT, event)

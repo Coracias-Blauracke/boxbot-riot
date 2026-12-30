@@ -1,6 +1,6 @@
 # Item list
 
-The 178 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 179 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -34,7 +34,8 @@ Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Be
 `chemical` for Leaky Canister, Weak Knees, Plague Vector, Terminal Dose and Concentrate,
 `bloody` for Sharp Blade, Pacemaker, Arterial Spray, Feeding Frenzy and Open Veins,
 `explosive` for Short Fuse, Direct Hit, Chain Detonator, Aftershock and Singularity Core,
-`elemental` for Soldering Iron, Static Soles, Grounding Rod, Conductor and Storm Crown.
+`elemental` for Soldering Iron, Static Soles, Grounding Rod, Conductor and Storm Crown,
+`guard` for Tin Bucket, Scrap Shrapnel, Thorn Matrix, Juggernaut Frame and Immovable.
 The shop offers it more often to whoever holds weapons of that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
 
 | tier | items | weight on wave 1 | change per wave |
@@ -43,7 +44,7 @@ The shop offers it more often to whoever holds weapons of that class, and its ca
 | 2 uncommon | 46 | 24 | +1 |
 | 3 rare | 46 | 4 | +1.2 |
 | 4 epic | 26 | 0 | +0.9 |
-| 5 legendary | 18 | -3 | +0.35 |
+| 5 legendary | 19 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
 have four tiers and never roll the fifth.
@@ -70,7 +71,7 @@ have four tiers and never roll the fifth.
 | Light Frame | 13 | +6% Movement Speed; -1 Max HP |
 | Ballast | 14 | +3 Max HP; -3% Movement Speed |
 | Bent Antenna | 12 | +40 Range |
-| Tin Bucket | 14 | +1 Armor |
+| **Tin Bucket** | 14 | +1 Armor |
 | Drip Feed | 14 | +1 HP Regen |
 | **Glass Eye** | 14 | +3% Crit Chance |
 | Cracked Lens | 15 | +8% Crit Chance; -30 Range |
@@ -130,7 +131,7 @@ have four tiers and never roll the fifth.
 | Can Opener | 32 | Ignores 35% of armor on armored enemies |
 | Crash Pad | 28 | Blocks the first hit of a wave |
 | Coiled Spring | 30 | +3% Dodge; Each dodge: +20% Attack Speed for 4s |
-| Scrap Shrapnel | 30 | Each hit you take: explode around you for 6 damage in a 170 radius |
+| **Scrap Shrapnel** | 30 | Each hit you take: explode around you for 5 damage in a 140 radius |
 | Crowd Control | 34 | +1% Attack Speed for every 5 living enemies, up to +15% Attack Speed |
 | Empty Holster | 28 | +6% Attack Speed for every empty weapon slot |
 | Gunner Manual | 30 | +2% Crit Chance for every Gun weapon |
@@ -177,7 +178,7 @@ have four tiers and never roll the fifth.
 | Emergency Shield | 66 | Blocks one hit every 12s |
 | Specialist Badge | 56 | +3% Attack Speed for every different weapon |
 | **Plague Vector** | 58 | An enemy you kill hands 50% of its poison, up to 5, to the nearest within 200 |
-| Thorn Matrix | 58 | +1 Armor; Each hit you take: deal 5 damage + 100% Armor to the enemy |
+| **Thorn Matrix** | 58 | +1 Armor; Each hit you take: deal 4 damage + 50% Armor to the enemy |
 | Growth Serum | 72 | Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +1 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance |
 | Silver Tongue | 62 | Items cost 10% less |
 | Display Case | 64 | +1 Shop Slots |
@@ -208,7 +209,7 @@ have four tiers and never roll the fifth.
 | Spare Core | 120 | Survives a killing blow with 40% HP, once a run |
 | War Drum | 110 | Each kill: +1% Attack Speed for the wave, up to 35 times |
 | Glass Cannon | 105 | +40% Melee Damage; +40% Ranged Damage; +40% Elemental Damage; -30% Max HP |
-| Juggernaut Frame | 112 | +9 Max HP; +4 Armor; -6% Movement Speed |
+| **Juggernaut Frame** | 112 | +6 Max HP; +3 Armor; -6% Movement Speed |
 | Perpetual Motion | 112 | Every 120 steps: +1% Attack Speed for good, up to 40 times |
 | Storm Coil | 115 | Every 10 attacks: deal 8 damage + 100% Elemental Damage to the 4 nearest enemies |
 | Compound Interest | 100 | Each wave survived: 15% interest on scrap held (max 35) |
@@ -250,6 +251,7 @@ have four tiers and never roll the fifth.
 | **Absolute Zero** | 200 | +50% Slow Power; -10% Movement Speed; Every 0.5s: put 1 slow on enemies within 250 |
 | **Concentrate** | 200 | +1 Poison Damage; -25% damage |
 | **Open Veins** | 200 | +10 Bleed Max Stacks; -3 Max HP |
+| **Immovable** | 200 | +4 Armor; -15% Movement Speed; Hits on you deal 1 less |
 
 ## What an item cannot do yet
 

@@ -407,6 +407,9 @@ msgstr "Fist"
 msgid "CLASS_GUN"
 msgstr "Gun"
 
+msgid "CLASS_GUARD"
+msgstr "Guard"
+
 msgid "CLASS_HEAVY"
 msgstr "Heavy"
 
@@ -1120,6 +1123,9 @@ msgstr "Grounding Rod"
 
 msgid "ITEM_CONDUCTOR"
 msgstr "Conductor"
+
+msgid "ITEM_IMMOVABLE"
+msgstr "Immovable"
 
 msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
@@ -2378,6 +2384,57 @@ msgstr "Cattle Prod II"
 msgid "WEAPON_CATTLE_PROD_I"
 msgstr "Cattle Prod I"
 
+msgid "WEAPON_SHIELD_BASH_IV"
+msgstr "Shield Bash IV"
+
+msgid "WEAPON_SHIELD_BASH_III"
+msgstr "Shield Bash III"
+
+msgid "WEAPON_SHIELD_BASH_II"
+msgstr "Shield Bash II"
+
+msgid "WEAPON_SHIELD_BASH_I"
+msgstr "Shield Bash I"
+
+msgid "PROJ_SIEGE_GUN_SHOT"
+msgstr "Siege Gun Shot"
+
+msgid "WEAPON_SIEGE_GUN_IV"
+msgstr "Siege Gun IV"
+
+msgid "WEAPON_SIEGE_GUN_III"
+msgstr "Siege Gun III"
+
+msgid "WEAPON_SIEGE_GUN_II"
+msgstr "Siege Gun II"
+
+msgid "WEAPON_SIEGE_GUN_I"
+msgstr "Siege Gun I"
+
+msgid "WEAPON_PORT_GUN_IV"
+msgstr "Port Gun IV"
+
+msgid "WEAPON_PORT_GUN_III"
+msgstr "Port Gun III"
+
+msgid "WEAPON_PORT_GUN_II"
+msgstr "Port Gun II"
+
+msgid "WEAPON_PORT_GUN_I"
+msgstr "Port Gun I"
+
+msgid "WEAPON_GRUDGE_HAMMER_IV"
+msgstr "Grudge Hammer IV"
+
+msgid "WEAPON_GRUDGE_HAMMER_III"
+msgstr "Grudge Hammer III"
+
+msgid "WEAPON_GRUDGE_HAMMER_II"
+msgstr "Grudge Hammer II"
+
+msgid "WEAPON_GRUDGE_HAMMER_I"
+msgstr "Grudge Hammer I"
+
 msgid "PROJ_BUG_BAZOOKA_SHOT"
 msgstr "Bug Bazooka Shot"
 
@@ -2735,18 +2792,6 @@ msgstr "Scythe Arm II"
 msgid "WEAPON_SCYTHE_ARM_I"
 msgstr "Scythe Arm I"
 
-msgid "WEAPON_SHIELD_BASH_IV"
-msgstr "Shield Bash IV"
-
-msgid "WEAPON_SHIELD_BASH_III"
-msgstr "Shield Bash III"
-
-msgid "WEAPON_SHIELD_BASH_II"
-msgstr "Shield Bash II"
-
-msgid "WEAPON_SHIELD_BASH_I"
-msgstr "Shield Bash I"
-
 msgid "WEAPON_HEDGE_TRIMMER_IV"
 msgstr "Hedge Trimmer IV"
 
@@ -2872,21 +2917,6 @@ msgstr "Kinetic Rifle II"
 
 msgid "WEAPON_KINETIC_RIFLE_I"
 msgstr "Kinetic Rifle I"
-
-msgid "PROJ_SIEGE_GUN_SHOT"
-msgstr "Siege Gun Shot"
-
-msgid "WEAPON_SIEGE_GUN_IV"
-msgstr "Siege Gun IV"
-
-msgid "WEAPON_SIEGE_GUN_III"
-msgstr "Siege Gun III"
-
-msgid "WEAPON_SIEGE_GUN_II"
-msgstr "Siege Gun II"
-
-msgid "WEAPON_SIEGE_GUN_I"
-msgstr "Siege Gun I"
 
 msgid "WEAPON_SHOW_OFF_IV"
 msgstr "Show Off IV"

@@ -28,7 +28,7 @@ fire is skipped for now. Every number is a starting value.
 7. **`EffectDamageVersusStatus` counts hits only**, never the ticks of a status.
 8. **`STATUS_CHANCE` is read by bleed, shock and corrode only.** The `elemental` class steps at 3 and 5 do nothing for fire and cold.
 9. **Bleed and poison ticks are counted twice in DAMAGE_DEALT** (`damage_counter` is DAMAGE_DEALT and `apply_damage` adds it too). Harmless in play; bench "dealt" is too high for them.
-10. The Siege Gun in the game takes 66% of max health, 19 damage at 20 HP. The proposal below is 40%.
+10. The Siege Gun takes 40% of max health, 14 damage at 20 HP.
 11. **A player has 20 HP** and is hit for 1, 2 or 3. +1 Max HP is 5% of a bar, no item gives more than +9. One point of HP Regen is 1 HP every 20 s. A rack of six lands about 10 hits a second, so 1% Lifesteal is about 6 HP a wave: no single source above 1%, and 1.5% for a character who lives on it.
 12. **"Deals 1 less" does nothing to a hit for 1 and halves a hit for 2.** Protection is Armor: what it leaves over a whole point is a chance, so every point counts. An effect may add Armor against some attackers only, through `DamageEvent.armor` in TAKE_DAMAGE.
 
@@ -43,39 +43,10 @@ fire is skipped for now. Every number is a starting value.
 | `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | bridges |
 | `EffectPassStatusOnKill` {status, share, most, radius}; `EffectArmorVersusStatus`; points for every stack in `EffectDamageVersusStatus` | in the game | bridges |
 | Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | Regeneration |
-| ON_DAMAGE_TAKEN and ON_HEAL reach the effects of weapons held; flat `buff` in the builder | Tank | Regeneration |
+| ON_DAMAGE_TAKEN reaches the effects of weapons held (`EntityModel._notify_hit_taken`), ON_HEAL not yet; flat `buff` in the builder | in the game | Regeneration |
 | `EffectDampenStats` may also amplify (`share_gained`) | in the game | Regeneration |
 
 ---
-
-## 13. Tank
-
-**How it plays.** Wants to be hit. Armor and health feed the weapons, attackers hurt themselves.
-
-**Class `guard`** (new): 2: +1 Armor; 3: +1 Max HP; 4: +1 Armor; 5: +1 Max HP; 6: +1 Armor.
-
-| weapon | from | dmg I | every | range | grows with | its one effect | bench |
-|---|---|---|---|---|---|---|---|
-| Shield Bash | changed | 9 | 1.4 s (delay 0.5) | thrust 140, 52 | Armor 80%, Melee 30% | shoves (800) | 3.3 / 26.9 |
-| Siege Gun | changed | 6 | 1.5 s | 560 | Max HP 40%, Ranged 30% | 14 damage at 20 HP; no piercing | 15.1 / 13.5 |
-| Port Gun | new | 7 | 1.4 s | 420 | Armor 60%, Ranged 30% | a gun behind a small shield; none | est. |
-| Grudge Hammer | new | 13 | 1.9 s (delay 0.8) | overhead 175, 60 | Melee 50% | each hit you take: +2 damage on this weapon for 4 s, up to 4 times | est. |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Tin Bucket | 1 | | +1 Armor | crown | a bucket upside down on the head |
-| Scrap Shrapnel | 2 | 2 | Each hit you take: explode around you for 5 damage in a 140 radius, no stat added | leg_links | shin guards of bolted sheet metal |
-| Thorn Matrix | 3 | 2 | +1 Armor; Each hit you take: deal 4 damage + 50% Armor to the enemy | chest_plate | a plate with long steel spikes |
-| Juggernaut Frame | 4 | 2 | +6 Max HP; +3 Armor; -6% Movement Speed | behind_head | a roll cage |
-| Immovable | 5 | 1 | +4 Armor; Hits on you deal 2 less; -15% Movement Speed | feet | concrete blocks instead of shoes |
-
-**Porcupine**: +3 Armor; Each hit you take: deal 4 damage + 100% Armor to the attacker; -30% Melee, Ranged and Elemental Damage. Starts with Shield Bash I.
-
-**In play.** Early every point of Armor is felt. At 15 Armor a Scuttleback bites every second time, and thorns answer each try: a hit that Armor takes whole still counts as a hit you take. With Immovable no blow is above 1, and with 15 Armor it is half a point whoever gives it. It is a legendary, but check it first when Tank is built.
-
-**Combination**: Thorn Matrix, Porcupine and Immovable: small ones die on him. **Weak side**: kills slowly, so earns less. **Repaired by**: Thorn Matrix, Scrap Shrapnel.
-
-**Needs code**: Grudge Hammer only. A weapon's own effects are told of shots, hits, kills and the clock, not of a hit on its holder or a heal: pass ON_DAMAGE_TAKEN (here) and ON_HEAL (Feedback Rifle) on to the weapons held. The builder's `buff` also needs a flat variant, today it writes a percentage.
 
 ## 14. Regeneration
 
@@ -469,16 +440,16 @@ New: b = bridge, g = general. `ground` stays empty.
 | what meets | why it runs away | the guard |
 |---|---|---|
 | any "chance on hit" x pellets, breaths, piercing, bounces, arcs | the chance is rolled for every hit: a Scatter Vent rolls six times a shot | item chances of 3 to 10%, characters 20 to 40%, no streams at all |
-| Elemental Damage x item explosions | an empty `damage_scaling` means 100% of it | coefficient 0 on Scrap Shrapnel, Mirror Plating |
+| Elemental Damage x item explosions | an empty `damage_scaling` means 100% of it | coefficient 0 on Mirror Plating |
 | Piercing x Bouncing | pierces are used first, then the shot bounces with a clean list | a bounce ends Return Stroke; watch Ricochet Kit with Skewer |
 | Piercing x Overkill x crit | each enemy passed may start its own chain | Overkill's hits are `echoed`; three at most |
 | Shock from three builds | six weapons hold a boss for ever | in the game: 2 s without shock after each |
 | Living Battery x Lifesteal x Stim Pump | damage heals, healing deals damage | one step a heal (`busy`) |
-| Golden Heart x Siege Gun x Juggernaut | one stat pays three times | caps of 10 HP, 40%, two copies |
+| Golden Heart x Siege Gun x Juggernaut | one stat pays three times | caps of 10 HP, 40%, one copy |
 | Attack Speed from Pyrojoy, Flywheel, Stim Pump, Marathoner | all add up, and speed multiplies every chance on hit | caps of 12 to 15% an item |
 
 ## Order
 
-1. **Tank**, 2. **Runner**, 3. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
-4. **Regeneration**: needs `also` in blasts.
-5. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Runner**, 2. **Scrap**: data only. Good to fill in whenever code is stuck.
+3. **Regeneration**: needs `also` in blasts.
+4. **Machines**: two stats and most new behaviour. Then the bridges.

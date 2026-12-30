@@ -434,6 +434,8 @@ func _effect(row: Array, own: StatTypes.Stat, also: Dictionary) -> DynamicEffect
 			buff.duration = row[4]
 			buff.max_stacks = row[5]
 			buff.weapon_only = true
+			if row.size() > 6:
+				buff.modifier_type = StatTypes.Modifier[row[6]]
 			return buff
 		"reload":
 			var reload := EffectReloadOnEvent.new()

@@ -45,7 +45,7 @@ func _keep_books(host: EntityModel, inst: EffectInstance, event: EventPayload) -
 		var left: float = float(inst.get_state(&"left", 0.0)) - (event as TickEvent).delta
 		inst.set_state(&"left", left)
 		if left <= 0.0:
-			_pile(_buffed(host, event), inst, 0)
+			_pile(_buffed(host, inst), inst, 0)
 
 func _reward(host: EntityModel, inst: EffectInstance, event: EventPayload) -> void:
 	inst.set_state(&"left", duration)
@@ -55,10 +55,12 @@ func _reward(host: EntityModel, inst: EffectInstance, event: EventPayload) -> vo
 	var piled: int = int(inst.get_state(&"piled", 0)) + gained
 	if max_stacks > 0:
 		piled = mini(piled, max_stacks * (inst.stacks if lasts == Lasts.RUN else 1))
-	_pile(_buffed(host, event), inst, piled)
+	_pile(_buffed(host, inst), inst, piled)
 
-func _buffed(host: EntityModel, event: EventPayload) -> EntityModel:
-	var weapon := weapon_behind(event) if weapon_only else null
+## Asked of the instance and not of the event: a hit on the holder names the
+## weapon that hit them.
+func _buffed(host: EntityModel, inst: EffectInstance) -> EntityModel:
+	var weapon := inst.weapon.get_ref() as EntityModel if weapon_only and inst.weapon != null else null
 	return weapon if weapon != null else host
 
 func _pile(host: EntityModel, inst: EffectInstance, piled: int) -> void:

@@ -11,12 +11,12 @@
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_9"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_11"]
-[ext_resource type="Resource" path="res://content/old/weapons/shield_bash_2.tres" id="ext_12"]
+[ext_resource type="Resource" path="res://content/weapons/shield_bash_3.tres" id="ext_12"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 5
-value = 9.0
+value = 14.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -31,10 +31,12 @@ value = 0.05
 [sub_resource type="Resource" id="sub_4"]
 script = ExtResource("ext_3")
 stat = 5
+coefficient = 0.3
 
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_3")
 stat = 3
+coefficient = 0.8
 
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_4")
@@ -63,11 +65,12 @@ targeting = SubResource("sub_9")
 delivery = 1
 melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_7")])
 upgrades_into = ExtResource("ext_12")
-tags = Array[StringName]([&"blade"])
+tags = Array[StringName]([&"guard"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_4"), SubResource("sub_5")])
 look = ExtResource("ext_6")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
-display_key = "WEAPON_SHIELD_BASH_I"
+display_key = "WEAPON_SHIELD_BASH_II"
 icon = ExtResource("ext_1")
-base_price = 16
+tier = 2
+base_price = 35

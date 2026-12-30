@@ -65,6 +65,8 @@ func _init(data: EntityData = null) -> void:
 	if data != null:
 		setup_from_data(data)
 		_weapon_data = data as WeaponData
+	for instance in effects.get_instances():
+		instance.weapon = weakref(self)
 
 ## Kept because the scaling tables live on it, and build_shot is not the only
 ## thing that needs them.
@@ -137,6 +139,8 @@ func inheritance_share(stat: StatTypes.Stat) -> float:
 
 func set_wielder(entity: EntityModel) -> void:
 	wielder = weakref(entity) if entity != null else null
+	if entity != null:
+		entity.hold(self)
 
 func get_wielder() -> EntityModel:
 	return wielder.get_ref() as EntityModel if wielder != null else null

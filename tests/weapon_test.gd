@@ -90,6 +90,8 @@ func _initialize() -> void:
 	_test_the_bleed_build()
 	_test_the_explosions_build()
 	_test_the_lightning_build()
+	_test_the_tank_build()
+	_test_a_weapon_answers_a_hit_on_its_holder()
 	_test_arcs_are_counted()
 	_test_an_explosion_goes_off_again()
 	_test_fire_is_not_lost_on_the_dead()
@@ -1575,6 +1577,107 @@ func _test_arcs_are_counted() -> void:
 	_check_int("with Conductor four more", hurt.call(["conductor"] as Array[String], rifle), 5)
 	_check_int("Storm Crown: four", hurt.call(["storm_crown"] as Array[String], second), 4)
 	_check_int("with Conductor five", hurt.call(["storm_crown", "conductor"] as Array[String], second), 5)
+
+# --- tank ----------------------------------------------------------------------
+
+## Family: [damage, pace, share of its own stat, piercing].
+const TANK_WEAPONS := {
+	"shield_bash": [9, 0.5, 0.3, 0], "siege_gun": [6, 1.5, 0.3, 0],
+	"port_gun": [7, 1.4, 0.3, 0], "grudge_hammer": [13, 0.8, 0.5, 0],
+}
+
+## What `holder` hits back with when a bug hits them for 1.
+func _bitten(holder: EntityModel) -> float:
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2(40.0, 0.0))
+	holder.faction = WorldTypes.Faction.PLAYERS
+	var census := _field([holder, bug])
+	var bite := DamageEvent.new()
+	bite.source = bug
+	bite.amount = 1.0
+	holder.apply_damage(bite)
+	_check_int("both live", census.count_alive(), 2)
+	return 100.0 - bug.current_hp
+
+## The items, class, weapons and character of the tank build, as authored.
+func _test_the_tank_build() -> void:
+	const S := StatTypes.Stat
+	_check_families(TANK_WEAPONS, [&"guard"])
+	var shot_of := func(id: String) -> float:
+		var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO, 20.0)
+		holder.stats.add_modifier(S.ARMOR, StatTypes.Modifier.FLAT, 5.0, &"test")
+		var weapon := _weapon_from(_family(id, 1))
+		weapon.set_wielder(holder)
+		return weapon._base_damage(holder, _family(id, 1).own_damage_type(), _family(id, 1))
+	_check("Shield Bash with 5 armor", shot_of.call("shield_bash"), 13.0)
+	_check("Port Gun with 5 armor", shot_of.call("port_gun"), 10.0)
+	_check("Siege Gun with 20 health", shot_of.call("siege_gun"), 14.0)
+
+	_check("Tin Bucket", _holding("tin_bucket").stats.get_stat(S.ARMOR), 1.0)
+	_check("Scrap Shrapnel: 5 at the centre, so 4 to whoever stands at 40", _bitten(_body_with("scrap_shrapnel")), 4.0)
+	_check("Thorn Matrix, with its own point of armor", _bitten(_body_with("thorn_matrix")), 4.0)
+	var thorny := _body_with("thorn_matrix")
+	thorny.stats.add_modifier(S.ARMOR, StatTypes.Modifier.FLAT, 9.0, &"test")
+	_check("and with ten", _bitten(thorny), 9.0)
+	var frame := _body_with("juggernaut_frame")
+	_check("Juggernaut Frame: health", frame.get_max_hp(), 106.0)
+	_check("armor", frame.stats.get_stat(S.ARMOR), 3.0)
+	var rock := _body_with("immovable")
+	rock.stats.add_modifier(S.ARMOR, StatTypes.Modifier.FLAT, -4.0, &"test")
+	var taken: Array = [1.0, 2.0, 3.0].map(func(amount: float) -> int:
+		var event := DamageEvent.new()
+		event.amount = amount
+		return roundi(rock.apply_damage(event)))
+	_check_bool("Immovable: one less of what hits for more than one", taken == [1, 1, 2], true)
+	for id: String in ["scrap_shrapnel", "thorn_matrix", "juggernaut_frame", "immovable"]:
+		_check_int("one %s and no more" % id, _item(id).max_copies, 1)
+
+	var armor := [0.0, 1.0, 1.0, 2.0, 2.0, 3.0]
+	var health := [0.0, 0.0, 1.0, 1.0, 2.0, 2.0]
+	for i in 6:
+		var rack := _rack_of("shield_bash", i + 1)
+		_check("%d guards: armor" % (i + 1), rack.stats.get_stat(S.ARMOR), armor[i])
+		_check("%d guards: health" % (i + 1), rack.stats.get_pool_breakdown(S.MAX_HP)[StatTypes.Modifier.FLAT], health[i])
+
+	var pine := EntityModel.new(load("res://content/characters/porcupine.tres") as CharacterData)
+	_check("Porcupine: armor", pine.stats.get_stat(S.ARMOR), 3.0)
+	_check("4 and half of the armor for whoever bites", _bitten(pine), 5.0)
+
+## Grudge Hammer: the weapon in the hand is told of a hit on whoever holds it.
+func _test_a_weapon_answers_a_hit_on_its_holder() -> void:
+	const S := StatTypes.Stat
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	var arm := func(id: String) -> WeaponModel:
+		var weapon := _weapon_from(_family(id, 1))
+		weapon.set_wielder(holder)
+		return weapon
+	var hammer: WeaponModel = arm.call("grudge_hammer")
+	var second: WeaponModel = arm.call("grudge_hammer")
+	var pipe: WeaponModel = arm.call("steel_pipe")
+	var theirs := _in_hands_of(_body(WorldTypes.Faction.ENEMIES, Vector2.ZERO), [])
+	var bite := func() -> void:
+		var event := DamageEvent.new()
+		event.weapon = theirs
+		event.amount = 1.0
+		holder.apply_damage(event)
+	bite.call()
+	_check("a hit taken: two more damage", hammer.stats.get_stat(S.MELEE_DAMAGE), 15.0)
+	_check("on every hammer held", second.stats.get_stat(S.MELEE_DAMAGE), 15.0)
+	_check("on no other weapon", pipe.stats.get_stat(S.MELEE_DAMAGE), 8.0)
+	_check("nor on the holder", holder.stats.get_stat(S.MELEE_DAMAGE), 0.0)
+	_check("nor on what hit them", theirs.stats.get_stat(S.MELEE_DAMAGE), 0.0)
+	for i in 6:
+		bite.call()
+	_check("four times at most", hammer.stats.get_stat(S.MELEE_DAMAGE), 21.0)
+	var tick := TickEvent.new()
+	tick.delta = 4.1
+	tick.weapon = hammer
+	hammer.effects.dispatch(holder, Hooks.Hook.ON_TICK, tick)
+	_check("it wears off after four seconds", hammer.stats.get_stat(S.MELEE_DAMAGE), 13.0)
+	second.set_wielder(null)
+	second.effects.dispatch(holder, Hooks.Hook.ON_TICK, tick)
+	bite.call()
+	_check("a hammer put down hears nothing", second.stats.get_stat(S.MELEE_DAMAGE), 13.0)
+	_check("the one still held does", hammer.stats.get_stat(S.MELEE_DAMAGE), 15.0)
 
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:

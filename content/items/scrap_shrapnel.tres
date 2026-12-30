@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="stat_scaling"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="blast_data"]
+[ext_resource type="Script" path="res://core/effects/library/effect_blast_on_event.gd" id="effect_blast_on_event"]
+[ext_resource type="Resource" path="res://content/item_looks/scrap_shrapnel_leg_links.tres" id="scrap_shrapnel_leg_links"]
+
+[sub_resource type="Resource" id="none"]
+script = ExtResource("stat_scaling")
+stat = 7
+coefficient = 0.0
+
+[sub_resource type="Resource" id="blast"]
+script = ExtResource("blast_data")
+radius = 140.0
+base_damage = 5.0
+damage_scaling = Array[ExtResource("stat_scaling")]([SubResource("none")])
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_blast_on_event")
+occasion = 2
+blast = SubResource("blast")
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+tags = Array[StringName]([&"guard"])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_SCRAP_SHRAPNEL"
+tier = 2
+base_price = 30
+worn = Array[ExtResource("appearance_layer")]([ExtResource("scrap_shrapnel_leg_links")])

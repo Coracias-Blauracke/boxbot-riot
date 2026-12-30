@@ -172,6 +172,10 @@ bodies; blades by the `hunt` bot:
 | Capacitor Pistol | 43 | 142 |
 | Stun Grenade | 28 | 191 |
 | Cattle Prod | 45 | 215 |
+| Shield Bash | 21 | 213 |
+| Grudge Hammer | 27 | 203 |
+| Siege Gun | 28 | 132 |
+| Port Gun | 33 | 110 |
 | three Frost Sprayers and three Icicle Rifles | 25 | 158 |
 
 Slowing alone saves little health, because a player outruns everybody anyway. Six Carom Pistols on
@@ -189,6 +193,7 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 | Skewer | Crossbow | 0.24 | 50 |
 | Bank Shot | Carom Pistol | 0.31 | 45 |
 | Pyromaniac | Dragon Breath | 0.32 | 47 |
+| Porcupine | Shield Bash | 0.38 | 50 |
 | Pyromaniac | Flare Gun, too slow for a crowd alone | 1.81 | 22 |
 | Wrecker | Baseball Bat | 0.47 | 50 |
 | Standard Unit | Bolt Driver | 0.51 | 45 |
@@ -228,10 +233,20 @@ the build at its limit and the class, without the legendary:
 | lightning | Capacitor Pistol | 15.9 | 15.8 | 9.9 | 10.1 |
 | lightning | Stun Grenade | 6.8 | 19.3 | 5.5 | 12.2 |
 | lightning | Cattle Prod | 4.1 | 20.5 | 3.0 | 12.7 |
+| tank | Shield Bash | 3.0 | not in 30 s | 2.4 | 12.5 |
+| tank | Grudge Hammer | 2.7 | 13.5 | 2.4 | 11.5 |
+| tank | Siege Gun | 14.6 | 14.4 | 8.7 | 8.9 |
+| tank | Port Gun | 25.2 | not in 30 s | 11.0 | 9.3 |
 
 A Demolitionist with the full set and Sticky Charges loses 4.4 bars on wave 8 and kills 235 of 249,
 a Tesla with Tesla Rifles 5.9 and 234. Against 30 armored bugs Grounding Rod gives six Tesla Rifles
 67% more damage, and Tesla, whose own arcs count too, 2.2 times as much.
+
+**A tank that stands still.** Porcupine with six Shield Bashes of tier I, three Tin Buckets and one
+of every other item, by the bot that never moves: 7.4 bars on wave 8 and 9.8 on wave 12, with
+Immovable 2.9 and 4.4. Moving into the bugs costs 5.8 on wave 8. In those runs what the items deal
+back kills more than the weapons: the same set with one Bolt Driver clears 45 bugs in 3 s. With two
+copies of every item and thorns of the whole Armor it was 1.3 bars, and a boss died in 5 s.
 
 ## Open: a little more health for the crowd
 

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="stat_scaling"]
+[ext_resource type="Script" path="res://core/effects/library/effect_damage_on_event.gd" id="effect_damage_on_event"]
+[ext_resource type="Resource" path="res://content/item_looks/thorn_matrix_chest_plate.tres" id="thorn_matrix_chest_plate"]
+
+[sub_resource type="Resource" id="scaling"]
+script = ExtResource("stat_scaling")
+stat = 3
+coefficient = 0.5
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("stat_modifier")
+stat = 3
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_damage_on_event")
+occasion = 2
+damage = 4.0
+damage_type = 0
+scaling = SubResource("scaling")
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+tags = Array[StringName]([&"guard"])
+static_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1")])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_THORN_MATRIX"
+tier = 3
+base_price = 58
+worn = Array[ExtResource("appearance_layer")]([ExtResource("thorn_matrix_chest_plate")])

@@ -171,6 +171,13 @@ const EXPLOSIONS: Array[Dictionary] = [
 	{"id": "sledgehammer", "build": "explosions", "note": "Comes down once, and the floor comes up all round it.", "dmg": 14, "delay": 1.1, "price": 20, "share": 0.6, "swing": [{"m": "overhead", "reach": 190, "size": 56, "knock": 500}], "strike": {"r": 180, "share": 0.5, "push": 450, "tint": "c2a06a"}, "tags": ["explosive"]},
 ]
 
+const TANK: Array[Dictionary] = [
+	{"id": "shield_bash", "build": "tank", "note": "Your armor is the weapon.", "dmg": 9, "delay": 0.5, "price": 16, "share": 0.3, "also": {"ARMOR": 0.8}, "swing": [{"m": "thrust", "reach": 140, "size": 52, "knock": 800}], "tags": ["guard"]},
+	{"id": "siege_gun", "build": "tank", "note": "Fires a piece of you: 40% of max health on top of its damage.", "dmg": 6, "every": 1.5, "price": 18, "share": 0.3, "also": {"MAX_HP": 0.4}, "range": 560, "kick": 20, "shot": {"size": 10, "speed": 1700, "tint": "c0c8d0"}, "tags": ["guard"]},
+	{"id": "port_gun", "build": "tank", "note": "A gun behind a small shield. Armor makes it hit harder.", "dmg": 7, "every": 1.4, "price": 16, "share": 0.3, "also": {"ARMOR": 0.6}, "range": 420, "spread": 3, "kick": 14, "tags": ["guard"]},
+	{"id": "grudge_hammer", "build": "tank", "note": "Every hit you take makes it hit harder for a while.", "dmg": 13, "delay": 0.8, "price": 18, "share": 0.5, "swing": [{"m": "overhead", "reach": 175, "size": 60, "knock": 300}], "fx": [["buff", "HURT", "MELEE_DAMAGE", 2.0, 4.0, 4, "FLAT"]], "tags": ["guard"]},
+]
+
 const EXPLOSIVE: Array[Dictionary] = [
 	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 18, "every": 1.9, "price": 30, "share": 1.1, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
 	{"id": "grenade_tosser", "note": "Goes off at the end of its throw, hit or no hit.", "dmg": 10, "every": 2, "price": 24, "share": 1.1, "range": 440, "target": "crowd", "spread": 4, "kick": 16, "shot": {"size": 11, "speed": 850, "end": true, "tint": "6f8a52", "blast": {"r": 170, "share": 1.0, "edge": 0.5}}, "tags": ["gun"]},
@@ -222,7 +229,6 @@ const MELEE: Array[Dictionary] = [
 	{"id": "crowbar", "note": "Opens crates and shells alike.", "dmg": 11, "delay": 0.45, "price": 16, "swing": [{"m": "sweep", "reach": 190, "size": 68}], "fx": [["armor", 0.7]], "tags": ["blade"]},
 	{"id": "machete", "note": "Below a third of their health it is over.", "dmg": 5, "delay": 0.35, "price": 20, "swing": [{"m": "cross_cut", "reach": 205, "size": 35}], "fx": [["if", "TARGET_BELOW", 0.35, 3.0]], "tags": ["blade"]},
 	{"id": "scythe_arm", "note": "Stolen from a Reaperclaw. The more it catches, the harder it cuts.", "dmg": 9, "delay": 0.8, "price": 20, "swing": [{"m": "sweep", "reach": 230, "size": 55, "cleave": 1.2}], "tags": ["blade"]},
-	{"id": "shield_bash", "note": "Your armor is the weapon.", "dmg": 9, "delay": 0.5, "price": 16, "also": {"ARMOR": 1.0}, "swing": [{"m": "thrust", "reach": 140, "size": 52, "knock": 800}], "tags": ["blade"]},
 	{"id": "hedge_trimmer", "note": "Snips on the way out and on the way back.", "dmg": 4, "delay": 0.3, "price": 18, "swing": [{"m": "thrust", "reach": 210, "size": 36, "back": true, "cleave": 0.9}], "tags": ["blade"]},
 	{"id": "tire_iron", "note": "Cheap, and angrier the worse you are doing.", "dmg": 10, "delay": 0.35, "price": 12, "swing": [{"m": "sweep", "reach": 175, "size": 60}], "fx": [["if", "SELF_BELOW", 0.5, 0.8]], "tags": ["blade"]},
 ]
@@ -239,7 +245,6 @@ const MACHINES: Array[Dictionary] = [
 const ODDITIES: Array[Dictionary] = [
 	{"id": "tip_jar_pistol", "note": "One kill in ten tips you a piece of scrap.", "dmg": 11, "every": 1, "price": 20, "share": 1.3, "range": 520, "pierce": 1, "spread": 3, "kick": 11, "fx": [["scrap", "KILL", 0.1, 1]], "tags": ["gun"]},
 	{"id": "kinetic_rifle", "note": "The faster your legs, the harder it hits.", "dmg": 6, "every": 1.1, "price": 18, "share": 1.25, "range": 600, "pierce": 1, "also": {"MOVEMENT_SPEED": 0.0295}, "crit": 0.1, "kick": 16, "tags": ["gun"]},
-	{"id": "siege_gun", "note": "Fires a piece of you: 66% of max health as damage.", "dmg": 6, "every": 1.3, "price": 18, "share": 1.25, "range": 560, "pierce": 1, "also": {"MAX_HP": 0.66}, "kick": 20, "shot": {"size": 10, "speed": 1700, "tint": "c0c8d0"}, "tags": ["gun"]},
 	{"id": "show_off", "note": "+60% for as long as nothing has touched you.", "dmg": 11, "every": 1, "price": 16, "share": 1.25, "range": 560, "crit": 0.1, "kick": 13, "fx": [["if", "SELF_UNHURT", 0, 0.6]], "tags": ["gun"]},
 	{"id": "cornered_rat", "note": "+100% below half health.", "dmg": 9, "every": 1.05, "price": 14, "share": 1.25, "range": 480, "pierce": 1, "spread": 4, "kick": 11, "fx": [["if", "SELF_BELOW", 0.5, 1.0]], "tags": ["gun"]},
 	{"id": "personal_space", "note": "+80% to anything within 220.", "dmg": 8, "every": 1.1, "price": 14, "share": 1.15, "range": 420, "pierce": 1, "spread": 4, "kick": 12, "fx": [["if", "TARGET_NEAR", 220, 0.8]], "tags": ["gun"]},
@@ -262,6 +267,7 @@ const THEMES: Array[Array] = [
 	["Bleed", BLEED],
 	["Explosions", EXPLOSIONS],
 	["Lightning", LIGHTNING],
+	["Tank", TANK],
 	["Explosive", EXPLOSIVE],
 	["Arcs", ARC],
 	["Heat", HEAT],
