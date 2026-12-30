@@ -72,6 +72,8 @@ enum Hook {
 	## and health regeneration both need - their answer changes with no event to
 	## hang on.
 	ON_TICK,
+	## A player was credited with a piece of scrap. Notification, PickupEvent.
+	ON_PICKUP,
 }
 
 const KINDS: Dictionary = {
@@ -106,6 +108,7 @@ const KINDS: Dictionary = {
 	Hook.ON_OVERHEAT: Kind.NOTIFICATION,
 	Hook.ON_OUTGOING_DAMAGE: Kind.PIPELINE,
 	Hook.ON_TICK: Kind.NOTIFICATION,
+	Hook.ON_PICKUP: Kind.NOTIFICATION,
 }
 
 static func kind_of(hook: Hook) -> Kind:

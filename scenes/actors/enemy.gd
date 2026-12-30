@@ -31,6 +31,13 @@ var _crowd_stiffness: float = 0.0
 ## The overlap push worked out with separation, used by _crowd_push this frame.
 var _overlap_push: Vector2 = Vector2.ZERO
 
+## Who stands near whom, for the whole horde, gathered once a physics frame by
+## whichever enemy asks first - see CrowdSolver. It holds numbers, never an enemy.
+static var _crowd := CrowdSolver.new()
+static var _crowd_frame: int = -1
+## This one's place in it, or -1 until the first frame it was gathered in.
+var _crowd_index: int = -1
+
 ## Where the behaviour asked to go this frame, before the crowd had its say.
 ## The creature faces THIS rather than where it was shoved: in a pile the crowd
 ## pushes a bug sideways and backwards, and turning with every shove showed
@@ -67,6 +74,11 @@ var _hatched: bool = false
 ## When this one hatches, rolled at birth - EnemyData.roll_hatch_time.
 var _hatch_at: float = 0.0
 
+## What was drawn last while it lived, and its head's attack frame: a creature
+## killed in the middle of an attack tips over in that pose - see DeathMark.
+var _last_shown: Array = []
+var _last_head: int = -1
+
 ## The armament riding a layered head (Armament.follows_head), by index, or -1.
 ## Its weapon is re-stood on the head every frame, because the head moves.
 var _head_armament: int = -1
@@ -81,7 +93,6 @@ func look_name() -> String:
 	return look.sheet.resource_path.get_file().get_basename()
 
 @onready var _hitbox: Area2D = $ContactHitbox
-@onready var _separation: Area2D = $SeparationArea
 
 func _ready() -> void:
 	placeholder_color = Color(1.0, 0.42, 0.36)
@@ -109,16 +120,11 @@ func _ready() -> void:
 	# The arena as plain numbers, for a behaviour that goes somewhere other than
 	# the player - the same trick world_position plays for core/.
 	if world != null:
-		var extents := world.get_extents()
-		movement_state.arena = Rect2(-extents, extents * 2.0)
+		movement_state.arena = world.walkable(_footprint)
 
 	var hit_shape := CircleShape2D.new()
 	hit_shape.radius = radius
 	($ContactHitbox/CollisionShape2D as CollisionShape2D).shape = hit_shape
-
-	var separation_shape := CircleShape2D.new()
-	separation_shape.radius = maxf(_separation_radius, 1.0)
-	($SeparationArea/CollisionShape2D as CollisionShape2D).shape = separation_shape
 
 	# What projectiles look for.
 	var hurt_shape := CircleShape2D.new()
@@ -211,11 +217,15 @@ func playing_clip() -> Array:
 	return []
 
 func _shown_frame() -> Array:
+	if model != null and not model.is_alive and not _hatched and not _last_shown.is_empty():
+		return _last_shown
 	var hatch := _hatch_frame()
 	if hatch >= 0:
-		return [(data as EnemyData).hatch_clip, hatch]
-	var clip := playing_clip()
-	return clip if not clip.is_empty() else super()
+		_last_shown = [(data as EnemyData).hatch_clip, hatch]
+	else:
+		var clip := playing_clip()
+		_last_shown = clip if not clip.is_empty() else super()
+	return _last_shown
 
 ## Stands each weapon on its armament's point for the way the creature faces now.
 ## By INDEX, matching the order the spawner added them in - the rack of a bug
@@ -247,15 +257,18 @@ func _head_anchor() -> Vector2:
 ## release stretched over its shot's charge, the rest after it - so the horns
 ## let go when the orb does. -1 when it is not attacking.
 func _head_attack_frame() -> int:
-	if _head_armament < 0 or model == null or not model.is_alive:
+	if _head_armament < 0 or model == null:
 		return -1
+	if not model.is_alive:
+		return _last_head
 	var weapons := get_weapons()
 	if _head_armament >= weapons.size():
 		return -1
 	var weapon_data := (data as EnemyData).armaments[_head_armament].weapon
 	var charge := weapon_data.projectile.charge_time if weapon_data.projectile != null else 0.0
-	return (data.flipbook as LayeredFlipbookData).attack_frame(
+	_last_head = (data.flipbook as LayeredFlipbookData).attack_frame(
 		weapons[_head_armament].attack_clip_seconds(), charge)
+	return _last_head
 
 ## The crouch and stretch round an attack, from whichever weapon is nearest
 ## to one. Nothing at all for a creature whose cast_squash is 0.
@@ -356,33 +369,31 @@ func _nearest_player() -> Node2D:
 ## of the separation radius. Without this a swarm converges on one point and
 ## literally merges into a single dot.
 func _separation_direction() -> Vector2:
-	if _separation_radius <= 0.0:
+	var frame := Engine.get_physics_frames()
+	if frame != _crowd_frame:
+		_crowd_frame = frame
+		_gather_crowd()
+	if _crowd_index < 0:
 		return Vector2.ZERO
+	_crowd.part(_crowd_index)
+	_overlap_push = _crowd.overlap
+	return _crowd.separation
 
-	var push := Vector2.ZERO
-	_overlap_push = Vector2.ZERO
-	for area in _separation.get_overlapping_areas():
-		var other := area.get_parent() as Node2D
-		if other == self or other == null:
+func _gather_crowd() -> void:
+	var positions := PackedVector2Array()
+	var radii := PackedFloat32Array()
+	var reaches := PackedFloat32Array()
+	var shoving := PackedByteArray()
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy == null or enemy.data == null:
 			continue
-
-		var offset := global_position - other.global_position
-		var distance := offset.length()
-		# Exactly coincident: normalized() would return zero and the pair would
-		# stay welded together forever. Push apart along a stable per-instance
-		# angle so the two pick opposite directions.
-		var away := offset / distance if distance > 0.001 \
-			else Vector2.RIGHT.rotated(float(get_instance_id() % 360) * (TAU / 360.0))
-
-		push += away * (1.0 - clampf(distance / _separation_radius, 0.0, 1.0))
-
-		var neighbour := other as Enemy
-		if _shoves and neighbour != null and neighbour._shoves and neighbour.data != null:
-			var contact: float = data.collider_radius + neighbour.data.collider_radius
-			if distance < contact:
-				_overlap_push += away * (contact - distance)
-
-	return push
+		enemy._crowd_index = positions.size()
+		positions.append(enemy.global_position)
+		radii.append(enemy.data.collider_radius)
+		reaches.append(enemy._separation_radius)
+		shoving.append(1 if enemy._shoves else 0)
+	_crowd.gather(positions, radii, reaches, shoving)
 
 ## Straight apart from every enemy this one overlaps, harder the deeper - the
 ## soft floor under separation. See EnemyData.collides_with_enemies for why it is
@@ -415,6 +426,8 @@ func _tick_effects(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if _crowd_index >= 0 and _crowd_frame == Engine.get_physics_frames():
+		_crowd.place(_crowd_index, global_position)
 	if _hatched:
 		_after_hatch(delta)
 		return
@@ -457,8 +470,10 @@ func _hatch(enemy_data: EnemyData) -> void:
 	model.request_spawn(enemy_data.hatches_into)
 	model.leave()
 	remove_from_group(&"enemies")
+	# Out of the crowd too: its old place may be somebody else's by next frame.
+	_crowd_index = -1
 	_touching.clear()
-	for area: Area2D in [_hitbox, _separation, $Hurtbox as Area2D]:
+	for area: Area2D in [_hitbox, $Hurtbox as Area2D]:
 		area.set_deferred(&"monitoring", false)
 		area.set_deferred(&"monitorable", false)
 	hatched.emit()
@@ -502,6 +517,8 @@ func _face_while_attacking() -> void:
 func _deal_contact_damage(victim: Actor) -> void:
 	if victim == null or victim.model == null or not victim.model.is_alive:
 		return
+	if victim is Character and not victim.accept_contact((data as EnemyData).swarm_contact_gap):
+		return
 
 	var event := DamageEvent.new()
 	event.source = model
@@ -522,7 +539,13 @@ func _on_hitbox_area_exited(area: Area2D) -> void:
 	if actor != null:
 		_touching.erase(actor)
 
-# NO _on_model_died OVERRIDE. It existed only to pay the killer on the spot, and
-# an enemy no longer pays anybody: it drops, through an EffectSpawn on ON_DEATH
-# like any other death effect, and the scrap on the floor is what carries the
-# currency. Actor.queue_free() is the whole of what happens now.
+## The node goes at once, as it always did, and leaves a picture of itself tipping
+## over. NOT the place to pay anybody: scrap is an EffectSpawn on ON_DEATH.
+func _on_model_died() -> void:
+	var enemy_data := data as EnemyData
+	if enemy_data != null and enemy_data.tips_over() and look != null and look.sheet != null:
+		var mark := DeathMark.new()
+		mark.setup(look, _shown_frame(), _head_attack_frame(), _facing)
+		mark.position = position
+		get_parent().add_child(mark)
+	super()

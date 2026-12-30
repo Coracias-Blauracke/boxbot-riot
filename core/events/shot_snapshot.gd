@@ -14,6 +14,7 @@ extends EventPayload
 
 var source: EntityModel = null
 var weapon: EntityModel = null
+var attack_id := 0
 
 var amount: float = 0.0
 var damage_type: StatTypes.DamageType = StatTypes.DamageType.RANGED
@@ -54,7 +55,7 @@ func roll_crit(shot_rng: RunRandom, weapon_model: EntityModel, holder: EntityMod
 		weapon_model.counters.add(CounterTypes.Counter.CRITS_LANDED)
 	if holder != null:
 		holder.counters.add(CounterTypes.Counter.CRITS_LANDED)
-		holder.notify(Hooks.Hook.ON_CRIT, self)
+		holder.notify_through(weapon_model, Hooks.Hook.ON_CRIT, self)
 
 ## Takes another shot's crit outcome instead of rolling one.
 ##
@@ -77,11 +78,25 @@ func inherit_crit(other: ShotSnapshot) -> void:
 func to_damage_event(distance_travelled: float = 0.0, retained: float = 1.0) -> DamageEvent:
 	var event := DamageEvent.new()
 	event.source = source
+	event.attack_id = attack_id if attack_id != 0 else get_instance_id()
 	event.weapon = weapon
 	event.amount = amount * falloff_at(distance_travelled) * retained
 	event.damage_type = damage_type
 	event.is_crit = is_crit
 	return event
+
+## The same shot at a share of its strength, for a fragment of it.
+func scaled(share: float) -> ShotSnapshot:
+	var part := ShotSnapshot.new()
+	part.source = source
+	part.attack_id = attack_id if attack_id != 0 else get_instance_id()
+	part.weapon = weapon
+	part.amount = amount * share
+	part.damage_type = damage_type
+	part.crit_chance = crit_chance
+	part.crit_multiplier = crit_multiplier
+	part.is_crit = is_crit
+	return part
 
 func falloff_at(distance: float) -> float:
 	if falloff_end <= falloff_start or distance <= falloff_start:

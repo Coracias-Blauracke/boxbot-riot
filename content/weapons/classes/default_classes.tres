@@ -7,7 +7,9 @@
 [ext_resource type="Resource" path="res://content/weapons/classes/rapid.tres" id="c_rapid"]
 [ext_resource type="Resource" path="res://content/weapons/classes/bouncy.tres" id="c_bouncy"]
 [ext_resource type="Resource" path="res://content/weapons/classes/bloody.tres" id="c_bloody"]
+[ext_resource type="Resource" path="res://content/weapons/classes/fist.tres" id="c_fist"]
+[ext_resource type="Resource" path="res://content/weapons/classes/elemental.tres" id="c_elemental"]
 
 [resource]
 script = ExtResource("1_set")
-classes = Array[ExtResource("2_class")]([ExtResource("c_gun"), ExtResource("c_blade"), ExtResource("c_rapid"), ExtResource("c_bouncy"), ExtResource("c_bloody")])
+classes = Array[ExtResource("2_class")]([ExtResource("c_gun"), ExtResource("c_blade"), ExtResource("c_rapid"), ExtResource("c_bouncy"), ExtResource("c_bloody"), ExtResource("c_fist"), ExtResource("c_elemental")])

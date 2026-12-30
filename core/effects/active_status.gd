@@ -24,8 +24,12 @@ var tick_damage: float = 0.0
 
 ## A ticking status counts down TICKS rather than seconds - see
 ## StatusEffect.tick_count. `remaining` governs only statuses that never tick.
+## max_ticks 0 never runs out.
 var max_ticks: int = 5
 var ticks_left: int = 5
+
+func is_endless() -> bool:
+	return max_ticks <= 0
 
 ## Weak on purpose. Two enemies poisoning each other would otherwise form a
 ## reference cycle, and RefCounted has no cycle collector. The applier may also

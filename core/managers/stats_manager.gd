@@ -106,6 +106,29 @@ func get_stat(stat: StatTypes.Stat) -> float:
 		value = minf(value, StatTypes.CAPS[stat])
 	return value
 
+## Replaces everything `source` contributes with one modifier, telling listeners
+## ONCE. Removing and adding again would be two changes, and MAX_HP is where
+## that matters: health follows the maximum up, so a bonus re-applied while its
+## holder is wounded would heal them by the whole bonus every time.
+func replace_from_source(
+	stat: StatTypes.Stat, mod_type: StatTypes.Modifier, value: float, source: Variant
+) -> void:
+	var held: Array = _by_source.get(source, [])
+	if held.size() == 1:
+		var record: ModifierRecord = _records[held[0]]
+		if record.stat == stat and record.mod_type == mod_type:
+			if mod_type == StatTypes.Modifier.MULT:
+				record.value = value
+				_recompute_mult(stat)
+			else:
+				_pools[stat][mod_type] += value - record.value
+				record.value = value
+			stat_changed.emit(stat)
+			return
+	remove_all_from_source(source)
+	add_modifier(stat, mod_type, value, source)
+
+
 func has_source(source: Variant) -> bool:
 	return _by_source.has(source)
 

@@ -1,4 +1,4 @@
-// Run from the project root using the Scuttleback toolchain in ENEMY_ART_GUIDE.md.
+// Run from the project root with the toolchain in docs/art_guide.md.
 const { createCanvas, Path2D } = require('@napi-rs/canvas');
 const sharp = require('sharp');
 const { execFileSync } = require('node:child_process');

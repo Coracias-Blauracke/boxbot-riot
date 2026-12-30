@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://core/data/character_data.gd" id="1_character_data"]
+[ext_resource type="Resource" path="res://content/appearances/robot_base.tres" id="2_robot_base"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="3_stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="4_dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_damage_versus_status.gd" id="5_effect_damage_versus_status"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="6_weapon_data"]
+[ext_resource type="Resource" path="res://content/old/weapons/scatter_vent_1.tres" id="7_scatter_vent_1"]
+[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="20_apply"]
+[ext_resource type="Resource" path="res://content/statuses/burn.tres" id="21_burn"]
+
+[sub_resource type="Resource" id="stat_modifier_x24"]
+script = ExtResource("3_stat_modifier")
+stat = 24
+modifier_type = 1
+value = 1.0
+
+[sub_resource type="Resource" id="apply_burn"]
+script = ExtResource("20_apply")
+status = ExtResource("21_burn")
+damage_types = Array[int]([0, 1])
+stacks = 1
+base_chance = 0.3
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("3_stat_modifier")
+stat = 0
+modifier_type = 0
+value = 115.0
+
+[sub_resource type="Resource" id="stat_modifier_2"]
+script = ExtResource("3_stat_modifier")
+stat = 14
+modifier_type = 0
+value = 390.0
+
+[sub_resource type="Resource" id="stat_modifier_3"]
+script = ExtResource("3_stat_modifier")
+stat = 35
+modifier_type = 1
+value = 0.2
+
+[sub_resource type="Resource" id="stat_modifier_4"]
+script = ExtResource("3_stat_modifier")
+stat = 8
+modifier_type = 2
+value = -0.1
+
+[sub_resource type="Resource" id="damage_versus_status_5"]
+script = ExtResource("5_effect_damage_versus_status")
+status_id = &"burn"
+minimum_status_count = 0
+bonus = 0.2
+
+[resource]
+script = ExtResource("1_character_data")
+display_key = "CHAR_FURNACE"
+description_key = "CHAR_FURNACE_DESC"
+collider_radius = 24.0
+visual_radius = 32.0
+appearance = ExtResource("2_robot_base")
+base_stats = Array[ExtResource("3_stat_modifier")]([SubResource("stat_modifier_1"), SubResource("stat_modifier_2"), SubResource("stat_modifier_3"), SubResource("stat_modifier_4"), SubResource("stat_modifier_x24")])
+innate_effects = Array[ExtResource("4_dynamic_effect")]([SubResource("apply_burn"), SubResource("damage_versus_status_5")])
+weapon_slots = 6
+shop_slots = 4
+starting_weapons = Array[ExtResource("6_weapon_data")]([ExtResource("7_scatter_vent_1")])

@@ -78,6 +78,8 @@ func _draw() -> void:
 	var p := _fuse.progress()
 	if not _mark.is_empty():
 		_draw_mark(p)
+	elif _fuse_clip == null:
+		_draw_charge(p)
 	if _fuse_clip != null:
 		_draw_clip(_fuse_clip, _fuse_clip.frame_at_share(p))
 
@@ -97,6 +99,15 @@ func _draw_clip(clip: FlipbookData, frame: int) -> void:
 ## The shape that is about to be hurt: boundary at once, fill growing with p.
 func _draw_mark(p: float) -> void:
 	FuseWarning.draw_flat_mark(self, _mark, FuseWarning.pigment_of(_fuse.blast), p, 1.0, 0.0)
+
+## A round charge with no clip of its own: a pip on the floor, blinking faster as
+## it burns, inside the circle it is about to hurt.
+func _draw_charge(p: float) -> void:
+	var tint := _fuse.blast.flash_color
+	draw_arc(Vector2.ZERO, _fuse.radius, 0.0, TAU, 40, Color(tint, 0.15 + 0.25 * p), 2.0, true)
+	var lit := sin(p * p * 40.0) > 0.0
+	draw_circle(Vector2.ZERO, 9.0, OUTLINE_COLOUR)
+	draw_circle(Vector2.ZERO, 6.0, tint.lightened(0.4) if lit else tint.darkened(0.5))
 
 ## The flat mark, layer by layer, for the warning and for the cut alike.
 ## `charge` is how far the fill has grown from the centreline (0..1), `fade`

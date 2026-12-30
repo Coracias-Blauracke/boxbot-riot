@@ -53,8 +53,7 @@ func _physics_process(delta: float) -> void:
 ##
 ## Named, because it is asked TWICE - once to decide whether anybody is
 ## interested and once to decide whether they have arrived - and two spellings of
-## one distance is how they end up disagreeing. That is the shape of half the
-## bugs written down in CLAUDE.md.
+## one distance is how they end up disagreeing.
 func _collect_reach(player: Actor) -> float:
 	var body := player.data.collider_radius if player.data != null else 0.0
 	return data.collider_radius + body

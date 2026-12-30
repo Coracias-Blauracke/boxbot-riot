@@ -40,6 +40,9 @@ enum Counter {
 	## decisions with different costs, and one counter covering both would make
 	## every such effect quietly wrong the moment weapons became buyable.
 	WEAPONS_BOUGHT,
+	## Kills since this wave began. ENEMIES_KILLED is the lifetime tally, and a
+	## reward that builds up over a wave and starts again needs its own.
+	KILLS_THIS_WAVE,
 }
 
 ## When a counter resets.
@@ -67,4 +70,5 @@ const SCOPES: Dictionary = {
 	Counter.DODGES: Scope.WAVE,
 	Counter.CURRENCY: Scope.RUN,
 	Counter.CURRENCY_EARNED: Scope.RUN,
+	Counter.KILLS_THIS_WAVE: Scope.WAVE,
 }

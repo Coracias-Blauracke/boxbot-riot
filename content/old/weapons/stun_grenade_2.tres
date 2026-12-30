@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/weapons/stun_grenade/weapon.png" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_3"]
+[ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
+[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="ext_6"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_7"]
+[ext_resource type="Resource" path="res://content/weapon_looks/stun_grenade.tres" id="ext_8"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_9"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_10"]
+[ext_resource type="Resource" path="res://content/projectiles/stun_grenade_shot.tres" id="ext_11"]
+[ext_resource type="Resource" path="res://content/statuses/shock.tres" id="ext_12"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_13"]
+[ext_resource type="Script" path="res://core/weapons/target_by_place.gd" id="ext_14"]
+[ext_resource type="Resource" path="res://content/old/weapons/stun_grenade_3.tres" id="ext_15"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("ext_2")
+stat = 7
+value = 11.0
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("ext_2")
+stat = 11
+value = 440.0
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("ext_2")
+stat = 9
+value = 0.05
+
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("ext_3")
+stat = 7
+coefficient = 1.1
+
+[sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_4")
+base_interval = 1.77
+
+[sub_resource type="Resource" id="sub_6"]
+script = ExtResource("ext_6")
+status = ExtResource("ext_12")
+base_chance = 0.63
+
+[sub_resource type="Resource" id="sub_7"]
+script = ExtResource("ext_10")
+
+[sub_resource type="Resource" id="sub_8"]
+script = ExtResource("ext_14")
+
+[resource]
+script = ExtResource("ext_9")
+firing = SubResource("sub_5")
+spread = SubResource("sub_7")
+targeting = SubResource("sub_8")
+projectile = ExtResource("ext_11")
+upgrades_into = ExtResource("ext_15")
+tags = Array[StringName]([&"elemental"])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_4")])
+elemental = true
+look = ExtResource("ext_8")
+collider_radius = 13.0
+base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
+innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_6")])
+display_key = "WEAPON_STUN_GRENADE_II"
+icon = ExtResource("ext_1")
+tier = 2
+base_price = 48

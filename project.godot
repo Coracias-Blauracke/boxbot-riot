@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="boxbot-riot"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/lobby.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -64,7 +64,6 @@ locale/translations=PackedStringArray("res://content/locale/en.po")
 2d_physics/layer_5="EnemyHurtbox"
 2d_physics/layer_6="PlayerHitbox"
 2d_physics/layer_7="EnemyHitbox"
-2d_physics/layer_8="EnemySeparation"
 
 [physics]
 

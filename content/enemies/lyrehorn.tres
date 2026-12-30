@@ -14,19 +14,19 @@
 script = ExtResource("2_mod")
 stat = 0
 modifier_type = 0
-value = 30.0
+value = 24.0
 
 [sub_resource type="Resource" id="Resource_speed"]
 script = ExtResource("2_mod")
 stat = 14
 modifier_type = 0
-value = 300.0
+value = 270.0
 
 [sub_resource type="Resource" id="Resource_damage"]
 script = ExtResource("2_mod")
 stat = 5
 modifier_type = 0
-value = 8.0
+value = 5.0
 
 [sub_resource type="Resource" id="Resource_keep"]
 script = ExtResource("3_keep")
@@ -44,7 +44,7 @@ follows_head = true
 [sub_resource type="Resource" id="drop"]
 script = ExtResource("90_spawnfx")
 data = ExtResource("90_drop")
-count = 1
+count = 2
 trigger = 0
 
 [resource]

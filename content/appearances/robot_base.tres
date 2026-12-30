@@ -2,12 +2,16 @@
 
 [ext_resource type="Script" path="res://core/data/appearance_data.gd" id="1_look"]
 [ext_resource type="Texture2D" path="res://art/robots/base/body.png" id="2_body"]
+[ext_resource type="Texture2D" path="res://art/robots/base/head.png" id="2_head"]
 [ext_resource type="Texture2D" path="res://art/robots/base/foot.png" id="3_foot"]
 [ext_resource type="Texture2D" path="res://art/robots/base/hand_back.png" id="4_hand"]
+[ext_resource type="Texture2D" path="res://art/robots/base/hand_trigger.png" id="5_trigger"]
+[ext_resource type="Texture2D" path="res://art/robots/base/hand_support.png" id="6_support"]
 
 [resource]
 script = ExtResource("1_look")
 body = ExtResource("2_body")
+head = ExtResource("2_head")
 body_height = 60.0
 body_offset = Vector2(0, -14)
 tint = Color(1, 1, 1, 1)
@@ -21,5 +25,8 @@ stride = 8.0
 lift = 7.0
 step_length = 144.0
 hand = ExtResource("4_hand")
-hand_height = 22.0
-hand_rotation_degrees = -90.0
+hand_height = 17.0
+hand_rotation_degrees = 90.0
+hand_trigger = ExtResource("5_trigger")
+hand_support = ExtResource("6_support")
+open_hand_height = 24.0

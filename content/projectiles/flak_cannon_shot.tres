@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/projectile_data.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_3"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("ext_2")
+speed = 1500.0
+lifetime = 0.16
+expires_at_range = true
+tint = Color(0.9372549, 0.72156864, 0.32941177, 1)
+shape = 2
+damage_retained_on_pierce = 0.8
+collider_radius = 4.0
+display_key = "PROJ_FLAK_CANNON_SHOT"
+
+[resource]
+script = ExtResource("ext_2")
+speed = 1300.0
+lifetime = 1.1
+expires_at_range = true
+tint = Color(0.6039216, 0.6392157, 0.6784314, 1)
+split_into = SubResource("sub_1")
+split_count = 8
+split_share = 0.6
+damage_retained_on_pierce = 0.8
+collider_radius = 10.0
+display_key = "PROJ_FLAK_CANNON_SHOT"

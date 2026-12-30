@@ -81,15 +81,18 @@ func _initialize() -> void:
 	_test_status_damage_over_time()
 	_test_status_events_reach_both_sides()
 	_test_damage_pipeline_and_death()
+	_test_landed_damage_is_announced()
 	_test_a_corpse_takes_no_further_damage()
 	_test_healing_cannot_raise_a_corpse()
 	_test_revive_restores_a_fraction_of_max_hp()
 	_test_shop_rolls_respect_tier_weights()
+	_test_a_limited_item_leaves_the_shop()
 	_test_shops_are_independent_per_player()
 	_test_price_goes_through_the_pipeline()
 	_test_buying_costs_currency_and_grants_the_item()
 	_test_selling_refunds_without_crediting_earnings()
 	_test_reroll_costs_more_every_time()
+	_test_a_shop_bought_empty_rerolls_for_free()
 	_test_stat_payment_spends_the_stat_not_the_currency()
 	_test_shop_slot_count_comes_from_the_stat()
 	_test_modifier_text_reads_as_a_change_not_a_value()
@@ -108,6 +111,8 @@ func _initialize() -> void:
 	_test_census_finds_what_is_nearby()
 	_test_stat_per_world_count_tracks_a_live_number()
 	_test_a_run_picks_one_of_its_floors()
+	_test_a_wall_closes_the_arena()
+	_test_no_corner_is_out_of_reach()
 	_test_burn_spreads_off_a_corpse()
 	_test_authored_statuses_load_and_differ()
 	_test_outgoing_damage_sees_the_target()
@@ -122,6 +127,7 @@ func _initialize() -> void:
 	_test_weapon_slots_cap_what_is_carried()
 	_test_buying_a_weapon_takes_a_slot_and_selling_frees_it()
 	_test_a_full_rack_refuses_the_purchase_and_keeps_the_money()
+	_test_a_weapon_family_already_carried_is_offered_more_often()
 	_test_the_offer_mix_comes_from_the_chance_not_the_pool_sizes()
 	_test_every_purchasable_describes_itself_the_same_way()
 	_test_weapon_and_item_purchases_are_tallied_apart()
@@ -136,7 +142,7 @@ func _initialize() -> void:
 	_test_dodge_is_capped_and_only_answers_hits()
 	_test_armor_takes_a_share_of_what_is_left()
 	_test_the_riot_shield_finally_does_something()
-	_test_lifesteal_takes_a_share_of_what_landed()
+	_test_lifesteal_is_a_chance_of_one_point()
 	_test_regeneration_pays_out_once_a_second()
 	_test_the_bloodstone_finally_does_something()
 	_test_merging_two_copies_frees_a_slot()
@@ -155,6 +161,7 @@ func _initialize() -> void:
 	_test_the_run_waits_for_every_joined_player_to_confirm()
 	_test_a_grid_step_is_a_delta_the_view_chooses()
 	_test_a_cursor_wraps_inside_its_row_and_its_column()
+	_test_a_crowd_is_parted_as_if_everybody_were_asked()
 	_test_a_ragged_last_row_wraps_among_what_is_there()
 	_test_the_rack_scrolls_only_when_the_cursor_would_leave_it()
 	_test_an_armed_enemy_gets_a_rack_to_put_it_in()
@@ -176,6 +183,7 @@ func _initialize() -> void:
 	_test_the_stilt_marks_lay_four_waves_at_random_turns()
 	_test_a_tapered_stroke_ends_in_a_point()
 	_test_the_cast_squash_crouches_then_stretches()
+	_test_a_killed_creature_tips_over_and_shrinks()
 	_test_the_scythe_marks_alternate_two_fused_cuts()
 	_test_an_exploding_kill_goes_off_where_the_victim_was()
 	_test_a_second_copy_of_an_exploding_item_hits_harder()
@@ -190,12 +198,17 @@ func _initialize() -> void:
 	_test_the_two_feet_take_turns()
 	_test_steps_follow_distance_not_time()
 	_test_a_drawn_part_keeps_its_texture_shape()
+	_test_robot_base_layers()
+	_test_characters_with_a_look_of_their_own()
+	_test_the_top_counts_what_is_worn()
+	_test_bought_items_show_on_the_robot()
+	_test_the_bouncing_items_have_a_look()
 	_test_the_body_squashes_after_each_footfall()
 	_test_the_authored_robot_is_drawable()
 	_test_a_flipbook_steps_through_its_frames_by_distance()
 	_test_a_flipbook_frame_is_one_cell_of_the_sheet()
 	_test_the_authored_scuttleback_is_drawable()
-	_test_every_authored_enemy_is_the_same_base()
+	_test_every_authored_enemy_has_its_written_numbers()
 	_test_a_clutch_hatches_at_its_own_moments()
 	_test_armaments_that_take_turns_pick_at_random()
 	_test_the_spinecaster_is_what_was_decided()
@@ -448,23 +461,24 @@ func _test_item_tiers() -> void:
 ## Goes through a REAL file on disk rather than an object built in code -
 ## exercises the whole path: .tres -> ItemData -> StatsManager + EffectDispatcher.
 func _test_authored_tres() -> void:
-	var item: ItemData = load("res://content/items/turbo_springs.tres")
+	var item: ItemData = load("res://content/old/items/turbo_springs.tres")
 	if item == null:
 		_failed += 1
 		printerr("  FAIL  could not load turbo_springs.tres")
 		return
 
 	var entity := EntityModel.new()
+	entity.stats.add_modifier(StatTypes.Stat.MOVEMENT_SPEED, StatTypes.Modifier.BASE, 100.0, &"legs")
 	entity.add_item(item, 2)
 
-	# 2x (flat +200), 2x (percent +50%)  ->  (0 + 400) * (1 + 1.0)
-	_check("tres: stats loaded from file", entity.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED), 800.0)
+	# Two copies of +6%.
+	_check("tres: stats loaded from file", entity.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED), 112.0)
 
 	entity.notify(Hooks.Hook.ON_WAVE_ENDED, WaveEvent.new())
-	_check_int("tres: dynamic effect from file", entity.get_currency(), 50)
+	_check_int("tres: dynamic effect from file", entity.get_currency(), 8)
 
 	entity.remove_item(item, 2)
-	_check("tres: full teardown", entity.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED), 0.0)
+	_check("tres: full teardown", entity.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED), 100.0)
 
 # --- statuses --------------------------------------------------------------
 
@@ -624,6 +638,27 @@ func _hit(victim: EntityModel, amount: float, attacker: EntityModel = null) -> f
 	event.amount = amount
 	return victim.apply_damage(event)
 
+## What the numbers over a creature are drawn from: the damage that came off it,
+## not the damage that was sent, and nothing at all for a corpse.
+func _test_landed_damage_is_announced() -> void:
+	var victim := _living()
+	victim.world_position = Vector2(30.0, 40.0)
+	victim.stats.add_modifier(StatTypes.Stat.ARMOR, StatTypes.Modifier.FLAT, StatTypes.ARMOR_HALF_POINT)
+	var landed: Array = []
+	victim.damage_landed.connect(
+		func(at: Vector2, amount: float, type: StatTypes.DamageType, crit: bool) -> void:
+			landed.append([at, amount, type, crit]))
+	var event := DamageEvent.new()
+	event.amount = 9.0
+	event.damage_type = StatTypes.DamageType.RANGED
+	event.is_crit = true
+	victim.apply_damage(event)
+	_check_bool("a hit says where, how much was left of it, what and whether it crit",
+		landed == [[Vector2(30.0, 40.0), 4.0, StatTypes.DamageType.RANGED, true]], true)
+	_hit(victim, 100000.0)
+	_hit(victim, 5.0)
+	_check_int("the killing blow counts and a corpse says nothing", landed.size(), 2)
+
 func _test_a_corpse_takes_no_further_damage() -> void:
 	var killer := _living()
 	var victim := _living()
@@ -725,6 +760,43 @@ func _tiers_offered(shop: ShopManager) -> Array:
 	for offer in shop.offers:
 		tiers.append(offer.entry.tier)
 	return tiers
+
+## An item with a limit is refused past it and no longer offered to that player,
+## comes back once a copy is sold, and is still on sale for everybody else.
+func _test_a_limited_item_leaves_the_shop() -> void:
+	var shop := _make_shop()
+	var limited: ItemData = shop.data.pool[0]
+	limited.max_copies = 2
+	var buyer := _make_buyer()
+	var rng := RunRandom.new(97)
+	var seen := func(who: EntityModel) -> bool:
+		for attempt in 30:
+			shop.open(who, 1, rng)
+			for offer in shop.offers:
+				if offer.entry == limited:
+					return true
+		return false
+
+	buyer.add_item(limited)
+	_check_bool("below its limit it is still offered", seen.call(buyer), true)
+	buyer.add_item(limited)
+	_check_bool("at its limit it is not", seen.call(buyer), false)
+	_check_int("the shop is full without it", shop.offers.size(), 4)
+	_check_bool("another player still finds it", seen.call(_make_buyer()), true)
+
+	# On sale since before the limit was reached: refused, and nothing is paid.
+	for index in shop.offers.size():
+		if shop.offers[index].entry == limited:
+			var money := buyer.get_currency()
+			_check_bool("a copy past the limit is refused", shop.buy(buyer, index), false)
+			_check_int("and costs nothing", buyer.get_currency(), money)
+			break
+
+	buyer.remove_item(limited)
+	_check_bool("selling one brings it back", seen.call(buyer), true)
+	limited.max_copies = 0
+	buyer.add_item(limited, 20)
+	_check_bool("no limit, no end", seen.call(buyer), true)
 
 func _test_shop_rolls_respect_tier_weights() -> void:
 	var shop := _make_shop()
@@ -843,6 +915,8 @@ func _test_selling_refunds_without_crediting_earnings() -> void:
 		buyer.counters.get_value(CounterTypes.Counter.CURRENCY_EARNED), earned_before
 	)
 	_check_bool("selling what you do not own fails", shop.sell(buyer, item), false)
+	_check_int("only completed sales appear in the report", shop.sales.size(), 1)
+	_check_bool("sale records the item and wave", shop.sales[0].entry == item and shop.sales[0].wave == shop.wave_number, true)
 
 func _test_reroll_costs_more_every_time() -> void:
 	var shop := _make_shop()
@@ -864,6 +938,30 @@ func _test_reroll_costs_more_every_time() -> void:
 	buyer.counters.set_value(CounterTypes.Counter.CURRENCY, 2)
 	_check_bool("a reroll you cannot afford fails", shop.reroll(buyer, rng), false)
 	_check_int("and costs nothing", buyer.get_currency(), 2)
+
+func _test_a_shop_bought_empty_rerolls_for_free() -> void:
+	var shop := _make_shop()
+	var buyer := _make_buyer(100000)
+	var rng := RunRandom.new(31)
+	shop.open(buyer, 1, rng)
+	var last := shop.offers.size() - 1
+	_check_bool("there is a shop to buy out", last >= 2, true)
+
+	# Where the cursor goes once the card under it is gone.
+	shop.buy(buyer, 1)
+	_check_int("on to the next card", shop.next_unsold(1), 2)
+	shop.buy(buyer, last)
+	_check_int("back to the left from the last one", shop.next_unsold(last), last - 1 if last > 2 else 0)
+	_check_bool("a shop with something left still charges", shop.reroll_price > 0, true)
+	for index in shop.offers.size():
+		shop.buy(buyer, index)
+	_check_int("nowhere once all are sold", shop.next_unsold(0), -1)
+	_check_int("and the reroll is free", shop.reroll_price, 0)
+
+	var before := buyer.get_currency()
+	_check_bool("it rolls", shop.reroll(buyer, rng), true)
+	_check_int("for nothing", buyer.get_currency(), before)
+	_check_int("and the next one costs what the first would have", shop.reroll_price, 5)
 
 func _test_stat_payment_spends_the_stat_not_the_currency() -> void:
 	# The feature PriceEvent was designed around: one co-op player pays currency
@@ -963,8 +1061,8 @@ func _test_modifier_text_reads_as_a_change_not_a_value() -> void:
 ## stat.
 func _test_buying_an_authored_item_actually_changes_the_stat() -> void:
 	var shop_data: ShopData = load("res://content/shop/default_shop.tres")
-	var plating: ItemData = load("res://content/items/scrap_plating.tres")
-	var sights: ItemData = load("res://content/items/machined_sights.tres")
+	var plating: ItemData = load("res://content/old/items/scrap_plating.tres")
+	var sights: ItemData = load("res://content/old/items/machined_sights.tres")
 	if shop_data == null or plating == null or sights == null:
 		_failed += 1
 		printerr("  FAIL  authored shop content did not load")
@@ -988,7 +1086,7 @@ func _test_buying_an_authored_item_actually_changes_the_stat() -> void:
 
 	var hp_before := buyer.get_max_hp()
 	_check_bool("scrap plating is bought", shop.buy(buyer, 0), true)
-	_check("and max HP actually moves by the authored +10", buyer.get_max_hp(), hp_before + 10.0)
+	_check("and max HP actually moves by the authored +8", buyer.get_max_hp(), hp_before + 8.0)
 
 	# The other direction: an item whose whole point is a NEGATIVE modifier on a
 	# stat where less is better.
@@ -1004,8 +1102,8 @@ func _test_buying_an_authored_item_actually_changes_the_stat() -> void:
 		buyer.stats.get_stat(StatTypes.Stat.SPREAD_ANGLE) < spread_before, true
 	)
 	_check(
-		"ranged damage moves by the authored +3",
-		buyer.stats.get_stat(StatTypes.Stat.RANGED_DAMAGE), 3.0
+		"ranged damage moves by the authored +1",
+		buyer.stats.get_stat(StatTypes.Stat.RANGED_DAMAGE), 1.0
 	)
 
 	# Selling has to hand the stat back, or an item is a one-way purchase that
@@ -1314,13 +1412,13 @@ func _test_census_finds_what_is_nearby() -> void:
 ## stream: the same seed the same floor, and an empty list the flat colour.
 func _test_a_run_picks_one_of_its_floors() -> void:
 	var arena := load("res://content/worlds/test_arena.tres") as WorldData
-	_check_bool("the arena offers several floors", arena.floors.size() > 1, true)
+	_check_bool("the arena offers several floors", arena.floor_paths.size() > 1, true)
 	var seen := {}
 	for n in range(1, 41):
 		var picked := arena.pick_floor(RunRandom.new(n))
-		_check_bool("a pick is one of the list", arena.floors.has(picked), true)
+		_check_bool("a pick is one of the list", arena.floor_paths.has(picked.resource_path), true)
 		seen[picked] = true
-	_check_bool("every floor comes up", seen.size() == arena.floors.size(), true)
+	_check_bool("every floor comes up", seen.size() == arena.floor_paths.size(), true)
 	_check_bool("the same seed, the same floor",
 		arena.pick_floor(RunRandom.new(7)) == arena.pick_floor(RunRandom.new(7)), true)
 	var bare := WorldData.new()
@@ -1328,18 +1426,103 @@ func _test_a_run_picks_one_of_its_floors() -> void:
 	# Every floor brings its own mounds, made of it, so a creature never digs
 	# out of ground of another colour.
 	var own := true
-	for floor_data in arena.floors:
+	for path in arena.floor_paths:
+		var floor_data := load(path) as FloorData
 		if floor_data.mounds.size() != 5:
 			own = false
 		for mound in floor_data.mounds:
 			if mound.sheet.resource_path.get_base_dir() != floor_data.texture.resource_path.get_base_dir():
 				own = false
 	_check_bool("every floor digs out of five mounds of its own", own, true)
+	# And its own wall, whose bands add up to both edges of the arena exactly.
+	for path in arena.floor_paths:
+		var walls := (load(path) as FloorData).walls
+		var stretched := 0
+		if walls != null:
+			for placed in walls.arrange(arena.base_extents, 3):
+				var drawn := placed.transform.get_scale().abs()
+				if not is_equal_approx(drawn.x, drawn.y):
+					stretched += 1
+		_check_bool("%s has a sound wall that fits" % path.get_file(), walls != null \
+			and walls.layout_problems().is_empty() and stretched == 0 \
+			and walls.atlas.resource_path.get_base_dir().get_file() == path.get_file().get_basename(), true)
 	var rng := RunRandom.new(7)
 	var combat := RunRandom.new(7)
 	arena.pick_floor(rng)
 	_check("a floor never moves a combat roll", rng.randf_in(RunRandom.Stream.COMBAT, 0.0, 1.0),
 		combat.randf_in(RunRandom.Stream.COMBAT, 0.0, 1.0))
+
+## A wall closes the whole rectangle whatever its size: bands meet at exactly
+## their stride from corner to corner, and no big prop stands beside a corner.
+func _test_a_wall_closes_the_arena() -> void:
+	var walls := (load("res://content/floors/sandstone.tres") as FloorData).walls
+	_check_int("the layout is sound", walls.layout_problems().size(), 0)
+	var gaps := 0
+	var crowded := 0
+	var uneven := 0
+	var props := {}
+	for extents: Vector2 in [Vector2(1024, 768), Vector2(1331, 998), Vector2(820, 615)]:
+		for wall_seed in range(1, 21):
+			# Per edge, how far its bands have got from its first corner.
+			var reached := {}
+			var last := {}
+			for placed in walls.arrange(extents, wall_seed):
+				var at := placed.transform.origin
+				var side := absf(at.x) == extents.x
+				var along := at.y if side else at.x
+				var end := (extents.y if side else extents.x) - ArenaWallsData.CORNER
+				var edge := Vector2(signf(at.x), 0) if side else Vector2(0, signf(at.y))
+				if placed.piece.id.begins_with("corner"):
+					continue
+				var size := placed.piece.rect.size * placed.transform.get_scale().abs()
+				if placed.piece.stride > 0.0:
+					var stretch := (placed.transform.y.length() if side else placed.transform.x.length()) * 2.0
+					var half := placed.piece.stride * stretch * 0.5
+					if absf(along - half - float(reached.get(edge, -end))) > 0.01 or last.get(edge) == placed.piece:
+						gaps += 1
+					if absf(stretch - 1.0) > (0.001 if extents.x == 1024.0 else 0.05):
+						uneven += 1
+					reached[edge] = along + half
+					last[edge] = placed.piece
+				else:
+					props[placed.piece.id] = true
+					if absf(along) + (size.y if side else size.x) * 0.5 > end + 0.01:
+						crowded += 1
+					if placed.in_front == (edge == Vector2.UP):
+						crowded += 1
+			for edge: Vector2 in reached:
+				var end := (extents.y if edge.x != 0.0 else extents.x) - ArenaWallsData.CORNER
+				if absf(float(reached[edge]) - end) > 0.01:
+					gaps += 1
+			if reached.size() != 4:
+				gaps += 1
+	_check_int("bands run from corner to corner with no gap", gaps, 0)
+	_check_int("the authored arena needs no stretching, another size next to none", uneven, 0)
+	_check_int("props keep off the corners, and only the far ones stand behind", crowded, 0)
+	_check_int("every prop comes up", props.size(), 13)
+	_check_int("an arena too small for a band has its corners",
+		walls.arrange(Vector2(160, 160), 1).size(), 4)
+	var one := walls.arrange(Vector2(1024, 768), 5)
+	var two := walls.arrange(Vector2(1024, 768), 5)
+	var same := one.size() == two.size()
+	for i in mini(one.size(), two.size()):
+		same = same and one[i].piece == two[i].piece and one[i].transform == two[i].transform
+	_check_bool("the same seed lays the same wall", same, true)
+	_check_bool("an empty wall says so", ArenaWallsData.new().layout_problems().is_empty(), false)
+
+## A wide creature stops further from a wall than a robot does, so in a corner it
+## must still be able to touch one, or the corner is a place nothing can hurt you.
+func _test_no_corner_is_out_of_reach() -> void:
+	var world := WorldModel.new()
+	var robot := load("res://content/old/characters/standard_unit.tres") as CharacterData
+	for species in DirAccess.get_files_at("res://content/enemies"):
+		var enemy := load("res://content/enemies/" + species.trim_suffix(".remap")) as EnemyData
+		for corner: Vector2 in [Vector2(9999, 9999), Vector2(9999, -9999), Vector2(9999, 0)]:
+			var gap := world.clamp_body(corner, robot.footprint()).distance_to(
+				world.clamp_body(corner, enemy.footprint()))
+			_check_bool("%s reaches a cornered robot (%.0f of %.0f)" % [
+				species.get_basename(), gap, robot.collider_radius + enemy.collider_radius],
+				gap < robot.collider_radius + enemy.collider_radius, true)
 
 func _test_stat_per_world_count_tracks_a_live_number() -> void:
 	# The distinguishing property against EffectStatPerCounter: this number goes
@@ -1419,6 +1602,26 @@ func _test_burn_spreads_off_a_corpse() -> void:
 	_check_bool("and the fire jumped to the neighbour", neighbour.statuses.has(&"burn"), true)
 	_check_bool("but not across the map", distant.statuses.has(&"burn"), false)
 
+	# To the NEAREST bug and never to a player standing closer still. The player
+	# registers first, and used to catch it before anybody else.
+	burn.max_targets = 1
+	census = WorldCensus.new()
+	player = _at(Vector2(10.0, 0.0))
+	player.faction = WorldTypes.Faction.PLAYERS
+	var burning := _at(Vector2.ZERO, 3.0)
+	var further := _at(Vector2(80.0, 0.0))
+	var nearest := _at(Vector2(40.0, 0.0))
+	census.register(player)
+	for entity in [burning, further, nearest]:
+		entity.faction = WorldTypes.Faction.ENEMIES
+		census.register(entity)
+	burning.apply_status(burn, player)
+	for tick in 6:
+		burning.tick_statuses(0.5)
+	_check_bool("the fire never jumps to a player", player.statuses.has(&"burn"), false)
+	_check_bool("it goes to the nearest bug", nearest.statuses.has(&"burn"), true)
+	_check_bool("and to that one alone", further.statuses.has(&"burn"), false)
+
 	# Credit stays with the original applier through the jump, so a chain still
 	# feeds that player's tallies rather than the corpse's.
 	neighbour.tick_statuses(0.5)
@@ -1447,9 +1650,86 @@ func _test_authored_statuses_load_and_differ() -> void:
 	_check_bool("burn is the one that spreads", burn is StatusSpreadOnDeath, true)
 	_check("slow never ticks", slow.tick_interval, 0.0)
 
-	# Five ticks for everything that ticks, which is the authored rule.
 	_check_int("bleed gives five ticks", bleed.tick_count, 5)
 	_check_int("and so does burn", burn.tick_count, 5)
+
+	# Poison is weak and never wears off.
+	var chemist := _living()
+	var poisoned := _living(200.0)
+	poisoned.statuses.apply(poisoned, poison, chemist)
+	for i in 60:
+		poisoned.statuses.tick(poisoned, 1.0)
+	_check("one poison deals a point a second, for ever", 200.0 - poisoned.current_hp, 60.0)
+	_check_bool("and is still there after a minute", poisoned.statuses.has(&"poison"), true)
+	poisoned.statuses.apply(poisoned, poison, chemist)
+	poisoned.statuses.tick(poisoned, 1.0)
+	_check("a second one piles on top", 200.0 - poisoned.current_hp, 62.0)
+
+	# Burn cannot pile up; elemental damage is how it grows.
+	chemist.stats.add_modifier(StatTypes.Stat.ELEMENTAL_DAMAGE, StatTypes.Modifier.FLAT, 4.0, &"item")
+	var burned := _living(200.0)
+	burned.statuses.apply(burned, burn, chemist)
+	burned.statuses.apply(burned, burn, chemist)
+	burned.statuses.tick(burned, 0.5)
+	_check("one burn, fed by elemental damage", 200.0 - burned.current_hp, 7.0)
+
+	_check_int("fire passes to one", _burning_after_a_death(burn, _living()), 1)
+	var arsonist := _living()
+	arsonist.stats.add_modifier(StatTypes.Stat.BURN_SPREAD_TARGETS, StatTypes.Modifier.FLAT, 2.0, &"item")
+	_check_int("and to more for whoever built for it", _burning_after_a_death(burn, arsonist), 3)
+
+	# The authored files name their axis by NUMBER. Both of these pointed one
+	# axis short for as long as they existed, so two stats on sale did nothing.
+	_check_int("the burn file's reach stat is on the reach axis",
+		_axis_of(burn, StatTypes.Stat.BURN_SPREAD_RADIUS), StatusScaling.Axis.SPREAD_RADIUS)
+	_check_int("the slow file's power stat is on the power axis",
+		_axis_of(load("res://content/statuses/slow.tres"), StatTypes.Stat.SLOW_POWER), StatusScaling.Axis.POWER)
+
+	_test_poison_is_rare_and_bleed_is_not()
+
+func _axis_of(status: StatusEffect, stat: StatTypes.Stat) -> int:
+	for entry in status.scaling:
+		if entry.stat == stat:
+			return entry.axis
+	return -1
+
+func _burning_after_a_death(burn: StatusEffect, applier: EntityModel) -> int:
+	var census := WorldCensus.new()
+	var victim := _at(Vector2.ZERO, 1.0)
+	census.register(victim)
+	var crowd: Array[EntityModel] = []
+	for i in 5:
+		crowd.append(_at(Vector2(20.0 * float(i + 1), 0.0)))
+		census.register(crowd[i])
+	victim.statuses.apply(victim, burn, applier)
+	victim.tick_statuses(0.5)
+	var burning := 0
+	for entity in crowd:
+		if entity.statuses.has(&"burn"):
+			burning += 1
+	return burning
+
+## Every item's own chance, its stat line included: poison stays a rare find
+## unless a character is built on it, and bleed lands easily.
+func _test_poison_is_rare_and_bleed_is_not() -> void:
+	var shop := load("res://content/shop/default_shop.tres") as ShopData
+	var worst := 0.0
+	var weakest := 1.0
+	for entry in shop.pool:
+		for effect in entry.effects():
+			var on_hit := effect as EffectApplyStatusOnHit
+			if on_hit == null or on_hit.status == null:
+				continue
+			var chance := on_hit.base_chance
+			for modifier in entry.modifiers():
+				if modifier.stat == StatTypes.Stat.POISON_CHANCE or modifier.stat == StatTypes.Stat.BLEED_CHANCE:
+					chance += modifier.value
+			if on_hit.status.status_id == &"poison":
+				worst = maxf(worst, chance)
+			elif on_hit.status.status_id == &"bleed":
+				weakest = minf(weakest, chance)
+	_check_bool("no item poisons more than one hit in twenty", worst > 0.0 and worst <= 0.0501, true)
+	_check_bool("every bleed item bleeds at least one in four", weakest < 1.0 and weakest >= 0.25, true)
 
 # --- the effect archetypes the authored items needed ------------------------
 
@@ -2041,7 +2321,7 @@ func _test_armor_takes_a_share_of_what_is_left() -> void:
 ## the item displayed perfectly while changing not one number in a fight.
 func _test_the_riot_shield_finally_does_something() -> void:
 	print("\n-- riot shield --")
-	var shield := load("res://content/items/riot_shield.tres") as ItemData
+	var shield := load("res://content/old/items/riot_shield.tres") as ItemData
 	_check_bool("it loads", shield != null, true)
 
 	var bare := _living(1000.0)
@@ -2058,21 +2338,29 @@ func _test_the_riot_shield_finally_does_something() -> void:
 	_check("by exactly what the curve says, in whole points", with,
 		StatTypes.whole_damage(100.0 * (1.0 - StatTypes.armor_reduction(armor))))
 
-func _test_lifesteal_takes_a_share_of_what_landed() -> void:
+func _test_lifesteal_is_a_chance_of_one_point() -> void:
 	print("\n-- lifesteal --")
 	var thief := _living(200.0)
-	thief.stats.add_modifier(StatTypes.Stat.LIFESTEAL, StatTypes.Modifier.BASE, 0.5, &"item")
+	thief.rng = RunRandom.new(5)
+	thief.stats.add_modifier(StatTypes.Stat.LIFESTEAL, StatTypes.Modifier.BASE, 1.0, &"item")
 	thief.set_hp(100.0)
-
 	_hit(_living(1000.0), 40.0, thief)
-	_check("half of what landed comes back", thief.current_hp, 120.0)
+	_check("a certain steal gives one point", thief.current_hp, 101.0)
+	_hit(_living(1000.0), 400.0, thief)
+	_check("a heavier blow gives no more", thief.current_hp, 102.0)
+	thief.stats.add_modifier(StatTypes.Stat.LIFESTEAL, StatTypes.Modifier.FLAT, 1.0, &"more")
+	_hit(_living(1000.0), 40.0, thief)
+	_check("past 100% there is a second", thief.current_hp, 104.0)
 
-	# From what LANDED, not what was intended: a heavily armoured target heals
-	# its attacker less, which is the honest reading of stealing from damage
-	# dealt and stops the victim's armor from inflating the thief's healing.
-	thief.set_hp(100.0)
-	_hit(_armoured(15.0, 1000.0), 40.0, thief)
-	_check("armor on the target halves the steal too", thief.current_hp, 110.0)
+	var lucky := _living(5000.0)
+	lucky.rng = RunRandom.new(5)
+	lucky.stats.add_modifier(StatTypes.Stat.LIFESTEAL, StatTypes.Modifier.BASE, 0.05, &"item")
+	lucky.set_hp(1000.0)
+	var target := _living(1000000.0)
+	for blow in 2000:
+		_hit(target, 1.0, lucky)
+	var gained := lucky.current_hp - 1000.0
+	_check_bool("5%% heals about one hit in twenty (%d of 2000)" % gained, gained > 70.0 and gained < 130.0, true)
 
 	# HITS only. A bleed applied once would otherwise heal its applier for the
 	# whole duration, and every status would quietly become a healing item.
@@ -2120,7 +2408,7 @@ func _test_regeneration_pays_out_once_a_second() -> void:
 ## LIFESTEAL did nothing, and the item read perfectly while changing no number.
 func _test_the_bloodstone_finally_does_something() -> void:
 	print("\n-- bloodstone --")
-	var stone := load("res://content/items/bloodstone.tres") as ItemData
+	var stone := load("res://content/old/items/bloodstone.tres") as ItemData
 	_check_bool("it loads", stone != null, true)
 
 	var wearer := _living(200.0)
@@ -2130,8 +2418,10 @@ func _test_the_bloodstone_finally_does_something() -> void:
 	var share := wearer.stats.get_stat(StatTypes.Stat.LIFESTEAL)
 	_check_bool("it grants some lifesteal", share > 0.0, true)
 
-	_hit(_living(1000.0), 100.0, wearer)
-	_check("and the wearer heals by that share", wearer.current_hp, 50.0 + 100.0 * share)
+	wearer.rng = RunRandom.new(5)
+	for blow in ceili(10.0 / share):
+		_hit(_living(1000.0), 100.0, wearer)
+	_check_bool("and the wearer heals sooner or later", wearer.current_hp > 50.0, true)
 
 # --- merging ----------------------------------------------------------------
 
@@ -2229,8 +2519,8 @@ func _test_the_authored_items_that_were_decorative_now_work() -> void:
 	var before_speed := weapon.combined_stat(StatTypes.Stat.ATTACK_SPEED)
 	var before_spread := weapon.combined_stat(StatTypes.Stat.SPREAD_ANGLE)
 
-	var lucky_charm := load("res://content/items/lucky_charm.tres") as ItemData
-	var sights := load("res://content/items/machined_sights.tres") as ItemData
+	var lucky_charm := load("res://content/old/items/lucky_charm.tres") as ItemData
+	var sights := load("res://content/old/items/machined_sights.tres") as ItemData
 	_check_bool("both items load", lucky_charm != null and sights != null, true)
 
 	wielder.add_item(lucky_charm)
@@ -2465,7 +2755,7 @@ func _test_a_price_effect_discounts_by_kind_and_switches_the_payment() -> void:
 ## what a .tres says and what the engine does with it.
 func _test_the_blood_bank_pays_for_everything_in_blood() -> void:
 	print("\n-- blood bank --")
-	var character: CharacterData = load("res://content/characters/blood_bank.tres")
+	var character: CharacterData = load("res://content/old/characters/blood_bank.tres")
 	if character == null:
 		_failed += 1
 		printerr("  FAIL  blood_bank did not load")
@@ -2749,6 +3039,58 @@ func _test_a_grid_step_is_a_delta_the_view_chooses() -> void:
 	_check_bool("a locked cursor refuses to be placed", roster.select_index(PlayerRoster.KEYBOARD_DEVICE, 1), false)
 	_check_int("and has not moved", roster.pick_of(0), 3)
 
+## A body is only shown the ones a grid says it could reach. It has to be parted
+## exactly as if it had asked everybody - the grid is there for speed.
+func _test_a_crowd_is_parted_as_if_everybody_were_asked() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var positions := PackedVector2Array()
+	var radii := PackedFloat32Array()
+	var reaches := PackedFloat32Array()
+	var shoves := PackedByteArray()
+	for i in 150:
+		positions.append(Vector2(rng.randf_range(-400.0, 400.0), rng.randf_range(-400.0, 400.0)))
+		radii.append([20.0, 24.0, 36.0, 72.0][rng.randi() % 4])
+		reaches.append(radii[i] * (0.0 if i % 10 == 0 else 2.6))
+		shoves.append(0 if i % 7 == 0 else 1)
+	var solver := CrowdSolver.new()
+	solver.gather(positions, radii, reaches, shoves)
+	# Half of them have moved since, as they will have within a frame.
+	for i in range(0, positions.size(), 2):
+		positions[i] += Vector2.from_angle(float(i)) * 11.0
+		solver.place(i, positions[i])
+	var worst_steer := 0.0
+	var worst_push := 0.0
+	var pushed := 0
+	for i in positions.size():
+		var steer := Vector2.ZERO
+		var push := Vector2.ZERO
+		for j in positions.size():
+			if i == j:
+				continue
+			var offset := positions[i] - positions[j]
+			var distance := offset.length()
+			if reaches[i] > 0.0:
+				steer += offset / distance * (1.0 - clampf(distance / reaches[i], 0.0, 1.0))
+			if shoves[i] and shoves[j] and distance < radii[i] + radii[j]:
+				push += offset / distance * (radii[i] + radii[j] - distance)
+		if push != Vector2.ZERO:
+			pushed += 1
+		solver.part(i)
+		worst_steer = maxf(worst_steer, steer.distance_to(solver.separation))
+		worst_push = maxf(worst_push, push.distance_to(solver.overlap))
+	_check_bool("the crowd in this test really overlaps", pushed > 50, true)
+	_check_bool("a crowd steers apart as if everybody were asked", worst_steer < 0.001, true)
+	_check_bool("and is pushed out of its overlaps the same", worst_push < 0.01, true)
+
+	solver.gather(PackedVector2Array([Vector2.ONE, Vector2.ONE]), PackedFloat32Array([24.0, 24.0]),
+		PackedFloat32Array([62.0, 62.0]), PackedByteArray([1, 1]))
+	solver.part(0)
+	var first := solver.overlap
+	solver.part(1)
+	_check_bool("two on one spot are sent opposite ways",
+		first.length() > 40.0 and first.is_equal_approx(-solver.overlap), true)
+
 func _test_a_cursor_wraps_inside_its_row_and_its_column() -> void:
 	print("\n-- wrapping in a rack --")
 	# Twelve at four wide: three full rows.
@@ -2957,6 +3299,51 @@ func _test_a_full_rack_refuses_the_purchase_and_keeps_the_money() -> void:
 	_check_int("no money changed hands", buyer.get_currency(), before_refusal)
 	_check_int("the rack is still one weapon", buyer.weapons.size(), 1)
 	_check_bool("the offer was not marked sold", shop.offers[1].sold, false)
+
+func _test_a_weapon_family_already_carried_is_offered_more_often() -> void:
+	print("\n-- an owned family is offered more often --")
+	var gun_2 := _make_weapon("GUN_II", 2, 50)
+	var gun_1 := _make_weapon("GUN_I", 1, 25)
+	gun_1.upgrades_into = gun_2
+	var other := _make_weapon("OTHER_I", 1, 25)
+	var other_2 := _make_weapon("OTHER_II", 2, 50)
+	other.upgrades_into = other_2
+
+	_check_bool("tier I shares a family with its tier II", gun_1.shares_family_with(gun_2), true)
+	_check_bool("and the other way round", gun_2.shares_family_with(gun_1), true)
+	_check_bool("two chains are not one family", gun_1.shares_family_with(other_2), false)
+
+	var shop := _make_weapon_shop()
+	shop.data.weapon_pool = [gun_1, other]
+	shop.data.weapon_offer_chance = 1.0
+	shop.data.offer_count = 1
+
+	# Counted over many single-slot shops, the share of GUN_I among two tier I
+	# weapons: the chance, plus half of what is left over.
+	var share := func(buyer: EntityModel, chance: float) -> float:
+		shop.data.owned_family_chance = chance
+		var rng := RunRandom.new(31337)
+		var hits := 0
+		for attempt in 3000:
+			shop.open(buyer, 1, rng)
+			if shop.offers[0].entry == gun_1:
+				hits += 1
+		return hits / 3000.0
+
+	var empty := _make_wielder(6, 0)
+	_check_bool("nothing owned: an even draw", absf(share.call(empty, 0.4) - 0.5) < 0.04, true)
+
+	# Owning the TIER II counts: the family, not the exact weapon.
+	var holder := _make_wielder(6, 0)
+	holder.add_weapon(gun_2)
+	_check_bool("its family owned: the chance on top", absf(share.call(holder, 0.4) - 0.7) < 0.04, true)
+	_check_bool("a chance of 0 switches the preference off", absf(share.call(holder, 0.0) - 0.5) < 0.04, true)
+
+	# Three copies against one of the other: three times in four it is theirs.
+	holder.add_weapon(gun_2)
+	holder.add_weapon(gun_1)
+	holder.add_weapon(other)
+	_check_bool("the family carried most is fed most", absf(share.call(holder, 1.0) - 0.75) < 0.04, true)
 
 ## THE SCALABILITY GUARANTEE. The mix comes from an authored chance, never from
 ## how much content happens to exist - so authoring ninety more weapons must not
@@ -3302,8 +3689,8 @@ func _test_burstback_death_blast() -> void:
 	var bug := EntityModel.new(load("res://content/enemies/burstback.tres") as EnemyData)
 	bug.faction = WorldTypes.Faction.ENEMIES
 	var centre := _sided(Vector2.ZERO, WorldTypes.Faction.PLAYERS)
-	var halfway := _sided(Vector2(60, 0), WorldTypes.Faction.PLAYERS)
-	var outside := _sided(Vector2(121, 0), WorldTypes.Faction.PLAYERS)
+	var halfway := _sided(Vector2(120, 0), WorldTypes.Faction.PLAYERS)
+	var outside := _sided(Vector2(241, 0), WorldTypes.Faction.PLAYERS)
 	var census := _census_of([bug, centre, halfway, outside])
 	var lit: Array = []
 	bug.fuse_lit.connect(func(fuse: BlastFuse) -> void: lit.append(fuse))
@@ -3316,13 +3703,13 @@ func _test_burstback_death_blast() -> void:
 	_check_int("its death lights one fuse", lit.size(), 1)
 	_check("nobody is hurt while it swells", centre.current_hp, 100.0)
 	var fuse := lit[0] as BlastFuse
-	_check("the fuse knows the radius it will hurt", fuse.radius, 120.0)
+	_check("the fuse knows the radius it will hurt", fuse.radius, 240.0)
 	fuse.advance(0.59)
 	_check("still nobody just before it goes", centre.current_hp, 100.0)
 	fuse.advance(0.02)
 	_check("Burstback deals full damage at the centre", centre.current_hp, 88.0)
 	_check("Burstback damage tapers halfway out", halfway.current_hp, 91.0)
-	_check("Burstback spares players beyond 120", outside.current_hp, 100.0)
+	_check("Burstback spares players beyond 240", outside.current_hp, 100.0)
 
 ## The fuse in general: lit by detonate, resolved once, by whoever advances it.
 func _test_a_fused_blast_waits_and_goes_off_once() -> void:
@@ -3374,6 +3761,19 @@ func _test_the_cast_squash_crouches_then_stretches() -> void:
 	for path in ["reaperclaw", "lyrehorn", "scuttleback"]:
 		var data := load("res://content/enemies/%s.tres" % path) as EnemyData
 		_check("%s's cast squash" % path, data.cast_squash, 0.1 if path == "reaperclaw" else 0.0)
+
+## A killed creature tips over 60 degrees and is gone when it gets there. The
+## Burstback has an ending of its own and must not get both.
+func _test_a_killed_creature_tips_over_and_shrinks() -> void:
+	_check("whole the moment it dies", EnemyData.death_size(0.0), 1.0)
+	_check("and upright", EnemyData.death_turn(0.0), 0.0)
+	_check("most of it is left halfway through", EnemyData.death_size(EnemyData.DEATH_TIME * 0.5), 0.75)
+	_check("nothing is left at the end", EnemyData.death_size(EnemyData.DEATH_TIME), 0.0)
+	_check("turned sixty degrees by then", rad_to_deg(EnemyData.death_turn(EnemyData.DEATH_TIME)), 60.0)
+	_check("a late frame turns it no further", rad_to_deg(EnemyData.death_turn(9.0)), 60.0)
+	for path in ["scuttleback", "lyrehorn", "stiltfang", "burstback"]:
+		var data := load("res://content/enemies/%s.tres" % path) as EnemyData
+		_check_bool("%s tips over" % path, data.tips_over(), path != "burstback")
 
 ## A tapered stroke is wide at its heel and a point at its tip, and it hurts
 ## exactly as wide as it is drawn: the same step off the line is inside the
@@ -3571,7 +3971,7 @@ func _test_a_chain_does_not_spend_its_targets_on_corpses() -> void:
 	_check_int("the census catches up on the next frame", census.count_alive(), 2)
 
 func _test_the_authored_mortar_explodes_where_it_lands() -> void:
-	var mortar := load("res://content/weapons/slag_mortar_1.tres") as WeaponData
+	var mortar := load("res://content/old/weapons/slag_mortar_1.tres") as WeaponData
 	var charge := load("res://content/projectiles/slag_charge.tres") as ProjectileData
 	_check_bool("the mortar and its charge load", mortar != null and charge != null, true)
 	_check_int("the charge carries exactly one effect", charge.innate_effects.size(), 1)
@@ -3601,10 +4001,13 @@ func _test_the_authored_mortar_explodes_where_it_lands() -> void:
 	var effect := charge.innate_effects[0]
 	effect.execute(gunner, EffectInstance.new(effect, charge), impact)
 
-	# 60% of the weapon's 14 ranged damage, at the centre of an 80 radius. The
-	# tier scaling comes free: the share reads the WEAPON's damage, so tier IV
-	# explodes for its own 52 with not one number authored twice. 8.4 lands as 8.
-	_check("the explosion landed on the bug", bug.current_hp, 100.0 - 8.0)
+	# 60% of the weapon's own damage at the centre, in whole points - read off
+	# the shot, so retuning the mortar does not break a test about explosions.
+	# The tier scaling comes free: the share reads the WEAPON's damage, so every
+	# tier explodes for its own with not one number authored twice.
+	var expected := floorf(impact.snapshot.amount * 0.6)
+	_check_bool("the mortar's explosion is worth something", expected >= 1.0, true)
+	_check("the explosion landed on the bug", bug.current_hp, 100.0 - expected)
 	_check_int("nothing died", census.count_alive(), 2)
 
 # --- spawn requests ---------------------------------------------------------
@@ -3823,6 +4226,107 @@ func _test_a_drawn_part_keeps_its_texture_shape() -> void:
 	look.body_offset = Vector2(0.0, -12.0)
 	_check("the top of the body is above the collider", look.top(), -47.0)
 
+func _test_robot_base_layers() -> void:
+	var look := load("res://content/appearances/robot_base.tres") as AppearanceData
+	_check_bool("the base has both shell layers", look.body != null and look.head != null, true)
+	if look.body == null or look.head == null:
+		return
+	_check_bool("the head is a separate texture", look.head != look.body, true)
+	_check_bool("both layers use the same frame", look.head.get_size() == look.body.get_size(), true)
+	_check("the assembled robot keeps its body height", look.body_size().y, 60.0)
+	# Anything but a whole mipmap step is blurred when the game shrinks it.
+	_check("the head is four pixels a unit", look.head.get_height() / look.body_height, 4.0)
+	_check("so is the foot", look.foot.get_width() / look.foot_width, 4.0)
+	_check_bool("the head has mipmaps", look.head.get_image().has_mipmaps(), true)
+	_check_bool("so has the foot", look.foot.get_image().has_mipmaps(), true)
+
+func _test_characters_with_a_look_of_their_own() -> void:
+	var base := load("res://content/appearances/robot_base.tres") as AppearanceData
+	for id: String in ["bank_shot", "pinball"]:
+		var character := load("res://content/characters/%s.tres" % id) as CharacterData
+		var look := character.appearance
+		_check_bool("%s has a head and a torso of its own" % id,
+			look.head != base.head and look.body != base.body, true)
+		_check_bool("%s stands in the frame of the base" % id,
+			look.head.get_size() == base.head.get_size() and look.body.get_size() == base.body.get_size(), true)
+		_check("%s walks like the base" % id, look.step_length, base.step_length)
+		_check_bool("%s has its own feet and hands" % id,
+			look.foot_tint != Color.WHITE and look.hand_tint != Color.WHITE, true)
+		var slots: Array[StringName] = []
+		for layer in look.layers:
+			_check("%s: %s is four pixels a unit" % [id, layer.slot],
+				layer.picture.get_height() / layer.height, 4.0)
+			_check_bool("%s: %s has mipmaps" % [id, layer.slot], layer.picture.get_image().has_mipmaps(), true)
+			_check_bool("%s: one thing on %s" % [id, layer.slot], layer.slot in slots, false)
+			slots.append(layer.slot)
+		_check_bool("%s has two eyes" % id, &"near_eye" in slots and &"far_eye" in slots, true)
+
+func _worn_on(slot: StringName, lift: float = 0.0, from_copy: int = 1) -> ItemData:
+	var layer := AppearanceLayer.new()
+	layer.slot = slot
+	layer.head_lift = lift
+	layer.from_copy = from_copy
+	var item := ItemData.new()
+	item.worn = [layer]
+	return item
+
+func _test_bought_items_show_on_the_robot() -> void:
+	var own := AppearanceLayer.new()
+	own.slot = &"crown"
+	var look := AppearanceData.new()
+	look.layers = [own]
+	var holder := EntityModel.new()
+	_check_bool("nothing bought, nothing changed", look.wearing(holder.items) == look, true)
+
+	var hat := _worn_on(&"crown")
+	holder.add_item(hat)
+	_check_bool("an item takes the slot of what the character came with",
+		look.wearing(holder.items).layers == hat.worn, true)
+	_check_bool("without touching the look others share", look.layers == [own], true)
+	holder.remove_item(hat)
+	_check_bool("and gives it back when it is sold", look.wearing(holder.items) == look, true)
+
+	var spring := _worn_on(&"neck", 9.0)
+	var scarf := _worn_on(&"neck")
+	holder.add_item(spring)
+	_check("a spring lifts the head", look.wearing(holder.items).head_lift(), 9.0)
+	_check("and the top with it", look.wearing(holder.items).top(), look.top() - 9.0)
+	holder.add_item(scarf)
+	_check("another thing on the neck puts it back down", look.wearing(holder.items).head_lift(), 0.0)
+	holder.add_item(spring)
+	_check("the last bought shows, a second copy too", look.wearing(holder.items).head_lift(), 9.0)
+	holder.remove_item(spring, 2)
+	_check("selling it puts the head down as well", look.wearing(holder.items).head_lift(), 0.0)
+	_check_bool("and shows what it covered", look.wearing(holder.items).layers.has(scarf.worn[0]), true)
+
+	var second := _worn_on(&"front_corner", 0.0, 2)
+	var version := holder.items.version
+	holder.add_item(second)
+	_check_bool("whoever draws it is told", holder.items.version != version, true)
+	_check_bool("one copy does not show the second", look.wearing(holder.items).layers.has(second.worn[0]), false)
+	holder.add_item(second)
+	_check_bool("two do", look.wearing(holder.items).layers.has(second.worn[0]), true)
+
+func _test_the_bouncing_items_have_a_look() -> void:
+	for id: String in ["ricochet_kit", "mirror_hull", "tracking_chip", "homing_core", "spare_spring"]:
+		var item := load("res://content/items/%s.tres" % id) as ItemData
+		_check_bool("%s shows on the robot" % id, item.worn.is_empty(), false)
+		for layer in item.worn:
+			_check("%s is four pixels a unit" % layer.slot, layer.picture.get_height() / layer.height, 4.0)
+			_check_bool("%s has mipmaps" % layer.slot, layer.picture.get_image().has_mipmaps(), true)
+
+func _test_the_top_counts_what_is_worn() -> void:
+	var look := AppearanceData.new()
+	look.body_height = 60.0
+	look.body_offset = Vector2(0.0, -14.0)
+	var hat := AppearanceLayer.new()
+	hat.offset = Vector2(0.0, -35.0)
+	hat.height = 20.0
+	look.layers = [hat]
+	_check("a hat raises the top", look.top(), -59.0)
+	hat.offset = Vector2.ZERO
+	_check("a thing on the body does not", look.top(), -44.0)
+
 ## The squash answers the FEET: nothing at a footfall, deepest partway into the
 ## step, then a smaller stretch - and nothing at all standing still.
 func _test_the_body_squashes_after_each_footfall() -> void:
@@ -3915,32 +4419,31 @@ func _test_the_authored_scuttleback_is_drawable() -> void:
 		_check("of sixteen frames", bug.flipbook.frames, 16.0)
 		_check_bool("its own sheet", bug.flipbook.sheet == load("res://art/enemies/scuttleback/walk.png"), true)
 
-## Every authored enemy is ONE enemy underneath, wearing different art: the same
-## health, speed and bite, the same chase and the same drop. Only the size and
-## the look may differ - and the roles listed in ARMED, which is where giving a
-## species a role is written down. A role that is not listed fails here, so this
-## is the place to say so.
-func _test_every_authored_enemy_is_the_same_base() -> void:
+## Every species against the table in docs/enemy_list.md: health, armor, walking
+## speed and bite, and which behaviour it has. Health does NOT grow with the
+## wave, so a change here moves the difficulty of every wave the species is in.
+func _test_every_authored_enemy_has_its_written_numbers() -> void:
 	var dir := DirAccess.open("res://content/enemies")
 	var files := Array(dir.get_files()).filter(func(f: String) -> bool: return f.ends_with(".tres"))
 	_check_bool("there are enemies to compare", files.size() >= 2, true)
-	var base := load("res://content/enemies/scuttleback.tres") as EnemyData
 	for file in files:
 		var bug := load("res://content/enemies/" + file) as EnemyData
 		var label: String = file.get_basename()
 		var model := EntityModel.new(bug)
-		var reference := EntityModel.new(base)
-		var tougher: Dictionary = TOUGHER.get(label, {})
-		for stat in [StatTypes.Stat.MAX_HP, StatTypes.Stat.MELEE_DAMAGE, StatTypes.Stat.ARMOR]:
-			var expected_value: float = tougher.get(stat, reference.stats.get_stat(stat))
-			_check("%s: %s as the base" % [label, StatTypes.Stat.keys()[stat]], model.stats.get_stat(stat), expected_value)
-		# A charger's MOVEMENT_SPEED is its DASH; it WALKS at a share of it, and
-		# the walk is what has to match everybody else's.
+		_check_bool("%s has its numbers written down" % label, NUMBERS.has(label), true)
+		if not NUMBERS.has(label):
+			continue
+		var numbers: Array = NUMBERS[label]
+		_check("%s: health" % label, model.stats.get_stat(StatTypes.Stat.MAX_HP), numbers[0])
+		_check("%s: armor" % label, model.stats.get_stat(StatTypes.Stat.ARMOR), numbers[1])
+		_check("%s: contact damage" % label, model.stats.get_stat(StatTypes.Stat.MELEE_DAMAGE), numbers[3])
+		# A charger's MOVEMENT_SPEED is its DASH; it WALKS at a share of it.
 		var walk := model.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)
 		if bug.movement is ChargeBehavior:
 			walk *= (bug.movement as ChargeBehavior).approach_speed_share
-		var pace: float = CRAWLS.get(label, FASTER.get(label, reference.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED)))
-		_check("%s walks at its speed" % label, walk, pace)
+		_check("%s walks at its speed" % label, walk, numbers[2])
+		# Nobody has to buy movement speed to get away from anything on foot.
+		_check_bool("%s is slower on foot than an unimproved player" % label, walk < 440.0, true)
 		_check_bool("%s hatches only if HATCHES says so" % label, bug.hatches(), HATCHES.has(label))
 		if HATCHES.has(label):
 			_check_bool("%s hatches into what HATCHES says" % label, bug.hatches_into == load(HATCHES[label]), true)
@@ -3981,15 +4484,25 @@ const ARMED := {
 	"spinecaster": ["res://content/weapons/spine_volley.tres", "res://content/weapons/spine_burst.tres"],
 }
 
-## The species slower than everybody else's shared pace, and their speed.
-const CRAWLS := {"grub": 40.0, "broodweaver": 90.0, "silkpod": 0.0}
-
-## The species FASTER than the shared base, and at what speed.
-const FASTER := {"sicklewing": 450.0}
-
-## The species tougher than the shared base, and in what. Placeholders until
-## every species' numbers are set together with the damage scale.
-const TOUGHER := {"silkpod": {StatTypes.Stat.MAX_HP: 40.0, StatTypes.Stat.ARMOR: 5.0}}
+## Health, armor, walking speed, contact damage.
+const NUMBERS := {
+	"scuttleback": [2.0, 0.0, 260.0, 5.0],
+	"silkfang": [3.0, 0.0, 330.0, 4.0],
+	"sicklewing": [5.0, 0.0, 420.0, 6.0],
+	"archback": [14.0, 0.0, 270.0, 6.0],
+	"silkpod": [6.0, 5.0, 0.0, 3.0],
+	"burstback": [8.0, 0.0, 290.0, 6.0],
+	"lyrehorn": [24.0, 0.0, 270.0, 5.0],
+	"shinglehide": [90.0, 15.0, 240.0, 8.0],
+	"spinecaster": [90.0, 0.0, 260.0, 5.0],
+	"grub": [50.0, 0.0, 40.0, 3.0],
+	"vaultshell": [32.0, 0.0, 230.0, 8.0],
+	"ironbloom": [160.0, 20.0, 200.0, 10.0],
+	"shieldbrow": [280.0, 0.0, 300.0, 14.0],
+	"broodweaver": [110.0, 0.0, 90.0, 8.0],
+	"reaperclaw": [320.0, 0.0, 300.0, 10.0],
+	"stiltfang": [900.0, 0.0, 290.0, 14.0],
+}
 
 ## The species that never move - an egg sits where it was laid.
 const STILL := ["silkpod"]
@@ -4022,8 +4535,8 @@ const INTERCEPTS := ["reaperclaw", "stiltfang"]
 const MEANDERS := ["broodweaver", "silkfang"]
 
 ## The species that release enemies when they die: what, and how many. The
-## Broodweaver lays six eggs, and what hatches from them is under HATCHES.
-const BROODS := {"broodweaver": ["res://content/enemies/silkpod.tres", 6]}
+## Broodweaver lays ten eggs, and what hatches from them is under HATCHES.
+const BROODS := {"broodweaver": ["res://content/enemies/silkpod.tres", 10]}
 
 ## The death spawns of a creature that put ENEMIES down - its scrap is not one.
 func _released_on_death(bug: EnemyData) -> Array:
@@ -4642,7 +5155,19 @@ func _test_the_authored_robot_is_drawable() -> void:
 	_check_bool("it has a body", look.body != null, true)
 	_check_bool("it has feet", look.foot != null, true)
 	_check_bool("it has hands", look.hand != null, true)
-	var standard := load("res://content/characters/standard_unit.tres") as CharacterData
+	_check_bool("a finger for a barrel", look.hand_for(WeaponLook.Hold.TRIGGER) == look.hand_trigger, true)
+	_check_bool("a palm for a load", look.hand_for(WeaponLook.Hold.SUPPORT) == look.hand_support, true)
+	_check_bool("a fist for a handle", look.hand_for(WeaponLook.Hold.HANDLE) == look.hand, true)
+	_check_bool("and none for what is not held", look.hand_for(WeaponLook.Hold.NONE) == null, true)
+	_check_bool("only a handle turns the fist", look.hand_turn_for(WeaponLook.Hold.HANDLE) != 0.0 \
+		and look.hand_turn_for(WeaponLook.Hold.SIDE) == 0.0, true)
+	var plain := AppearanceData.new()
+	plain.hand = look.hand
+	_check_bool("a look with one hand holds everything in it",
+		plain.hand_for(WeaponLook.Hold.TRIGGER) == look.hand, true)
+	_check_bool("at that hand's own size",
+		plain.hand_size_for(WeaponLook.Hold.TRIGGER) == plain.hand_size(), true)
+	var standard := load("res://content/old/characters/standard_unit.tres") as CharacterData
 	_check_bool("and the standard unit wears it", standard.appearance == look, true)
 
 ## "Picks one of two at random each time": uniform, repeats allowed, on the

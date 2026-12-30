@@ -31,7 +31,16 @@ extends Camera2D
 @export var position_smoothing: float = 6.0
 @export var zoom_smoothing: float = 3.0
 
+## Room for a player on the arena's line, whose body reaches past it.
+const BODY_MARGIN := 64.0
+
 var world: WorldModel
+
+## World units shown past the arena's edge, for a floor with walls to show there.
+var edge_margin: float = 0.0:
+	set(value):
+		edge_margin = value
+		_apply_limits()
 
 func bind(p_world: WorldModel) -> void:
 	world = p_world
@@ -51,7 +60,10 @@ func _process(delta: float) -> void:
 	var needed := bounds.size + Vector2.ONE * group_margin * 2.0
 	var viewport := get_viewport_rect().size
 	var fit := minf(viewport.x / maxf(1.0, needed.x), viewport.y / maxf(1.0, needed.y))
-	var target_zoom := clampf(fit, min_zoom, default_zoom)
+	# Nor past the whole arena on screen, and a body standing on its line.
+	var whole := (world.get_extents() + Vector2.ONE * maxf(edge_margin, BODY_MARGIN)) * 2.0
+	var furthest := maxf(min_zoom, minf(viewport.x / whole.x, viewport.y / whole.y))
+	var target_zoom := clampf(fit, minf(furthest, default_zoom), default_zoom)
 
 	zoom = zoom.lerp(Vector2.ONE * target_zoom, clampf(zoom_smoothing * delta, 0.0, 1.0))
 	global_position = global_position.lerp(
@@ -77,12 +89,12 @@ func _bounds_of(nodes: Array[Node2D]) -> Rect2:
 		bounds = bounds.expand(nodes[i].global_position)
 	return bounds
 
-## Camera2D limits stop the view sliding past the arena walls, so a player
+## Camera2D limits stop the view sliding past the arena's edge and its margin, so a player
 ## standing in a corner does not get half a screen of emptiness.
 func _apply_limits() -> void:
 	if world == null:
 		return
-	var extents := world.get_extents()
+	var extents := world.get_extents() + Vector2.ONE * edge_margin
 	limit_left = int(-extents.x)
 	limit_right = int(extents.x)
 	limit_top = int(-extents.y)

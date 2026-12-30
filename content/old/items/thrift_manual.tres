@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="1_item_data"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="2_dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_price_modifier.gd" id="3_effect_price_modifier"]
+
+[sub_resource type="Resource" id="price_modifier_1"]
+script = ExtResource("3_effect_price_modifier")
+price_share = 0.95
+applies_to = 1
+
+[resource]
+script = ExtResource("1_item_data")
+display_key = "ITEM_THRIFT_MANUAL"
+tier = 1
+base_price = 20
+dynamic_effects = Array[ExtResource("2_dynamic_effect")]([SubResource("price_modifier_1")])

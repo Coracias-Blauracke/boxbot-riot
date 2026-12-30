@@ -8,6 +8,48 @@ msgstr ""
 msgid "ARENA_TEST"
 msgstr "Test Arena"
 
+msgid "CHAR_ALCHEMIST"
+msgstr "Alchemist"
+
+msgid "CHAR_ALCHEMIST_DESC"
+msgstr "Bleeds, burns and poisons, often all at once and often twice over. The bullets are only packaging."
+
+msgid "CHAR_AMBUSHER"
+msgstr "Ambusher"
+
+msgid "CHAR_AMBUSHER_DESC"
+msgstr "The first blow is the good one. Whatever survives it becomes somebody else's problem."
+
+msgid "CHAR_ARSENAL"
+msgstr "Arsenal"
+
+msgid "CHAR_ARSENAL_DESC"
+msgstr "Ten arms and not enough power to drive them. Fills up slowly, then fills the screen."
+
+msgid "CHAR_AUDITOR"
+msgstr "Auditor"
+
+msgid "CHAR_AUDITOR_DESC"
+msgstr "Has four hands and a place for everything else. Each item it owns, however useless, makes it faster."
+
+msgid "CHAR_BANKER"
+msgstr "Banker"
+
+msgid "CHAR_BANKER_DESC"
+msgstr "Collects less and earns interest on what it does not spend. Patience is the whole build."
+
+msgid "CHAR_BARGAIN_BIN"
+msgstr "Bargain Bin"
+
+msgid "CHAR_BARGAIN_BIN_DESC"
+msgstr "Everything costs it a quarter less. The shop shows it a little less of everything too."
+
+msgid "CHAR_BERSERKER"
+msgstr "Berserker"
+
+msgid "CHAR_BERSERKER_DESC"
+msgstr "Each kill makes the next one quicker, for as long as they keep coming. Four quiet seconds and it is over."
+
 msgid "CHAR_BLOODLETTER"
 msgstr "Bloodletter"
 
@@ -20,11 +62,95 @@ msgstr "Blood Bank"
 msgid "CHAR_BLOOD_BANK_DESC"
 msgstr "Pays for everything in maximum health - items, weapons and rerolls alike. Starts with more of it than anyone and spends it faster than it comes back."
 
+msgid "CHAR_BRAWLER"
+msgstr "Brawler"
+
+msgid "CHAR_BRAWLER_DESC"
+msgstr "Hits half again as hard at arm's length. Guns do not agree with it."
+
+msgid "CHAR_BULLSEYE"
+msgstr "Bullseye"
+
+msgid "CHAR_BULLSEYE_DESC"
+msgstr "An ordinary hit disappoints it. A critical one makes up for the last three."
+
 msgid "CHAR_BULWARK"
 msgstr "Bulwark"
 
 msgid "CHAR_BULWARK_DESC"
 msgstr "Six points of armour behind a hundred and sixty five health, slow enough that the horde catches up. Carries one weapon fewer than everybody else, which is the one thing the shop cannot sell back to you."
+
+msgid "CHAR_BUTCHER"
+msgstr "Butcher"
+
+msgid "CHAR_BUTCHER_DESC"
+msgstr "Sharpens every blade on every other blade. The more it carries, the worse each of them gets for the bugs."
+
+msgid "CHAR_COCKROACH"
+msgstr "Cockroach"
+
+msgid "CHAR_COCKROACH_DESC"
+msgstr "The longer nothing touches it, the harder it is to touch. One bite starts the count again."
+
+msgid "CHAR_COLLECTOR"
+msgstr "Collector"
+
+msgid "CHAR_COLLECTOR_DESC"
+msgstr "Wants one of each. Six different weapons sing together, and six of the same embarrass it."
+
+msgid "CHAR_COLOSSUS"
+msgstr "Colossus"
+
+msgid "CHAR_COLOSSUS_DESC"
+msgstr "Weight is its weapon. Every twenty points of maximum health put another point behind each swing."
+
+msgid "CHAR_CRASH_DUMMY"
+msgstr "Crash Dummy"
+
+msgid "CHAR_CRASH_DUMMY_DESC"
+msgstr "Built to be hit. Every dent this wave makes it angrier, up to a dozen of them."
+
+msgid "CHAR_DAREDEVIL"
+msgstr "Daredevil"
+
+msgid "CHAR_DAREDEVIL_DESC"
+msgstr "Runs best when it is falling apart. At full health it is ordinary, and at a tenth of it nothing in the arena is faster."
+
+msgid "CHAR_DEMOLITIONIST"
+msgstr "Demolitionist"
+
+msgid "CHAR_DEMOLITIONIST_DESC"
+msgstr "Everything it kills explodes. One good shot into a crowd can finish the crowd."
+
+msgid "CHAR_DRIFTER"
+msgstr "Drifter"
+
+msgid "CHAR_DRIFTER_DESC"
+msgstr "Builds up charge as it walks and throws it at whatever is closest. Its feet do more damage than its hands."
+
+msgid "CHAR_EXTERMINATOR"
+msgstr "Exterminator"
+
+msgid "CHAR_EXTERMINATOR_DESC"
+msgstr "Every thirtieth kill makes it hit a little harder for the rest of the run. The first waves are the price."
+
+msgid "CHAR_FIELD_SURGEON"
+msgstr "Field Surgeon"
+
+msgid "CHAR_FIELD_SURGEON_DESC"
+msgstr "Mends itself without stopping, and works faster just after each repair. A machine at full health has nothing to mend."
+
+msgid "CHAR_FILAMENT"
+msgstr "Filament"
+
+msgid "CHAR_FILAMENT_DESC"
+msgstr "Burns brilliantly and breaks at a touch. The first four hits of each wave do not count."
+
+msgid "CHAR_FROSTBITE"
+msgstr "Frostbite"
+
+msgid "CHAR_FROSTBITE_DESC"
+msgstr "Slows whatever it touches and hits the slowed much harder. Never in a hurry, because nothing else is either."
 
 msgid "CHAR_FURNACE"
 msgstr "Furnace"
@@ -32,17 +158,167 @@ msgstr "Furnace"
 msgid "CHAR_FURNACE_DESC"
 msgstr "A walking boiler. Sets what it hits on fire more often than anything else in the roster, and hurts whatever is already burning."
 
+msgid "CHAR_GAMBLER"
+msgstr "Gambler"
+
+msgid "CHAR_GAMBLER_DESC"
+msgstr "Better things turn up in its shop and all of them cost more. Its hits go the same way."
+
+msgid "CHAR_GHOST"
+msgstr "Ghost"
+
+msgid "CHAR_GHOST_DESC"
+msgstr "Two blows in five pass straight through. The others find nothing solid in the way."
+
+msgid "CHAR_GUNSLINGER"
+msgstr "Gunslinger"
+
+msgid "CHAR_GUNSLINGER_DESC"
+msgstr "Each gun it carries steadies the others. It does not know which end of a blade to hold."
+
+msgid "CHAR_HEADSMAN"
+msgstr "Headsman"
+
+msgid "CHAR_HEADSMAN_DESC"
+msgstr "Starting a fight is not its strength. Anything below two fifths of its health is already over."
+
+msgid "CHAR_HERMIT"
+msgstr "Hermit"
+
+msgid "CHAR_HERMIT_DESC"
+msgstr "Three bugs in ten never hear about it. Neither does their scrap."
+
+msgid "CHAR_HOARDER"
+msgstr "Hoarder"
+
+msgid "CHAR_HOARDER_DESC"
+msgstr "Fights better the richer it is. Every purchase makes it weaker for a while, and it feels every one."
+
+msgid "CHAR_LATE_SHIFT"
+msgstr "Late Shift"
+
+msgid "CHAR_LATE_SHIFT_DESC"
+msgstr "Clocks in half asleep. By the last ten seconds of a wave nobody works faster."
+
+msgid "CHAR_LOADED_DICE"
+msgstr "Loaded Dice"
+
+msgid "CHAR_LOADED_DICE_DESC"
+msgstr "Every reroll nudges one of its numbers up for good. The habit gets expensive before it gets useful."
+
+msgid "CHAR_LONE_GUN"
+msgstr "Lone Gun"
+
+msgid "CHAR_LONE_GUN_DESC"
+msgstr "One weapon, and no room for another. Whatever it holds fires twice as fast and hits twice as hard."
+
+msgid "CHAR_MARATHONER"
+msgstr "Marathoner"
+
+msgid "CHAR_MARATHONER_DESC"
+msgstr "Never stops, because stopping costs it everything it has built up. Eight seconds of running and it is at its best."
+
+msgid "CHAR_MARKSMAN"
+msgstr "Marksman"
+
+msgid "CHAR_MARKSMAN_DESC"
+msgstr "Deadly at a distance and helpless up close. Keep the horde where you can admire it."
+
+msgid "CHAR_MATADOR"
+msgstr "Matador"
+
+msgid "CHAR_MATADOR_DESC"
+msgstr "Lets them come close, steps aside and leaves something behind. Every dodge goes off like a grenade."
+
+msgid "CHAR_MERCENARY"
+msgstr "Mercenary"
+
+msgid "CHAR_MERCENARY_DESC"
+msgstr "Paid by the head. Shops have heard of it and charge accordingly."
+
+msgid "CHAR_METRONOME"
+msgstr "Metronome"
+
+msgid "CHAR_METRONOME_DESC"
+msgstr "Three ordinary attacks, then one that counts for three. Learn the beat."
+
+msgid "CHAR_MINIMALIST"
+msgstr "Minimalist"
+
+msgid "CHAR_MINIMALIST_DESC"
+msgstr "Every empty slot is an advantage. Buying a second weapon is a decision, and usually a mistake."
+
+msgid "CHAR_PATHFINDER"
+msgstr "Pathfinder"
+
+msgid "CHAR_PATHFINDER_DESC"
+msgstr "Starts every wave stiff and slow to fire. Every step loosens it up, so the longer it walks the harder it shoots."
+
+msgid "CHAR_PAWNBROKER"
+msgstr "Pawnbroker"
+
+msgid "CHAR_PAWNBROKER_DESC"
+msgstr "Buys to sell. Each thing it parts with leaves it a little richer and a little faster for good."
+
+msgid "CHAR_PHOENIX"
+msgstr "Phoenix"
+
+msgid "CHAR_PHOENIX_DESC"
+msgstr "Dies once a wave and gets up with full health. It has very little health, so it will need to."
+
+msgid "CHAR_PORCUPINE"
+msgstr "Porcupine"
+
+msgid "CHAR_PORCUPINE_DESC"
+msgstr "Being bitten is its main weapon. Armor makes it tougher and makes the bite worse for whoever bit it."
+
+msgid "CHAR_POWDER_KEG"
+msgstr "Powder Keg"
+
+msgid "CHAR_POWDER_KEG_DESC"
+msgstr "Goes off when it is touched. Standing in the middle of the horde is not a mistake here."
+
 msgid "CHAR_PROSPECTOR"
 msgstr "Prospector"
 
 msgid "CHAR_PROSPECTOR_DESC"
 msgstr "Buys its way through the run: a third more currency, two more things offered every visit, and a fifth less damage to pay for it."
 
+msgid "CHAR_PROTOTYPE"
+msgstr "Prototype"
+
+msgid "CHAR_PROTOTYPE_DESC"
+msgstr "Unfinished. Two parts of it improve after every wave, and nobody can say which two."
+
+msgid "CHAR_PYROMANIAC"
+msgstr "Pyromaniac"
+
+msgid "CHAR_PYROMANIAC_DESC"
+msgstr "Attacks faster for every enemy on fire, and sets fire to everything. The hits themselves barely matter."
+
 msgid "CHAR_RIVETER"
 msgstr "Riveter"
 
 msgid "CHAR_RIVETER_DESC"
 msgstr "Fires faster than anything else on the rack, and hits softer for it. A flat damage bonus is worth less on every small shot, so it wants many improvements rather than one large one."
+
+msgid "CHAR_SCAVENGER"
+msgstr "Scavenger"
+
+msgid "CHAR_SCAVENGER_DESC"
+msgstr "Bolts part of what it collects onto itself, so every eighth piece is a point of health for good. The shop gets what is left."
+
+msgid "CHAR_SHOPKEEPER"
+msgstr "Shopkeeper"
+
+msgid "CHAR_SHOPKEEPER_DESC"
+msgstr "Sees seven offers instead of four and rerolls twice for free. Knows the price of everything and how to fight badly."
+
+msgid "CHAR_SIPHON"
+msgstr "Siphon"
+
+msgid "CHAR_SIPHON_DESC"
+msgstr "Drinks a tenth of all the damage it does. It has to, with a hull that thin."
 
 msgid "CHAR_SKIRMISHER"
 msgstr "Skirmisher"
@@ -56,8 +332,50 @@ msgstr "Standard Unit"
 msgid "CHAR_STANDARD_UNIT_DESC"
 msgstr "The frame every other chassis is measured against. Nothing given, nothing taken away - a Bolt Driver and whatever you make of it."
 
+msgid "CHAR_SWARM_CALLER"
+msgstr "Swarm Caller"
+
+msgid "CHAR_SWARM_CALLER_DESC"
+msgstr "A third more bugs answer it in every wave. It fires faster for each of them still standing."
+
+msgid "CHAR_TESLA"
+msgstr "Tesla"
+
+msgid "CHAR_TESLA_DESC"
+msgstr "Lightning leaves it once a second whether or not it is holding anything. There is only room for three weapons beside the coil."
+
 msgid "CHAR_TEST"
 msgstr "Test Rig"
+
+msgid "CHAR_TIN_SOLDIER"
+msgstr "Tin Soldier"
+
+msgid "CHAR_TIN_SOLDIER_DESC"
+msgstr "Marches faster the more plate it wears. Every point of armor is also a little more fire."
+
+msgid "CHAR_TOXICOLOGIST"
+msgstr "Toxicologist"
+
+msgid "CHAR_TOXICOLOGIST_DESC"
+msgstr "Its weapons only deliver the dose. Poison piles up without a limit and does the killing on its own time."
+
+msgid "CHAR_TURRET"
+msgstr "Turret"
+
+msgid "CHAR_TURRET_DESC"
+msgstr "Bolts itself to the floor and spins up. Moving a single step throws all of it away."
+
+msgid "CHAR_TYCOON"
+msgstr "Tycoon"
+
+msgid "CHAR_TYCOON_DESC"
+msgstr "Money is armor. A full purse stops almost anything and an empty one stops nothing."
+
+msgid "CHAR_WARDEN"
+msgstr "Warden"
+
+msgid "CHAR_WARDEN_DESC"
+msgstr "Shrugs off one hit every five seconds, whatever the hit was. It does not enjoy the second one."
 
 msgid "CLASS_BLADE"
 msgstr "Blade"
@@ -68,62 +386,98 @@ msgstr "Bloody"
 msgid "CLASS_BOUNCY"
 msgstr "Bouncy"
 
+msgid "CLASS_ELEMENTAL"
+msgstr "Elemental"
+
+msgid "CLASS_FIST"
+msgstr "Fist"
+
 msgid "CLASS_GUN"
 msgstr "Gun"
 
 msgid "CLASS_RAPID"
 msgstr "Rapid"
 
-msgid "ENEMY_SCUTTLEBACK"
-msgstr "Scuttleback"
-
-msgid "ENEMY_GRUB"
-msgstr "Grub"
+msgid "ENEMY_ARCHBACK"
+msgstr "Archback"
 
 msgid "ENEMY_BROODWEAVER"
 msgstr "Broodweaver"
 
-msgid "ENEMY_SILKPOD"
-msgstr "Silkpod"
-
-msgid "ENEMY_SILKFANG"
-msgstr "Silkfang"
-
-msgid "ENEMY_STILTFANG"
-msgstr "Stiltfang"
-
-msgid "ENEMY_ARCHBACK"
-msgstr "Archback"
-
-msgid "ENEMY_SHINGLEHIDE"
-msgstr "Shinglehide"
-
-msgid "ENEMY_VAULTSHELL"
-msgstr "Vaultshell"
-
-msgid "ENEMY_SICKLEWING"
-msgstr "Sicklewing"
-
-msgid "ENEMY_SHIELDBROW"
-msgstr "Shieldbrow"
-
-msgid "ENEMY_LYREHORN"
-msgstr "Lyrehorn"
-
 msgid "ENEMY_BURSTBACK"
 msgstr "Burstback"
+
+msgid "ENEMY_GRUB"
+msgstr "Grub"
 
 msgid "ENEMY_IRONBLOOM"
 msgstr "Ironbloom"
 
-msgid "ENEMY_SPINECASTER"
-msgstr "Spinecaster"
+msgid "ENEMY_LYREHORN"
+msgstr "Lyrehorn"
 
 msgid "ENEMY_REAPERCLAW"
 msgstr "Reaperclaw"
 
+msgid "ENEMY_SCUTTLEBACK"
+msgstr "Scuttleback"
+
+msgid "ENEMY_SHIELDBROW"
+msgstr "Shieldbrow"
+
+msgid "ENEMY_SHINGLEHIDE"
+msgstr "Shinglehide"
+
+msgid "ENEMY_SICKLEWING"
+msgstr "Sicklewing"
+
+msgid "ENEMY_SILKFANG"
+msgstr "Silkfang"
+
+msgid "ENEMY_SILKPOD"
+msgstr "Silkpod"
+
+msgid "ENEMY_SPINECASTER"
+msgstr "Spinecaster"
+
+msgid "ENEMY_STILTFANG"
+msgstr "Stiltfang"
+
+msgid "ENEMY_VAULTSHELL"
+msgstr "Vaultshell"
+
+msgid "ITEM_ACID_ROUNDS"
+msgstr "Acid Rounds"
+
+msgid "ITEM_ADRENAL_INJECTOR"
+msgstr "Adrenal Injector"
+
+msgid "ITEM_ARC_LAMP"
+msgstr "Arc Lamp"
+
+msgid "ITEM_ARSENAL_HARNESS"
+msgstr "Arsenal Harness"
+
+msgid "ITEM_BALLAST"
+msgstr "Ballast"
+
 msgid "ITEM_BARBED_EDGE"
 msgstr "Barbed Edge"
+
+msgid "ITEM_BELT_FEED"
+msgstr "Belt Feed"
+
+msgid "ITEM_BENT_ANTENNA"
+msgstr "Bent Antenna"
+
+msgid "ITEM_BERSERK_CIRCUIT"
+msgstr "Berserk Circuit"
+
+msgid "ITEM_BIG_GAME_LICENSE"
+msgstr "Big Game License"
+
+msgid "ITEM_BLACK_MARKET_PASS"
+msgstr "Black Market Pass"
 
 msgid "ITEM_BLOODSTONE"
 msgstr "Bloodstone"
@@ -131,53 +485,296 @@ msgstr "Bloodstone"
 msgid "ITEM_BLOOD_CONTAINER"
 msgstr "Blood Container"
 
+msgid "ITEM_BOUNTY_BOARD"
+msgstr "Bounty Board"
+
+msgid "ITEM_BRAVADO"
+msgstr "Bravado"
+
+msgid "ITEM_BULL_BAR"
+msgstr "Bull Bar"
+
+msgid "ITEM_BUNKER_MODE"
+msgstr "Bunker Mode"
+
+msgid "ITEM_BUTCHER_MANUAL"
+msgstr "Butcher Manual"
+
+msgid "ITEM_CAN_OPENER"
+msgstr "Can Opener"
+
+msgid "ITEM_CAPACITOR"
+msgstr "Capacitor"
+
 msgid "ITEM_CHAIN_DETONATOR"
 msgstr "Chain Detonator"
+
+msgid "ITEM_CLOSE_QUARTERS"
+msgstr "Close Quarters"
+
+msgid "ITEM_CLUSTER_CHARGE"
+msgstr "Cluster Charge"
+
+msgid "ITEM_COILED_SPRING"
+msgstr "Coiled Spring"
+
+msgid "ITEM_COIN_SLOT"
+msgstr "Coin Slot"
 
 msgid "ITEM_COLD_FIRE"
 msgstr "Cold Fire"
 
+msgid "ITEM_COMPOUND_INTEREST"
+msgstr "Compound Interest"
+
+msgid "ITEM_COUPON_BOOK"
+msgstr "Coupon Book"
+
+msgid "ITEM_CRACKED_LENS"
+msgstr "Cracked Lens"
+
+msgid "ITEM_CRASH_PAD"
+msgstr "Crash Pad"
+
+msgid "ITEM_CRITICAL_MASS"
+msgstr "Critical Mass"
+
+msgid "ITEM_CROWD_CONTROL"
+msgstr "Crowd Control"
+
+msgid "ITEM_DAMP_RAG"
+msgstr "Damp Rag"
+
+msgid "ITEM_DISPLAY_CASE"
+msgstr "Display Case"
+
 msgid "ITEM_DIVERSE_EFFECT"
 msgstr "Diverse Effect"
+
+msgid "ITEM_DRIP_FEED"
+msgstr "Drip Feed"
+
+msgid "ITEM_DUCT_TAPE"
+msgstr "Duct Tape"
+
+msgid "ITEM_EMERGENCY_SHIELD"
+msgstr "Emergency Shield"
+
+msgid "ITEM_EMPTY_HOLSTER"
+msgstr "Empty Holster"
+
+msgid "ITEM_EXTRA_ARM"
+msgstr "Extra Arm"
+
+msgid "ITEM_FIELD_MEDIC"
+msgstr "Field Medic"
+
+msgid "ITEM_FIFTH_ROUND"
+msgstr "Fifth Round"
+
+msgid "ITEM_FINISHING_MOVE"
+msgstr "Finishing Move"
+
+msgid "ITEM_FIRST_AID_KIT"
+msgstr "First Aid Kit"
+
+msgid "ITEM_FLYWHEEL"
+msgstr "Flywheel"
+
+msgid "ITEM_FRESH_PAINT"
+msgstr "Fresh Paint"
+
+msgid "ITEM_FRIDGE_MAGNET"
+msgstr "Fridge Magnet"
+
+msgid "ITEM_FROST_CORE"
+msgstr "Frost Core"
+
+msgid "ITEM_FROST_VENT"
+msgstr "Frost Vent"
 
 msgid "ITEM_FUEL"
 msgstr "Fuel"
 
+msgid "ITEM_GATLING_MOTOR"
+msgstr "Gatling Motor"
+
+msgid "ITEM_GLASS_CANNON"
+msgstr "Glass Cannon"
+
+msgid "ITEM_GLASS_EYE"
+msgstr "Glass Eye"
+
+msgid "ITEM_GOLDEN_GEAR"
+msgstr "Golden Gear"
+
+msgid "ITEM_GOLDEN_HEART"
+msgstr "Golden Heart"
+
 msgid "ITEM_GREEN_SANDWICH"
 msgstr "Green Sandwich"
+
+msgid "ITEM_GROWTH_SERUM"
+msgstr "Growth Serum"
+
+msgid "ITEM_GRUDGE_ENGINE"
+msgstr "Grudge Engine"
+
+msgid "ITEM_GUNNER_MANUAL"
+msgstr "Gunner Manual"
+
+msgid "ITEM_GYROSCOPE"
+msgstr "Gyroscope"
+
+msgid "ITEM_HEAVY_PRESS"
+msgstr "Heavy Press"
+
+msgid "ITEM_HOLLOW_POINTS"
+msgstr "Hollow Points"
+
+msgid "ITEM_HOT_COIL"
+msgstr "Hot Coil"
+
+msgid "ITEM_HYDRAULIC_ARM"
+msgstr "Hydraulic Arm"
 
 msgid "ITEM_INCENDIARY_ROUNDS"
 msgstr "Incendiary Rounds"
 
+msgid "ITEM_INFINITE_MAGAZINE"
+msgstr "Infinite Magazine"
+
 msgid "ITEM_INTERNAL_FURNACE"
 msgstr "Internal Furnace"
+
+msgid "ITEM_INVESTORS_LEDGER"
+msgstr "Investor's Ledger"
+
+msgid "ITEM_JUGGERNAUT_FRAME"
+msgstr "Juggernaut Frame"
+
+msgid "ITEM_LAST_STAND"
+msgstr "Last Stand"
+
+msgid "ITEM_LEAKY_CANISTER"
+msgstr "Leaky Canister"
+
+msgid "ITEM_LEECH_WIRE"
+msgstr "Leech Wire"
+
+msgid "ITEM_LIGHT_FRAME"
+msgstr "Light Frame"
+
+msgid "ITEM_LIVING_METAL"
+msgstr "Living Metal"
+
+msgid "ITEM_LONG_BARREL"
+msgstr "Long Barrel"
+
+msgid "ITEM_LOOSE_BOLTS"
+msgstr "Loose Bolts"
+
+msgid "ITEM_LOYALTY_CARD"
+msgstr "Loyalty Card"
 
 msgid "ITEM_LUCKY_CHARM"
 msgstr "Lucky Charm"
 
+msgid "ITEM_LUNCH_MONEY"
+msgstr "Lunch Money"
+
 msgid "ITEM_MACHINED_SIGHTS"
 msgstr "Machined Sights"
+
+msgid "ITEM_MAGNUM_LOAD"
+msgstr "Magnum Load"
+
+msgid "ITEM_MIRROR_PLATING"
+msgstr "Mirror Plating"
 
 msgid "ITEM_MOLTEN_CORE"
 msgstr "Molten Core"
 
+msgid "ITEM_NANO_PASTE"
+msgstr "Nano Paste"
+
+msgid "ITEM_OPENING_STATEMENT"
+msgstr "Opening Statement"
+
+msgid "ITEM_OPEN_SEASON"
+msgstr "Open Season"
+
+msgid "ITEM_OVERCLOCK_CHIP"
+msgstr "Overclock Chip"
+
 msgid "ITEM_OVERFLOWING_TOXINS"
 msgstr "Overflowing Toxins"
+
+msgid "ITEM_OVERTIME_CLAUSE"
+msgstr "Overtime Clause"
 
 msgid "ITEM_PACEMAKER"
 msgstr "Pacemaker"
 
+msgid "ITEM_PARADOX_BATTERY"
+msgstr "Paradox Battery"
+
+msgid "ITEM_PEDOMETER"
+msgstr "Pedometer"
+
+msgid "ITEM_PERPETUAL_MOTION"
+msgstr "Perpetual Motion"
+
+msgid "ITEM_PHASE_SHIFTER"
+msgstr "Phase Shifter"
+
+msgid "ITEM_PHOENIX_DRIVE"
+msgstr "Phoenix Drive"
+
+msgid "ITEM_PIGGY_BANK"
+msgstr "Piggy Bank"
+
+msgid "ITEM_PLAGUE_VECTOR"
+msgstr "Plague Vector"
+
+msgid "ITEM_PLASMA_CELL"
+msgstr "Plasma Cell"
+
 msgid "ITEM_PYROJOY"
 msgstr "Pyrojoy"
+
+msgid "ITEM_QUIET_NIGHT"
+msgstr "Quiet Night"
+
+msgid "ITEM_RAILGUN_COIL"
+msgstr "Railgun Coil"
 
 msgid "ITEM_REACTOR_CORE"
 msgstr "Reactor Core"
 
+msgid "ITEM_RECYCLING_BIN"
+msgstr "Recycling Bin"
+
+msgid "ITEM_REINFORCED_CHASSIS"
+msgstr "Reinforced Chassis"
+
+msgid "ITEM_RICOCHET_KIT"
+msgstr "Ricochet Kit"
+
 msgid "ITEM_RIOT_SHIELD"
 msgstr "Riot Shield"
 
+msgid "ITEM_RUBBER_TREADS"
+msgstr "Rubber Treads"
+
+msgid "ITEM_SCAR_TISSUE"
+msgstr "Scar Tissue"
+
 msgid "ITEM_SCRAP_PLATING"
 msgstr "Scrap Plating"
+
+msgid "ITEM_SCRAP_SHRAPNEL"
+msgstr "Scrap Shrapnel"
 
 msgid "ITEM_SERRATED_ROUNDS"
 msgstr "Serrated Rounds"
@@ -188,14 +785,101 @@ msgstr "Shaped Charge"
 msgid "ITEM_SHARP_BLADE"
 msgstr "Sharp Blade"
 
+msgid "ITEM_SHORT_FUSE"
+msgstr "Short Fuse"
+
+msgid "ITEM_SILVER_TONGUE"
+msgstr "Silver Tongue"
+
+msgid "ITEM_SINGULARITY_CORE"
+msgstr "Singularity Core"
+
+msgid "ITEM_SNIPER_NEST"
+msgstr "Sniper Nest"
+
+msgid "ITEM_SOLDERING_IRON"
+msgstr "Soldering Iron"
+
+msgid "ITEM_SPARE_CORE"
+msgstr "Spare Core"
+
+msgid "ITEM_SPECIALIST_BADGE"
+msgstr "Specialist Badge"
+
+msgid "ITEM_SPIKED_BUMPER"
+msgstr "Spiked Bumper"
+
+msgid "ITEM_SPOTTING_SCOPE"
+msgstr "Spotting Scope"
+
+msgid "ITEM_STATIC_SOLES"
+msgstr "Static Soles"
+
+msgid "ITEM_STEADY_BASE"
+msgstr "Steady Base"
+
+msgid "ITEM_STIM_PUMP"
+msgstr "Stim Pump"
+
+msgid "ITEM_STORM_COIL"
+msgstr "Storm Coil"
+
+msgid "ITEM_STORM_CROWN"
+msgstr "Storm Crown"
+
+msgid "ITEM_SURGEON_KIT"
+msgstr "Surgeon Kit"
+
+msgid "ITEM_SWARM_ENGINE"
+msgstr "Swarm Engine"
+
+msgid "ITEM_TALLY_MARKS"
+msgstr "Tally Marks"
+
+msgid "ITEM_TARGETING_MODULE"
+msgstr "Targeting Module"
+
+msgid "ITEM_THORN_MATRIX"
+msgstr "Thorn Matrix"
+
+msgid "ITEM_THRIFT_MANUAL"
+msgstr "Thrift Manual"
+
 msgid "ITEM_TINDERBOX"
 msgstr "Tinderbox"
+
+msgid "ITEM_TIN_BUCKET"
+msgstr "Tin Bucket"
+
+msgid "ITEM_TIP_JAR"
+msgstr "Tip Jar"
+
+msgid "ITEM_TITAN_PLATE"
+msgstr "Titan Plate"
+
+msgid "ITEM_TRAINING_DUMMY"
+msgstr "Training Dummy"
+
+msgid "ITEM_TROPHY_HUNTER"
+msgstr "Trophy Hunter"
+
+msgid "ITEM_TROPHY_RACK"
+msgstr "Trophy Rack"
 
 msgid "ITEM_TURBO_SPRINGS"
 msgstr "Turbo Springs"
 
 msgid "ITEM_UNIVERSAL_DOUBLER"
 msgstr "Universal Doubler"
+
+msgid "ITEM_VAMPIRE_ENGINE"
+msgstr "Vampire Engine"
+
+msgid "ITEM_WARM_ENGINE"
+msgstr "Warm Engine"
+
+msgid "ITEM_WAR_DRUM"
+msgstr "War Drum"
 
 msgid "ITEM_WHETSTONE"
 msgstr "Whetstone"
@@ -217,9 +901,6 @@ msgstr "Horn Orb"
 
 msgid "PROJ_SPINE"
 msgstr "Spine"
-
-msgid "PROJ_SLAG_CHARGE"
-msgstr "Slag Charge"
 
 msgid "STAT_AREA_SIZE"
 msgstr "Area Size"
@@ -279,7 +960,7 @@ msgid "STAT_BURN_DAMAGE"
 msgstr "Burn Damage"
 
 msgid "STAT_BURN_DAMAGE_DESC"
-msgstr "Damage each tick of burning deals."
+msgstr "Damage added to each tick of burning, along with your elemental damage."
 
 msgid "STAT_BURN_MAX_STACKS"
 msgstr "Burn Max Stacks"
@@ -298,6 +979,48 @@ msgstr "Burn Spread Radius"
 
 msgid "STAT_BURN_SPREAD_RADIUS_DESC"
 msgstr "How far fire jumps when something burning dies."
+
+msgid "STAT_BURN_SPREAD_TARGETS"
+msgstr "Burn Spread Targets"
+
+msgid "STAT_BURN_SPREAD_TARGETS_DESC"
+msgstr "How many more enemies fire jumps to when something burning dies. It always jumps to one."
+
+msgid "STAT_BOUNCE_SEEK"
+msgstr "Bounce Homing"
+
+msgid "STAT_BOUNCE_SEEK_DESC"
+msgstr "Chance that a bounce goes to the nearest target instead of a random one."
+
+msgid "STAT_BOUNCE_KEEP"
+msgstr "Free Bounce"
+
+msgid "STAT_BOUNCE_KEEP_DESC"
+msgstr "Chance that a bounce is not used up. At most 80%."
+
+msgid "ITEM_MIRROR_HULL"
+msgstr "Mirror Hull"
+
+msgid "ITEM_TRACKING_CHIP"
+msgstr "Tracking Chip"
+
+msgid "ITEM_HOMING_CORE"
+msgstr "Homing Core"
+
+msgid "ITEM_SPARE_SPRING"
+msgstr "Spare Spring"
+
+msgid "CHAR_BANK_SHOT"
+msgstr "Bank Shot"
+
+msgid "CHAR_BANK_SHOT_DESC"
+msgstr "Never aims at what it wants to hit. The first bug is only the wall."
+
+msgid "CHAR_PINBALL"
+msgstr "Pinball"
+
+msgid "CHAR_PINBALL_DESC"
+msgstr "Everything it fires comes back off something. Nothing it fires hits very hard."
 
 msgid "STAT_CRIT_CHANCE"
 msgstr "Crit Chance"
@@ -327,7 +1050,7 @@ msgid "STAT_ELEMENTAL_DAMAGE"
 msgstr "Elemental Damage"
 
 msgid "STAT_ELEMENTAL_DAMAGE_DESC"
-msgstr "Damage added to explosions and to anything else that deals elemental damage."
+msgstr "Damage added to explosions, to each tick of burning and to anything else that deals elemental damage."
 
 msgid "STAT_ENGINEERING"
 msgstr "Engineering"
@@ -357,13 +1080,13 @@ msgid "STAT_HP_REGEN"
 msgstr "HP Regen"
 
 msgid "STAT_HP_REGEN_DESC"
-msgstr "Health restored every second, during a wave and between waves alike."
+msgstr "Health restored every second."
 
 msgid "STAT_LIFESTEAL"
 msgstr "Lifesteal"
 
 msgid "STAT_LIFESTEAL_DESC"
-msgstr "Share of the damage you land that comes back as health. Hits only, and taken from what actually landed."
+msgstr "Chance that a hit heals you for 1 HP. Hits only, not bleeding, burning or poison."
 
 msgid "STAT_LUCK"
 msgstr "Luck"
@@ -417,7 +1140,7 @@ msgid "STAT_POISON_DAMAGE"
 msgstr "Poison Damage"
 
 msgid "STAT_POISON_DAMAGE_DESC"
-msgstr "Damage each tick of poison deals."
+msgstr "Damage each stack of poison adds to its tick. Poison never wears off."
 
 msgid "STAT_POISON_MAX_STACKS"
 msgstr "Poison Max Stacks"
@@ -429,7 +1152,7 @@ msgid "STAT_POISON_RATE"
 msgstr "Poison Rate"
 
 msgid "STAT_POISON_RATE_DESC"
-msgstr "How fast poison ticks. A faster poison delivers its ticks sooner, never more of them."
+msgstr "How fast poison ticks. It never wears off, so faster is simply more damage."
 
 msgid "STAT_PROJECTILE_SPEED"
 msgstr "Projectile Speed"
@@ -500,44 +1223,11 @@ msgstr "How many weapons you can carry at once."
 msgid "WAVE_MOD_HORDE"
 msgstr "Horde"
 
-msgid "WEAPON_BOLT_DRIVER_I"
-msgstr "Bolt Driver I"
-
-msgid "WEAPON_BOLT_DRIVER_II"
-msgstr "Bolt Driver II"
-
-msgid "WEAPON_BOLT_DRIVER_III"
-msgstr "Bolt Driver III"
-
-msgid "WEAPON_BOLT_DRIVER_IV"
-msgstr "Bolt Driver IV"
-
-msgid "WEAPON_CAROM_PISTOL_I"
-msgstr "Carom Pistol I"
-
-msgid "WEAPON_CAROM_PISTOL_II"
-msgstr "Carom Pistol II"
-
-msgid "WEAPON_CAROM_PISTOL_III"
-msgstr "Carom Pistol III"
-
-msgid "WEAPON_CAROM_PISTOL_IV"
-msgstr "Carom Pistol IV"
-
-msgid "WEAPON_CIRCULAR_SAW_I"
-msgstr "Circular Saw I"
-
-msgid "WEAPON_CIRCULAR_SAW_II"
-msgstr "Circular Saw II"
-
-msgid "WEAPON_CIRCULAR_SAW_III"
-msgstr "Circular Saw III"
-
-msgid "WEAPON_CIRCULAR_SAW_IV"
-msgstr "Circular Saw IV"
-
 msgid "WEAPON_HORN_ORB"
 msgstr "Horn Orb"
+
+msgid "WEAPON_SCYTHE_MARKS"
+msgstr "Scythe Marks"
 
 msgid "WEAPON_SPINE_BURST"
 msgstr "Spine Burst"
@@ -545,128 +1235,1595 @@ msgstr "Spine Burst"
 msgid "WEAPON_SPINE_VOLLEY"
 msgstr "Spine Volley"
 
-msgid "WEAPON_SCYTHE_MARKS"
-msgstr "Scythe Marks"
-
 msgid "WEAPON_STILT_MARKS"
 msgstr "Stilt Marks"
 
-msgid "WEAPON_HYDRAULIC_SHEARS_I"
-msgstr "Hydraulic Shears I"
+msgid "WEAPON_BOLT_DRIVER_IV"
+msgstr "Bolt Driver IV"
 
-msgid "WEAPON_HYDRAULIC_SHEARS_II"
-msgstr "Hydraulic Shears II"
+msgid "WEAPON_BOLT_DRIVER_III"
+msgstr "Bolt Driver III"
 
-msgid "WEAPON_HYDRAULIC_SHEARS_III"
-msgstr "Hydraulic Shears III"
+msgid "WEAPON_BOLT_DRIVER_II"
+msgstr "Bolt Driver II"
 
-msgid "WEAPON_HYDRAULIC_SHEARS_IV"
-msgstr "Hydraulic Shears IV"
-
-msgid "WEAPON_NEEDLE_ARRAY_I"
-msgstr "Needle Array I"
-
-msgid "WEAPON_NEEDLE_ARRAY_II"
-msgstr "Needle Array II"
-
-msgid "WEAPON_NEEDLE_ARRAY_III"
-msgstr "Needle Array III"
-
-msgid "WEAPON_NEEDLE_ARRAY_IV"
-msgstr "Needle Array IV"
-
-msgid "WEAPON_PINBALL_LAUNCHER_I"
-msgstr "Pinball Launcher I"
-
-msgid "WEAPON_PINBALL_LAUNCHER_II"
-msgstr "Pinball Launcher II"
-
-msgid "WEAPON_PINBALL_LAUNCHER_III"
-msgstr "Pinball Launcher III"
-
-msgid "WEAPON_PINBALL_LAUNCHER_IV"
-msgstr "Pinball Launcher IV"
-
-msgid "WEAPON_RAIL_SPIKE_I"
-msgstr "Rail Spike I"
-
-msgid "WEAPON_RAIL_SPIKE_II"
-msgstr "Rail Spike II"
-
-msgid "WEAPON_RAIL_SPIKE_III"
-msgstr "Rail Spike III"
-
-msgid "WEAPON_RAIL_SPIKE_IV"
-msgstr "Rail Spike IV"
-
-msgid "WEAPON_RIVET_REPEATER_I"
-msgstr "Rivet Repeater I"
-
-msgid "WEAPON_RIVET_REPEATER_II"
-msgstr "Rivet Repeater II"
-
-msgid "WEAPON_RIVET_REPEATER_III"
-msgstr "Rivet Repeater III"
+msgid "WEAPON_BOLT_DRIVER_I"
+msgstr "Bolt Driver I"
 
 msgid "WEAPON_RIVET_REPEATER_IV"
 msgstr "Rivet Repeater IV"
 
-msgid "WEAPON_SANGUINE_SPRAYER_I"
-msgstr "Sanguine Sprayer I"
+msgid "WEAPON_RIVET_REPEATER_III"
+msgstr "Rivet Repeater III"
 
-msgid "WEAPON_SANGUINE_SPRAYER_II"
-msgstr "Sanguine Sprayer II"
+msgid "WEAPON_RIVET_REPEATER_II"
+msgstr "Rivet Repeater II"
 
-msgid "WEAPON_SANGUINE_SPRAYER_III"
-msgstr "Sanguine Sprayer III"
+msgid "WEAPON_RIVET_REPEATER_I"
+msgstr "Rivet Repeater I"
 
-msgid "WEAPON_SANGUINE_SPRAYER_IV"
-msgstr "Sanguine Sprayer IV"
+msgid "WEAPON_PATROL_CARBINE_IV"
+msgstr "Patrol Carbine IV"
 
-msgid "WEAPON_SCATTER_VENT_I"
-msgstr "Scatter Vent I"
+msgid "WEAPON_PATROL_CARBINE_III"
+msgstr "Patrol Carbine III"
 
-msgid "WEAPON_SCATTER_VENT_II"
-msgstr "Scatter Vent II"
+msgid "WEAPON_PATROL_CARBINE_II"
+msgstr "Patrol Carbine II"
 
-msgid "WEAPON_SCATTER_VENT_III"
-msgstr "Scatter Vent III"
+msgid "WEAPON_PATROL_CARBINE_I"
+msgstr "Patrol Carbine I"
+
+msgid "WEAPON_BATTLE_RIFLE_IV"
+msgstr "Battle Rifle IV"
+
+msgid "WEAPON_BATTLE_RIFLE_III"
+msgstr "Battle Rifle III"
+
+msgid "WEAPON_BATTLE_RIFLE_II"
+msgstr "Battle Rifle II"
+
+msgid "WEAPON_BATTLE_RIFLE_I"
+msgstr "Battle Rifle I"
+
+msgid "WEAPON_GRENADE_RIFLE_IV"
+msgstr "Grenade Rifle IV"
+
+msgid "WEAPON_GRENADE_RIFLE_III"
+msgstr "Grenade Rifle III"
+
+msgid "WEAPON_GRENADE_RIFLE_II"
+msgstr "Grenade Rifle II"
+
+msgid "WEAPON_GRENADE_RIFLE_I"
+msgstr "Grenade Rifle I"
+
+msgid "WEAPON_HAND_CANNON_IV"
+msgstr "Hand Cannon IV"
+
+msgid "WEAPON_HAND_CANNON_III"
+msgstr "Hand Cannon III"
+
+msgid "WEAPON_HAND_CANNON_II"
+msgstr "Hand Cannon II"
+
+msgid "WEAPON_HAND_CANNON_I"
+msgstr "Hand Cannon I"
+
+msgid "WEAPON_TWIN_PISTOLS_IV"
+msgstr "Twin Pistols IV"
+
+msgid "WEAPON_TWIN_PISTOLS_III"
+msgstr "Twin Pistols III"
+
+msgid "WEAPON_TWIN_PISTOLS_II"
+msgstr "Twin Pistols II"
+
+msgid "WEAPON_TWIN_PISTOLS_I"
+msgstr "Twin Pistols I"
+
+msgid "WEAPON_BURST_CARBINE_IV"
+msgstr "Burst Carbine IV"
+
+msgid "WEAPON_BURST_CARBINE_III"
+msgstr "Burst Carbine III"
+
+msgid "WEAPON_BURST_CARBINE_II"
+msgstr "Burst Carbine II"
+
+msgid "WEAPON_BURST_CARBINE_I"
+msgstr "Burst Carbine I"
+
+msgid "WEAPON_LUG_REVOLVER_IV"
+msgstr "Lug Revolver IV"
+
+msgid "WEAPON_LUG_REVOLVER_III"
+msgstr "Lug Revolver III"
+
+msgid "WEAPON_LUG_REVOLVER_II"
+msgstr "Lug Revolver II"
+
+msgid "WEAPON_LUG_REVOLVER_I"
+msgstr "Lug Revolver I"
+
+msgid "WEAPON_BELT_FEEDER_IV"
+msgstr "Belt Feeder IV"
+
+msgid "WEAPON_BELT_FEEDER_III"
+msgstr "Belt Feeder III"
+
+msgid "WEAPON_BELT_FEEDER_II"
+msgstr "Belt Feeder II"
+
+msgid "WEAPON_BELT_FEEDER_I"
+msgstr "Belt Feeder I"
+
+msgid "WEAPON_HEAVY_STUBBER_IV"
+msgstr "Heavy Stubber IV"
+
+msgid "WEAPON_HEAVY_STUBBER_III"
+msgstr "Heavy Stubber III"
+
+msgid "WEAPON_HEAVY_STUBBER_II"
+msgstr "Heavy Stubber II"
+
+msgid "WEAPON_HEAVY_STUBBER_I"
+msgstr "Heavy Stubber I"
+
+msgid "WEAPON_SUPPRESSED_SMG_IV"
+msgstr "Suppressed SMG IV"
+
+msgid "WEAPON_SUPPRESSED_SMG_III"
+msgstr "Suppressed SMG III"
+
+msgid "WEAPON_SUPPRESSED_SMG_II"
+msgstr "Suppressed SMG II"
+
+msgid "WEAPON_SUPPRESSED_SMG_I"
+msgstr "Suppressed SMG I"
 
 msgid "WEAPON_SCATTER_VENT_IV"
 msgstr "Scatter Vent IV"
 
-msgid "WEAPON_SERRATED_DRILL_I"
-msgstr "Serrated Drill I"
+msgid "WEAPON_SCATTER_VENT_III"
+msgstr "Scatter Vent III"
 
-msgid "WEAPON_SERRATED_DRILL_II"
-msgstr "Serrated Drill II"
+msgid "WEAPON_SCATTER_VENT_II"
+msgstr "Scatter Vent II"
 
-msgid "WEAPON_SERRATED_DRILL_III"
-msgstr "Serrated Drill III"
+msgid "WEAPON_SCATTER_VENT_I"
+msgstr "Scatter Vent I"
 
-msgid "WEAPON_SERRATED_DRILL_IV"
-msgstr "Serrated Drill IV"
+msgid "WEAPON_SAWN_PIPE_IV"
+msgstr "Sawn Pipe IV"
 
-msgid "WEAPON_SERVO_FISTS_I"
-msgstr "Servo Fists I"
+msgid "WEAPON_SAWN_PIPE_III"
+msgstr "Sawn Pipe III"
 
-msgid "WEAPON_SERVO_FISTS_II"
-msgstr "Servo Fists II"
+msgid "WEAPON_SAWN_PIPE_II"
+msgstr "Sawn Pipe II"
 
-msgid "WEAPON_SERVO_FISTS_III"
-msgstr "Servo Fists III"
+msgid "WEAPON_SAWN_PIPE_I"
+msgstr "Sawn Pipe I"
 
-msgid "WEAPON_SERVO_FISTS_IV"
-msgstr "Servo Fists IV"
+msgid "WEAPON_DOUBLE_BARREL_IV"
+msgstr "Double Barrel IV"
 
-msgid "WEAPON_SLAG_MORTAR_I"
-msgstr "Slag Mortar I"
+msgid "WEAPON_DOUBLE_BARREL_III"
+msgstr "Double Barrel III"
 
-msgid "WEAPON_SLAG_MORTAR_II"
-msgstr "Slag Mortar II"
+msgid "WEAPON_DOUBLE_BARREL_II"
+msgstr "Double Barrel II"
+
+msgid "WEAPON_DOUBLE_BARREL_I"
+msgstr "Double Barrel I"
+
+msgid "PROJ_SLUG_GUN_SHOT"
+msgstr "Slug Gun Shot"
+
+msgid "WEAPON_SLUG_GUN_IV"
+msgstr "Slug Gun IV"
+
+msgid "WEAPON_SLUG_GUN_III"
+msgstr "Slug Gun III"
+
+msgid "WEAPON_SLUG_GUN_II"
+msgstr "Slug Gun II"
+
+msgid "WEAPON_SLUG_GUN_I"
+msgstr "Slug Gun I"
+
+msgid "WEAPON_REAR_GUARD_IV"
+msgstr "Rear Guard IV"
+
+msgid "WEAPON_REAR_GUARD_III"
+msgstr "Rear Guard III"
+
+msgid "WEAPON_REAR_GUARD_II"
+msgstr "Rear Guard II"
+
+msgid "WEAPON_REAR_GUARD_I"
+msgstr "Rear Guard I"
+
+msgid "WEAPON_WIDE_LOAD_IV"
+msgstr "Wide Load IV"
+
+msgid "WEAPON_WIDE_LOAD_III"
+msgstr "Wide Load III"
+
+msgid "WEAPON_WIDE_LOAD_II"
+msgstr "Wide Load II"
+
+msgid "WEAPON_WIDE_LOAD_I"
+msgstr "Wide Load I"
+
+msgid "WEAPON_TOMMY_GUN_IV"
+msgstr "Tommy Gun IV"
+
+msgid "WEAPON_TOMMY_GUN_III"
+msgstr "Tommy Gun III"
+
+msgid "WEAPON_TOMMY_GUN_II"
+msgstr "Tommy Gun II"
+
+msgid "WEAPON_TOMMY_GUN_I"
+msgstr "Tommy Gun I"
+
+msgid "PROJ_NAIL_GUN_SHOT"
+msgstr "Nail Gun Shot"
+
+msgid "WEAPON_NAIL_GUN_IV"
+msgstr "Nail Gun IV"
+
+msgid "WEAPON_NAIL_GUN_III"
+msgstr "Nail Gun III"
+
+msgid "WEAPON_NAIL_GUN_II"
+msgstr "Nail Gun II"
+
+msgid "WEAPON_NAIL_GUN_I"
+msgstr "Nail Gun I"
+
+msgid "WEAPON_LAST_WORD_IV"
+msgstr "Last Word IV"
+
+msgid "WEAPON_LAST_WORD_III"
+msgstr "Last Word III"
+
+msgid "WEAPON_LAST_WORD_II"
+msgstr "Last Word II"
+
+msgid "WEAPON_LAST_WORD_I"
+msgstr "Last Word I"
+
+msgid "WEAPON_RAIL_SPIKE_IV"
+msgstr "Rail Spike IV"
+
+msgid "WEAPON_RAIL_SPIKE_III"
+msgstr "Rail Spike III"
+
+msgid "WEAPON_RAIL_SPIKE_II"
+msgstr "Rail Spike II"
+
+msgid "WEAPON_RAIL_SPIKE_I"
+msgstr "Rail Spike I"
+
+msgid "WEAPON_LONG_RIFLE_IV"
+msgstr "Long Rifle IV"
+
+msgid "WEAPON_LONG_RIFLE_III"
+msgstr "Long Rifle III"
+
+msgid "WEAPON_LONG_RIFLE_II"
+msgstr "Long Rifle II"
+
+msgid "WEAPON_LONG_RIFLE_I"
+msgstr "Long Rifle I"
+
+msgid "WEAPON_OVERWATCH_RIFLE_IV"
+msgstr "Overwatch Rifle IV"
+
+msgid "WEAPON_OVERWATCH_RIFLE_III"
+msgstr "Overwatch Rifle III"
+
+msgid "WEAPON_OVERWATCH_RIFLE_II"
+msgstr "Overwatch Rifle II"
+
+msgid "WEAPON_OVERWATCH_RIFLE_I"
+msgstr "Overwatch Rifle I"
+
+msgid "WEAPON_FIRST_IMPRESSION_IV"
+msgstr "First Impression IV"
+
+msgid "WEAPON_FIRST_IMPRESSION_III"
+msgstr "First Impression III"
+
+msgid "WEAPON_FIRST_IMPRESSION_II"
+msgstr "First Impression II"
+
+msgid "WEAPON_FIRST_IMPRESSION_I"
+msgstr "First Impression I"
+
+msgid "WEAPON_MERCY_PISTOL_IV"
+msgstr "Mercy Pistol IV"
+
+msgid "WEAPON_MERCY_PISTOL_III"
+msgstr "Mercy Pistol III"
+
+msgid "WEAPON_MERCY_PISTOL_II"
+msgstr "Mercy Pistol II"
+
+msgid "WEAPON_MERCY_PISTOL_I"
+msgstr "Mercy Pistol I"
+
+msgid "WEAPON_CARAPACE_CRACKER_IV"
+msgstr "Carapace Cracker IV"
+
+msgid "WEAPON_CARAPACE_CRACKER_III"
+msgstr "Carapace Cracker III"
+
+msgid "WEAPON_CARAPACE_CRACKER_II"
+msgstr "Carapace Cracker II"
+
+msgid "WEAPON_CARAPACE_CRACKER_I"
+msgstr "Carapace Cracker I"
+
+msgid "WEAPON_TROPHY_RIFLE_IV"
+msgstr "Trophy Rifle IV"
+
+msgid "WEAPON_TROPHY_RIFLE_III"
+msgstr "Trophy Rifle III"
+
+msgid "WEAPON_TROPHY_RIFLE_II"
+msgstr "Trophy Rifle II"
+
+msgid "WEAPON_TROPHY_RIFLE_I"
+msgstr "Trophy Rifle I"
+
+msgid "WEAPON_MARKSMAN_RIFLE_IV"
+msgstr "Marksman Rifle IV"
+
+msgid "WEAPON_MARKSMAN_RIFLE_III"
+msgstr "Marksman Rifle III"
+
+msgid "WEAPON_MARKSMAN_RIFLE_II"
+msgstr "Marksman Rifle II"
+
+msgid "WEAPON_MARKSMAN_RIFLE_I"
+msgstr "Marksman Rifle I"
+
+msgid "WEAPON_JACKPOT_REVOLVER_IV"
+msgstr "Jackpot Revolver IV"
+
+msgid "WEAPON_JACKPOT_REVOLVER_III"
+msgstr "Jackpot Revolver III"
+
+msgid "WEAPON_JACKPOT_REVOLVER_II"
+msgstr "Jackpot Revolver II"
+
+msgid "WEAPON_JACKPOT_REVOLVER_I"
+msgstr "Jackpot Revolver I"
+
+msgid "PROJ_COIL_LANCE_SHOT"
+msgstr "Coil Lance Shot"
+
+msgid "WEAPON_COIL_LANCE_IV"
+msgstr "Coil Lance IV"
+
+msgid "WEAPON_COIL_LANCE_III"
+msgstr "Coil Lance III"
+
+msgid "WEAPON_COIL_LANCE_II"
+msgstr "Coil Lance II"
+
+msgid "WEAPON_COIL_LANCE_I"
+msgstr "Coil Lance I"
+
+msgid "WEAPON_LASER_SIGHT_IV"
+msgstr "Laser Sight IV"
+
+msgid "WEAPON_LASER_SIGHT_III"
+msgstr "Laser Sight III"
+
+msgid "WEAPON_LASER_SIGHT_II"
+msgstr "Laser Sight II"
+
+msgid "WEAPON_LASER_SIGHT_I"
+msgstr "Laser Sight I"
+
+msgid "WEAPON_CAROM_PISTOL_IV"
+msgstr "Carom Pistol IV"
+
+msgid "WEAPON_CAROM_PISTOL_III"
+msgstr "Carom Pistol III"
+
+msgid "WEAPON_CAROM_PISTOL_II"
+msgstr "Carom Pistol II"
+
+msgid "WEAPON_CAROM_PISTOL_I"
+msgstr "Carom Pistol I"
+
+msgid "WEAPON_LUCKY_BREAK_IV"
+msgstr "Lucky Break IV"
+
+msgid "WEAPON_LUCKY_BREAK_III"
+msgstr "Lucky Break III"
+
+msgid "WEAPON_LUCKY_BREAK_II"
+msgstr "Lucky Break II"
+
+msgid "WEAPON_LUCKY_BREAK_I"
+msgstr "Lucky Break I"
+
+msgid "PROJ_TRI_CORE_CANNON_SHOT"
+msgstr "Tri Core Cannon Shot"
+
+msgid "WEAPON_TRI_CORE_CANNON_IV"
+msgstr "Tri Core Cannon IV"
+
+msgid "WEAPON_TRI_CORE_CANNON_III"
+msgstr "Tri Core Cannon III"
+
+msgid "WEAPON_TRI_CORE_CANNON_II"
+msgstr "Tri Core Cannon II"
+
+msgid "WEAPON_TRI_CORE_CANNON_I"
+msgstr "Tri Core Cannon I"
+
+msgid "PROJ_SPIKE_KNUCKLES_SHOT"
+msgstr "Spike Knuckles Shot"
+
+msgid "WEAPON_SPIKE_KNUCKLES_IV"
+msgstr "Spike Knuckles IV"
+
+msgid "WEAPON_SPIKE_KNUCKLES_III"
+msgstr "Spike Knuckles III"
+
+msgid "WEAPON_SPIKE_KNUCKLES_II"
+msgstr "Spike Knuckles II"
+
+msgid "WEAPON_SPIKE_KNUCKLES_I"
+msgstr "Spike Knuckles I"
+
+msgid "WEAPON_TRICK_PISTOL_IV"
+msgstr "Trick Pistol IV"
+
+msgid "WEAPON_TRICK_PISTOL_III"
+msgstr "Trick Pistol III"
+
+msgid "WEAPON_TRICK_PISTOL_II"
+msgstr "Trick Pistol II"
+
+msgid "WEAPON_TRICK_PISTOL_I"
+msgstr "Trick Pistol I"
+
+msgid "PROJ_ECHO_RIFLE_SHOT"
+msgstr "Echo Rifle Shot"
+
+msgid "WEAPON_ECHO_RIFLE_IV"
+msgstr "Echo Rifle IV"
+
+msgid "WEAPON_ECHO_RIFLE_III"
+msgstr "Echo Rifle III"
+
+msgid "WEAPON_ECHO_RIFLE_II"
+msgstr "Echo Rifle II"
+
+msgid "WEAPON_ECHO_RIFLE_I"
+msgstr "Echo Rifle I"
+
+msgid "PROJ_ANTI_TANK_RIFLE_SHOT"
+msgstr "Anti Tank Rifle Shot"
+
+msgid "WEAPON_ANTI_TANK_RIFLE_IV"
+msgstr "Anti Tank Rifle IV"
+
+msgid "WEAPON_ANTI_TANK_RIFLE_III"
+msgstr "Anti Tank Rifle III"
+
+msgid "WEAPON_ANTI_TANK_RIFLE_II"
+msgstr "Anti Tank Rifle II"
+
+msgid "WEAPON_ANTI_TANK_RIFLE_I"
+msgstr "Anti Tank Rifle I"
+
+msgid "PROJ_HARPOON_GUN_SHOT"
+msgstr "Harpoon Gun Shot"
+
+msgid "WEAPON_HARPOON_GUN_IV"
+msgstr "Harpoon Gun IV"
+
+msgid "WEAPON_HARPOON_GUN_III"
+msgstr "Harpoon Gun III"
+
+msgid "WEAPON_HARPOON_GUN_II"
+msgstr "Harpoon Gun II"
+
+msgid "WEAPON_HARPOON_GUN_I"
+msgstr "Harpoon Gun I"
+
+msgid "PROJ_CROSSBOW_SHOT"
+msgstr "Crossbow Shot"
+
+msgid "WEAPON_CROSSBOW_IV"
+msgstr "Crossbow IV"
+
+msgid "WEAPON_CROSSBOW_III"
+msgstr "Crossbow III"
+
+msgid "WEAPON_CROSSBOW_II"
+msgstr "Crossbow II"
+
+msgid "WEAPON_CROSSBOW_I"
+msgstr "Crossbow I"
+
+msgid "PROJ_SLAG_CHARGE"
+msgstr "Slag Charge"
+
+msgid "WEAPON_SLAG_MORTAR_IV"
+msgstr "Slag Mortar IV"
 
 msgid "WEAPON_SLAG_MORTAR_III"
 msgstr "Slag Mortar III"
 
-msgid "WEAPON_SLAG_MORTAR_IV"
-msgstr "Slag Mortar IV"
+msgid "WEAPON_SLAG_MORTAR_II"
+msgstr "Slag Mortar II"
+
+msgid "WEAPON_SLAG_MORTAR_I"
+msgstr "Slag Mortar I"
+
+msgid "PROJ_BUG_BAZOOKA_SHOT"
+msgstr "Bug Bazooka Shot"
+
+msgid "WEAPON_BUG_BAZOOKA_IV"
+msgstr "Bug Bazooka IV"
+
+msgid "WEAPON_BUG_BAZOOKA_III"
+msgstr "Bug Bazooka III"
+
+msgid "WEAPON_BUG_BAZOOKA_II"
+msgstr "Bug Bazooka II"
+
+msgid "WEAPON_BUG_BAZOOKA_I"
+msgstr "Bug Bazooka I"
+
+msgid "PROJ_ROCKET_POD_SHOT"
+msgstr "Rocket Pod Shot"
+
+msgid "WEAPON_ROCKET_POD_IV"
+msgstr "Rocket Pod IV"
+
+msgid "WEAPON_ROCKET_POD_III"
+msgstr "Rocket Pod III"
+
+msgid "WEAPON_ROCKET_POD_II"
+msgstr "Rocket Pod II"
+
+msgid "WEAPON_ROCKET_POD_I"
+msgstr "Rocket Pod I"
+
+msgid "PROJ_GRENADE_TOSSER_SHOT"
+msgstr "Grenade Tosser Shot"
+
+msgid "WEAPON_GRENADE_TOSSER_IV"
+msgstr "Grenade Tosser IV"
+
+msgid "WEAPON_GRENADE_TOSSER_III"
+msgstr "Grenade Tosser III"
+
+msgid "WEAPON_GRENADE_TOSSER_II"
+msgstr "Grenade Tosser II"
+
+msgid "WEAPON_GRENADE_TOSSER_I"
+msgstr "Grenade Tosser I"
+
+msgid "PROJ_CLUSTER_BOMB_SHOT"
+msgstr "Cluster Bomb Shot"
+
+msgid "WEAPON_CLUSTER_BOMB_IV"
+msgstr "Cluster Bomb IV"
+
+msgid "WEAPON_CLUSTER_BOMB_III"
+msgstr "Cluster Bomb III"
+
+msgid "WEAPON_CLUSTER_BOMB_II"
+msgstr "Cluster Bomb II"
+
+msgid "WEAPON_CLUSTER_BOMB_I"
+msgstr "Cluster Bomb I"
+
+msgid "PROJ_STICKY_CHARGE_SHOT"
+msgstr "Sticky Charge Shot"
+
+msgid "WEAPON_STICKY_CHARGE_IV"
+msgstr "Sticky Charge IV"
+
+msgid "WEAPON_STICKY_CHARGE_III"
+msgstr "Sticky Charge III"
+
+msgid "WEAPON_STICKY_CHARGE_II"
+msgstr "Sticky Charge II"
+
+msgid "WEAPON_STICKY_CHARGE_I"
+msgstr "Sticky Charge I"
+
+msgid "PROJ_MINE_LAYER_SHOT"
+msgstr "Mine Layer Shot"
+
+msgid "WEAPON_MINE_LAYER_IV"
+msgstr "Mine Layer IV"
+
+msgid "WEAPON_MINE_LAYER_III"
+msgstr "Mine Layer III"
+
+msgid "WEAPON_MINE_LAYER_II"
+msgstr "Mine Layer II"
+
+msgid "WEAPON_MINE_LAYER_I"
+msgstr "Mine Layer I"
+
+msgid "PROJ_AUTO_GRENADIER_SHOT"
+msgstr "Auto Grenadier Shot"
+
+msgid "WEAPON_AUTO_GRENADIER_IV"
+msgstr "Auto Grenadier IV"
+
+msgid "WEAPON_AUTO_GRENADIER_III"
+msgstr "Auto Grenadier III"
+
+msgid "WEAPON_AUTO_GRENADIER_II"
+msgstr "Auto Grenadier II"
+
+msgid "WEAPON_AUTO_GRENADIER_I"
+msgstr "Auto Grenadier I"
+
+msgid "PROJ_FRAG_SHOTGUN_SHOT"
+msgstr "Frag Shotgun Shot"
+
+msgid "WEAPON_FRAG_SHOTGUN_IV"
+msgstr "Frag Shotgun IV"
+
+msgid "WEAPON_FRAG_SHOTGUN_III"
+msgstr "Frag Shotgun III"
+
+msgid "WEAPON_FRAG_SHOTGUN_II"
+msgstr "Frag Shotgun II"
+
+msgid "WEAPON_FRAG_SHOTGUN_I"
+msgstr "Frag Shotgun I"
+
+msgid "WEAPON_MAGNUM_IV"
+msgstr "Magnum IV"
+
+msgid "WEAPON_MAGNUM_III"
+msgstr "Magnum III"
+
+msgid "WEAPON_MAGNUM_II"
+msgstr "Magnum II"
+
+msgid "WEAPON_MAGNUM_I"
+msgstr "Magnum I"
+
+msgid "PROJ_FLAK_CANNON_SHOT"
+msgstr "Flak Cannon Shot"
+
+msgid "WEAPON_FLAK_CANNON_IV"
+msgstr "Flak Cannon IV"
+
+msgid "WEAPON_FLAK_CANNON_III"
+msgstr "Flak Cannon III"
+
+msgid "WEAPON_FLAK_CANNON_II"
+msgstr "Flak Cannon II"
+
+msgid "WEAPON_FLAK_CANNON_I"
+msgstr "Flak Cannon I"
+
+msgid "WEAPON_BLAST_SMG_IV"
+msgstr "Blast SMG IV"
+
+msgid "WEAPON_BLAST_SMG_III"
+msgstr "Blast SMG III"
+
+msgid "WEAPON_BLAST_SMG_II"
+msgstr "Blast SMG II"
+
+msgid "WEAPON_BLAST_SMG_I"
+msgstr "Blast SMG I"
+
+msgid "WEAPON_DYNAMITE_BUNDLE_IV"
+msgstr "Dynamite Bundle IV"
+
+msgid "WEAPON_DYNAMITE_BUNDLE_III"
+msgstr "Dynamite Bundle III"
+
+msgid "WEAPON_DYNAMITE_BUNDLE_II"
+msgstr "Dynamite Bundle II"
+
+msgid "WEAPON_DYNAMITE_BUNDLE_I"
+msgstr "Dynamite Bundle I"
+
+msgid "WEAPON_TESLA_RIFLE_IV"
+msgstr "Tesla Rifle IV"
+
+msgid "WEAPON_TESLA_RIFLE_III"
+msgstr "Tesla Rifle III"
+
+msgid "WEAPON_TESLA_RIFLE_II"
+msgstr "Tesla Rifle II"
+
+msgid "WEAPON_TESLA_RIFLE_I"
+msgstr "Tesla Rifle I"
+
+msgid "PROJ_CAPACITOR_PISTOL_SHOT"
+msgstr "Capacitor Pistol Shot"
+
+msgid "WEAPON_CAPACITOR_PISTOL_IV"
+msgstr "Capacitor Pistol IV"
+
+msgid "WEAPON_CAPACITOR_PISTOL_III"
+msgstr "Capacitor Pistol III"
+
+msgid "WEAPON_CAPACITOR_PISTOL_II"
+msgstr "Capacitor Pistol II"
+
+msgid "WEAPON_CAPACITOR_PISTOL_I"
+msgstr "Capacitor Pistol I"
+
+msgid "WEAPON_ARC_WELDER_IV"
+msgstr "Arc Welder IV"
+
+msgid "WEAPON_ARC_WELDER_III"
+msgstr "Arc Welder III"
+
+msgid "WEAPON_ARC_WELDER_II"
+msgstr "Arc Welder II"
+
+msgid "WEAPON_ARC_WELDER_I"
+msgstr "Arc Welder I"
+
+msgid "PROJ_STUN_GRENADE_SHOT"
+msgstr "Stun Grenade Shot"
+
+msgid "WEAPON_STUN_GRENADE_IV"
+msgstr "Stun Grenade IV"
+
+msgid "WEAPON_STUN_GRENADE_III"
+msgstr "Stun Grenade III"
+
+msgid "WEAPON_STUN_GRENADE_II"
+msgstr "Stun Grenade II"
+
+msgid "WEAPON_STUN_GRENADE_I"
+msgstr "Stun Grenade I"
+
+msgid "WEAPON_CATTLE_PROD_IV"
+msgstr "Cattle Prod IV"
+
+msgid "WEAPON_CATTLE_PROD_III"
+msgstr "Cattle Prod III"
+
+msgid "WEAPON_CATTLE_PROD_II"
+msgstr "Cattle Prod II"
+
+msgid "WEAPON_CATTLE_PROD_I"
+msgstr "Cattle Prod I"
+
+msgid "PROJ_NEST_TORCH_SHOT"
+msgstr "Nest Torch Shot"
+
+msgid "WEAPON_NEST_TORCH_IV"
+msgstr "Nest Torch IV"
+
+msgid "WEAPON_NEST_TORCH_III"
+msgstr "Nest Torch III"
+
+msgid "WEAPON_NEST_TORCH_II"
+msgstr "Nest Torch II"
+
+msgid "WEAPON_NEST_TORCH_I"
+msgstr "Nest Torch I"
+
+msgid "PROJ_DRAGON_BREATH_SHOT"
+msgstr "Dragon Breath Shot"
+
+msgid "WEAPON_DRAGON_BREATH_IV"
+msgstr "Dragon Breath IV"
+
+msgid "WEAPON_DRAGON_BREATH_III"
+msgstr "Dragon Breath III"
+
+msgid "WEAPON_DRAGON_BREATH_II"
+msgstr "Dragon Breath II"
+
+msgid "WEAPON_DRAGON_BREATH_I"
+msgstr "Dragon Breath I"
+
+msgid "WEAPON_PLASMA_CUTTER_IV"
+msgstr "Plasma Cutter IV"
+
+msgid "WEAPON_PLASMA_CUTTER_III"
+msgstr "Plasma Cutter III"
+
+msgid "WEAPON_PLASMA_CUTTER_II"
+msgstr "Plasma Cutter II"
+
+msgid "WEAPON_PLASMA_CUTTER_I"
+msgstr "Plasma Cutter I"
+
+msgid "PROJ_MOLOTOV_SHOT"
+msgstr "Molotov Shot"
+
+msgid "WEAPON_MOLOTOV_IV"
+msgstr "Molotov IV"
+
+msgid "WEAPON_MOLOTOV_III"
+msgstr "Molotov III"
+
+msgid "WEAPON_MOLOTOV_II"
+msgstr "Molotov II"
+
+msgid "WEAPON_MOLOTOV_I"
+msgstr "Molotov I"
+
+msgid "PROJ_FLARE_GUN_SHOT"
+msgstr "Flare Gun Shot"
+
+msgid "WEAPON_FLARE_GUN_IV"
+msgstr "Flare Gun IV"
+
+msgid "WEAPON_FLARE_GUN_III"
+msgstr "Flare Gun III"
+
+msgid "WEAPON_FLARE_GUN_II"
+msgstr "Flare Gun II"
+
+msgid "WEAPON_FLARE_GUN_I"
+msgstr "Flare Gun I"
+
+msgid "WEAPON_ANGLE_GRINDER_IV"
+msgstr "Angle Grinder IV"
+
+msgid "WEAPON_ANGLE_GRINDER_III"
+msgstr "Angle Grinder III"
+
+msgid "WEAPON_ANGLE_GRINDER_II"
+msgstr "Angle Grinder II"
+
+msgid "WEAPON_ANGLE_GRINDER_I"
+msgstr "Angle Grinder I"
+
+msgid "WEAPON_THERMAL_LANCE_IV"
+msgstr "Thermal Lance IV"
+
+msgid "WEAPON_THERMAL_LANCE_III"
+msgstr "Thermal Lance III"
+
+msgid "WEAPON_THERMAL_LANCE_II"
+msgstr "Thermal Lance II"
+
+msgid "WEAPON_THERMAL_LANCE_I"
+msgstr "Thermal Lance I"
+
+msgid "PROJ_FROST_SPRAYER_SHOT"
+msgstr "Frost Sprayer Shot"
+
+msgid "WEAPON_FROST_SPRAYER_IV"
+msgstr "Frost Sprayer IV"
+
+msgid "WEAPON_FROST_SPRAYER_III"
+msgstr "Frost Sprayer III"
+
+msgid "WEAPON_FROST_SPRAYER_II"
+msgstr "Frost Sprayer II"
+
+msgid "WEAPON_FROST_SPRAYER_I"
+msgstr "Frost Sprayer I"
+
+msgid "PROJ_ICICLE_RIFLE_SHOT"
+msgstr "Icicle Rifle Shot"
+
+msgid "WEAPON_ICICLE_RIFLE_IV"
+msgstr "Icicle Rifle IV"
+
+msgid "WEAPON_ICICLE_RIFLE_III"
+msgstr "Icicle Rifle III"
+
+msgid "WEAPON_ICICLE_RIFLE_II"
+msgstr "Icicle Rifle II"
+
+msgid "WEAPON_ICICLE_RIFLE_I"
+msgstr "Icicle Rifle I"
+
+msgid "PROJ_CRYO_GRENADE_SHOT"
+msgstr "Cryo Grenade Shot"
+
+msgid "WEAPON_CRYO_GRENADE_IV"
+msgstr "Cryo Grenade IV"
+
+msgid "WEAPON_CRYO_GRENADE_III"
+msgstr "Cryo Grenade III"
+
+msgid "WEAPON_CRYO_GRENADE_II"
+msgstr "Cryo Grenade II"
+
+msgid "WEAPON_CRYO_GRENADE_I"
+msgstr "Cryo Grenade I"
+
+msgid "WEAPON_ICE_PICK_IV"
+msgstr "Ice Pick IV"
+
+msgid "WEAPON_ICE_PICK_III"
+msgstr "Ice Pick III"
+
+msgid "WEAPON_ICE_PICK_II"
+msgstr "Ice Pick II"
+
+msgid "WEAPON_ICE_PICK_I"
+msgstr "Ice Pick I"
+
+msgid "PROJ_PEST_SPRAYER_SHOT"
+msgstr "Pest Sprayer Shot"
+
+msgid "WEAPON_PEST_SPRAYER_IV"
+msgstr "Pest Sprayer IV"
+
+msgid "WEAPON_PEST_SPRAYER_III"
+msgstr "Pest Sprayer III"
+
+msgid "WEAPON_PEST_SPRAYER_II"
+msgstr "Pest Sprayer II"
+
+msgid "WEAPON_PEST_SPRAYER_I"
+msgstr "Pest Sprayer I"
+
+msgid "PROJ_TOXIC_DART_SHOT"
+msgstr "Toxic Dart Shot"
+
+msgid "WEAPON_TOXIC_DART_IV"
+msgstr "Toxic Dart IV"
+
+msgid "WEAPON_TOXIC_DART_III"
+msgstr "Toxic Dart III"
+
+msgid "WEAPON_TOXIC_DART_II"
+msgstr "Toxic Dart II"
+
+msgid "WEAPON_TOXIC_DART_I"
+msgstr "Toxic Dart I"
+
+msgid "PROJ_GAS_GRENADE_SHOT"
+msgstr "Gas Grenade Shot"
+
+msgid "WEAPON_GAS_GRENADE_IV"
+msgstr "Gas Grenade IV"
+
+msgid "WEAPON_GAS_GRENADE_III"
+msgstr "Gas Grenade III"
+
+msgid "WEAPON_GAS_GRENADE_II"
+msgstr "Gas Grenade II"
+
+msgid "WEAPON_GAS_GRENADE_I"
+msgstr "Gas Grenade I"
+
+msgid "PROJ_ACID_SQUIRTER_SHOT"
+msgstr "Acid Squirter Shot"
+
+msgid "WEAPON_ACID_SQUIRTER_IV"
+msgstr "Acid Squirter IV"
+
+msgid "WEAPON_ACID_SQUIRTER_III"
+msgstr "Acid Squirter III"
+
+msgid "WEAPON_ACID_SQUIRTER_II"
+msgstr "Acid Squirter II"
+
+msgid "WEAPON_ACID_SQUIRTER_I"
+msgstr "Acid Squirter I"
+
+msgid "WEAPON_POISON_DAGGER_IV"
+msgstr "Poison Dagger IV"
+
+msgid "WEAPON_POISON_DAGGER_III"
+msgstr "Poison Dagger III"
+
+msgid "WEAPON_POISON_DAGGER_II"
+msgstr "Poison Dagger II"
+
+msgid "WEAPON_POISON_DAGGER_I"
+msgstr "Poison Dagger I"
+
+msgid "WEAPON_SERRATED_DRILL_IV"
+msgstr "Serrated Drill IV"
+
+msgid "WEAPON_SERRATED_DRILL_III"
+msgstr "Serrated Drill III"
+
+msgid "WEAPON_SERRATED_DRILL_II"
+msgstr "Serrated Drill II"
+
+msgid "WEAPON_SERRATED_DRILL_I"
+msgstr "Serrated Drill I"
+
+msgid "WEAPON_COMBAT_SHOTGUN_IV"
+msgstr "Combat Shotgun IV"
+
+msgid "WEAPON_COMBAT_SHOTGUN_III"
+msgstr "Combat Shotgun III"
+
+msgid "WEAPON_COMBAT_SHOTGUN_II"
+msgstr "Combat Shotgun II"
+
+msgid "WEAPON_COMBAT_SHOTGUN_I"
+msgstr "Combat Shotgun I"
+
+msgid "WEAPON_BONE_SAW_IV"
+msgstr "Bone Saw IV"
+
+msgid "WEAPON_BONE_SAW_III"
+msgstr "Bone Saw III"
+
+msgid "WEAPON_BONE_SAW_II"
+msgstr "Bone Saw II"
+
+msgid "WEAPON_BONE_SAW_I"
+msgstr "Bone Saw I"
+
+msgid "WEAPON_GLAIVE_IV"
+msgstr "Glaive IV"
+
+msgid "WEAPON_GLAIVE_III"
+msgstr "Glaive III"
+
+msgid "WEAPON_GLAIVE_II"
+msgstr "Glaive II"
+
+msgid "WEAPON_GLAIVE_I"
+msgstr "Glaive I"
+
+msgid "WEAPON_KUKRI_IV"
+msgstr "Kukri IV"
+
+msgid "WEAPON_KUKRI_III"
+msgstr "Kukri III"
+
+msgid "WEAPON_KUKRI_II"
+msgstr "Kukri II"
+
+msgid "WEAPON_KUKRI_I"
+msgstr "Kukri I"
+
+msgid "WEAPON_CARGO_HOOK_IV"
+msgstr "Cargo Hook IV"
+
+msgid "WEAPON_CARGO_HOOK_III"
+msgstr "Cargo Hook III"
+
+msgid "WEAPON_CARGO_HOOK_II"
+msgstr "Cargo Hook II"
+
+msgid "WEAPON_CARGO_HOOK_I"
+msgstr "Cargo Hook I"
+
+msgid "WEAPON_SERVO_FISTS_IV"
+msgstr "Servo Fists IV"
+
+msgid "WEAPON_SERVO_FISTS_III"
+msgstr "Servo Fists III"
+
+msgid "WEAPON_SERVO_FISTS_II"
+msgstr "Servo Fists II"
+
+msgid "WEAPON_SERVO_FISTS_I"
+msgstr "Servo Fists I"
+
+msgid "WEAPON_CIRCULAR_SAW_IV"
+msgstr "Circular Saw IV"
+
+msgid "WEAPON_CIRCULAR_SAW_III"
+msgstr "Circular Saw III"
+
+msgid "WEAPON_CIRCULAR_SAW_II"
+msgstr "Circular Saw II"
+
+msgid "WEAPON_CIRCULAR_SAW_I"
+msgstr "Circular Saw I"
+
+msgid "WEAPON_BAYONET_IV"
+msgstr "Bayonet IV"
+
+msgid "WEAPON_BAYONET_III"
+msgstr "Bayonet III"
+
+msgid "WEAPON_BAYONET_II"
+msgstr "Bayonet II"
+
+msgid "WEAPON_BAYONET_I"
+msgstr "Bayonet I"
+
+msgid "WEAPON_CHITIN_RATTLER_IV"
+msgstr "Chitin Rattler IV"
+
+msgid "WEAPON_CHITIN_RATTLER_III"
+msgstr "Chitin Rattler III"
+
+msgid "WEAPON_CHITIN_RATTLER_II"
+msgstr "Chitin Rattler II"
+
+msgid "WEAPON_CHITIN_RATTLER_I"
+msgstr "Chitin Rattler I"
+
+msgid "WEAPON_SLEDGEHAMMER_IV"
+msgstr "Sledgehammer IV"
+
+msgid "WEAPON_SLEDGEHAMMER_III"
+msgstr "Sledgehammer III"
+
+msgid "WEAPON_SLEDGEHAMMER_II"
+msgstr "Sledgehammer II"
+
+msgid "WEAPON_SLEDGEHAMMER_I"
+msgstr "Sledgehammer I"
+
+msgid "WEAPON_CLAW_HAMMER_IV"
+msgstr "Claw Hammer IV"
+
+msgid "WEAPON_CLAW_HAMMER_III"
+msgstr "Claw Hammer III"
+
+msgid "WEAPON_CLAW_HAMMER_II"
+msgstr "Claw Hammer II"
+
+msgid "WEAPON_CLAW_HAMMER_I"
+msgstr "Claw Hammer I"
+
+msgid "WEAPON_PICKAXE_IV"
+msgstr "Pickaxe IV"
+
+msgid "WEAPON_PICKAXE_III"
+msgstr "Pickaxe III"
+
+msgid "WEAPON_PICKAXE_II"
+msgstr "Pickaxe II"
+
+msgid "WEAPON_PICKAXE_I"
+msgstr "Pickaxe I"
+
+msgid "WEAPON_MEAT_TENDERIZER_IV"
+msgstr "Meat Tenderizer IV"
+
+msgid "WEAPON_MEAT_TENDERIZER_III"
+msgstr "Meat Tenderizer III"
+
+msgid "WEAPON_MEAT_TENDERIZER_II"
+msgstr "Meat Tenderizer II"
+
+msgid "WEAPON_MEAT_TENDERIZER_I"
+msgstr "Meat Tenderizer I"
+
+msgid "WEAPON_SHOVEL_IV"
+msgstr "Shovel IV"
+
+msgid "WEAPON_SHOVEL_III"
+msgstr "Shovel III"
+
+msgid "WEAPON_SHOVEL_II"
+msgstr "Shovel II"
+
+msgid "WEAPON_SHOVEL_I"
+msgstr "Shovel I"
+
+msgid "WEAPON_BRASS_KNUCKLES_IV"
+msgstr "Brass Knuckles IV"
+
+msgid "WEAPON_BRASS_KNUCKLES_III"
+msgstr "Brass Knuckles III"
+
+msgid "WEAPON_BRASS_KNUCKLES_II"
+msgstr "Brass Knuckles II"
+
+msgid "WEAPON_BRASS_KNUCKLES_I"
+msgstr "Brass Knuckles I"
+
+msgid "WEAPON_KATANA_IV"
+msgstr "Katana IV"
+
+msgid "WEAPON_KATANA_III"
+msgstr "Katana III"
+
+msgid "WEAPON_KATANA_II"
+msgstr "Katana II"
+
+msgid "WEAPON_KATANA_I"
+msgstr "Katana I"
+
+msgid "WEAPON_MONKEY_WRENCH_IV"
+msgstr "Monkey Wrench IV"
+
+msgid "WEAPON_MONKEY_WRENCH_III"
+msgstr "Monkey Wrench III"
+
+msgid "WEAPON_MONKEY_WRENCH_II"
+msgstr "Monkey Wrench II"
+
+msgid "WEAPON_MONKEY_WRENCH_I"
+msgstr "Monkey Wrench I"
+
+msgid "WEAPON_REBAR_SPEAR_IV"
+msgstr "Rebar Spear IV"
+
+msgid "WEAPON_REBAR_SPEAR_III"
+msgstr "Rebar Spear III"
+
+msgid "WEAPON_REBAR_SPEAR_II"
+msgstr "Rebar Spear II"
+
+msgid "WEAPON_REBAR_SPEAR_I"
+msgstr "Rebar Spear I"
+
+msgid "WEAPON_STEEL_PIPE_IV"
+msgstr "Steel Pipe IV"
+
+msgid "WEAPON_STEEL_PIPE_III"
+msgstr "Steel Pipe III"
+
+msgid "WEAPON_STEEL_PIPE_II"
+msgstr "Steel Pipe II"
+
+msgid "WEAPON_STEEL_PIPE_I"
+msgstr "Steel Pipe I"
+
+msgid "WEAPON_BASEBALL_BAT_IV"
+msgstr "Baseball Bat IV"
+
+msgid "WEAPON_BASEBALL_BAT_III"
+msgstr "Baseball Bat III"
+
+msgid "WEAPON_BASEBALL_BAT_II"
+msgstr "Baseball Bat II"
+
+msgid "WEAPON_BASEBALL_BAT_I"
+msgstr "Baseball Bat I"
+
+msgid "WEAPON_GARDEN_FORK_IV"
+msgstr "Garden Fork IV"
+
+msgid "WEAPON_GARDEN_FORK_III"
+msgstr "Garden Fork III"
+
+msgid "WEAPON_GARDEN_FORK_II"
+msgstr "Garden Fork II"
+
+msgid "WEAPON_GARDEN_FORK_I"
+msgstr "Garden Fork I"
+
+msgid "WEAPON_CHAINSAW_IV"
+msgstr "Chainsaw IV"
+
+msgid "WEAPON_CHAINSAW_III"
+msgstr "Chainsaw III"
+
+msgid "WEAPON_CHAINSAW_II"
+msgstr "Chainsaw II"
+
+msgid "WEAPON_CHAINSAW_I"
+msgstr "Chainsaw I"
+
+msgid "WEAPON_BOX_CUTTER_IV"
+msgstr "Box Cutter IV"
+
+msgid "WEAPON_BOX_CUTTER_III"
+msgstr "Box Cutter III"
+
+msgid "WEAPON_BOX_CUTTER_II"
+msgstr "Box Cutter II"
+
+msgid "WEAPON_BOX_CUTTER_I"
+msgstr "Box Cutter I"
+
+msgid "WEAPON_CROWBAR_IV"
+msgstr "Crowbar IV"
+
+msgid "WEAPON_CROWBAR_III"
+msgstr "Crowbar III"
+
+msgid "WEAPON_CROWBAR_II"
+msgstr "Crowbar II"
+
+msgid "WEAPON_CROWBAR_I"
+msgstr "Crowbar I"
+
+msgid "WEAPON_MACHETE_IV"
+msgstr "Machete IV"
+
+msgid "WEAPON_MACHETE_III"
+msgstr "Machete III"
+
+msgid "WEAPON_MACHETE_II"
+msgstr "Machete II"
+
+msgid "WEAPON_MACHETE_I"
+msgstr "Machete I"
+
+msgid "WEAPON_COMBO_GLOVES_IV"
+msgstr "Combo Gloves IV"
+
+msgid "WEAPON_COMBO_GLOVES_III"
+msgstr "Combo Gloves III"
+
+msgid "WEAPON_COMBO_GLOVES_II"
+msgstr "Combo Gloves II"
+
+msgid "WEAPON_COMBO_GLOVES_I"
+msgstr "Combo Gloves I"
+
+msgid "WEAPON_SCYTHE_ARM_IV"
+msgstr "Scythe Arm IV"
+
+msgid "WEAPON_SCYTHE_ARM_III"
+msgstr "Scythe Arm III"
+
+msgid "WEAPON_SCYTHE_ARM_II"
+msgstr "Scythe Arm II"
+
+msgid "WEAPON_SCYTHE_ARM_I"
+msgstr "Scythe Arm I"
+
+msgid "WEAPON_SHIELD_BASH_IV"
+msgstr "Shield Bash IV"
+
+msgid "WEAPON_SHIELD_BASH_III"
+msgstr "Shield Bash III"
+
+msgid "WEAPON_SHIELD_BASH_II"
+msgstr "Shield Bash II"
+
+msgid "WEAPON_SHIELD_BASH_I"
+msgstr "Shield Bash I"
+
+msgid "WEAPON_FIRE_AXE_IV"
+msgstr "Fire Axe IV"
+
+msgid "WEAPON_FIRE_AXE_III"
+msgstr "Fire Axe III"
+
+msgid "WEAPON_FIRE_AXE_II"
+msgstr "Fire Axe II"
+
+msgid "WEAPON_FIRE_AXE_I"
+msgstr "Fire Axe I"
+
+msgid "WEAPON_HEDGE_TRIMMER_IV"
+msgstr "Hedge Trimmer IV"
+
+msgid "WEAPON_HEDGE_TRIMMER_III"
+msgstr "Hedge Trimmer III"
+
+msgid "WEAPON_HEDGE_TRIMMER_II"
+msgstr "Hedge Trimmer II"
+
+msgid "WEAPON_HEDGE_TRIMMER_I"
+msgstr "Hedge Trimmer I"
+
+msgid "WEAPON_TIRE_IRON_IV"
+msgstr "Tire Iron IV"
+
+msgid "WEAPON_TIRE_IRON_III"
+msgstr "Tire Iron III"
+
+msgid "WEAPON_TIRE_IRON_II"
+msgstr "Tire Iron II"
+
+msgid "WEAPON_TIRE_IRON_I"
+msgstr "Tire Iron I"
+
+msgid "PROJ_THROWING_KNIVES_SHOT"
+msgstr "Throwing Knives Shot"
+
+msgid "WEAPON_THROWING_KNIVES_IV"
+msgstr "Throwing Knives IV"
+
+msgid "WEAPON_THROWING_KNIVES_III"
+msgstr "Throwing Knives III"
+
+msgid "WEAPON_THROWING_KNIVES_II"
+msgstr "Throwing Knives II"
+
+msgid "WEAPON_THROWING_KNIVES_I"
+msgstr "Throwing Knives I"
+
+msgid "WEAPON_POCKET_TURRET_IV"
+msgstr "Pocket Turret IV"
+
+msgid "WEAPON_POCKET_TURRET_III"
+msgstr "Pocket Turret III"
+
+msgid "WEAPON_POCKET_TURRET_II"
+msgstr "Pocket Turret II"
+
+msgid "WEAPON_POCKET_TURRET_I"
+msgstr "Pocket Turret I"
+
+msgid "PROJ_FLAME_TURRET_SHOT"
+msgstr "Flame Turret Shot"
+
+msgid "WEAPON_FLAME_TURRET_IV"
+msgstr "Flame Turret IV"
+
+msgid "WEAPON_FLAME_TURRET_III"
+msgstr "Flame Turret III"
+
+msgid "WEAPON_FLAME_TURRET_II"
+msgstr "Flame Turret II"
+
+msgid "WEAPON_FLAME_TURRET_I"
+msgstr "Flame Turret I"
+
+msgid "WEAPON_TESLA_POST_IV"
+msgstr "Tesla Post IV"
+
+msgid "WEAPON_TESLA_POST_III"
+msgstr "Tesla Post III"
+
+msgid "WEAPON_TESLA_POST_II"
+msgstr "Tesla Post II"
+
+msgid "WEAPON_TESLA_POST_I"
+msgstr "Tesla Post I"
+
+msgid "WEAPON_MORTAR_NEST_IV"
+msgstr "Mortar Nest IV"
+
+msgid "WEAPON_MORTAR_NEST_III"
+msgstr "Mortar Nest III"
+
+msgid "WEAPON_MORTAR_NEST_II"
+msgstr "Mortar Nest II"
+
+msgid "WEAPON_MORTAR_NEST_I"
+msgstr "Mortar Nest I"
+
+msgid "PROJ_WASP_DRONE_SHOT"
+msgstr "Wasp Drone Shot"
+
+msgid "WEAPON_WASP_DRONE_IV"
+msgstr "Wasp Drone IV"
+
+msgid "WEAPON_WASP_DRONE_III"
+msgstr "Wasp Drone III"
+
+msgid "WEAPON_WASP_DRONE_II"
+msgstr "Wasp Drone II"
+
+msgid "WEAPON_WASP_DRONE_I"
+msgstr "Wasp Drone I"
+
+msgid "WEAPON_ZAP_DRONE_IV"
+msgstr "Zap Drone IV"
+
+msgid "WEAPON_ZAP_DRONE_III"
+msgstr "Zap Drone III"
+
+msgid "WEAPON_ZAP_DRONE_II"
+msgstr "Zap Drone II"
+
+msgid "WEAPON_ZAP_DRONE_I"
+msgstr "Zap Drone I"
+
+msgid "WEAPON_TIP_JAR_PISTOL_IV"
+msgstr "Tip Jar Pistol IV"
+
+msgid "WEAPON_TIP_JAR_PISTOL_III"
+msgstr "Tip Jar Pistol III"
+
+msgid "WEAPON_TIP_JAR_PISTOL_II"
+msgstr "Tip Jar Pistol II"
+
+msgid "WEAPON_TIP_JAR_PISTOL_I"
+msgstr "Tip Jar Pistol I"
+
+msgid "WEAPON_KINETIC_RIFLE_IV"
+msgstr "Kinetic Rifle IV"
+
+msgid "WEAPON_KINETIC_RIFLE_III"
+msgstr "Kinetic Rifle III"
+
+msgid "WEAPON_KINETIC_RIFLE_II"
+msgstr "Kinetic Rifle II"
+
+msgid "WEAPON_KINETIC_RIFLE_I"
+msgstr "Kinetic Rifle I"
+
+msgid "PROJ_SIEGE_GUN_SHOT"
+msgstr "Siege Gun Shot"
+
+msgid "WEAPON_SIEGE_GUN_IV"
+msgstr "Siege Gun IV"
+
+msgid "WEAPON_SIEGE_GUN_III"
+msgstr "Siege Gun III"
+
+msgid "WEAPON_SIEGE_GUN_II"
+msgstr "Siege Gun II"
+
+msgid "WEAPON_SIEGE_GUN_I"
+msgstr "Siege Gun I"
+
+msgid "WEAPON_SHOW_OFF_IV"
+msgstr "Show Off IV"
+
+msgid "WEAPON_SHOW_OFF_III"
+msgstr "Show Off III"
+
+msgid "WEAPON_SHOW_OFF_II"
+msgstr "Show Off II"
+
+msgid "WEAPON_SHOW_OFF_I"
+msgstr "Show Off I"
+
+msgid "WEAPON_CORNERED_RAT_IV"
+msgstr "Cornered Rat IV"
+
+msgid "WEAPON_CORNERED_RAT_III"
+msgstr "Cornered Rat III"
+
+msgid "WEAPON_CORNERED_RAT_II"
+msgstr "Cornered Rat II"
+
+msgid "WEAPON_CORNERED_RAT_I"
+msgstr "Cornered Rat I"
+
+msgid "WEAPON_PERSONAL_SPACE_IV"
+msgstr "Personal Space IV"
+
+msgid "WEAPON_PERSONAL_SPACE_III"
+msgstr "Personal Space III"
+
+msgid "WEAPON_PERSONAL_SPACE_II"
+msgstr "Personal Space II"
+
+msgid "WEAPON_PERSONAL_SPACE_I"
+msgstr "Personal Space I"
+
+msgid "PROJ_ELEPHANT_GUN_SHOT"
+msgstr "Elephant Gun Shot"
+
+msgid "WEAPON_ELEPHANT_GUN_IV"
+msgstr "Elephant Gun IV"
+
+msgid "WEAPON_ELEPHANT_GUN_III"
+msgstr "Elephant Gun III"
+
+msgid "WEAPON_ELEPHANT_GUN_II"
+msgstr "Elephant Gun II"
+
+msgid "WEAPON_ELEPHANT_GUN_I"
+msgstr "Elephant Gun I"
+
+msgid "PROJ_SEEKER_MISSILE_SHOT"
+msgstr "Seeker Missile Shot"
+
+msgid "WEAPON_SEEKER_MISSILE_IV"
+msgstr "Seeker Missile IV"
+
+msgid "WEAPON_SEEKER_MISSILE_III"
+msgstr "Seeker Missile III"
+
+msgid "WEAPON_SEEKER_MISSILE_II"
+msgstr "Seeker Missile II"
+
+msgid "WEAPON_SEEKER_MISSILE_I"
+msgstr "Seeker Missile I"
+
+msgid "WEAPON_OVERCLOCKER_IV"
+msgstr "Overclocker IV"
+
+msgid "WEAPON_OVERCLOCKER_III"
+msgstr "Overclocker III"
+
+msgid "WEAPON_OVERCLOCKER_II"
+msgstr "Overclocker II"
+
+msgid "WEAPON_OVERCLOCKER_I"
+msgstr "Overclocker I"

@@ -1,4 +1,4 @@
-// Burstback. Run from the project root with the toolchain in ENEMY_ART_GUIDE.md.
+// Burstback. Run from the project root with the toolchain in docs/art_guide.md.
 const fs=require('node:fs'),path=require('node:path'),sharp=require('sharp');
 const {createCanvas,Path2D,loadImage}=require('@napi-rs/canvas');
 const {execFileSync}=require('node:child_process');

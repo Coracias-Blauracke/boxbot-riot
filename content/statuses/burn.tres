@@ -13,6 +13,11 @@ script = ExtResource("2_scale")
 axis = 1
 stat = 24
 
+[sub_resource type="Resource" id="s_elemental"]
+script = ExtResource("2_scale")
+axis = 1
+stat = 7
+
 [sub_resource type="Resource" id="s_rate"]
 script = ExtResource("2_scale")
 axis = 2
@@ -20,8 +25,13 @@ stat = 36
 
 [sub_resource type="Resource" id="s_spread"]
 script = ExtResource("2_scale")
-axis = 5
+axis = 6
 stat = 43
+
+[sub_resource type="Resource" id="s_targets"]
+script = ExtResource("2_scale")
+axis = 8
+stat = 46
 
 [sub_resource type="Resource" id="s_stacks"]
 script = ExtResource("2_scale")
@@ -36,9 +46,9 @@ tick_count = 5
 max_stacks = 1
 tick_interval = 0.5
 refresh_mode = 0
-damage_per_stack = 1.0
+damage_per_stack = 3.0
 damage_type = 5
-damage_counter = 15
+damage_counter = 14
 spread_radius = 180.0
-max_targets = 3
-scaling = Array[ExtResource("2_scale")]([SubResource("s_chance"), SubResource("s_damage"), SubResource("s_rate"), SubResource("s_spread"), SubResource("s_stacks")])
+max_targets = 1
+scaling = Array[ExtResource("2_scale")]([SubResource("s_chance"), SubResource("s_damage"), SubResource("s_elemental"), SubResource("s_rate"), SubResource("s_spread"), SubResource("s_targets"), SubResource("s_stacks")])

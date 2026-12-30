@@ -1,0 +1,472 @@
+{
+  "version": 1,
+  "pixels_per_unit": 2,
+  "ground": "#2b231f",
+  "backdrop": "#1f1a16",
+  "pieces": [
+    {
+      "id": "top_rubble_a",
+      "kind": "band_top",
+      "rect": [
+        2832,
+        228,
+        708,
+        216
+      ],
+      "pivot": [
+        353,
+        190
+      ],
+      "stride": 512,
+      "mirror": true
+    },
+    {
+      "id": "top_rubble_b",
+      "kind": "band_top",
+      "rect": [
+        916,
+        220,
+        772,
+        216
+      ],
+      "pivot": [
+        385,
+        189
+      ],
+      "stride": 576,
+      "mirror": true
+    },
+    {
+      "id": "top_rubble_c",
+      "kind": "band_top",
+      "rect": [
+        2052,
+        8,
+        836,
+        204
+      ],
+      "pivot": [
+        417,
+        185
+      ],
+      "stride": 640,
+      "mirror": true
+    },
+    {
+      "id": "top_rubble_d",
+      "kind": "band_top",
+      "rect": [
+        8,
+        8,
+        900,
+        212
+      ],
+      "pivot": [
+        449,
+        185
+      ],
+      "stride": 704,
+      "mirror": true
+    },
+    {
+      "id": "bottom_rubble_a",
+      "kind": "band_bottom",
+      "rect": [
+        2052,
+        436,
+        708,
+        220
+      ],
+      "pivot": [
+        353,
+        29
+      ],
+      "stride": 512,
+      "mirror": true
+    },
+    {
+      "id": "bottom_rubble_b",
+      "kind": "band_bottom",
+      "rect": [
+        2052,
+        220,
+        772,
+        208
+      ],
+      "pivot": [
+        385,
+        22
+      ],
+      "stride": 576,
+      "mirror": true
+    },
+    {
+      "id": "bottom_rubble_c",
+      "kind": "band_bottom",
+      "rect": [
+        2896,
+        8,
+        836,
+        212
+      ],
+      "pivot": [
+        417,
+        23
+      ],
+      "stride": 640,
+      "mirror": true
+    },
+    {
+      "id": "bottom_rubble_d",
+      "kind": "band_bottom",
+      "rect": [
+        916,
+        8,
+        900,
+        204
+      ],
+      "pivot": [
+        449,
+        22
+      ],
+      "stride": 704,
+      "mirror": true
+    },
+    {
+      "id": "side_rubble_a",
+      "kind": "band_side",
+      "rect": [
+        224,
+        228,
+        208,
+        704
+      ],
+      "pivot": [
+        184,
+        353
+      ],
+      "stride": 512,
+      "mirror": true
+    },
+    {
+      "id": "side_rubble_b",
+      "kind": "band_side",
+      "rect": [
+        8,
+        228,
+        208,
+        768
+      ],
+      "pivot": [
+        186,
+        385
+      ],
+      "stride": 576,
+      "mirror": true
+    },
+    {
+      "id": "side_rubble_c",
+      "kind": "band_side",
+      "rect": [
+        3740,
+        8,
+        220,
+        832
+      ],
+      "pivot": [
+        192,
+        417
+      ],
+      "stride": 640,
+      "mirror": true
+    },
+    {
+      "id": "side_rubble_d",
+      "kind": "band_side",
+      "rect": [
+        1824,
+        8,
+        220,
+        896
+      ],
+      "pivot": [
+        187,
+        449
+      ],
+      "stride": 704,
+      "mirror": true
+    },
+    {
+      "id": "corner_top_left",
+      "kind": "corner_top_left",
+      "rect": [
+        440,
+        444,
+        512,
+        500
+      ],
+      "pivot": [
+        189,
+        181
+      ],
+      "stride": 0,
+      "mirror": false
+    },
+    {
+      "id": "corner_top_right",
+      "kind": "corner_top_right",
+      "rect": [
+        960,
+        444,
+        512,
+        508
+      ],
+      "pivot": [
+        321,
+        189
+      ],
+      "stride": 0,
+      "mirror": false
+    },
+    {
+      "id": "corner_bottom_left",
+      "kind": "corner_bottom_left",
+      "rect": [
+        2768,
+        452,
+        512,
+        500
+      ],
+      "pivot": [
+        191,
+        321
+      ],
+      "stride": 0,
+      "mirror": false
+    },
+    {
+      "id": "corner_bottom_right",
+      "kind": "corner_bottom_right",
+      "rect": [
+        2052,
+        664,
+        512,
+        508
+      ],
+      "pivot": [
+        321,
+        321
+      ],
+      "stride": 0,
+      "mirror": false
+    },
+    {
+      "id": "top_adit",
+      "kind": "prop_top",
+      "rect": [
+        3288,
+        812,
+        348,
+        212
+      ],
+      "pivot": [
+        173,
+        126
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "top_brace",
+      "kind": "prop_top",
+      "rect": [
+        2572,
+        664,
+        168,
+        204
+      ],
+      "pivot": [
+        84,
+        120
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "top_lamps",
+      "kind": "prop_top",
+      "rect": [
+        440,
+        228,
+        308,
+        208
+      ],
+      "pivot": [
+        153,
+        125
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "top_collapse",
+      "kind": "prop_top",
+      "rect": [
+        1752,
+        912,
+        260,
+        212
+      ],
+      "pivot": [
+        130,
+        127
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "bottom_pickaxe",
+      "kind": "prop_bottom",
+      "rect": [
+        1480,
+        816,
+        264,
+        244
+      ],
+      "pivot": [
+        131,
+        148
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "bottom_lantern",
+      "kind": "prop_bottom",
+      "rect": [
+        3548,
+        228,
+        132,
+        212
+      ],
+      "pivot": [
+        66,
+        125
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "bottom_fence",
+      "kind": "prop_bottom",
+      "rect": [
+        3644,
+        848,
+        348,
+        244
+      ],
+      "pivot": [
+        172,
+        145
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "bottom_ore",
+      "kind": "prop_bottom",
+      "rect": [
+        224,
+        952,
+        252,
+        176
+      ],
+      "pivot": [
+        126,
+        123
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "bottom_split",
+      "kind": "prop_bottom",
+      "rect": [
+        484,
+        952,
+        240,
+        204
+      ],
+      "pivot": [
+        119,
+        107
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "side_lamp",
+      "kind": "prop_side",
+      "rect": [
+        3496,
+        452,
+        192,
+        224
+      ],
+      "pivot": [
+        125,
+        111
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "side_vein",
+      "kind": "prop_side",
+      "rect": [
+        756,
+        228,
+        132,
+        144
+      ],
+      "pivot": [
+        84,
+        71
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "side_shoring",
+      "kind": "prop_side",
+      "rect": [
+        1480,
+        444,
+        208,
+        364
+      ],
+      "pivot": [
+        130,
+        180
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "side_cave_in",
+      "kind": "prop_side",
+      "rect": [
+        3288,
+        452,
+        200,
+        352
+      ],
+      "pivot": [
+        129,
+        175
+      ],
+      "stride": 0,
+      "mirror": true
+    }
+  ]
+}

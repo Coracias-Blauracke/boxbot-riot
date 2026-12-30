@@ -38,9 +38,22 @@ func _ready() -> void:
 		model.weapons_changed.connect(_on_weapons_changed)
 		_on_weapons_changed()
 
-func _get_move_direction(_delta: float) -> Vector2:
+var _swarm_delay := 0.0
+var last_direction := Vector2.ZERO
+
+func accept_contact(gap: float) -> bool:
+	if gap <= 0.0:
+		return true
+	if _swarm_delay > 0.0:
+		return false
+	_swarm_delay = gap
+	return true
+
+func _get_move_direction(delta: float) -> Vector2:
+	_swarm_delay = maxf(0.0, _swarm_delay - delta)
 	var direction := motion.get_direction()
-	return direction.normalized() if direction.length() > 1.0 else direction
+	last_direction = direction.normalized() if direction.length() > 1.0 else direction
+	return last_direction
 
 func _on_weapons_changed() -> void:
 	($WeaponMount as WeaponMount).sync(self)
@@ -75,3 +88,8 @@ func _set_downed(downed: bool) -> void:
 	# is only so a corpse is not left ringed by floating blades.
 	($WeaponMount as Node2D).visible = not downed
 	queue_redraw()
+
+## The model counts steps by how far the body really went.
+func _advance_gait(moved: Vector2, delta: float) -> void:
+	super(moved, delta)
+	model.walk(moved.length())

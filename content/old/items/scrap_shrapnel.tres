@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="1_item_data"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="2_dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_blast_on_event.gd" id="3_effect_blast_on_event"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="4_blast_data"]
+
+[sub_resource type="Resource" id="blast_data_1"]
+script = ExtResource("4_blast_data")
+radius = 170.0
+base_damage = 6.0
+
+[sub_resource type="Resource" id="blast_on_event_2"]
+script = ExtResource("3_effect_blast_on_event")
+occasion = 2
+blast = SubResource("blast_data_1")
+on_the_other = false
+
+[resource]
+script = ExtResource("1_item_data")
+display_key = "ITEM_SCRAP_SHRAPNEL"
+tier = 2
+base_price = 30
+dynamic_effects = Array[ExtResource("2_dynamic_effect")]([SubResource("blast_on_event_2")])

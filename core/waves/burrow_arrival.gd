@@ -109,9 +109,4 @@ func frame() -> int:
 func floor_point() -> Vector2:
 	if enemy == null:
 		return point
-	var book := enemy.flipbook
-	if book is LayeredFlipbookData:
-		return point + Vector2(0.0, (book as LayeredFlipbookData).shadow_centre().y)
-	if book != null:
-		return point + Vector2(0.0, book.offset.y + book.frame_size().y * 0.42)
-	return point + Vector2(0.0, enemy.collider_radius)
+	return point + Vector2(0.0, enemy.floor_line())

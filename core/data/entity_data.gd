@@ -39,6 +39,30 @@ extends ShopEntryData
 func drawn_radius() -> float:
 	return visual_radius if visual_radius > 0.0 else collider_radius
 
+## How far below its centre the body stands on the ground.
+func floor_line() -> float:
+	if appearance != null:
+		return appearance.foot_y + appearance.foot_size().y * 0.5
+	if flipbook is LayeredFlipbookData:
+		return (flipbook as LayeredFlipbookData).shadow_centre().y
+	if flipbook != null:
+		return flipbook.offset.y + flipbook.frame_size().y * 0.42
+	return collider_radius
+
+## How much wider than its collider a body may count against a wall. Any more and
+## a long creature could not touch a robot backed into a corner.
+const FOOTPRINT_REACH := 16.0
+
+## The ground the body covers off its centre: how far to either side, as wide as
+## its shadow, and how far down. What keeps it off the arena's walls.
+func footprint() -> Vector2:
+	var side := drawn_radius()
+	if appearance == null and flipbook is LayeredFlipbookData:
+		side = (flipbook as LayeredFlipbookData).shadow_radii().x
+	elif appearance == null and flipbook != null:
+		side = flipbook.frame_size().x * flipbook.shadow_scale
+	return Vector2(minf(side, collider_radius + FOOTPRINT_REACH), maxf(0.0, floor_line()))
+
 @export_group("Logic")
 @export var base_stats: Array[StatModifier] = []
 

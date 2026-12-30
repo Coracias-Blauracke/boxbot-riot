@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/weapons/meat_tenderizer/weapon.png" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_3"]
+[ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
+[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="ext_6"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_7"]
+[ext_resource type="Resource" path="res://content/statuses/corrode.tres" id="ext_8"]
+[ext_resource type="Resource" path="res://content/weapon_looks/meat_tenderizer.tres" id="ext_9"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_10"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_11"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_12"]
+[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_13"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("ext_2")
+stat = 5
+value = 123.0
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("ext_2")
+stat = 11
+value = 200.0
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("ext_2")
+stat = 9
+value = 0.05
+
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("ext_4")
+base_interval = 0.2
+
+[sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_6")
+status = ExtResource("ext_8")
+base_chance = 1.0
+
+[sub_resource type="Resource" id="sub_6"]
+script = ExtResource("ext_7")
+motion = 2
+reach = 175.0
+hitbox_radius = 100.0
+windup_time = 0.43
+strike_time = 0.35
+return_time = 0.3
+knockback = 300.0
+
+[sub_resource type="Resource" id="sub_7"]
+script = ExtResource("ext_11")
+
+[sub_resource type="Resource" id="sub_8"]
+script = ExtResource("ext_13")
+
+[resource]
+script = ExtResource("ext_10")
+firing = SubResource("sub_4")
+spread = SubResource("sub_7")
+targeting = SubResource("sub_8")
+delivery = 1
+melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_6")])
+tags = Array[StringName]([&"blade"])
+look = ExtResource("ext_9")
+collider_radius = 13.0
+base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
+innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_5")])
+display_key = "WEAPON_MEAT_TENDERIZER_IV"
+icon = ExtResource("ext_1")
+tier = 4
+base_price = 170

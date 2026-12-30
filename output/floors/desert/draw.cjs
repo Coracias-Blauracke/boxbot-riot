@@ -12,9 +12,9 @@ const PALETTES = {
         mineral: '#525762', paint: '#515e50', metal: '#715737',
     },
     moon_ruins: {
-        base: '#293745', light: '#657788', drift: '#18232f',
-        ink: '#18232e', seam: '#24303b', face: '#414f5d', rim: '#556170',
-        mineral: '#515365', paint: '#3b5961', metal: '#70583a',
+        base: '#423e36', light: '#827969', drift: '#28251f',
+        ink: '#24221f', seam: '#37332c', face: '#5b564b', rim: '#716953',
+        mineral: '#695945', paint: '#56574f', metal: '#896640',
     },
     fossil_bed: {
         base: '#3e342e', light: '#796651', drift: '#261f1b',
@@ -22,15 +22,15 @@ const PALETTES = {
         mineral: '#505055', paint: '#655238', metal: '#445455',
     },
     amethyst: {
-        base: '#47424e', light: '#78717f', drift: '#2e2933',
-        ink: '#2c2732', seam: '#383441', face: '#595365', rim: '#696073',
-        mineral: '#515864', paint: '#65557a', metal: '#435b66',
+        base: '#503e37', light: '#907361', drift: '#302621',
+        ink: '#2b211e', seam: '#44332c', face: '#675043', rim: '#806757',
+        mineral: '#847059', paint: '#886342', metal: '#645d52',
     },
     // White sand at night keeps the pale mineral edges below the HUD text.
     white_sand: {
-        base: '#344453', light: '#72889a', drift: '#202936',
-        ink: '#1b2935', seam: '#313b4b', face: '#48576b', rim: '#59636c',
-        mineral: '#735331', paint: '#23655d', metal: '#63517a',
+        base: '#575044', light: '#928674', drift: '#383228',
+        ink: '#332e26', seam: '#494237', face: '#6f6758', rim: '#847866',
+        mineral: '#867052', paint: '#797568', metal: '#77604d',
     },
     sandstone: {
         base: '#4d4034', light: '#8a775b', drift: '#2c2722',
@@ -43,9 +43,9 @@ const PALETTES = {
         mineral: '#345d54', paint: '#83541f', metal: '#405d79',
     },
     basalt: {
-        base: '#383541', light: '#716972', drift: '#201e29',
-        ink: '#211f29', seam: '#322e3b', face: '#534f62', rim: '#665d71',
-        mineral: '#76502d', paint: '#895120', metal: '#31635d',
+        base: '#302e2b', light: '#696258', drift: '#191816',
+        ink: '#191816', seam: '#282622', face: '#49453f', rim: '#605949',
+        mineral: '#77583b', paint: '#87633d', metal: '#59584e',
     },
 };
 

@@ -25,6 +25,10 @@ var distance_travelled: float = 0.0
 ## one extra pierce" needs nothing more than writing here.
 var pierce_left: int = 0
 var bounce_left: int = 0
+## Ricochets already behind it.
+var bounces: int = 0
+## The shot may pick whoever fired it as the next target and bounce off them.
+var may_return_to_shooter: bool = false
 
 ## Damage actually dealt to this target, filled in after the target's pipeline.
 var damage_dealt: float = 0.0

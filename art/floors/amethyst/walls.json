@@ -1,0 +1,472 @@
+{
+  "version": 1,
+  "pixels_per_unit": 2,
+  "ground": "#2f2520",
+  "backdrop": "#201916",
+  "pieces": [
+    {
+      "id": "top_rubble_a",
+      "kind": "band_top",
+      "rect": [
+        2032,
+        232,
+        700,
+        216
+      ],
+      "pivot": [
+        350,
+        188
+      ],
+      "stride": 512,
+      "mirror": true
+    },
+    {
+      "id": "top_rubble_b",
+      "kind": "band_top",
+      "rect": [
+        8,
+        232,
+        764,
+        216
+      ],
+      "pivot": [
+        382,
+        188
+      ],
+      "stride": 576,
+      "mirror": true
+    },
+    {
+      "id": "top_rubble_c",
+      "kind": "band_top",
+      "rect": [
+        2032,
+        8,
+        828,
+        216
+      ],
+      "pivot": [
+        414,
+        188
+      ],
+      "stride": 640,
+      "mirror": true
+    },
+    {
+      "id": "top_rubble_d",
+      "kind": "band_top",
+      "rect": [
+        8,
+        8,
+        892,
+        216
+      ],
+      "pivot": [
+        446,
+        188
+      ],
+      "stride": 704,
+      "mirror": true
+    },
+    {
+      "id": "top_detail_a",
+      "kind": "prop_top",
+      "rect": [
+        2544,
+        456,
+        344,
+        212
+      ],
+      "pivot": [
+        171,
+        126
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "top_detail_b",
+      "kind": "prop_top",
+      "rect": [
+        3444,
+        940,
+        196,
+        212
+      ],
+      "pivot": [
+        98,
+        126
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "top_detail_c",
+      "kind": "prop_top",
+      "rect": [
+        2768,
+        700,
+        296,
+        212
+      ],
+      "pivot": [
+        147,
+        126
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "top_detail_d",
+      "kind": "prop_top",
+      "rect": [
+        2768,
+        920,
+        228,
+        212
+      ],
+      "pivot": [
+        114,
+        126
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "bottom_rubble_a",
+      "kind": "band_bottom",
+      "rect": [
+        2740,
+        232,
+        700,
+        216
+      ],
+      "pivot": [
+        350,
+        28
+      ],
+      "stride": 512,
+      "mirror": true
+    },
+    {
+      "id": "bottom_rubble_b",
+      "kind": "band_bottom",
+      "rect": [
+        780,
+        232,
+        764,
+        216
+      ],
+      "pivot": [
+        382,
+        28
+      ],
+      "stride": 576,
+      "mirror": true
+    },
+    {
+      "id": "bottom_rubble_c",
+      "kind": "band_bottom",
+      "rect": [
+        2868,
+        8,
+        828,
+        216
+      ],
+      "pivot": [
+        414,
+        28
+      ],
+      "stride": 640,
+      "mirror": true
+    },
+    {
+      "id": "bottom_rubble_d",
+      "kind": "band_bottom",
+      "rect": [
+        908,
+        8,
+        892,
+        216
+      ],
+      "pivot": [
+        446,
+        28
+      ],
+      "stride": 704,
+      "mirror": true
+    },
+    {
+      "id": "bottom_detail_a",
+      "kind": "prop_bottom",
+      "rect": [
+        2896,
+        456,
+        344,
+        236
+      ],
+      "pivot": [
+        171,
+        154
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "bottom_detail_b",
+      "kind": "prop_bottom",
+      "rect": [
+        8,
+        968,
+        196,
+        184
+      ],
+      "pivot": [
+        98,
+        104
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "bottom_detail_c",
+      "kind": "prop_bottom",
+      "rect": [
+        3072,
+        700,
+        296,
+        216
+      ],
+      "pivot": [
+        147,
+        136
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "bottom_detail_d",
+      "kind": "prop_bottom",
+      "rect": [
+        3004,
+        924,
+        228,
+        204
+      ],
+      "pivot": [
+        114,
+        122
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "bottom_detail_e",
+      "kind": "prop_bottom",
+      "rect": [
+        3672,
+        844,
+        260,
+        192
+      ],
+      "pivot": [
+        130,
+        112
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "side_rubble_a",
+      "kind": "band_side",
+      "rect": [
+        3448,
+        232,
+        216,
+        700
+      ],
+      "pivot": [
+        188,
+        350
+      ],
+      "stride": 512,
+      "mirror": true
+    },
+    {
+      "id": "side_rubble_b",
+      "kind": "band_side",
+      "rect": [
+        1552,
+        232,
+        216,
+        764
+      ],
+      "pivot": [
+        188,
+        382
+      ],
+      "stride": 576,
+      "mirror": true
+    },
+    {
+      "id": "side_rubble_c",
+      "kind": "band_side",
+      "rect": [
+        3704,
+        8,
+        216,
+        828
+      ],
+      "pivot": [
+        188,
+        414
+      ],
+      "stride": 640,
+      "mirror": true
+    },
+    {
+      "id": "side_rubble_d",
+      "kind": "band_side",
+      "rect": [
+        1808,
+        8,
+        216,
+        892
+      ],
+      "pivot": [
+        188,
+        446
+      ],
+      "stride": 704,
+      "mirror": true
+    },
+    {
+      "id": "side_detail_a",
+      "kind": "prop_side",
+      "rect": [
+        3248,
+        456,
+        192,
+        184
+      ],
+      "pivot": [
+        106,
+        91
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "side_detail_b",
+      "kind": "prop_side",
+      "rect": [
+        1776,
+        908,
+        204,
+        244
+      ],
+      "pivot": [
+        106,
+        121
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "side_detail_c",
+      "kind": "prop_side",
+      "rect": [
+        2544,
+        676,
+        216,
+        304
+      ],
+      "pivot": [
+        106,
+        152
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "side_detail_d",
+      "kind": "prop_side",
+      "rect": [
+        3240,
+        924,
+        196,
+        216
+      ],
+      "pivot": [
+        106,
+        107
+      ],
+      "stride": 0,
+      "mirror": true
+    },
+    {
+      "id": "corner_top_left",
+      "kind": "corner_top_left",
+      "rect": [
+        8,
+        456,
+        504,
+        504
+      ],
+      "pivot": [
+        188,
+        188
+      ],
+      "stride": 0,
+      "mirror": false
+    },
+    {
+      "id": "corner_top_right",
+      "kind": "corner_top_right",
+      "rect": [
+        520,
+        456,
+        504,
+        504
+      ],
+      "pivot": [
+        316,
+        188
+      ],
+      "stride": 0,
+      "mirror": false
+    },
+    {
+      "id": "corner_bottom_left",
+      "kind": "corner_bottom_left",
+      "rect": [
+        1032,
+        456,
+        504,
+        504
+      ],
+      "pivot": [
+        188,
+        316
+      ],
+      "stride": 0,
+      "mirror": false
+    },
+    {
+      "id": "corner_bottom_right",
+      "kind": "corner_bottom_right",
+      "rect": [
+        2032,
+        456,
+        504,
+        504
+      ],
+      "pivot": [
+        316,
+        316
+      ],
+      "stride": 0,
+      "mirror": false
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/projectile_data.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_3"]
+
+[resource]
+script = ExtResource("ext_2")
+speed = 620.0
+lifetime = 1.5
+expires_at_range = true
+tint = Color(1, 0.5411765, 0.1882353, 1)
+shape = 3
+collider_radius = 22.0
+display_key = "PROJ_NEST_TORCH_SHOT"

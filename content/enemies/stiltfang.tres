@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/effects/library/effect_spawn.gd" id="90_spawnfx"]
 [ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="90_effectbase"]
-[ext_resource type="Resource" path="res://content/pickups/scrap_small.tres" id="90_drop"]
+[ext_resource type="Resource" path="res://content/pickups/scrap_medium.tres" id="90_drop"]
 [ext_resource type="Script" path="res://core/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_mod"]
 [ext_resource type="Script" path="res://core/behaviors/intercept_behavior.gd" id="3_intercept"]
@@ -14,19 +14,19 @@
 script = ExtResource("2_mod")
 stat = 0
 modifier_type = 0
-value = 30.0
+value = 900.0
 
 [sub_resource type="Resource" id="Resource_speed"]
 script = ExtResource("2_mod")
 stat = 14
 modifier_type = 0
-value = 300.0
+value = 290.0
 
 [sub_resource type="Resource" id="Resource_damage"]
 script = ExtResource("2_mod")
 stat = 5
 modifier_type = 0
-value = 8.0
+value = 14.0
 
 [sub_resource type="Resource" id="Resource_intercept"]
 script = ExtResource("3_intercept")
@@ -44,7 +44,7 @@ position = Vector2(0, 0)
 [sub_resource type="Resource" id="drop"]
 script = ExtResource("90_spawnfx")
 data = ExtResource("90_drop")
-count = 1
+count = 3
 trigger = 0
 
 [resource]

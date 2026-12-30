@@ -31,7 +31,12 @@ var player_index: int = 0
 
 var offers: Array[ShopOffer] = []
 var wave_number: int = 0
+## Keep sales separate from the final inventory for the run report.
+var sales: Array[Dictionary] = []
 var rerolls_used: int = 0
+## Of those, how many cost nothing because the shop had been bought empty. They
+## do not make the next one dearer.
+var _free_rerolls: int = 0
 var is_ready: bool = false
 
 ## What the NEXT reroll actually costs this buyer, and in what. Three plain
@@ -50,6 +55,7 @@ var reroll_uses_stat_payment: bool = false
 func open(host: EntityModel, p_wave_number: int, rng: RunRandom) -> void:
 	wave_number = p_wave_number
 	rerolls_used = 0
+	_free_rerolls = 0
 	set_ready(false)
 	_roll(host, rng)
 
@@ -86,6 +92,7 @@ func _quote(
 	event.buyer = host
 	event.entry = entry
 	event.is_reroll = is_reroll
+	event.rerolls_used = rerolls_used
 	event.base_price = base
 	event.price = base
 
@@ -98,12 +105,28 @@ func _quote(
 ##
 ## The AUTHORED cost, before any effect has had its say - what quote_reroll
 ## starts from. What the player actually pays is `reroll_price`.
+##
+## NOTHING once every offer has been bought: there is no other way to spend.
 func reroll_cost() -> int:
-	if data == null:
+	if data == null or is_sold_out():
 		return 0
 	return maxi(0, roundi(
-		float(data.reroll_base_cost) * pow(data.reroll_cost_growth, float(rerolls_used))
+		float(data.reroll_base_cost) * pow(data.reroll_cost_growth, float(rerolls_used - _free_rerolls))
 	))
+
+func is_sold_out() -> bool:
+	return not offers.is_empty() and next_unsold(0) < 0
+
+## The offer still for sale nearest to `index`: to the right first, then to the
+## left. -1 when everything has been bought.
+func next_unsold(index: int) -> int:
+	for i in range(index, offers.size()):
+		if not offers[i].sold:
+			return i
+	for i in range(mini(index, offers.size()) - 1, -1, -1):
+		if not offers[i].sold:
+			return i
+	return -1
 
 # --- transactions ----------------------------------------------------------
 
@@ -166,6 +189,7 @@ func sell(host: EntityModel, entry: ShopEntryData) -> bool:
 
 	var refund := data.sell_price_for(entry)
 	entry.release(host)
+	sales.append({"wave": wave_number, "entry": entry})
 
 	# Deliberately NOT add_currency(): that also credits CURRENCY_EARNED, and a
 	# buy-then-sell loop would then farm every "for each 500 earned" effect for
@@ -194,6 +218,8 @@ func reroll(host: EntityModel, rng: RunRandom) -> bool:
 
 	_pay(host, event)
 	rerolls_used += 1
+	if is_sold_out():
+		_free_rerolls += 1
 	host.counters.add(CounterTypes.Counter.REROLLS_USED)
 	_roll(host, rng)
 	host.notify(Hooks.Hook.ON_REROLL, event)
@@ -216,14 +242,19 @@ func _refresh_reroll_quote(host: EntityModel) -> void:
 # pays in max HP want completely different numbers.
 
 func _can_pay(host: EntityModel, event: PriceEvent) -> bool:
-	if not event.uses_stat_payment:
-		return host.can_afford(event.price)
+	return can_pay(host, event.price, event.uses_stat_payment, event.pay_with_stat)
+
+## The same question for a price already quoted, so a card can say whether it is
+## within reach by the rule the till itself uses.
+func can_pay(host: EntityModel, price: int, uses_stat: bool, stat: StatTypes.Stat) -> bool:
+	if not uses_stat:
+		return host.can_afford(price)
 
 	# Must leave something behind. Paying a stat down to its floor lets a
 	# purchase kill the buyer, or divides by zero further along the chain.
-	var available := host.stats.get_stat(event.pay_with_stat)
-	var floor_value: float = StatTypes.FLOORS.get(event.pay_with_stat, 0.0)
-	return available - float(event.price) > floor_value
+	var available := host.stats.get_stat(stat)
+	var floor_value: float = StatTypes.FLOORS.get(stat, 0.0)
+	return available - float(price) > floor_value
 
 func _pay(host: EntityModel, event: PriceEvent) -> void:
 	if not event.uses_stat_payment:
@@ -235,6 +266,9 @@ func _pay(host: EntityModel, event: PriceEvent) -> void:
 	)
 
 # --- rolling ---------------------------------------------------------------
+
+## For play-testing, from the debug menu: nothing out of content/old/.
+var new_only: bool = false
 
 func _roll(host: EntityModel, rng: RunRandom) -> void:
 	offers.clear()
@@ -253,6 +287,9 @@ func _roll(host: EntityModel, rng: RunRandom) -> void:
 	event.candidates = data.all_candidates()
 
 	host.pipeline(Hooks.Hook.ROLL_SHOP_ITEMS, event)
+	# After the effects, so that none of them can put a limited item back.
+	event.candidates.assign(event.candidates.filter(func(entry: ShopEntryData) -> bool:
+		return entry == null or (entry.is_offered_to(host) and not (new_only and entry.is_old()))))
 
 	var taken: Array[ShopEntryData] = []
 	for slot in maxi(0, event.offer_count):
@@ -262,7 +299,22 @@ func _roll(host: EntityModel, rng: RunRandom) -> void:
 		var want_weapon := rng.chance(
 			RunRandom.Stream.SHOP, data.weapon_offer_chance, player_index
 		)
-		var entry := _draw(event, rng, taken, want_weapon)
+		var opening := wave_number <= data.opening_weapon_waves and rerolls_used == 0 and host.has_free_weapon_slot()
+		var entry: ShopEntryData
+		if opening and slot == 0 and event.weight_for_tier(1) > 0.0:
+			var starters: Array = []
+			for candidate in event.candidates:
+				if candidate is WeaponData and candidate.tier == 1 and candidate.base_price <= data.opening_weapon_price:
+					if candidate.can_be_acquired_by(host):
+						starters.append(candidate)
+			var affordable := starters.filter(func(option: WeaponData) -> bool:
+				return data.price_for(option, wave_number) <= host.get_currency())
+			if not affordable.is_empty():
+				starters = affordable
+			if not starters.is_empty():
+				entry = _pick_within_tier(starters, rng, host.weapons)
+		if entry == null:
+			entry = _draw(event, rng, taken, want_weapon or (opening and slot < 2), host.weapons)
 		if entry == null:
 			continue
 		taken.append(entry)
@@ -304,13 +356,15 @@ func _slots_for(host: EntityModel) -> int:
 ## the no-duplicates rule would all otherwise hand back short shops with holes
 ## in them. A slot is filled with something or the shop is lying about its size.
 func _draw(
-	event: ShopRollEvent, rng: RunRandom, taken: Array[ShopEntryData], want_weapon: bool
+	event: ShopRollEvent, rng: RunRandom, taken: Array[ShopEntryData], want_weapon: bool,
+	owned: Array[WeaponData]
 ) -> ShopEntryData:
-	var picked := _draw_of_kind(event, rng, taken, want_weapon)
-	return picked if picked != null else _draw_of_kind(event, rng, taken, not want_weapon)
+	var picked := _draw_of_kind(event, rng, taken, want_weapon, owned)
+	return picked if picked != null else _draw_of_kind(event, rng, taken, not want_weapon, owned)
 
 func _draw_of_kind(
-	event: ShopRollEvent, rng: RunRandom, taken: Array[ShopEntryData], want_weapon: bool
+	event: ShopRollEvent, rng: RunRandom, taken: Array[ShopEntryData], want_weapon: bool,
+	owned: Array[WeaponData]
 ) -> ShopEntryData:
 	# Two passes: distinct items first, then repeats if the pool cannot fill the
 	# shop. A pool smaller than the shop is an authoring choice, not an error.
@@ -355,4 +409,24 @@ func _draw_of_kind(
 		return null
 
 	var options: Array = by_tier[picked]
+	return _pick_within_tier(options, rng, owned)
+
+## Uniform within the tier, except that ShopData.owned_family_chance of the
+## weapons come from a family the buyer carries, weighted by copies carried.
+func _pick_within_tier(options: Array, rng: RunRandom, owned: Array[WeaponData]) -> ShopEntryData:
+	var weights := PackedFloat32Array()
+	var carried := false
+	for option in options:
+		var copies := _copies_of_family(option as WeaponData, owned)
+		weights.append(float(copies))
+		carried = carried or copies > 0
+	# Rolled only when there is something to roll for, so a shop with nothing to
+	# prefer draws exactly what it always drew.
+	if carried and rng.chance(RunRandom.Stream.SHOP, data.owned_family_chance, player_index):
+		return rng.weighted_pick(RunRandom.Stream.SHOP, options, weights, player_index) as ShopEntryData
 	return rng.pick(RunRandom.Stream.SHOP, options, player_index) as ShopEntryData
+
+static func _copies_of_family(weapon: WeaponData, owned: Array[WeaponData]) -> int:
+	if weapon == null:
+		return 0
+	return owned.filter(func(held: WeaponData) -> bool: return weapon.shares_family_with(held)).size()

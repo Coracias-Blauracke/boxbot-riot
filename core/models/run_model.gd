@@ -137,6 +137,9 @@ func credit_pickup(amount: int) -> EntityModel:
 		return null
 
 	taker.add_currency(amount)
+	var picked := PickupEvent.new()
+	picked.value = amount
+	taker.notify(Hooks.Hook.ON_PICKUP, picked)
 	return taker
 
 ## The next LIVING player in the rotation, or null when there is nobody left.
@@ -231,6 +234,14 @@ func start_wave() -> void:
 	for player in players:
 		player.counters.reset_scope(CounterTypes.Scope.WAVE)
 
+	# Every wave is fought from full health, as in Brotato. Before the hooks, so
+	# an effect that costs health when a wave starts still costs it, and written
+	# rather than healed: "healing is 50% less effective" is about healing, and
+	# ON_HEAL must not go off for everybody at once.
+	for player in players:
+		if player.is_alive:
+			player.set_hp(player.get_max_hp())
+
 	# The authored cadence first, so an effect that adds a chance of a boss can
 	# only ever ADD one - see WaveTable.boss_every and EffectBossChancePerWave,
 	# which returns early when the flag is already set.
@@ -247,7 +258,7 @@ func start_wave() -> void:
 	spawn_boss_this_wave = event.spawn_boss
 	# The player count is what scales the wave: more players means a bigger
 	# budget AND more frequent arrivals, not the same wave shared out.
-	director.begin(wave_number, players.size(), spawn_boss_this_wave)
+	director.begin(wave_number, players.size(), spawn_boss_this_wave, event.size_multiplier)
 
 	for player in players:
 		player.notify(Hooks.Hook.ON_WAVE_STARTED, event)
@@ -262,6 +273,7 @@ func end_wave() -> void:
 		return
 
 	var event := WaveEvent.new()
+	event.ended = true
 	event.wave_number = wave_number
 	event.context["run"] = self
 
@@ -311,6 +323,20 @@ func close_shop() -> void:
 	phase = WorldTypes.Phase.PREPARING
 	phase_changed.emit(phase)
 
+## Play-testing only: straight into wave `wave`, or into the shop after it, from
+## wherever the run is. The wave being left is not survived, paid or counted.
+func debug_go_to(wave: int, to_shop: bool) -> void:
+	if is_run_over():
+		return
+	if phase == WorldTypes.Phase.SHOP:
+		close_shop()
+	if to_shop:
+		wave_number = clampi(wave, 1, total_waves - 1)
+		open_shop()
+	else:
+		wave_number = clampi(wave, 1, total_waves) - 1
+		start_wave()
+
 ## Every LIVING player has to declare themselves ready.
 ##
 ## The living part matters: under PERMANENT a dead player can never press
@@ -354,11 +380,11 @@ func advance_wave(delta: float) -> Array[SpawnGroup]:
 	var tick := TickEvent.new()
 	tick.delta = delta
 	tick.census = census
+	tick.in_combat = phase == WorldTypes.Phase.COMBAT
 	for player in players:
 		player.notify(Hooks.Hook.ON_TICK, tick)
-		# Regeneration rides the same heartbeat, and every phase of it: healing
-		# up between waves is most of what the stat is FOR, so stopping it in
-		# the shop would make it worth least exactly when it is wanted most.
+		# Regeneration rides the same heartbeat, in every phase: a phase check
+		# would buy nothing, since start_wave() refills health anyway.
 		player.tick_regen(delta)
 
 	if phase == WorldTypes.Phase.SHOP and auto_intermission > 0.0:

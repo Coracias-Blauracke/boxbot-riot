@@ -14,7 +14,7 @@
 script = ExtResource("2_mod")
 stat = 0
 modifier_type = 0
-value = 30.0
+value = 110.0
 
 [sub_resource type="Resource" id="Resource_speed"]
 script = ExtResource("2_mod")
@@ -34,13 +34,13 @@ script = ExtResource("3_meander")
 [sub_resource type="Resource" id="drop"]
 script = ExtResource("90_spawnfx")
 data = ExtResource("90_drop")
-count = 1
+count = 3
 trigger = 0
 
 [sub_resource type="Resource" id="brood"]
 script = ExtResource("90_spawnfx")
 data = ExtResource("91_young")
-count = 6
+count = 10
 trigger = 0
 pattern = ExtResource("92_toss")
 

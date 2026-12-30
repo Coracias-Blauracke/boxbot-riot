@@ -22,13 +22,26 @@ extends Resource
 ## owned strip. Naming it here means the detail block, the owned strip and the
 ## offer row stop knowing which kind of thing they are drawing at all.
 
+## Content settled for a build is in content/<kind>/. Everything designed before
+## that is in content/old/<kind>/ until it is adapted or thrown away, see
+## docs/builds.md.
+const OLD := "res://content/old/"
+
+## The file of one weapon, item or character by its name, wherever it is.
+static func path_of(kind: String, id: String) -> String:
+	var path := "res://content/%s/%s.tres" % [kind, id]
+	return path if ResourceLoader.exists(path) else OLD + "%s/%s.tres" % [kind, id]
+
+func is_old() -> bool:
+	return resource_path.begins_with(OLD)
+
 ## Translation key, not display text.
 @export var display_key: String = ""
 @export var icon: Texture2D
 
 ## Drives shop rolls and effects such as "gain +X for every tier 4 item you
 ## own". Tier decides how OFTEN a thing is offered, never whether it is good.
-@export_range(1, 4) var tier: int = 1
+@export_range(1, 5) var tier: int = 1
 
 ## What the shop asks on wave one, before scaling and before any effect.
 ##
@@ -49,17 +62,6 @@ func effects() -> Array[DynamicEffect]:
 	var none: Array[DynamicEffect] = []
 	return none
 
-## Derived lines the detail block shows that are neither a modifier nor an
-## effect. A weapon's scaling is the first: it is not a stat line, it changes
-## how every stat line the buyer already owns is worth, and a mechanic the
-## player cannot see reads as a bug - buy +50% ranged, watch nothing happen.
-##
-## Strings rather than structured data, and they carry translation KEYS, because
-## `tr()` returns the key unchanged until a translation is loaded, which is
-## exactly what the stat sheet already shows on screen today.
-func detail_notes() -> PackedStringArray:
-	return PackedStringArray()
-
 # --- acquisition -----------------------------------------------------------
 #
 # `host` is untyped for the same reason DynamicEffect.execute takes a Variant:
@@ -74,6 +76,11 @@ func detail_notes() -> PackedStringArray:
 ## the shop is the last place that should fail quietly.
 func can_be_acquired_by(_host: Variant) -> bool:
 	return false
+
+## Whether it may be on sale for this buyer at all. Not the same question: a
+## weapon is shown to somebody with a full rack, who may sell one to make room.
+func is_offered_to(_host: Variant) -> bool:
+	return true
 
 ## Whether it can go back. False for a character: the owned strip carries one,
 ## and "you cannot sell yourself" falls out of this rather than out of a branch

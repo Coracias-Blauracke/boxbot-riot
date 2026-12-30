@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="1_item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_stat_modifier"]
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("2_stat_modifier")
+stat = 5
+modifier_type = 2
+value = 0.4
+
+[sub_resource type="Resource" id="stat_modifier_2"]
+script = ExtResource("2_stat_modifier")
+stat = 6
+modifier_type = 2
+value = 0.4
+
+[sub_resource type="Resource" id="stat_modifier_3"]
+script = ExtResource("2_stat_modifier")
+stat = 7
+modifier_type = 2
+value = 0.4
+
+[sub_resource type="Resource" id="stat_modifier_4"]
+script = ExtResource("2_stat_modifier")
+stat = 0
+modifier_type = 2
+value = -0.3
+
+[resource]
+script = ExtResource("1_item_data")
+display_key = "ITEM_GLASS_CANNON"
+tier = 4
+base_price = 105
+static_stats = Array[ExtResource("2_stat_modifier")]([SubResource("stat_modifier_1"), SubResource("stat_modifier_2"), SubResource("stat_modifier_3"), SubResource("stat_modifier_4")])

@@ -1,15 +1,16 @@
 class_name ShopPanel
-extends Control
+extends CardCanvas
 
-## ONE player's shop, in that player's share of the screen.
+## ONE player's shop, in that player's share of the screen: a card per offer,
+## what they carry underneath, and - where there is room - their stats beside it.
 ##
 ## Drives its own cursor from its own PlayerInput rather than from Godot's focus
 ## system, which holds ONE focus per viewport and therefore cannot serve four
 ## players at once. Everything here is per-panel state; nothing is global.
 ##
-## Drawn rather than assembled from Containers, for the same reason the actors
-## are drawn: there is no art yet, and a layout built from anchors and themes
-## would have to be thrown away when there is.
+## This file is the cursor and the drawing. WHERE things go is ShopLayout, WHAT a
+## card says is EntryLines and what a stat looks like is StatIcons - the first
+## two touch no Node and are tested headless.
 
 ## Readiness has to go through RunModel, not straight to ShopManager: the run is
 ## what checks whether everyone is ready and starts the next wave. Setting it on
@@ -18,67 +19,46 @@ signal ready_requested(index: int, value: bool)
 
 enum Tab { SHOP, STATS }
 
-## What ACCEPT offers on a tile in the owned strip.
+## What ACCEPT offers on a tile the player owns.
 ##
 ## A MENU rather than a direct action, and that is a fix as much as a feature:
 ## ACCEPT used to sell whatever the cursor was on, so the strip punished landing
-## on it by accident - a hazard the cursor-reset comment below already worries
-## about. Now the destructive option has to be chosen from a list.
+## on it by accident. Now the destructive option has to be chosen from a list.
 ##
 ## MERGE never asks WHICH copy to combine with. Every duplicate is identical, so
 ## there is nothing to choose and a picker would be a question with one answer.
 enum MenuAction { MERGE, SELL, CLOSE }
 
 const MENU_LABELS: Dictionary = {
-	MenuAction.MERGE: "MERGE",
-	MenuAction.SELL: "SELL",
-	MenuAction.CLOSE: "CLOSE",
+	MenuAction.MERGE: "Merge",
+	MenuAction.SELL: "Sell",
+	MenuAction.CLOSE: "Close",
 }
 
-## Which row group the cursor is in. Two zones rather than one flat list,
-## because the offers read as a column and the things you own read as a strip,
-## and a cursor that walks from one into the other in a straight line is how you
-## sell an item while trying to buy one.
+## Which list the cursor indexes. OFFERS is the cards and then the reroll
+## button; OWNED is every weapon, every item and the character, in that order.
 enum Zone { OFFERS, OWNED }
 
-## One tile in the owned strip.
-##
-## The CHARACTER is one of these, not a special case beside them. It occupies
-## the last tile and describes itself through the same block as everything else,
-## because from the player's side "what am I carrying" and "what did I start
-## with" are the same question. EntityData and ItemData carry the same shape
-## under different names - base_stats/innate_effects against
-## static_stats/dynamic_effects - so this flattens both into one thing the
-## drawing code can read.
-##
-## Since ShopEntryData arrived this is barely a flattening at all: an item, a
-## weapon and a character all answer modifiers() and effects() themselves. It
-## survives because the strip also carries per-tile presentation - the stack
-## count and the tier badge - that belongs to the row rather than to the data.
-##
-## "You cannot sell yourself" is the entry's own answer via can_be_sold(), not a
-## branch in the renderer, and a weapon answers the same question differently
-## again without anything here changing.
+## One owned tile. A row for the character too: "what am I carrying" and "what
+## did I start with" are one question. That you cannot sell yourself is the
+## entry's own answer, not a branch in the renderer.
 class OwnedEntry extends RefCounted:
-	var display_key: String = ""
-	var modifiers: Array[StatModifier] = []
-	var effects: Array[DynamicEffect] = []
-	var quantity: int = 1
-	var tier_label: String = ""
 	var entry: ShopEntryData = null
+	var quantity: int = 1
 
 	func can_sell() -> bool:
 		return entry != null and entry.can_be_sold()
 
-const PAD := 22.0
+const TIER_NAMES: Array[String] = ["Common", "Uncommon", "Rare", "Epic", "Legendary"]
 
-## Widest the content column gets. A full-screen panel for one player would
-## otherwise stretch four rows across 1920px, which reads as a spreadsheet
-## rather than a shop.
-const MAX_CONTENT_WIDTH := 760.0
-const ROW_HEIGHT := 40.0
-const COMPACT_ROW_HEIGHT := 32.0
-const OWNED_TILE := 46.0
+## Stats the wide panel always lists; the rest join once they do something.
+const ALWAYS_LISTED := 14
+
+## Where the character starts, not zero, is what these are compared against.
+const STARTING_STATS: Array[StatTypes.Stat] = [
+	StatTypes.Stat.MAX_HP, StatTypes.Stat.MOVEMENT_SPEED,
+	StatTypes.Stat.WEAPON_SLOTS, StatTypes.Stat.SHOP_SLOTS,
+]
 
 var player_index: int = 0
 var accent: Color = Color.WHITE
@@ -86,9 +66,8 @@ var accent: Color = Color.WHITE
 var model: EntityModel
 var shop: ShopManager
 var input: PlayerInput
-var stat_sheet: StatSheet
 
-## Shown as the last tile in the owned strip, exactly like an item.
+## Shown as the last tile among the items.
 var character: CharacterData
 
 var tab: Tab = Tab.SHOP
@@ -97,10 +76,16 @@ var cursor: int = 0
 var stat_cursor: int = 0
 
 ## Who this player is still waiting on, filled by ShopScreen each frame.
-var waiting_text: String = ""
+var waiting_text: String = "":
+	set(value):
+		if value != waiting_text:
+			waiting_text = value
+			queue_redraw()
 
-var _compact: bool = false
 var _owned: Array[OwnedEntry] = []
+
+## How many of _owned, from the front, are weapons.
+var _weapon_tiles: int = 0
 var _stats: Array[StatMetadata] = []
 
 ## The tile menu. Empty means closed - one piece of state rather than a flag
@@ -118,23 +103,21 @@ func bind(
 	shop = p_shop
 	input = p_input
 	stat_sheet = p_sheet
+	currency_icon = shop.data.currency_icon if shop != null and shop.data != null else null
 	accent = PlayerPalette.color_for(p_index)
 
 	if stat_sheet != null:
 		_stats = stat_sheet.visible_sorted()
 	if shop != null and not shop.offers_changed.is_connected(_on_offers_changed):
 		shop.offers_changed.connect(_on_offers_changed)
-	# The strip follows the MODEL, not just the till. A weapon can arrive from
+	# The racks follow the MODEL, not just the till. A weapon can arrive from
 	# somewhere other than a purchase - an effect granting one, a save being
-	# loaded - and a strip that only listens to the shop would show a rack the
-	# player is not carrying.
+	# loaded - and a rack that only listens to the shop would lie.
 	if model != null and not model.weapons_changed.is_connected(_on_offers_changed):
 		model.weapons_changed.connect(_on_offers_changed)
 
 ## Back to the first offer. Called on every entry into the shop: a cursor left
-## on "reroll" from last time is not where anybody meant to resume, and one left
-## in the owned strip is worse - the first thing DOWN does there is nothing and
-## the first thing ACCEPT does is sell something.
+## on "reroll" from last time is not where anybody meant to resume.
 func reset_cursor() -> void:
 	zone = Zone.OFFERS
 	cursor = 0
@@ -145,7 +128,6 @@ func reset_cursor() -> void:
 func place(rect: Rect2) -> void:
 	position = rect.position
 	size = rect.size
-	_compact = ShopLayout.is_compact(rect)
 	queue_redraw()
 
 func _on_offers_changed() -> void:
@@ -154,43 +136,29 @@ func _on_offers_changed() -> void:
 	queue_redraw()
 
 ## Rebuilt from the model rather than tracked incrementally, so selling an item
-## or loading a save can never leave the strip out of step with what is owned.
+## or loading a save can never leave the racks out of step with what is owned.
 func _refresh_owned() -> void:
 	_owned.clear()
+	_weapon_tiles = 0
 	if model == null:
 		return
 
-	# Weapons first: they are the loadout, they are capped, and a player checking
-	# whether there is room for the shotgun on offer should not have to read past
-	# eleven items to count them. Collapsed by kind, so two identical pistols are
-	# one tile reading x2 exactly as two identical items are.
-	var weapon_counts: Dictionary = {}
+	# One tile per COPY, unlike items: a weapon tile is a slot, and whether there
+	# is a free one is what the rack is read for.
 	for weapon in model.weapons:
-		weapon_counts[weapon] = int(weapon_counts.get(weapon, 0)) + 1
-	for weapon in weapon_counts:
-		_owned.append(_make_entry(weapon as ShopEntryData, int(weapon_counts[weapon])))
+		_owned.append(_make_entry(weapon, 1))
+	_weapon_tiles = _owned.size()
 
 	var quantities := model.items.get_all()
 	for key in quantities:
 		_owned.append(_make_entry(key as ShopEntryData, int(quantities[key])))
-
-	# Last, so it sits where the character tile sits in the genre. Not first and
-	# not elsewhere: the strip is read left to right as "what I have picked up",
-	# and what you started as is the oldest thing in it.
 	if character != null:
-		var self_entry := _make_entry(character, 1)
-		self_entry.tier_label = "YOU"
-		_owned.append(self_entry)
+		_owned.append(_make_entry(character, 1))
 
-## One row from any purchasable, because they all answer the same questions now.
 func _make_entry(source: ShopEntryData, count: int) -> OwnedEntry:
 	var made := OwnedEntry.new()
-	made.display_key = source.display_key
-	made.modifiers = source.modifiers()
-	made.effects = source.effects()
-	made.quantity = count
-	made.tier_label = "T%d" % source.tier
 	made.entry = source
+	made.quantity = count
 	return made
 
 # --- input -----------------------------------------------------------------
@@ -290,514 +258,499 @@ func _choose(action: MenuAction) -> void:
 			_on_offers_changed()
 
 func _handle_stats() -> void:
-	if _stats.is_empty():
-		return
-	if input.triggered(PlayerInput.Action.UP):
-		stat_cursor = wrapi(stat_cursor - 1, 0, _stats.size())
-		queue_redraw()
-	elif input.triggered(PlayerInput.Action.DOWN):
-		stat_cursor = wrapi(stat_cursor + 1, 0, _stats.size())
+	var direction := _nudge()
+	if direction != Vector2.ZERO and not _stats.is_empty():
+		stat_cursor = ShopLayout.step(_stat_cells(), stat_cursor, direction)
 		queue_redraw()
 
 func _handle_shop() -> void:
-	var offer_rows := shop.offers.size() + 1  # offers, then reroll
-
-	if input.triggered(PlayerInput.Action.DOWN):
-		if zone == Zone.OFFERS:
-			if cursor + 1 < offer_rows:
-				cursor += 1
-			elif not _owned.is_empty():
-				zone = Zone.OWNED
-				cursor = 0
-		queue_redraw()
-	elif input.triggered(PlayerInput.Action.UP):
-		if zone == Zone.OWNED:
-			zone = Zone.OFFERS
-			cursor = offer_rows - 1
-		elif cursor > 0:
-			cursor -= 1
-		queue_redraw()
-	elif zone == Zone.OWNED and input.triggered(PlayerInput.Action.LEFT):
-		cursor = wrapi(cursor - 1, 0, maxi(1, _owned.size()))
-		queue_redraw()
-	elif zone == Zone.OWNED and input.triggered(PlayerInput.Action.RIGHT):
-		cursor = wrapi(cursor + 1, 0, maxi(1, _owned.size()))
+	var direction := _nudge()
+	if direction != Vector2.ZERO:
+		_focus(ShopLayout.step(_targets(), _focused(), direction))
 		queue_redraw()
 	elif input.triggered(PlayerInput.Action.REROLL):
 		shop.reroll(model, model.rng)
 	elif input.triggered(PlayerInput.Action.ACCEPT):
 		_accept()
 
+func _nudge() -> Vector2:
+	if input.triggered(PlayerInput.Action.LEFT):
+		return Vector2.LEFT
+	if input.triggered(PlayerInput.Action.RIGHT):
+		return Vector2.RIGHT
+	if input.triggered(PlayerInput.Action.UP):
+		return Vector2.UP
+	if input.triggered(PlayerInput.Action.DOWN):
+		return Vector2.DOWN
+	return Vector2.ZERO
+
 func _accept() -> void:
 	if zone == Zone.OWNED:
 		# Opens the menu rather than selling outright. The character tile offers
 		# nothing and therefore opens nothing, with no branch for it here.
 		_open_menu()
-		return
-
-	if cursor < shop.offers.size():
-		shop.buy(model, cursor)
+	elif cursor < shop.offers.size():
+		if shop.buy(model, cursor):
+			# Off the empty card: to the next one, or to the reroll button.
+			var next := shop.next_unsold(cursor)
+			cursor = next if next >= 0 else shop.offers.size()
+			queue_redraw()
 	else:
 		shop.reroll(model, model.rng)
 
 func _clamp_cursor() -> void:
-	if zone == Zone.OWNED:
-		if _owned.is_empty():
-			zone = Zone.OFFERS
-			cursor = 0
-		else:
-			cursor = clampi(cursor, 0, _owned.size() - 1)
+	if zone == Zone.OWNED and _owned.is_empty():
+		zone = Zone.OFFERS
+		cursor = 0
+	elif zone == Zone.OWNED:
+		cursor = clampi(cursor, 0, _owned.size() - 1)
 	else:
 		cursor = clampi(cursor, 0, shop.offers.size())
 	stat_cursor = clampi(stat_cursor, 0, maxi(0, _stats.size() - 1))
 
+# --- where everything is ---------------------------------------------------
+#
+# The cursor and the drawing read the SAME rectangles, so what a nudge lands on
+# is always what is drawn there.
+
+func _regions() -> ShopLayout.Regions:
+	return ShopLayout.regions(size, shop.offers.size())
+
+func _reroll_rect(regions: ShopLayout.Regions) -> Rect2:
+	var width := float(regions.text_size) * 10.5
+	return Rect2(
+		regions.header.end.x - width, regions.header.position.y, width, regions.header.size.y
+	)
+
+## The room inside a rack, under its title.
+func _rack_area(rack: Rect2, regions: ShopLayout.Regions) -> Rect2:
+	var pad := float(regions.text_size) * 0.8
+	var title := float(regions.text_size) * 2.2
+	return Rect2(
+		rack.position + Vector2(pad, title), rack.size - Vector2(pad * 2.0, title + pad * 0.6)
+	)
+
+func _weapon_rects(regions: ShopLayout.Regions) -> Array[Rect2]:
+	var slots := maxi(_weapon_tiles, roundi(model.stats.get_stat(StatTypes.Stat.WEAPON_SLOTS)))
+	return ShopLayout.tiles(_rack_area(regions.weapons, regions), slots, regions.tile_size)
+
+func _item_rects(regions: ShopLayout.Regions) -> Array[Rect2]:
+	var area := _rack_area(regions.items, regions)
+	var rects := ShopLayout.tiles(area, _owned.size() - _weapon_tiles, regions.tile_size)
+	if rects.is_empty():
+		return rects
+
+	# More than fit even small: the row under the cursor is kept in view.
+	var focus := cursor - _weapon_tiles if zone == Zone.OWNED else 0
+	if focus > 0 and focus < rects.size() and rects[focus].end.y > area.end.y:
+		var pitch := rects[0].size.y * 1.12
+		var shift := ceilf((rects[focus].end.y - area.end.y) / pitch) * pitch
+		for index in rects.size():
+			rects[index].position.y -= shift
+	return rects
+
+## Every rectangle the cursor can stand on: the cards, reroll, what is owned.
+func _targets() -> Array[Rect2]:
+	var regions := _regions()
+	var rects := ShopLayout.cells(regions.offers, shop.offers.size(), regions.offer_columns)
+	rects.append(_reroll_rect(regions))
+	rects.append_array(_weapon_rects(regions).slice(0, _weapon_tiles))
+	rects.append_array(_item_rects(regions))
+	return rects
+
+func _focused() -> int:
+	return cursor if zone == Zone.OFFERS else shop.offers.size() + 1 + cursor
+
+func _focus(target: int) -> void:
+	var owned_from := shop.offers.size() + 1
+	zone = Zone.OWNED if target >= owned_from else Zone.OFFERS
+	cursor = target - owned_from if zone == Zone.OWNED else target
+
+func _stat_area(regions: ShopLayout.Regions) -> Rect2:
+	return regions.offers.merge(regions.items).merge(regions.weapons)
+
+func _stat_cells() -> Array[Rect2]:
+	var regions := _regions()
+	var area := _stat_area(regions)
+	# Off the top edge, and clear of the description under the table.
+	area.position.y += float(regions.text_size) * 0.5
+	area.size.y -= float(regions.text_size) * 4.9
+	return ShopLayout.cells(area, _stats.size(), 2 if size.y > size.x else 3)
+
 # --- drawing ---------------------------------------------------------------
-
-## Left edge and width of the content column, centred in whatever share of the
-## screen this panel was given.
-func _column_x() -> float:
-	return (size.x - _column_width()) * 0.5
-
-func _column_width() -> float:
-	return minf(size.x - PAD * 2.0, MAX_CONTENT_WIDTH)
 
 func _draw() -> void:
 	if model == null or shop == null:
 		return
 
-	var font := get_theme_default_font()
-	# Fully opaque. At 0.93 the HUD and the arena bled through and the shop read
-	# as a translucent overlay rather than as the screen it is during this phase.
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.06, 0.09))
-	draw_rect(Rect2(Vector2.ZERO, size), accent.darkened(0.4), false, 2.0)
+	var regions := _regions()
+	# Fully opaque: during this phase the shop IS the screen.
+	draw_rect(Rect2(Vector2.ZERO, size), BACKGROUND)
+	if regions.stats.size == Vector2.ZERO:
+		draw_rect(
+			Rect2(Vector2.ONE * 3.0, size - Vector2.ONE * 6.0), accent.darkened(0.55), false, 2.0
+		)
 
-	var y := _draw_header(font)
+	_draw_header(regions)
 	if tab == Tab.STATS:
-		_draw_stats(font, y)
+		_draw_stat_table(regions)
 	else:
-		_draw_shop(font, y)
-	_draw_controls(font)
+		_draw_offers(regions)
+		_draw_racks(regions)
+		# Last, so it lies over the cards rather than under them.
+		_draw_owned_card(regions)
 
-## Nothing on screen said which button does what, so "I do not know how to sell
-## this" was a fault of the UI rather than of the player. Labelled per device,
-## because telling a pad player to press Space is worse than saying nothing.
-func _draw_controls(font: Font) -> void:
-	if input == null:
-		return
-	var hint := "%s buy/options   %s reroll   %s shop/stats   %s ready" % [
-		input.label_for(PlayerInput.Action.ACCEPT),
-		input.label_for(PlayerInput.Action.REROLL),
-		input.label_for(PlayerInput.Action.TAB),
-		input.label_for(PlayerInput.Action.READY),
-	]
-	draw_string(
-		font, Vector2(_column_x(), size.y - 16.0), hint,
-		HORIZONTAL_ALIGNMENT_LEFT, _column_width(), 13, Color(0.5, 0.55, 0.64)
+	if regions.stats.size != Vector2.ZERO:
+		_draw_stat_panel(regions)
+		_draw_ready_button(regions)
+
+func _draw_header(regions: ShopLayout.Regions) -> void:
+	var text := regions.text_size
+	var bar := regions.header
+	var baseline := bar.get_center().y + float(text) * 0.42
+	_box(Rect2(bar.position, Vector2(6.0, bar.size.y)), accent, Color.TRANSPARENT, 0, 3)
+
+	var x := bar.position.x + 18.0
+	x += _text(Vector2(x, baseline), "P%d" % (player_index + 1), text + 8, PLAIN) + float(text)
+	x += _text(Vector2(x, baseline), "Wave %d next" % (shop.wave_number + 1), text, DIM) + float(text) * 1.4
+
+	# The wide panel has a button for this; everybody else reads it here.
+	if shop.is_ready and regions.ready.size == Vector2.ZERO:
+		_text(Vector2(x, baseline), "Ready - %s" % waiting_text, text, GOOD)
+	elif input != null:
+		x += _hint(Vector2(x, baseline), PlayerInput.Action.TAB, "cards" if tab == Tab.STATS else "stats", text)
+		if regions.ready.size == Vector2.ZERO:
+			_hint(Vector2(x, baseline), PlayerInput.Action.READY, "ready", text)
+
+	var button := _reroll_rect(regions)
+	var selected := tab == Tab.SHOP and zone == Zone.OFFERS and cursor == shop.offers.size()
+	_box(button, Color("353a45"), accent if selected else Color.TRANSPARENT, 3, 8)
+	_text(Vector2(button.position.x + float(text) * 0.7, baseline), "Reroll", text, PLAIN)
+	# The QUOTED price: a reroll goes through the pipeline a purchase does, so a
+	# buyer who pays in blood pays for this in blood too.
+	_price(
+		Vector2(button.end.x - float(text) * 0.7, baseline), shop.reroll_price, text,
+		shop.reroll_pay_with_stat if shop.reroll_uses_stat_payment else StatIcons.CURRENCY,
+		shop.can_pay(model, shop.reroll_price, shop.reroll_uses_stat_payment, shop.reroll_pay_with_stat),
+		HORIZONTAL_ALIGNMENT_RIGHT
+	)
+	_price(
+		Vector2(button.position.x - float(text), baseline), model.get_currency(), text + 6,
+		StatIcons.CURRENCY, true, HORIZONTAL_ALIGNMENT_RIGHT, StatIcons.SCRAP
 	)
 
-func _draw_header(font: Font) -> float:
-	var left := _column_x()
-	var width := _column_width()
-
-	draw_string(
-		font, Vector2(left, PAD + 18.0), "P%d" % (player_index + 1),
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 22, accent
+## "[TAB] stats", labelled for the device in this player's hands: telling a pad
+## player to press Space is worse than saying nothing. Returns the width used.
+func _hint(at: Vector2, action: PlayerInput.Action, label: String, text: int) -> float:
+	var small := text - 1
+	var key := input.label_for(action)
+	var key_width := _width(key, small) + float(small)
+	_box(
+		Rect2(at.x, at.y - float(small) * 1.15, key_width, float(small) * 1.6),
+		SURFACE, EDGE, 1, 5
 	)
+	_text(at + Vector2(float(small) * 0.5, 0.0), key, small, PLAIN)
+	return key_width + 6.0 + _text(at + Vector2(key_width + 6.0, 0.0), label, small, DIM) + float(text)
 
-	var tabs := "[ SHOP ]  STATS" if tab == Tab.SHOP else "  SHOP  [ STATS ]"
-	draw_string(
-		font, Vector2(left + 46.0, PAD + 18.0), tabs,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.72, 0.77, 0.86)
-	)
+# --- cards -----------------------------------------------------------------
 
-	# Health belongs here now: the HUD hides during the shop, and max HP is
-	# buyable, so hiding it would mean shopping blind for the one stat the shop
-	# can take from you.
-	var money := "%d HP   %d  |  reroll %d" % [
-		roundi(model.current_hp), model.get_currency(), shop.reroll_price
-	]
-	draw_string(
-		font, Vector2(left + width - 300.0, PAD + 18.0), money,
-		HORIZONTAL_ALIGNMENT_RIGHT, 300.0, 17, Color(0.95, 0.86, 0.62)
-	)
-
-	# Readiness is shown on EVERY panel rather than once on a shared banner,
-	# because at four players there is no shared space left and "who are we
-	# waiting for" is exactly the question a full screen of panels creates.
-	var state := (
-		waiting_text if shop.is_ready
-		else "READY: %s" % input.label_for(PlayerInput.Action.READY)
-	)
-	draw_string(
-		font, Vector2(left + width - 300.0, PAD + 40.0), state,
-		HORIZONTAL_ALIGNMENT_RIGHT, 300.0, 15,
-		Color(0.55, 0.92, 0.6) if shop.is_ready else Color(0.6, 0.64, 0.72)
-	)
-
-	return PAD + 58.0
-
-func _draw_shop(font: Font, top: float) -> void:
-	var row_height := COMPACT_ROW_HEIGHT if _compact else ROW_HEIGHT
-	var y := top
-
-	for index in shop.offers.size():
-		var offer := shop.offers[index]
-		var selected := zone == Zone.OFFERS and cursor == index
-		# A weapon with nowhere to go reads as "FULL" rather than as a price the
-		# player cannot act on. The panel asks the ENTRY, so it never learns what
-		# a weapon slot is - and a future purchasable with its own limit gets the
-		# same treatment for free.
-		var blocked := not offer.sold and not offer.entry.can_be_acquired_by(model)
-		_draw_row(
-			font, y, row_height, selected, offer.sold or blocked,
-			tr(offer.entry.display_key),
-			"T%d" % offer.entry.tier,
-			"-" if offer.sold else ("FULL" if blocked else str(offer.price)),
-			# A price paid in a STAT is not the same number as a price paid in
-			# money, and without a marker a buyer who pays in blood reads "3"
-			# beside "16" with no way to know they are different currencies.
-			_icon_for(offer.sold or blocked, offer.uses_stat_payment),
-			offer.pay_with_stat
+func _draw_offers(regions: ShopLayout.Regions) -> void:
+	var rects := ShopLayout.cells(regions.offers, shop.offers.size(), regions.offer_columns)
+	for index in rects.size():
+		_draw_offer(
+			rects[index], shop.offers[index],
+			zone == Zone.OFFERS and cursor == index, regions.text_size
 		)
-		y += row_height
 
-	var reroll_selected := zone == Zone.OFFERS and cursor == shop.offers.size()
-	# The QUOTED price, not the authored one: a reroll goes through the same
-	# pipeline a purchase does, so a buyer who pays in blood pays for this in
-	# blood too and the row has to say the same thing the offers above it do.
-	_draw_row(
-		font, y, row_height, reroll_selected, false, "REROLL", "",
-		str(shop.reroll_price),
-		_icon_for(false, shop.reroll_uses_stat_payment), shop.reroll_pay_with_stat
+func _draw_offer(card: Rect2, offer: ShopOffer, selected: bool, text: int) -> void:
+	if offer.sold or offer.entry == null:
+		_box(card, SUNKEN, accent if selected else EDGE, 4 if selected else 2, 12)
+		_text(
+			Vector2(card.position.x, card.get_center().y), "Sold", text, EDGE.lightened(0.2),
+			card.size.x, HORIZONTAL_ALIGNMENT_CENTER
+		)
+		return
+
+	var tint := tier_color(offer.entry)
+	_box(card, SURFACE.lerp(tint, 0.1), accent if selected else tint.darkened(0.35), 4 if selected else 2, 12)
+
+	var pad := float(text) * 0.85
+	var button := Rect2(
+		card.position.x + pad, card.end.y - pad - float(text) * 2.0,
+		card.size.x - pad * 2.0, float(text) * 2.0
 	)
-	y += row_height + 12.0
+	var top := _draw_title(card, offer.entry, text)
+	_draw_fitted(
+		Rect2(card.position.x + pad, top, card.size.x - pad * 2.0, button.position.y - top - 6.0),
+		EntryLines.build(offer.entry, stat_sheet), text
+	)
 
-	y = _draw_detail(font, y)
-	_draw_owned(font, y)
-	# Last, so it sits over the strip it belongs to rather than under it.
-	_draw_menu(font, y)
+	# The panel asks the ENTRY whether there is room, so it never learns what a
+	# weapon slot is.
+	var fits := offer.entry.can_be_acquired_by(model)
+	var affordable := shop.can_pay(model, offer.price, offer.uses_stat_payment, offer.pay_with_stat)
+	_box(
+		button, CAN_PAY if fits and affordable else CANNOT_PAY,
+		PLAIN if selected else Color.TRANSPARENT, 2, 8
+	)
+	var baseline := button.get_center().y + float(text) * 0.4
+	if not fits:
+		_text(
+			Vector2(button.position.x, baseline), "No free slot", text, BAD,
+			button.size.x, HORIZONTAL_ALIGNMENT_CENTER
+		)
+		return
+	_price(
+		Vector2(button.get_center().x, baseline), offer.price, text + 2,
+		offer.pay_with_stat if offer.uses_stat_payment else StatIcons.CURRENCY,
+		affordable, HORIZONTAL_ALIGNMENT_CENTER
+	)
 
-func _icon_for(unavailable: bool, stat_payment: bool) -> PriceIcon:
-	if unavailable:
-		return PriceIcon.NONE
-	return PriceIcon.STAT if stat_payment else PriceIcon.CURRENCY
+## Tile, name and what kind of thing it is. Returns where the body may start.
+func _draw_title(card: Rect2, entry: ShopEntryData, text: int) -> float:
+	var pad := float(text) * 0.85
+	var side := float(text) * 3.5
+	_draw_tile(Rect2(card.position + Vector2.ONE * pad, Vector2.ONE * side), entry, 1, false)
 
-## Drawn beside the strip rather than centred: it belongs to ONE tile, and a
-## menu that appears in the middle of the panel loses the thing it acts on.
-func _draw_menu(font: Font, strip_top: float) -> void:
+	var x := card.position.x + pad * 1.8 + side
+	var room := card.end.x - x - pad * 0.6
+	var title := tr(entry.display_key)
+	var title_size := text + 2
+	while title_size > 9 and _width(title, title_size) > room:
+		title_size -= 1
+	_text(Vector2(x, card.position.y + pad + float(text) * 1.35), title, title_size, tier_color(entry).lightened(0.25))
+	_text(
+		Vector2(x, card.position.y + pad + float(text) * 2.85), _kind_of(entry),
+		maxi(9, text - 2), DIM, room
+	)
+	return card.position.y + pad * 1.8 + side
+
+## Which classes a weapon counts toward, because that is a reason to buy it over
+## a stronger one; for anything else, how rare it is.
+func _kind_of(entry: ShopEntryData) -> String:
+	if entry is CharacterData:
+		return "You"
+	if entry is WeaponData:
+		var names := PackedStringArray()
+		for tag in (entry as WeaponData).tags:
+			names.append(tr("CLASS_%s" % String(tag).to_upper()))
+		return " / ".join(names)
+	return TIER_NAMES[clampi(entry.tier - 1, 0, TIER_NAMES.size() - 1)]
+
+## What the tile under the cursor is, in a card laid over the offers right above
+## it - with the menu inside it while that is open.
+func _draw_owned_card(regions: ShopLayout.Regions) -> void:
+	if zone != Zone.OWNED or cursor >= _owned.size():
+		return
+
+	var owned := _owned[cursor]
+	var tile := _targets()[_focused()]
+	var text := regions.text_size
+	var pad := float(text) * 0.85
+	var width := minf(float(text) * 19.0, size.x - 24.0)
+	var lines := EntryLines.build(owned.entry, stat_sheet)
+	var title_height := pad * 1.8 + float(text) * 3.5
+	var row := float(text) * 1.9
+	var rows := _menu.size() if not _menu.is_empty() else (1 if owned.can_sell() else 0)
+	var foot := row * float(rows) + (pad if rows > 0 else 0.0)
+
+	# Text gives way before the card leaves the screen.
+	var room := size.y - 16.0 - title_height - foot - pad
+	var body_size := _fitting_size(lines, width - pad * 2.0, room, text)
+	var body := minf(_flow(Vector2.ZERO, lines, width - pad * 2.0, body_size, false), room)
+	var height := title_height + body + foot + pad
+	# Beside the stats and never under them, where there are any.
+	var right := regions.stats.position.x if regions.stats.size != Vector2.ZERO else size.x
+	var card := Rect2(
+		clampf(tile.get_center().x - width * 0.5, 12.0, right - width - 12.0),
+		maxf(8.0, tile.position.y - height - 8.0), width, height
+	)
+
+	# Two boxes, so the card is opaque over whatever it covers.
+	_box(card.grow(3.0), BACKGROUND, Color.TRANSPARENT, 0, 14)
+	_box(card, SURFACE.lerp(tier_color(owned.entry), 0.1), accent, 3, 12)
+	var top := _draw_title(card, owned.entry, text)
+	_flow(Vector2(card.position.x + pad, top), lines, width - pad * 2.0, body_size, true)
+
+	var y := card.end.y - foot
 	if _menu.is_empty():
+		if owned.can_sell() and input != null:
+			_hint(Vector2(card.position.x + pad, y + row * 0.7), PlayerInput.Action.ACCEPT, "options", text)
 		return
-
-	var row := 26.0
-	var width := 132.0
-	var left := minf(_column_x() + float(cursor) * OWNED_TILE, _column_x() + _column_width() - width)
-	var top := strip_top + OWNED_TILE + 4.0
-
-	draw_rect(Rect2(Vector2(left, top), Vector2(width, row * float(_menu.size()) + 8.0)), Color(0.06, 0.07, 0.10))
-	draw_rect(
-		Rect2(Vector2(left, top), Vector2(width, row * float(_menu.size()) + 8.0)),
-		accent, false, 2.0
-	)
-
 	for index in _menu.size():
-		var selected := index == _menu_cursor
-		var baseline := top + 4.0 + row * float(index) + 18.0
-		if selected:
-			draw_rect(
-				Rect2(Vector2(left + 3.0, top + 4.0 + row * float(index)), Vector2(width - 6.0, row)),
-				accent.darkened(0.5)
-			)
-		draw_string(
-			font, Vector2(left + 12.0, baseline), str(MENU_LABELS[_menu[index]]),
-			HORIZONTAL_ALIGNMENT_LEFT, width - 20.0, 15,
-			Color(0.96, 0.97, 1.0) if selected else Color(0.66, 0.70, 0.78)
+		var line := Rect2(card.position.x + pad * 0.6, y, width - pad * 1.2, row - 3.0)
+		_box(
+			line, accent.darkened(0.5) if index == _menu_cursor else SUNKEN,
+			PLAIN if index == _menu_cursor else Color.TRANSPARENT, 2, 7
 		)
+		var baseline := line.get_center().y + float(text) * 0.38
+		_text(Vector2(line.position.x + pad * 0.7, baseline), str(MENU_LABELS[_menu[index]]), text, PLAIN)
+		if _menu[index] == MenuAction.SELL:
+			_price(
+				Vector2(line.end.x - pad * 0.7, baseline), shop.data.sell_price_for(owned.entry),
+				text, StatIcons.CURRENCY, true, HORIZONTAL_ALIGNMENT_RIGHT
+			)
+		elif _menu[index] == MenuAction.MERGE:
+			var next := (owned.entry as WeaponData).upgrades_into
+			_text(
+				Vector2(line.position.x + pad * 4.5, baseline), tr(next.display_key), text,
+				tier_color(next).lightened(0.25), line.size.x - pad * 5.2, HORIZONTAL_ALIGNMENT_RIGHT
+			)
+		y += row
 
-## What the highlighted thing actually DOES, for an offer and for something
-## already owned alike.
-##
-## Derived from the item rather than authored per item. A hand-written
-## description and the numbers it describes drift apart the moment somebody
-## retunes one of them, and at a few hundred items they drift silently - the
-## text still reads fine, it is just no longer true.
-func _draw_detail(font: Font, top: float) -> float:
-	var entry := _highlighted()
-	if entry == null:
-		return top
+# --- racks -----------------------------------------------------------------
 
-	var left := _column_x()
-	var y := top + 4.0
-	var line := 20.0 if _compact else 22.0
-	var font_size := 13 if _compact else 15
+func _draw_racks(regions: ShopLayout.Regions) -> void:
+	var text := regions.text_size
+	for rack: Rect2 in [regions.items, regions.weapons]:
+		_box(rack, SURFACE, Color.TRANSPARENT, 0, 10)
+	var title := Vector2(float(text) * 0.8, float(text) * 1.5)
+	_text(regions.items.position + title, "Items", text, PLAIN)
 
-	draw_string(
-		font, Vector2(left, y), tr(entry.display_key),
-		HORIZONTAL_ALIGNMENT_LEFT, _column_width(), font_size + 1, Color(0.93, 0.95, 0.99)
-	)
-	y += line
+	var slots := _weapon_rects(regions)
+	_text(regions.weapons.position + title, "Weapons %d/%d" % [_weapon_tiles, slots.size()], text, PLAIN)
+	for index in slots.size():
+		if index < _weapon_tiles:
+			_draw_tile(slots[index], _owned[index].entry, 1, zone == Zone.OWNED and cursor == index)
+		else:
+			_box(slots[index], SUNKEN, EDGE, 2, 8)
 
-	for modifier in entry.modifiers:
-		if modifier == null:
+	var area := _rack_area(regions.items, regions)
+	var rects := _item_rects(regions)
+	for index in rects.size():
+		# Scrolled out of the rack: a row is inside it or it is not drawn.
+		if rects[index].position.y < area.position.y - 1.0 or rects[index].end.y > area.end.y + 1.0:
 			continue
-		y = _draw_modifier_line(font, left, y, line, font_size, modifier)
-
-	# The dynamic half. describe() is implemented by every effect in the
-	# library, and a throwaway instance at one stack is what a single copy does -
-	# which is what the shop is selling.
-	for effect in entry.effects:
-		if effect == null:
-			continue
-		draw_string(
-			font, Vector2(left + 10.0, y), "* " + effect.describe(EffectInstance.new(effect, entry.entry, 1)),
-			HORIZONTAL_ALIGNMENT_LEFT, _column_width() - 10.0, font_size, Color(0.72, 0.82, 0.95)
+		var owned := _weapon_tiles + index
+		_draw_tile(
+			rects[index], _owned[owned].entry, _owned[owned].quantity,
+			zone == Zone.OWNED and cursor == owned
 		)
-		y += line
 
-	# Derived notes - today, a weapon saying which of your stats it actually
-	# uses. Drawn after the stat lines because it qualifies them.
-	if entry.entry != null:
-		for note in entry.entry.detail_notes():
-			draw_string(
-				font, Vector2(left + 10.0, y), "* " + tr(note),
-				HORIZONTAL_ALIGNMENT_LEFT, _column_width() - 10.0, font_size,
-				Color(0.86, 0.82, 0.62)
-			)
-			y += line
+func _draw_tile(tile: Rect2, entry: ShopEntryData, count: int, selected: bool) -> void:
+	var tint := tier_color(entry)
+	_box(tile, tint.darkened(0.7), accent if selected else tint, 4 if selected else 2, 8)
 
-	# What this offer is actually PAID WITH, and only when it is not money. The
-	# row can colour the number but has no room to name a stat, so the fact
-	# lands here beside everything else the highlighted entry says about itself.
-	var offered := _offer_under_cursor()
-	if offered != null and offered.uses_stat_payment:
-		var meta: StatMetadata = (
-			stat_sheet.metadata_for(offered.pay_with_stat) if stat_sheet != null else null
-		)
-		draw_string(
-			font, Vector2(left + 10.0, y),
-			"* costs %d %s, not currency" % [
-				offered.price,
-				tr(meta.display_key) if meta != null else str(offered.pay_with_stat)
-			],
-			HORIZONTAL_ALIGNMENT_LEFT, _column_width() - 10.0, font_size, Color(0.95, 0.55, 0.55)
-		)
-		y += line
-
-	if zone == Zone.OWNED and entry.can_sell():
-		# Names the MENU, not the sale, because that is what the button does
-		# now. A hint promising an action the button no longer performs is
-		# worse than no hint.
-		draw_string(
-			font, Vector2(left + 10.0, y),
-			"%s: options (sell for %d)" % [
-				input.label_for(PlayerInput.Action.ACCEPT), shop.data.sell_price_for(entry.entry)
-			],
-			HORIZONTAL_ALIGNMENT_LEFT, _column_width() - 10.0, font_size, Color(0.95, 0.86, 0.62)
-		)
-		y += line
-
-	return y + 10.0
-
-## Green when it helps, red when it hurts - and which is which comes from
-## StatMetadata.higher_is_better, not from the sign, because less spread and
-## less recoil are improvements.
-func _draw_modifier_line(
-	font: Font, left: float, y: float, line: float, font_size: int, modifier: StatModifier
-) -> float:
-	var meta: StatMetadata = stat_sheet.metadata_for(modifier.stat) if stat_sheet != null else null
-	var label := tr(meta.display_key) if meta != null else "STAT_%d" % modifier.stat
-	var value := (
-		meta.format_modifier(modifier.modifier_type, modifier.value)
-		if meta != null
-		else str(modifier.value)
-	)
-	var good := meta.is_improvement(modifier.value) if meta != null else modifier.value >= 0.0
-
-	draw_string(
-		font, Vector2(left + 10.0, y), label,
-		HORIZONTAL_ALIGNMENT_LEFT, _column_width() - 120.0, font_size, Color(0.74, 0.78, 0.85)
-	)
-	draw_string(
-		font, Vector2(left + _column_width() - 110.0, y), value,
-		HORIZONTAL_ALIGNMENT_RIGHT, 110.0, font_size,
-		Color(0.5, 0.9, 0.55) if good else Color(0.95, 0.5, 0.45)
-	)
-	return y + line
-
-## The OFFER under the cursor, which is not the same thing as the entry under
-## it: a price and what it is paid with belong to the offer, and the owned strip
-## has neither.
-func _offer_under_cursor() -> ShopOffer:
-	if zone != Zone.OFFERS or cursor >= shop.offers.size():
-		return null
-	var offer := shop.offers[cursor]
-	return null if offer.sold else offer
-
-func _highlighted() -> OwnedEntry:
-	if zone == Zone.OWNED:
-		return _owned[cursor] if cursor < _owned.size() else null
-	if cursor >= shop.offers.size():
-		return null
-
-	var offered := shop.offers[cursor].entry
-	return _make_entry(offered, 1) if offered != null else null
-
-## What a number in the value column is paid in. NONE is for the values that are
-## not prices at all - a sold row's "-", a weapon the rack has no room for.
-enum PriceIcon {
-	NONE,
-	CURRENCY,
-	STAT,
-}
-
-func _draw_row(
-	font: Font, y: float, height: float, selected: bool, dimmed: bool,
-	label: String, badge: String, value: String,
-	icon: PriceIcon = PriceIcon.NONE,
-	payment_stat: StatTypes.Stat = StatTypes.Stat.MAX_HP
-) -> void:
-	var row := Rect2(Vector2(_column_x(), y), Vector2(_column_width(), height - 4.0))
-	if selected:
-		draw_rect(row, accent.darkened(0.55))
-		draw_rect(row, accent, false, 1.5)
+	var half := tile.size.x * 0.29
+	var chassis := entry as CharacterData
+	if entry.icon != null:
+		StatIcons.draw(self, StatIcons.CURRENCY, tile.get_center(), half * 1.5, entry.icon)
+	elif chassis != null and chassis.appearance != null and chassis.appearance.body != null:
+		RobotFigure.stand(self, chassis.appearance.wearing(model.items), tile.grow(-tile.size.x * 0.12))
 	else:
-		draw_rect(row, Color(0.09, 0.10, 0.14, 0.8))
+		_stat_icon(StatIcons.kind_for(entry), tile.get_center(), half)
 
-	var text_color := Color(0.45, 0.48, 0.54) if dimmed else Color(0.9, 0.92, 0.96)
-	var baseline := y + height * 0.5 + 4.0
-	var font_size := 15 if _compact else 17
-
-	draw_string(font, Vector2(_column_x() + 12.0, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, text_color)
-	if not badge.is_empty():
-		draw_string(
-			font, Vector2(_column_x() + _column_width() - 130.0, baseline), badge,
-			HORIZONTAL_ALIGNMENT_RIGHT, 60.0, font_size - 2, Color(0.6, 0.66, 0.78)
+	# Items stack, and a rack that hides the stack lies.
+	if count > 1:
+		var text := maxi(10, roundi(tile.size.x * 0.2))
+		_text(
+			Vector2(tile.position.x, tile.end.y - 5.0), "x%d" % count, text, PLAIN,
+			tile.size.x - 5.0, HORIZONTAL_ALIGNMENT_RIGHT
 		)
-	var value_color := Color(0.95, 0.86, 0.62)
-	if dimmed:
-		value_color = Color(0.45, 0.48, 0.54)
-	elif icon == PriceIcon.STAT:
-		value_color = Color(0.95, 0.55, 0.55)
 
-	draw_string(
-		font, Vector2(_column_x() + _column_width() - 70.0, baseline), value,
-		HORIZONTAL_ALIGNMENT_RIGHT, 58.0, font_size, value_color
-	)
+# --- stats -----------------------------------------------------------------
 
-	# The icon sits LEFT of the number, as the genre does it, and every price on
-	# this screen goes through here so they cannot drift apart. A row whose value
-	# is not a price ("-", "FULL") passes NONE and gets no marker.
-	_draw_price_icon(
-		Vector2(_column_x() + _column_width() - 86.0, baseline - 11.0),
-		icon, payment_stat, value_color
-	)
+## The stats that matter now: the common ones always, any other once it differs
+## from doing nothing. TAB shows all of them, with what each one means.
+func _draw_stat_panel(regions: ShopLayout.Regions) -> void:
+	var text := regions.text_size - 1
+	var pad := float(text) * 0.9
+	_box(regions.stats, SURFACE, Color.TRANSPARENT, 0, 10)
+	_text(regions.stats.position + Vector2(pad, float(text) * 1.7), "Stats", text + 3, PLAIN)
 
-## What a price is paid IN, drawn 13px square to the LEFT of the number.
-##
-## Placeholder shapes until there is art, exactly like every actor on the arena:
-## the LAYOUT is the decision being made here, and dropping a Texture2D in later
-## changes nothing about it. A stat takes its texture from StatMetadata and
-## currency takes its from ShopData, because both are authored content and no
-## scene should have to be edited to change what the money looks like.
-func _draw_price_icon(
-	at: Vector2, kind: PriceIcon, stat: StatTypes.Stat, tint: Color
-) -> void:
-	if kind == PriceIcon.NONE:
-		return
+	var listed: Array[StatMetadata] = []
+	for index in _stats.size():
+		if index < ALWAYS_LISTED or not is_equal_approx(_value(_stats[index]), _reference(_stats[index].stat)):
+			listed.append(_stats[index])
 
-	var texture: Texture2D = null
-	if kind == PriceIcon.CURRENCY:
-		texture = shop.data.currency_icon if shop != null and shop.data != null else null
-	elif stat_sheet != null:
-		var meta := stat_sheet.metadata_for(stat)
-		texture = meta.icon if meta != null else null
+	var room := regions.stats.size.y - float(text) * 3.2
+	var pitch := minf(float(text) * 2.3, room / float(maxi(1, listed.size())))
+	var y := regions.stats.position.y + float(text) * 2.6
+	for meta in listed:
+		_draw_stat(Rect2(regions.stats.position.x + pad, y, regions.stats.size.x - pad * 2.0, pitch), meta, mini(text, int(pitch * 0.8)))
+		y += pitch
 
-	if texture != null:
-		draw_texture_rect(texture, Rect2(at, Vector2(13.0, 13.0)), false)
-		return
-
-	# Round for money, square for a stat - two SHAPES rather than two colours,
-	# so the difference survives a player who cannot tell the colours apart.
-	if kind == PriceIcon.CURRENCY:
-		draw_circle(at + Vector2(6.5, 6.5), 6.0, tint)
-	else:
-		draw_rect(Rect2(at, Vector2(13.0, 13.0)), tint)
-
-## Placeholder tiles rather than icons, because there is no art. The tile still
-## carries the tier and the refund, so "walk over it and read what it does" works
-## in text until icons exist.
-func _draw_owned(font: Font, top: float) -> void:
-	if _owned.is_empty():
-		draw_string(
-			font, Vector2(_column_x(), top + 18.0), "nothing owned",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.45, 0.48, 0.55)
+## Every stat at once, in place of the cards, and what the chosen one does.
+func _draw_stat_table(regions: ShopLayout.Regions) -> void:
+	var text := regions.text_size
+	var rects := _stat_cells()
+	_box(_stat_area(regions), SURFACE, Color.TRANSPARENT, 0, 10)
+	for index in rects.size():
+		if index == stat_cursor:
+			_box(rects[index], accent.darkened(0.6), accent, 2, 6)
+		_draw_stat(
+			rects[index].grow_individual(-float(text) * 0.6, 0.0, -float(text) * 0.6, 0.0),
+			_stats[index], mini(text - 1, int(rects[index].size.y * 0.8))
 		)
-		return
-
-	var x := _column_x()
-	for index in _owned.size():
-		if x + OWNED_TILE > _column_x() + _column_width():
-			break
-		var selected := zone == Zone.OWNED and cursor == index
-		var tile := Rect2(Vector2(x, top), Vector2(OWNED_TILE - 6.0, OWNED_TILE - 6.0))
-
-		draw_rect(tile, Color(0.12, 0.14, 0.19))
-		draw_rect(tile, accent if selected else Color(0.3, 0.33, 0.4), false, 2.0 if selected else 1.0)
-		draw_string(
-			font, Vector2(x + 6.0, top + 26.0), _owned[index].tier_label,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
-			accent if not _owned[index].can_sell() else Color(0.8, 0.84, 0.9)
-		)
-		# Quantity, because items stack and a strip that hides the stack lies.
-		var count := _owned[index].quantity
-		if count > 1:
-			draw_string(
-				font, Vector2(x + 6.0, top + 40.0), "x%d" % count,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.6, 0.65, 0.74)
-			)
-		x += OWNED_TILE
-
-
-## The sheet enumerates StatSheet, never the enum, so a stat authored later
-## appears here without this file being touched.
-func _draw_stats(font: Font, top: float) -> void:
-	var row_height := 24.0 if _compact else 28.0
-	var visible_rows := int((size.y - top - 80.0) / row_height)
-	# Centring on a row: half a row is not a place the cursor can be.
-	@warning_ignore("integer_division")
-	var first := maxi(0, mini(stat_cursor - visible_rows / 2, _stats.size() - visible_rows))
-	var y := top
-
-	for offset in visible_rows:
-		var index := first + offset
-		if index >= _stats.size():
-			break
-
-		var meta := _stats[index]
-		var selected := index == stat_cursor
-		if selected:
-			draw_rect(
-				Rect2(Vector2(_column_x() - 4.0, y - 2.0), Vector2(_column_width() + 8.0, row_height)),
-				accent.darkened(0.6)
-			)
-
-		draw_string(
-			font, Vector2(_column_x(), y + row_height - 8.0), tr(meta.display_key),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
-			Color(0.95, 0.96, 0.99) if selected else Color(0.74, 0.78, 0.85)
-		)
-		# The real computed value, so every modifier-based effect is already in
-		# it - items, statuses and "for every 1000 bullets" alike, because they
-		# all contribute by registering modifiers rather than by intercepting
-		# the read.
-		draw_string(
-			font, Vector2(_column_x() + _column_width() - 120.0, y + row_height - 8.0),
-			meta.format_value(model.stats.get_stat(meta.stat)),
-			HORIZONTAL_ALIGNMENT_RIGHT, 120.0, 15, Color(0.95, 0.86, 0.62)
-		)
-		y += row_height
 
 	if stat_cursor < _stats.size():
-		draw_string(
-			font, Vector2(_column_x(), size.y - PAD - 12.0), tr(_stats[stat_cursor].description_key),
-			HORIZONTAL_ALIGNMENT_LEFT, _column_width(), 14, Color(0.7, 0.75, 0.84)
+		var area := _stat_area(regions)
+		draw_multiline_string(
+			_font, Vector2(area.position.x + float(text), area.end.y - float(text) * 2.9),
+			tr(_stats[stat_cursor].description_key), HORIZONTAL_ALIGNMENT_LEFT,
+			area.size.x - float(text) * 2.0, text, 3, PROSE
 		)
+
+func _draw_stat(row: Rect2, meta: StatMetadata, text: int) -> void:
+	var value := _value(meta)
+	var reference := _reference(meta.stat)
+	var idle := is_equal_approx(value, reference)
+	var baseline := row.get_center().y + float(text) * 0.36
+	_stat_icon(meta.stat, Vector2(row.position.x + float(text) * 0.6, row.get_center().y), float(text) * 0.6)
+	_text(
+		Vector2(row.position.x + float(text) * 1.8, baseline), tr(meta.display_key), text,
+		DIM if idle else PLAIN, row.size.x - float(text) * 5.0
+	)
+	var tone := GOOD if meta.is_improvement(value - reference) else BAD
+	_text(
+		Vector2(row.position.x, baseline), meta.format_value(value), text,
+		DIM if idle else tone, row.size.x, HORIZONTAL_ALIGNMENT_RIGHT
+	)
+
+## The computed value, so every modifier-based effect is already in it.
+func _value(meta: StatMetadata) -> float:
+	return model.stats.get_stat(meta.stat)
+
+## What the stat reads when nothing has been bought for it.
+func _reference(stat: StatTypes.Stat) -> float:
+	if character == null or not STARTING_STATS.has(stat):
+		return StatTypes.neutral_of(stat)
+	var total := 0.0
+	for modifier in character.modifiers() + character.slot_modifiers():
+		if modifier != null and modifier.stat == stat and modifier.modifier_type == StatTypes.Modifier.BASE:
+			total += modifier.value
+	return total
+
+func _draw_ready_button(regions: ShopLayout.Regions) -> void:
+	var text := regions.text_size
+	_box(regions.ready, CAN_PAY if shop.is_ready else Color("2f5d8a"), Color.TRANSPARENT, 0, 10)
+	var label := "Ready - %s" % waiting_text if shop.is_ready else "Ready"
+	var baseline := regions.ready.get_center().y + float(text) * 0.4
+	if input == null or shop.is_ready:
+		_text(
+			Vector2(regions.ready.position.x, baseline), label, text, PLAIN,
+			regions.ready.size.x, HORIZONTAL_ALIGNMENT_CENTER
+		)
+		return
+	var key_width := _width(input.label_for(PlayerInput.Action.READY), text - 1)
+	var total := key_width + float(text) + 6.0 + _width("ready", text - 1)
+	_hint(
+		Vector2(regions.ready.get_center().x - total * 0.5, baseline),
+		PlayerInput.Action.READY, "ready", text
+	)
+
+## What it is paid in, then how much of it. Every price on the screen goes
+## through here, so money and a stat can never be mistaken for one another.
+func _price(
+	at: Vector2, amount: int, text: int, kind: int, affordable: bool,
+	alignment: HorizontalAlignment, color: Color = PLAIN
+) -> void:
+	var label := str(amount)
+	var total := _width(label, text) + float(text) * 1.4
+	var x := at.x
+	if alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+		x -= total
+	elif alignment == HORIZONTAL_ALIGNMENT_CENTER:
+		x -= total * 0.5
+	_stat_icon(kind, Vector2(x + float(text) * 0.55, at.y - float(text) * 0.36), float(text) * 0.55)
+	_text(Vector2(x + float(text) * 1.4, at.y), label, text, color if affordable else Color("ff9a90"))

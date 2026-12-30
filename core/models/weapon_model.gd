@@ -24,6 +24,9 @@ var is_overheated: bool = false
 var spin: float = 0.0
 
 var cooldown: float = 0.0
+## True while a melee blow is being struck. The pause after it is the weapon's
+## own, so the cooldown waits for the blow to end instead of running under it.
+var cooldown_held: bool = false
 var burst_remaining: int = 0
 var channel_remaining: float = 0.0
 ## How many ground strikes it has laid, which picks the next from the cycle.
@@ -234,11 +237,7 @@ func build_shot(data: WeaponData) -> ShotSnapshot:
 	var shot := ShotSnapshot.new()
 	shot.source = holder
 	shot.weapon = self
-	shot.damage_type = (
-		StatTypes.DamageType.MELEE
-		if data != null and data.delivery == WeaponData.DeliveryKind.MELEE_SWEEP
-		else StatTypes.DamageType.RANGED
-	)
+	shot.damage_type = data.own_damage_type() if data != null else StatTypes.DamageType.RANGED
 	shot.amount = _base_damage(holder, shot.damage_type, data) * damage_scale
 	shot.crit_chance = combined_stat(StatTypes.Stat.CRIT_CHANCE)
 	shot.crit_multiplier = combined_stat(StatTypes.Stat.CRIT_MULTIPLIER)
@@ -273,11 +272,7 @@ func build_shot(data: WeaponData) -> ShotSnapshot:
 func _base_damage(
 	holder: EntityModel, damage_type: StatTypes.DamageType, data: WeaponData = null
 ) -> float:
-	var own_stat := (
-		StatTypes.Stat.MELEE_DAMAGE
-		if damage_type == StatTypes.DamageType.MELEE
-		else StatTypes.Stat.RANGED_DAMAGE
-	)
+	var own_stat: StatTypes.Stat = BlastData.OWN_DAMAGE_STAT[damage_type]
 	if holder == null:
 		return stats.get_stat(own_stat)
 

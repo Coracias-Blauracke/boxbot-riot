@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://core/data/character_data.gd" id="1_character_data"]
+[ext_resource type="Resource" path="res://content/appearances/robot_base.tres" id="2_robot_base"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="3_stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="4_dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_wave_size.gd" id="5_effect_wave_size"]
+[ext_resource type="Script" path="res://core/effects/library/effect_stat_per_value.gd" id="6_effect_stat_per_value"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="7_weapon_data"]
+[ext_resource type="Resource" path="res://content/weapons/carom_pistol_1.tres" id="8_carom_pistol_1"]
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("3_stat_modifier")
+stat = 0
+modifier_type = 0
+value = 110.0
+
+[sub_resource type="Resource" id="stat_modifier_2"]
+script = ExtResource("3_stat_modifier")
+stat = 14
+modifier_type = 0
+value = 440.0
+
+[sub_resource type="Resource" id="stat_modifier_3"]
+script = ExtResource("3_stat_modifier")
+stat = 8
+modifier_type = 2
+value = -0.1
+
+[sub_resource type="Resource" id="wave_size_4"]
+script = ExtResource("5_effect_wave_size")
+bonus = 0.35
+
+[sub_resource type="Resource" id="stat_per_value_5"]
+script = ExtResource("6_effect_stat_per_value")
+source = 0
+step = 3.0
+max_steps = 40
+stat = 8
+modifier_type = 2
+value_per_step = 0.02
+
+[resource]
+script = ExtResource("1_character_data")
+display_key = "CHAR_SWARM_CALLER"
+description_key = "CHAR_SWARM_CALLER_DESC"
+collider_radius = 24.0
+visual_radius = 32.0
+appearance = ExtResource("2_robot_base")
+base_stats = Array[ExtResource("3_stat_modifier")]([SubResource("stat_modifier_1"), SubResource("stat_modifier_2"), SubResource("stat_modifier_3")])
+innate_effects = Array[ExtResource("4_dynamic_effect")]([SubResource("wave_size_4"), SubResource("stat_per_value_5")])
+weapon_slots = 6
+shop_slots = 4
+starting_weapons = Array[ExtResource("7_weapon_data")]([ExtResource("8_carom_pistol_1")])

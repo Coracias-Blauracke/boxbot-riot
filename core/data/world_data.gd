@@ -10,16 +10,18 @@ extends EntityData
 
 @export var default_shape: WorldTypes.MapShape = WorldTypes.MapShape.RECTANGLE
 
-## The floors a run on this arena may be drawn on, one picked when the run
-## starts, each with the mounds enemies dig out of on it (output/floors/ and
-## output/enemies/spawn_mounds/ generate them). An authored LIST rather than a scan
-## of art/floors/, for the reason the shop holds its pools: a stray image in a
-## folder must not join the draw. Empty keeps the flat placeholder colour.
-@export var floors: Array[FloorData] = []
+## The floors a run on this arena may be drawn on, FloorData files, one picked when
+## the run starts. An authored LIST rather than a scan of a folder, for the reason
+## the shop holds its pools: a stray file must not join the draw. Empty keeps the
+## flat placeholder colour.
+##
+## PATHS and not resources: a floor is about 80 MB of video memory, and a list of
+## resources would load every one of them to draw one.
+@export_file("*.tres") var floor_paths: Array[String] = []
 
 ## The floor one run is drawn on. Rolled on the VISUALS stream, so which floor
 ## comes up never shifts a gameplay roll; a fixed seed replays the same floor.
 func pick_floor(rng: RunRandom) -> FloorData:
-	if floors.is_empty() or rng == null:
+	if floor_paths.is_empty() or rng == null:
 		return null
-	return rng.pick(RunRandom.Stream.VISUALS, floors) as FloorData
+	return load(rng.pick(RunRandom.Stream.VISUALS, floor_paths)) as FloorData

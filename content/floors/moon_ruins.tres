@@ -8,6 +8,9 @@
 [ext_resource type="Texture2D" path="res://art/floors/moon_ruins/spawn_mound_f.png" id="6_mound_f"]
 [ext_resource type="Texture2D" path="res://art/floors/moon_ruins/spawn_mound_h.png" id="7_mound_h"]
 [ext_resource type="Texture2D" path="res://art/floors/moon_ruins/spawn_mound_i.png" id="8_mound_i"]
+[ext_resource type="Script" path="res://core/data/arena_walls_data.gd" id="9_walls"]
+[ext_resource type="Texture2D" path="res://art/floors/moon_ruins/walls.png" id="10_atlas"]
+[ext_resource type="JSON" path="res://art/floors/moon_ruins/walls.json" id="11_layout"]
 
 [sub_resource type="Resource" id="Resource_c"]
 script = ExtResource("2_book")
@@ -54,7 +57,13 @@ offset = Vector2(0, -20.0)
 frames_per_second = 20.0
 shadow_scale = 0.0
 
+[sub_resource type="Resource" id="Resource_walls"]
+script = ExtResource("9_walls")
+atlas = ExtResource("10_atlas")
+layout = ExtResource("11_layout")
+
 [resource]
 script = ExtResource("1_floor")
 texture = ExtResource("3_floor")
 mounds = Array[ExtResource("2_book")]([SubResource("Resource_c"), SubResource("Resource_d"), SubResource("Resource_f"), SubResource("Resource_h"), SubResource("Resource_i")])
+walls = SubResource("Resource_walls")

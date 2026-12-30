@@ -12,13 +12,19 @@
 script = ExtResource("2_mod")
 stat = 0
 modifier_type = 0
-value = 30.0
+value = 90.0
 
 [sub_resource type="Resource" id="Resource_speed"]
 script = ExtResource("2_mod")
 stat = 14
 modifier_type = 0
-value = 300.0
+value = 240.0
+
+[sub_resource type="Resource" id="Resource_armor"]
+script = ExtResource("2_mod")
+stat = 3
+modifier_type = 0
+value = 15.0
 
 [sub_resource type="Resource" id="Resource_damage"]
 script = ExtResource("2_mod")
@@ -33,7 +39,7 @@ stop_distance = 0.0
 [sub_resource type="Resource" id="drop"]
 script = ExtResource("90_spawnfx")
 data = ExtResource("90_drop")
-count = 1
+count = 2
 trigger = 0
 
 [resource]
@@ -43,7 +49,7 @@ display_key = "ENEMY_SHINGLEHIDE"
 collider_radius = 42.0
 visual_radius = 57.0
 flipbook = ExtResource("4_look")
-base_stats = Array[ExtResource("2_mod")]([SubResource("Resource_hp"), SubResource("Resource_speed"), SubResource("Resource_damage")])
+base_stats = Array[ExtResource("2_mod")]([SubResource("Resource_hp"), SubResource("Resource_armor"), SubResource("Resource_speed"), SubResource("Resource_damage")])
 movement = SubResource("Resource_chase")
 separation_radius_scale = 2.6
 separation_weight = 0.9

@@ -1,0 +1,69 @@
+# Roadmap
+
+The main document: what the game has, what is being worked on, what comes later.
+Update it whenever a decision is made or a piece of work ends. How the code is built
+is in [CLAUDE.md](../CLAUDE.md).
+
+## The game
+
+Local co-op horde survivor in the vein of Brotato, for Steam. One to four players
+share a screen. The players are box robots, the enemies are bugs of one nest.
+
+## What is in the game
+
+| area | state |
+|---|---|
+| Run | 20 waves, 30 s growing to 65 s, a shop after each, victory and defeat, pause and restart |
+| Players | 1 to 4, keyboard and pads, lobby with character select |
+| Characters | 63; Bank Shot and Pinball have their own look, the rest wear the white [B1 robot](art_guide.md#the-robot); see [character_list.md](character_list.md) |
+| Weapons | 123 families in four tiers, all drawn; see [weapon_list.md](weapon_list.md) |
+| Items | 150 in five tiers, the five bouncing ones drawn on the robot; see [item_list.md](item_list.md) |
+| Enemies | 16 species, all drawn and animated; see [enemy_list.md](enemy_list.md) |
+| Arena | 8 floors, each with its own wall and spawn mounds, one picked per run |
+| Statuses | bleed, burn, poison, slow, shock, corrode |
+| Shop | one per player: buy, sell, merge, reroll |
+| Testing | debug menu, bot simulations, capture runs |
+
+## Now: content rebuilt around builds
+
+The weapons, items and characters were designed in bulk and do not add up to builds a
+player can aim for. They are being gone through again, one way of playing at a time:
+
+1. Settle the build: what it does, how it feels, what sets it apart from the others.
+2. Fit what already exists to it: weapons, items, characters.
+3. Design what is missing.
+4. Look for combinations with the builds already settled.
+5. Put it in the game, and list it below.
+
+Notes and ideas are collected in [builds.md](builds.md). In progress: **bouncing**.
+
+**What is settled lives in `content/weapons`, `items` and `characters`. Everything designed
+before waits in `content/old/`** and stays in the game until it is adapted or removed. The debug
+menu can make the shop sell new content only.
+
+General weapons and items that suit any build stay part of the game. Whatever fits no
+build and is not a good general piece is removed at the very end, not before.
+
+### Settled builds
+
+None yet. A build is added here only once it is decided.
+
+## Balance
+
+Shooting and waves 1 to 9 are in the best shape. Open:
+
+- waves 10 to 20 after the last increase of 3 to 14% bodies;
+- melee, still tuned against the older, bigger waves;
+- items and characters, not gone through since guns were slowed down;
+- co-op, scaled by a formula and never tested on a couch; it comes last.
+
+Method and findings are in [balance.md](balance.md).
+
+## Later
+
+- Real bosses for waves 10 and 20. A Stiltfang stands in for them.
+- More enemy species. Special themed waves, once the ordinary ones are approved.
+- A look of its own for every other character, and for every other item on the robot.
+- Item icons.
+- Sound and music. There is none yet.
+- Saving progress. There is none yet.

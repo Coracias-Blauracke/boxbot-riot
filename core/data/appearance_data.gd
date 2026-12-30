@@ -19,6 +19,8 @@ extends Resource
 
 @export_group("Body")
 @export var body: Texture2D
+## Optional head in the same transparent frame as the torso.
+@export var head: Texture2D
 @export var body_height: float = 60.0
 ## Where the CENTRE of the body sits relative to the collider's centre. Raised,
 ## because the feet stand below it and the pair should read as one figure
@@ -27,6 +29,8 @@ extends Resource
 ## Multiplied into the body texture. The base art is a light neutral grey, so a
 ## tint recolours it cleanly - which is how two chassis can share one drawing.
 @export var tint: Color = Color.WHITE
+## What the plain boxes wear, in the order they are drawn.
+@export var layers: Array[AppearanceLayer] = []
 ## How far the body dips and rises with each step.
 @export var bob: float = 2.5
 ## How much of its height the body loses at the deepest point of the squash
@@ -43,6 +47,8 @@ extends Resource
 
 @export_group("Feet")
 @export var foot: Texture2D
+## Multiplied into the shared white foot.
+@export var foot_tint: Color = Color.WHITE
 ## Which way the toe points IN THE TEXTURE. The view mirrors the foot to the
 ## direction of travel, and has to know where it starts from: the base foot was
 ## drawn toe-left, and assuming toe-right walked every robot heel-first.
@@ -65,28 +71,85 @@ extends Resource
 ## Drawn at every weapon's grip. Optional: an appearance without one simply
 ## shows the weapons floating.
 @export var hand: Texture2D
+## Multiplied into every one of the shared white hands.
+@export var hand_tint: Color = Color.WHITE
 @export var hand_height: float = 22.0
-## Turns the hand relative to the weapon it holds. The base art is a fist seen
-## from the back with its knuckles running top to bottom, so it is turned to lie
-## along a weapon that points to the right.
-@export var hand_rotation_degrees: float = -90.0
+## Turns the fist onto a HANDLE, which runs the way the weapon points. The base
+## art is a fist seen from the back with its knuckles running top to bottom, so it
+## is turned to lie along a weapon that points to the right.
+@export var hand_rotation_degrees: float = 90.0
+## A finger along the barrel, and an open palm under a load. Optional: without
+## one the fist does. THE MIDDLE OF THE PICTURE is where the grip goes, so their
+## empty border counts.
+@export var hand_trigger: Texture2D
+@export var hand_support: Texture2D
+@export var open_hand_height: float = 24.0
 
 # --- size ----------------------------------------------------------------------
 
 func body_size() -> Vector2:
-	return _sized(body, body_height, true)
+	return sized(body, body_height, true)
 
 func foot_size() -> Vector2:
-	return _sized(foot, foot_width, false)
+	return sized(foot, foot_width, false)
 
 func hand_size() -> Vector2:
-	return _sized(hand, hand_height, true)
+	return sized(hand, hand_height, true)
 
-## The highest point of the drawn body, relative to the collider's centre. A
+## The hand that holds a weapon this way, and null when no hand does.
+func hand_for(hold: WeaponLook.Hold) -> Texture2D:
+	match hold:
+		WeaponLook.Hold.NONE:
+			return null
+		WeaponLook.Hold.TRIGGER:
+			return hand_trigger if hand_trigger != null else hand
+		WeaponLook.Hold.SUPPORT:
+			return hand_support if hand_support != null else hand
+	return hand
+
+func hand_size_for(hold: WeaponLook.Hold) -> Vector2:
+	var picture := hand_for(hold)
+	return hand_size() if picture == hand else sized(picture, open_hand_height, true)
+
+## Radians the hand is turned on the weapon.
+func hand_turn_for(hold: WeaponLook.Hold) -> float:
+	return deg_to_rad(hand_rotation_degrees) if hold == WeaponLook.Hold.HANDLE else 0.0
+
+## The highest point of the drawn body and of all it wears, relative to the collider's centre. A
 ## health bar goes above this rather than above the collider, which the body
 ## is taller than.
 func top() -> float:
-	return body_offset.y - body_height * 0.5
+	var lift := head_lift()
+	var highest := -body_height * 0.5 - lift
+	for layer in layers:
+		highest = minf(highest, layer.top() - (lift if layer.is_on_head() else 0.0))
+	return body_offset.y + highest
+
+# --- what is worn -----------------------------------------------------------------
+
+func head_lift() -> float:
+	var lift := 0.0
+	for layer in layers:
+		lift = maxf(lift, layer.head_lift)
+	return lift
+
+## This look with everything bought on top of it: ONE thing to a slot, the last
+## bought. Built from nothing each time, so what is sold or covered leaves no
+## trace and what it covered comes back. This resource stays as it is.
+func wearing(items: ItemsManager) -> AppearanceData:
+	var worn: Array[AppearanceLayer] = layers.duplicate()
+	for item in items.in_order_bought():
+		for layer in item.worn:
+			if layer == null or items.get_quantity(item) < layer.from_copy:
+				continue
+			worn = worn.filter(func(other: AppearanceLayer) -> bool: return other.slot != layer.slot)
+			worn.append(layer)
+	if worn == layers:
+		return self
+	var look := duplicate() as AppearanceData
+	# A new array: duplicate() shares the old one with the look it came from.
+	look.layers = worn
+	return look
 
 # --- gait ----------------------------------------------------------------------
 #
@@ -155,7 +218,7 @@ func body_scale(phase: float, motion: float) -> Vector2:
 	var amount := squash_amount(phase, motion) * squash
 	return Vector2(1.0 + amount * squash_width_share, 1.0 - amount)
 
-func _sized(texture: Texture2D, length: float, length_is_height: bool) -> Vector2:
+static func sized(texture: Texture2D, length: float, length_is_height: bool) -> Vector2:
 	if texture == null or texture.get_width() <= 0 or texture.get_height() <= 0:
 		return Vector2(length, length)
 	var aspect := float(texture.get_width()) / float(texture.get_height())

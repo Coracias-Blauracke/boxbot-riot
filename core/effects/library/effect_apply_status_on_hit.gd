@@ -28,7 +28,7 @@ func get_hooks() -> Array:
 
 func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 	var damage := event as DamageEvent
-	if damage == null or status == null or damage.target == null:
+	if damage == null or damage.target == null:
 		return
 	if not damage.target.is_alive:
 		return
@@ -45,12 +45,24 @@ func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 	if not damage_types.is_empty() and not damage_types.has(damage.damage_type):
 		return
 
+	var chosen := _choose(host as EntityModel)
+	if chosen == null:
+		return
+
 	# The roll lives in StatusManager, off the status' CHANCE axis, so this only
 	# has to ask. Stacks scale with copies held.
 	damage.target.apply_status(
-		status, host as EntityModel, stacks * inst.stacks, -1.0, base_chance
+		chosen, host as EntityModel, stacks * inst.stacks, -1.0, base_chance
 	)
 
+func _choose(_host: EntityModel) -> StatusEffect:
+	return status
+
+func _name() -> String:
+	return status.status_id if status != null else &"nothing"
+
 func describe(inst: EffectInstance) -> String:
-	var name := status.status_id if status != null else &"nothing"
-	return "hits may cause %s (x%d)" % [name, inst.stacks]
+	# Only a stat raises it from nothing, so "a 0% chance" would read as broken.
+	if is_zero_approx(base_chance):
+		return "Hits can cause %d %s" % [stacks * inst.stacks, _name()]
+	return "Hits have a %d%% base chance to cause %d %s" % [roundi(base_chance * 100.0), stacks * inst.stacks, _name()]

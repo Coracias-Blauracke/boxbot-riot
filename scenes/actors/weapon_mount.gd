@@ -1,7 +1,8 @@
 class_name WeaponMount
 extends Node2D
 
-## The wielder's weapons as NODES, spaced evenly around them.
+## The wielder's weapons as NODES: in two columns beside a player
+## (WeaponFormation), on the points authored for a creature.
 ##
 ## A VIEW OF EntityModel.weapons, never the owner of that list. It used to be
 ## the owner, which is exactly why a weapon could not be bought, sold or even
@@ -13,17 +14,14 @@ extends Node2D
 ## the model where both can ask it; two places answering separately is how they
 ## come to disagree.
 
-@export var radius: float = 36.0
-
 ## DEBUG. Passed to every weapon mounted here - see Weapon.time_scale.
 @export var weapon_time_scale: float = 1.0
 
 var _weapons: Array[Weapon] = []
 
 ## Fixed points, one per weapon IN ORDER, relative to the wielder. A weapon with
-## a point stands there; one without stands on the ring. Set by a creature whose
-## armaments are authored on its body (Armament) - a player's rack changes every
-## wave and has none, so a player's weapons always use the ring.
+## a point stands there. Set by a creature whose armaments are authored on its
+## body (Armament) - a player's rack changes every wave and has none.
 var _points: Array[Vector2] = []
 
 ## Rebuilds to match the model, REUSING the node of a weapon still carried.
@@ -86,5 +84,6 @@ func _reposition() -> void:
 		if i < _points.size():
 			_weapons[i].position = _points[i]
 			continue
-		var angle := TAU * float(i) / float(total)
-		_weapons[i].position = Vector2.RIGHT.rotated(angle) * radius
+		var look := _weapons[i].gun_look()
+		_weapons[i].position = WeaponFormation.spot(i, total, look.grip.x if look != null else 0.0)
+		_weapons[i].orbit_phase = TAU * float(i) / float(total)

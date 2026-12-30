@@ -13,6 +13,8 @@ extends RefCounted
 ## whole game to be run and tested headless, without the editor.
 
 signal died
+## Debug observer, unset during ordinary play. Includes the pre-hit HP for overkill.
+var hit_observer: Callable
 signal revived
 signal hp_changed(current: float, maximum: float)
 
@@ -40,6 +42,17 @@ signal fuse_lit(fuse: BlastFuse)
 ## somebody listening. core/ still runs identically either way, but a scene that
 ## forgets to connect this silently loses the effect rather than its picture.
 signal spawn_requested(request: SpawnRequest)
+
+## A blast that LINGERS has been laid - see BlastZone. Like a fuse it is burned
+## down by whoever listens, so an unwatched one never hurts anybody again.
+signal zone_laid(zone: BlastZone)
+
+## Lightning jumped along these points. Already happened; the view only draws it.
+signal arc_struck(path: PackedVector2Array, tint: Color)
+
+## This much came off this entity here, after armor and rounding. Already
+## happened; the view only shows it.
+signal damage_landed(at: Vector2, amount: float, type: StatTypes.DamageType, crit: bool)
 
 var stats: StatsManager
 var counters: CounterManager
@@ -177,6 +190,14 @@ func setup_from_data(data: EntityData) -> void:
 ## NOTIFICATION: "this happened". The payload is read-only.
 func notify(hook: Hooks.Hook, event: EventPayload) -> void:
 	effects.dispatch(self, hook, event)
+
+## The same, for the effects authored on the WEAPON that did it, before the
+## holder's own. They run with the HOLDER as host: a weapon that makes things
+## bleed does so on its holder's account, with its holder's stats.
+func notify_through(weapon: EntityModel, hook: Hooks.Hook, event: EventPayload) -> void:
+	if weapon != null:
+		weapon.effects.dispatch(self, hook, event)
+	notify(hook, event)
 
 ## PIPELINE: "this is about to happen, change it". Effects mutate the payload
 ## one after another in `priority` order; the same object is returned carrying
@@ -377,6 +398,11 @@ func _refresh_class_bonuses() -> void:
 func get_currency() -> int:
 	return counters.get_value(CounterTypes.Counter.CURRENCY)
 
+## The part of a payment too small to be a whole piece, kept for the next one.
+## Scrap arrives one piece at a time, and rounding each payment on its own would
+## make +30% of one worth nothing for the whole run.
+var _currency_owed: float = 0.0
+
 ## CURRENCY_GAIN is read HERE and nowhere else, because this is the one door
 ## currency comes through. A kill, a wave-end payout and an effect handing out
 ## money all arrive at this function, so none of them has to learn that the stat
@@ -394,7 +420,9 @@ func get_currency() -> int:
 func add_currency(amount: int) -> void:
 	if amount > 0:
 		# Floored at -1.0 on the stat, so this can reach zero and never reverse.
-		amount = roundi(float(amount) * (1.0 + stats.get_stat(StatTypes.Stat.CURRENCY_GAIN)))
+		var owed := float(amount) * (1.0 + stats.get_stat(StatTypes.Stat.CURRENCY_GAIN)) + _currency_owed
+		amount = floori(owed + 0.0001)
+		_currency_owed = maxf(0.0, owed - float(amount))
 
 	counters.add(CounterTypes.Counter.CURRENCY, amount)
 	if amount > 0:
@@ -495,7 +523,21 @@ func detonate_now(
 
 	var event := blast.resolve(self, at, weapon, inherited, power, aim)
 	blast_resolved.emit(event)
+	if blast.linger_time > 0.0:
+		zone_laid.emit(BlastZone.new(self, blast, at, weapon, inherited, power))
 	return event
+
+## A push somebody gave this body, in world units a second, waiting for the view
+## to move it - the mirror of world_position. core/ adds, Actor takes.
+var _shove: Vector2 = Vector2.ZERO
+
+func shove(push: Vector2) -> void:
+	_shove += push
+
+func take_shove() -> Vector2:
+	var push := _shove
+	_shove = Vector2.ZERO
+	return push
 
 # --- health and damage -----------------------------------------------------
 
@@ -524,7 +566,10 @@ func apply_damage(event: DamageEvent) -> float:
 	event.dodge_chance = stats.get_stat(StatTypes.Stat.DODGE)
 	event.armor = stats.get_stat(StatTypes.Stat.ARMOR)
 
+	event.sent = event.amount
 	if event.source != null:
+		if event.weapon != null:
+			event.weapon.effects.dispatch(event.source, Hooks.Hook.ON_OUTGOING_DAMAGE, event)
 		event.source.pipeline(Hooks.Hook.ON_OUTGOING_DAMAGE, event)
 	pipeline(Hooks.Hook.TAKE_DAMAGE, event)
 	if event.cancelled:
@@ -558,23 +603,43 @@ func apply_damage(event: DamageEvent) -> float:
 			return 0.0
 
 	if final > 0.0:
+		if hit_observer.is_valid():
+			hit_observer.call(event, current_hp, final)
 		counters.add(CounterTypes.Counter.DAMAGE_TAKEN, roundi(final))
 		if event.source != null:
 			last_attacker = weakref(event.source)
+		damage_landed.emit(world_position, final, event.damage_type, event.is_crit)
 		set_hp(current_hp - final)
 
 	notify(Hooks.Hook.ON_DAMAGE_TAKEN, event)
 	if event.source != null:
 		event.source.counters.add(CounterTypes.Counter.DAMAGE_DEALT, roundi(final))
-		event.source.notify(Hooks.Hook.ON_DAMAGE_DEALT, event)
+		event.source.notify_through(event.weapon, Hooks.Hook.ON_DAMAGE_DEALT, event)
 		# After the notification, so an effect that adds damage on hit has
 		# already had its say and the steal is taken from the real total.
 		_apply_lifesteal(event, final)
 		if not is_alive:
 			event.source.counters.add(CounterTypes.Counter.ENEMIES_KILLED)
-			event.source.notify(Hooks.Hook.ON_KILL, event)
+			event.source.counters.add(CounterTypes.Counter.KILLS_THIS_WAVE)
+			event.source.notify_through(event.weapon, Hooks.Hook.ON_KILL, event)
 
 	return final
+
+## How far one step carries, in world units. The robot's own stride.
+const STEP_LENGTH := 144.0
+
+var _walked: float = 0.0
+
+## Told by the view how far the body actually travelled. Counts whole steps and
+## fires ON_STEP for each, so walking into a wall is not walking.
+func walk(distance: float) -> void:
+	if not is_alive or distance <= 0.0:
+		return
+	_walked += distance
+	while _walked >= STEP_LENGTH:
+		_walked -= STEP_LENGTH
+		counters.add(CounterTypes.Counter.STEPS_TAKEN)
+		notify(Hooks.Hook.ON_STEP, EventPayload.new())
 
 ## Seconds of regeneration owed. HP_REGEN is read as HP PER SECOND and paid out
 ## once a second rather than every frame: sixty heals a second would fire
@@ -602,12 +667,9 @@ func tick_regen(delta: float) -> void:
 	_regen_owed -= 1.0
 	heal(per_second, self)
 
-## The attacker's share of what they just dealt.
-##
-## Read from the damage that ACTUALLY LANDED rather than what was intended, so a
-## heavily armoured target heals the attacker less - which is the honest reading
-## of "steal life from the damage you deal" and stops armor on the victim from
-## inflating the attacker's healing.
+## LIFESTEAL is a CHANCE that a hit gives its attacker 1 HP, whatever it dealt:
+## numbers here are small, and a share of the damage let one heavy blow fill the
+## whole bar. Above 100% it is one for certain and a chance of another.
 ##
 ## HITS only, like dodge and for the same reason: a bleed applied once would
 ## otherwise keep healing its applier for the rest of its duration, and every
@@ -615,9 +677,14 @@ func tick_regen(delta: float) -> void:
 func _apply_lifesteal(event: DamageEvent, landed: float) -> void:
 	if landed <= 0.0 or event.source == null or not event.is_hit():
 		return
-	var share := event.source.stats.get_stat(StatTypes.Stat.LIFESTEAL)
-	if share > 0.0:
-		event.source.heal(landed * share, event.source)
+	var odds := event.source.stats.get_stat(StatTypes.Stat.LIFESTEAL)
+	if odds <= 0.0:
+		return
+	var healed := floorf(odds)
+	if event.source.rng.chance(RunRandom.Stream.COMBAT, odds - healed):
+		healed += 1.0
+	if healed > 0.0:
+		event.source.heal(healed, event.source)
 
 ## DODGE is a chance to take NOTHING, so it belongs to hits alone - see
 ## DamageEvent.is_hit(). Rolled BEFORE armor is applied because avoiding a blow

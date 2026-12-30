@@ -17,7 +17,7 @@
 script = ExtResource("2_mod")
 stat = 0
 modifier_type = 0
-value = 30.0
+value = 50.0
 
 [sub_resource type="Resource" id="Resource_speed"]
 script = ExtResource("2_mod")
@@ -29,7 +29,7 @@ value = 40.0
 script = ExtResource("2_mod")
 stat = 5
 modifier_type = 0
-value = 8.0
+value = 3.0
 
 [sub_resource type="Resource" id="Resource_skittish"]
 script = ExtResource("3_skittish")
@@ -54,6 +54,6 @@ separation_radius_scale = 2.6
 separation_weight = 0.9
 contact_damage_interval = 0.6
 hatches_into = ExtResource("6_hatchling")
-hatch_time = 10.0
+hatch_time = 14.0
 hatch_clip = ExtResource("5_hatch")
 hatch_release_frame = 20

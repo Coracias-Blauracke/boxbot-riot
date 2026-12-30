@@ -15,4 +15,4 @@ func execute(host: Variant, inst: EffectInstance, _event: EventPayload) -> void:
 	host.add_currency(currency_per_stack * inst.stacks)
 
 func describe(inst: EffectInstance) -> String:
-	return "+%d currency at end of wave" % (currency_per_stack * inst.stacks)
+	return "+%d scrap at the end of a wave" % (currency_per_stack * inst.stacks)

@@ -21,6 +21,8 @@ enum DeliveryKind {
 	SUMMON,
 	## A blast laid on the floor at the target, a little off it - see `strikes`.
 	GROUND_STRIKE,
+	## Blades circling the wielder - see `orbit`.
+	ORBIT,
 }
 
 @export_group("Axes")
@@ -50,20 +52,39 @@ enum DeliveryKind {
 @export var projectile: ProjectileData
 @export var projectile_scene: PackedScene
 
+## Used when delivery is BEAM: a line that lands the instant it is fired, RANGE
+## long, through as many as PIERCING allows.
+@export var beam: BeamData
+
+## Used when delivery is ORBIT.
+@export var orbit: OrbitData
+
+## Used when delivery is SUMMON.
+@export var summon: SummonData
+
 ## Used when delivery is MELEE_SWEEP. More than one entry makes a combo: each
 ## attack advances through the list, so "slash, slash, heavy thrust" is authored
 ## rather than coded. One entry simply repeats.
 @export var melee_combo: Array[SwingPattern] = []
 
-## Alternate left and right between attacks. Cheap, and it stops a repeated
-## swing looking like a loop.
-@export var alternate_swing_sides: bool = true
+## A shot a MELEE_SWEEP lets go when it lands: ONE a blow, however many the blow
+## hits, at a random other enemy anywhere in the arena. PIERCING and BOUNCING of
+## the weapon are the shot's.
+@export var thrown: ProjectileData
+## The shot's share of the blow's damage. It takes over the blow's crit.
+@export var thrown_share: float = 0.5
 
 ## Used when delivery is GROUND_STRIKE: the blasts it lays, one per attack,
 ## cycling through the list in order - so "a cross, then a long wave" is two
 ## entries. Each lands on the target, turned to face away from the wielder, and
 ## should carry a fuse: the fuse is the mark on the floor the player reads.
+##
+## A MELEE weapon with strikes SLAMS: each swing sets the next one off where the
+## blow lands.
 @export var strikes: Array[BlastData] = []
+
+## The strikes go off round the WIELDER instead of at the target: a pulse.
+@export var strikes_at_self: bool = false
 
 ## How far off the target a strike may land, in world units. Not always dead
 ## centre, so side-stepping in small steps can walk into it.
@@ -128,6 +149,10 @@ enum DeliveryKind {
 ## range and projectile speed are all read from.
 @export var stat_inheritance: Array[StatScaling] = []
 
+## The weapon's hits are ELEMENTAL: its own damage is authored as
+## ELEMENTAL_DAMAGE and grows with the wielder's, whatever delivers it.
+@export var elemental: bool = false
+
 @export_group("Damage falloff")
 ## Distance in world units at which damage starts dropping, and where it bottoms
 ## out. A strong balance lever: it stops shotguns being good at every range.
@@ -135,10 +160,36 @@ enum DeliveryKind {
 @export var falloff_end: float = 0.0
 @export_range(0.0, 1.0) var falloff_multiplier: float = 1.0
 
+@export_group("Look")
+## The drawing held in the fist, shared by the family's tiers. Null draws a plain
+## barrel - which is still most of them.
+@export var look: WeaponLook
+
 @export_group("Feel")
 ## Push applied to the wielder on firing. Almost always 0; a shotgun that shoves
 ## you backwards turns recoil into a movement option.
 @export var recoil: float = 0.0
+
+## How hard a shot LOOKS, in world units: how far the gun jumps back in the hand,
+## and what its muzzle flash and the spark where it lands are sized by. One
+## number so a heavy gun is heavy at both ends. It moves nobody and hurts nobody -
+## that is `recoil` and damage. 0 draws none of it.
+@export var kick: float = 0.0
+
+## How big its shot is drawn, 1 being a pistol's, and how long a tail the shot
+## leaves, in world units. For a TRACER, the one round every gun shares; a shot
+## with a shape of its own is drawn by that. Neither touches what the shot hits.
+@export var shot_size: float = 1.0
+@export var shot_trail: float = 64.0
+
+## Seconds for the gun to settle back into the hand after a shot.
+const KICK_TIME := 0.14
+
+## How far back the gun sits `since` seconds after a shot. All of it at once,
+## then settling: a kick that eased in would read as the gun being pulled.
+func kick_offset(since: float) -> float:
+	var left := 1.0 - clampf(since / KICK_TIME, 0.0, 1.0)
+	return kick * left * left
 
 # --- acquisition -----------------------------------------------------------
 #
@@ -152,46 +203,58 @@ enum DeliveryKind {
 # nothing into the buyer's StatsManager, which is exactly where it differs from
 # an item.
 
-## What this weapon does with its holder's stats, in words.
+## Seconds from one attack to the next at neutral attack speed. A gun's firing
+## interval says it outright; a melee weapon's is only the pause after the blow,
+## so the blow itself is added, averaged over the combo.
+func attack_interval() -> float:
+	if firing == null:
+		return 0.0
+	if delivery != DeliveryKind.MELEE_SWEEP or melee_combo.is_empty():
+		return firing.base_interval
+	var motion := 0.0
+	for blow in melee_combo:
+		if blow != null:
+			motion += blow.windup_time + blow.strike_time + blow.return_time
+	return firing.base_interval + motion / melee_combo.size()
+
+## The damage stat this weapon is about when damage_scaling says nothing else.
+func own_damage_stat() -> StatTypes.Stat:
+	if elemental:
+		return StatTypes.Stat.ELEMENTAL_DAMAGE
+	return (
+		StatTypes.Stat.MELEE_DAMAGE if delivery == DeliveryKind.MELEE_SWEEP
+		else StatTypes.Stat.RANGED_DAMAGE
+	)
+
+func own_damage_type() -> StatTypes.DamageType:
+	if elemental:
+		return StatTypes.DamageType.ELEMENTAL
+	return (
+		StatTypes.DamageType.MELEE if delivery == DeliveryKind.MELEE_SWEEP
+		else StatTypes.DamageType.RANGED
+	)
+
+## Whether this weapon and OTHER are the same FAMILY - one is reachable from
+## the other along upgrades_into, in either direction, so tier I and tier III
+## of one chain answer true and two different chains never do.
 ##
-## Derived, never authored: the numbers below ARE the tables, so the text cannot
-## drift from them. Without it the scaling is invisible and reads as a bug the
-## first time somebody buys a damage item and watches nothing happen.
-func detail_notes() -> PackedStringArray:
-	var notes := PackedStringArray()
+## Walked rather than stored, for the reason the chain exists at all: a family
+## id written on every tier could disagree with the chain. The walk is capped
+## because a loop is refused by the validator, not made impossible.
+func shares_family_with(other: WeaponData) -> bool:
+	if other == null:
+		return false
+	return _reaches(other) or other._reaches(self)
 
-	# Classes first: which set a weapon belongs to is the reason to buy it over
-	# a stronger one, so it should not be the last line the eye reaches.
-	# tr() is called HERE because the note is a SENTENCE with a name inside it,
-	# and a caller can only translate the whole string or none of it. Building
-	# the class key from the tag is the same trick _stat_key uses on the enum:
-	# core/ cannot reach the authored WeaponClassSet, and two spellings of one
-	# name is how a screen ends up disagreeing with itself.
-	#
-	# Note this does not break the layer rule - tr() is an Object method reading
-	# the engine's translation server, not a Node and not a project autoload.
-	for tag in tags:
-		notes.append("class %s" % tr("CLASS_%s" % String(tag).to_upper()))
-
-	for scaling in damage_scaling:
-		if scaling != null:
-			notes.append("scales %d%% with %s" % [
-				roundi(scaling.coefficient * 100.0), tr(_stat_key(scaling.stat))
-			])
-
-	for scaling in stat_inheritance:
-		if scaling != null:
-			notes.append("inherits %d%% of %s" % [
-				roundi(scaling.coefficient * 100.0), tr(_stat_key(scaling.stat))
-			])
-
-	return notes
-
-## The same key StatMetadata authors and the stat sheet already shows, built
-## from the enum rather than looked up - core/ has no access to the sheet, and
-## two spellings of one name is how a screen ends up disagreeing with itself.
-static func _stat_key(stat: StatTypes.Stat) -> String:
-	return "STAT_%s" % StatTypes.Stat.keys()[stat]
+func _reaches(target: WeaponData) -> bool:
+	var step: WeaponData = self
+	for guard in 16:
+		if step == null:
+			return false
+		if step == target:
+			return true
+		step = step.upgrades_into
+	return false
 
 ## A free slot, or a full rack this purchase would merge into. See
 ## EntityModel.can_take_weapon for why the second case has to exist.

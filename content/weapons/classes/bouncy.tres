@@ -3,31 +3,69 @@
 [ext_resource type="Script" path="res://core/data/weapon_class_data.gd" id="1_class"]
 [ext_resource type="Script" path="res://core/data/weapon_class_tier.gd" id="2_tier"]
 [ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="3_mod"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="4_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_conditional_damage.gd" id="5_damage"]
 
-[sub_resource type="Resource" id="m0_0"]
+[sub_resource type="Resource" id="heal"]
 script = ExtResource("3_mod")
-stat = 13
+stat = 2
 modifier_type = 1
-value = 1
+value = 0.01
 
-[sub_resource type="Resource" id="t0"]
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("5_damage")
+condition = 10
+bonus = 0.02
+
+[sub_resource type="Resource" id="t2"]
+script = ExtResource("2_tier")
+required = 2
+effects = Array[ExtResource("4_effect")]([SubResource("e2")])
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("5_damage")
+condition = 10
+bonus = 0.02
+
+[sub_resource type="Resource" id="t3"]
 script = ExtResource("2_tier")
 required = 3
-modifiers = Array[ExtResource("3_mod")]([SubResource("m0_0")])
+modifiers = Array[ExtResource("3_mod")]([SubResource("heal")])
+effects = Array[ExtResource("4_effect")]([SubResource("e3")])
 
-[sub_resource type="Resource" id="m1_0"]
-script = ExtResource("3_mod")
-stat = 13
-modifier_type = 1
-value = 2
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("5_damage")
+condition = 10
+bonus = 0.02
 
-[sub_resource type="Resource" id="t1"]
+[sub_resource type="Resource" id="t4"]
+script = ExtResource("2_tier")
+required = 4
+effects = Array[ExtResource("4_effect")]([SubResource("e4")])
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("5_damage")
+condition = 10
+bonus = 0.02
+
+[sub_resource type="Resource" id="t5"]
+script = ExtResource("2_tier")
+required = 5
+effects = Array[ExtResource("4_effect")]([SubResource("e5")])
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("5_damage")
+condition = 10
+bonus = 0.02
+
+[sub_resource type="Resource" id="t6"]
 script = ExtResource("2_tier")
 required = 6
-modifiers = Array[ExtResource("3_mod")]([SubResource("m1_0")])
+modifiers = Array[ExtResource("3_mod")]([SubResource("heal")])
+effects = Array[ExtResource("4_effect")]([SubResource("e6")])
 
 [resource]
 script = ExtResource("1_class")
 tag = &"bouncy"
 display_key = "CLASS_BOUNCY"
-tiers = Array[ExtResource("2_tier")]([SubResource("t0"), SubResource("t1")])
+tiers = Array[ExtResource("2_tier")]([SubResource("t2"), SubResource("t3"), SubResource("t4"), SubResource("t5"), SubResource("t6")])

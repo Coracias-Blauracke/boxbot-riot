@@ -21,6 +21,8 @@ extends CanvasLayer
 
 ## Distance from each screen edge to its panel.
 const MARGIN := 26.0
+## Of every text on it, in pixels of font outline.
+const OUTLINE := 6
 
 ## Which corner each player index claims, as (anchor_x, anchor_y).
 const CORNERS: Array[Vector2] = [
@@ -35,17 +37,12 @@ var run: RunModel
 var _panels: Array[PlayerPanel] = []
 var _wave_label: Label
 var _timer_label: Label
-var _overlay: Control
-var _outcome_label: Label
-var _outcome_detail: Label
 
 func bind(p_run: RunModel, models: Array[EntityModel]) -> void:
 	run = p_run
-	run.run_ended.connect(_on_run_ended)
 	run.phase_changed.connect(_on_phase_changed)
 
 	_build_banner()
-	_build_overlay()
 
 	for index in models.size():
 		_panels.append(_build_panel(index, models[index]))
@@ -89,40 +86,9 @@ func _centred_label(top: float, font_size: int, color: Color) -> Label:
 	label.offset_bottom = top + float(font_size) + 8.0
 	label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_color", color)
+	label.add_theme_color_override(&"font_outline_color", BrassArt.LINE)
+	label.add_theme_constant_override(&"outline_size", OUTLINE)
 	add_child(label)
-	return label
-
-func _build_overlay() -> void:
-	_overlay = Control.new()
-	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_overlay.visible = false
-	add_child(_overlay)
-
-	var shade := ColorRect.new()
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.02, 0.02, 0.05, 0.7)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_overlay.add_child(shade)
-
-	_outcome_label = _overlay_label(-52.0, 62)
-	_outcome_detail = _overlay_label(26.0, 26)
-	_outcome_detail.add_theme_color_override(&"font_color", Color(0.72, 0.77, 0.86))
-
-func _overlay_label(offset_y: float, font_size: int) -> Label:
-	var label := Label.new()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.anchor_left = 0.5
-	label.anchor_right = 0.5
-	label.anchor_top = 0.5
-	label.anchor_bottom = 0.5
-	label.offset_left = -420.0
-	label.offset_right = 420.0
-	label.offset_top = offset_y
-	label.offset_bottom = offset_y + float(font_size) + 10.0
-	label.add_theme_font_size_override(&"font_size", font_size)
-	_overlay.add_child(label)
 	return label
 
 # --- per-frame -------------------------------------------------------------
@@ -158,16 +124,4 @@ func _clock(seconds: float) -> String:
 ## shows is repeated in their headers. Leaving it up meant two currency
 ## readouts, and at four players the corner panels landed on top of the shop.
 func _on_phase_changed(phase: WorldTypes.Phase) -> void:
-	visible = phase != WorldTypes.Phase.SHOP
-
-func _on_run_ended(outcome: RunTypes.Outcome) -> void:
-	visible = true
-	var won := outcome == RunTypes.Outcome.VICTORY
-	_outcome_label.text = "RUN COMPLETE" if won else "WIPED OUT"
-	_outcome_label.add_theme_color_override(
-		&"font_color", Color(0.55, 0.92, 0.6) if won else Color(0.95, 0.45, 0.4)
-	)
-	_outcome_detail.text = "cleared %d of %d waves" % [
-		run.wave_number if won else run.wave_number - 1, run.total_waves
-	]
-	_overlay.visible = true
+	visible = phase not in [WorldTypes.Phase.SHOP, WorldTypes.Phase.FINISHED]

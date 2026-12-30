@@ -3,11 +3,18 @@ extends Resource
 
 ## The whole escalation curve for a run, as one authored file.
 ##
-## Budget rather than a flat enemy count: it lets a wave trade one heavy enemy
-## against a swarm of light ones, and lets new enemy types be added without
-## retuning every wave by hand.
+## The campaign uses a schedule. Custom tables can instead trade light bodies
+## for heavy ones by drawing against a shared budget.
 
 @export var entries: Array[WaveEntry] = []
+@export var use_schedule := false
+## Controlled encounters can instead release everything at once or at a fixed rate.
+enum Timing { PULSES, OPENING, STEADY }
+@export var timing := Timing.PULSES
+@export var scrap_chances: PackedFloat32Array
+
+func scrap_chance(wave: int) -> float:
+	return scrap_chances[wave - 1] if wave > 0 and wave <= scrap_chances.size() else 1.0
 
 ## What a BOSS wave puts on the floor, gated by the same min_wave/max_wave the
 ## ordinary entries use - so "the boss appears from wave 10" is authored rather
@@ -68,6 +75,11 @@ func boss_entries_for(wave_number: int) -> Array[WaveEntry]:
 ## smaller ones feel like a steady grind.
 @export var spawn_events: int = 12
 
+## How many more arrivals each wave has than the one before. A bigger budget
+## poured into the same number of arrivals makes every one of them a wall with
+## a quiet stretch after it; more arrivals keep a late wave coming.
+@export var events_per_wave: float = 0.0
+
 @export_group("Co-op scaling")
 ## Extra share of the budget per player beyond the first. 1.0 means two players
 ## face twice the wave and four players face four times it.
@@ -94,6 +106,11 @@ func duration_for(wave_number: int) -> float:
 	return minf(max_duration, base_duration + duration_per_wave * float(wave_number - 1))
 
 func budget_for(wave_number: int, player_count: int = 1) -> float:
+	if use_schedule:
+		var cost := 0.0
+		for entry in available_entries(wave_number, max_entry_cost_for(wave_number)):
+			cost += entry.wave_counts[wave_number - 1] * entry.cost
+		return cost * schedule_scale(wave_number, player_count)
 	var linear := base_budget + budget_per_wave * float(wave_number - 1)
 	var value := linear * pow(budget_growth, float(wave_number - 1))
 	value *= _player_scale(budget_per_extra_player, player_count)
@@ -102,10 +119,17 @@ func budget_for(wave_number: int, player_count: int = 1) -> float:
 	return value
 
 func events_for(wave_number: int, player_count: int = 1) -> int:
-	var value := float(spawn_events) * _player_scale(events_per_extra_player, player_count)
+	var value := float(spawn_events) + events_per_wave * float(maxi(1, wave_number) - 1)
+	value *= _player_scale(events_per_extra_player, player_count)
 	for modifier in modifiers_for(wave_number):
 		value *= modifier.events_multiplier
 	return maxi(1, roundi(value))
+
+func schedule_scale(wave: int, players: int) -> float:
+	var scale := _player_scale(budget_per_extra_player, players)
+	for modifier in modifiers_for(wave):
+		scale *= modifier.budget_multiplier
+	return scale
 
 ## Linear rather than compounding: four players should be four times the wave,
 ## not eight. Compounding here turns a full couch into an unplayable wall by

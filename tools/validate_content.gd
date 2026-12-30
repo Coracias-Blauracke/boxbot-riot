@@ -212,6 +212,8 @@ func _validate(path: String) -> void:
 		_validate_wave_modifier(path, resource)
 	elif resource is SpawnPattern:
 		_validate_spawn_pattern(path, resource)
+	elif resource is WeaponLook:
+		_validate_weapon_look(path, resource)
 	elif resource is WeaponData:
 		_validate_weapon(path, resource)
 	elif resource is WeaponClassData:
@@ -224,12 +226,15 @@ func _validate(path: String) -> void:
 		_validate_pickup(path, resource)
 	elif resource is AppearanceData:
 		_validate_appearance(path, resource)
+	elif resource is AppearanceLayer:
+		_validate_layers(path, [resource])
 	elif resource is FlipbookData:
 		_validate_flipbook(path, resource)
 	elif resource is CharacterData:
 		_validate_character(path, resource)
 	elif resource is FloorData:
 		_validate_mounds(path, (resource as FloorData).mounds)
+		_validate_walls(path, (resource as FloorData).walls)
 	elif resource is WorldData:
 		_validate_entity(path, resource)
 		_validate_world(path, resource)
@@ -241,16 +246,16 @@ func _validate(path: String) -> void:
 ## A floor is stretched over the arena, so a missing one draws nothing and one
 ## of another shape draws squashed - both load without a word.
 func _validate_world(path: String, world: WorldData) -> void:
-	for i in world.floors.size():
-		var floor_data := world.floors[i]
+	for i in world.floor_paths.size():
+		var floor_data := load(world.floor_paths[i]) as FloorData
 		if floor_data == null or floor_data.texture == null:
-			_errors.append("%s : floors[%d] has no texture" % [path, i])
+			_errors.append("%s : floor_paths[%d] has no texture" % [path, i])
 			continue
 		var texture := floor_data.texture
 		var image_aspect := float(texture.get_width()) / float(texture.get_height())
 		var arena_aspect := world.base_extents.x / world.base_extents.y
 		if absf(image_aspect - arena_aspect) > 0.01:
-			_warnings.append("%s : floors[%d] is %dx%d, not the arena's shape, so it draws stretched"
+			_warnings.append("%s : floor_paths[%d] is %dx%d, not the arena's shape, so it draws stretched"
 				% [path, i, texture.get_width(), texture.get_height()])
 
 ## Catches weapons that load fine and then silently do nothing - the delivery
@@ -259,6 +264,10 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 	_validate_entity(path, weapon)
 
 	_validate_upgrade_chain(path, weapon)
+	if weapon.kick < 0.0:
+		_errors.append("%s : negative kick throws the gun forwards" % path)
+	if weapon.shot_size <= 0.0 or weapon.shot_trail < 0.0:
+		_errors.append("%s : a shot needs a positive shot_size and no negative shot_trail" % path)
 
 	for tag in weapon.tags:
 		if tag == &"":
@@ -340,18 +349,6 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 					_errors.append("%s : melee_combo[%d] has a negative phase time" % [path, i])
 				elif swing.reach <= 0.0:
 					_errors.append("%s : melee_combo[%d] has no reach, it can never connect" % [path, i])
-				elif weapon.firing != null:
-					# A swing still running when the next attack is due makes the
-					# weapon skip that attack, so it fires at HALF the authored rate
-					# and nothing says so. Checked at neutral attack speed: above it
-					# the swing shrinks at least as fast as the interval does.
-					var phases := swing.phase_durations(1.0)
-					var total := phases.x + phases.y + phases.z
-					if total > weapon.firing.base_interval:
-						_warnings.append(
-							"%s : melee_combo[%d] lasts %.2fs, longer than the %.2fs firing interval - every other attack is skipped"
-							% [path, i, total, weapon.firing.base_interval]
-						)
 		WeaponData.DeliveryKind.GROUND_STRIKE:
 			if weapon.strikes.is_empty():
 				_errors.append("%s : GROUND_STRIKE delivery with no strikes, it never lays one" % path)
@@ -362,20 +359,65 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 				_validate_blast(path, "strikes[%d]" % i, strike)
 				# A strike with no fuse hurts the frame it is laid, under the
 				# player's feet, with nothing on the floor to read first.
-				if strike != null and strike.fuse_time <= 0.0:
+				# A player's own pulse warns nobody, so only what has no price is asked.
+				if strike != null and strike.fuse_time <= 0.0 and weapon.base_price <= 0:
 					_warnings.append("%s : strikes[%d] has no fuse, so it lands with no warning" % [path, i])
-		_:
-			# BEAM and SUMMON are enum values with no code behind them. Caught
-			# HERE rather than left to the runtime guard, because the runtime
-			# symptom is a weapon that loads, prices, sells, sits in the hands
-			# and never fires - which reads as a mistake in the author's own
-			# file. The enum value existing is what makes it look supported.
-			_errors.append(
-				"%s : delivery kind %d has no implementation, this weapon can never attack"
-				% [path, weapon.delivery]
-			)
+		WeaponData.DeliveryKind.BEAM:
+			if weapon.beam == null or weapon.beam.width <= 0.0:
+				_errors.append("%s : BEAM delivery with no beam, or one of no width" % path)
+		WeaponData.DeliveryKind.ORBIT:
+			if weapon.orbit == null or weapon.orbit.count <= 0 or weapon.orbit.blade_radius <= 0.0:
+				_errors.append("%s : ORBIT delivery with nothing to put round the wielder" % path)
+		WeaponData.DeliveryKind.SUMMON:
+			_validate_summon(path, weapon)
+	if weapon.delivery == WeaponData.DeliveryKind.MELEE_SWEEP:
+		for i in weapon.strikes.size():
+			_validate_blast(path, "strikes[%d]" % i, weapon.strikes[i])
+	if weapon.projectile != null:
+		_validate_flight(path, weapon.projectile)
+	if weapon.thrown != null:
+		_validate_flight(path, weapon.thrown)
+		if weapon.delivery != WeaponData.DeliveryKind.MELEE_SWEEP:
+			_errors.append("%s : only a melee blow throws something as it lands" % path)
+
+func _validate_summon(path: String, weapon: WeaponData) -> void:
+	var summon := weapon.summon
+	if summon == null or summon.weapon == null:
+		_errors.append("%s : SUMMON delivery with no machine, or an unarmed one" % path)
+		return
+	if summon.look == null:
+		_errors.append("%s : its machine has no look, nobody would see it" % path)
+	if summon.lifetime <= 0.0:
+		_errors.append("%s : its machine has no lifetime, it is gone the frame it lands" % path)
+	if summon.motion != SummonData.Motion.STANDS and summon.speed <= 0.0:
+		_errors.append("%s : its machine moves at speed 0" % path)
+	if summon.weapon.delivery == WeaponData.DeliveryKind.SUMMON:
+		_errors.append("%s : a machine that sets down machines never stops" % path)
+	else:
+		_validate_weapon(path + " (its machine)", summon.weapon)
+
+## Shots whose flight cannot end, or whose ending does nothing.
+func _validate_flight(path: String, shot: ProjectileData) -> void:
+	if shot.lifetime <= 0.0 and (shot.returns or shot.wall_bounces > 0 or shot.rest_time > 0.0):
+		_errors.append("%s : its shot has no lifetime and may never leave the field" % path)
+	if shot.rest_time > 0.0 and not shot.expires_at_range:
+		_errors.append("%s : its shot lies in wait at the end of its range, and its range does not end it" % path)
+	if (shot.bursts_at_end or shot.pulse_interval > 0.0) and shot.innate_effects.is_empty() and shot.split_into == null:
+		_warnings.append("%s : its shot bursts or pulses with no impact effect to run" % path)
+	if (shot.split_into == null) != (shot.split_count <= 0):
+		_errors.append("%s : fragments need both what they are and how many" % path)
+	if shot.split_into != null:
+		if shot.split_into.lifetime <= 0.0 or shot.split_into.split_into != null:
+			_errors.append("%s : a fragment needs a lifetime and may not break up again" % path)
 
 func _validate_wave_table(path: String, table: WaveTable) -> void:
+	if table.use_schedule:
+		if table.scrap_chances.size() != table.total_waves:
+			_errors.append("%s : expected one scrap chance per wave" % path)
+		for probability in table.scrap_chances:
+			# Above 1 is one piece for certain and a chance of a second.
+			if probability < 0 or probability > 2:
+				_errors.append("%s : scrap chance outside 0..2" % path)
 	if table.entries.is_empty():
 		_errors.append("%s : wave table has no entries" % path)
 	if table.base_duration <= 0.0:
@@ -394,6 +436,15 @@ func _validate_wave_table(path: String, table: WaveTable) -> void:
 		if entry.enemy == null:
 			_errors.append("%s : entry[%d] has no enemy (deleted resource?)" % [path, i])
 			continue
+		if table.use_schedule:
+			if entry.wave_counts.size() != table.total_waves or entry.group_size < 1:
+				_errors.append("%s : entry[%d] invalid schedule length or group size" % [path, i])
+			if entry.opening_delay < 0.0 or entry.opening_delay >= table.base_duration - entry.end_margin:
+				_errors.append("%s : entry[%d] opening_delay leaves no time to arrive" % [path, i])
+			for j in entry.wave_counts.size():
+				var cap := table.max_entry_cost_for(j + 1)
+				if entry.wave_counts[j] < 0 or (entry.wave_counts[j] > 0 and cap > 0 and entry.cost > cap):
+					_errors.append("%s : entry[%d] invalid count or forbidden species in wave %d" % [path, i, j + 1])
 		if entry.weight <= 0.0:
 			_errors.append("%s : entry[%d] has non-positive weight, it can never be drawn" % [path, i])
 		if entry.cost <= 0.0:
@@ -509,6 +560,14 @@ func _validate_mound_release() -> void:
 				_errors.append("%s : release_frame %d is outside %s's %d frames, so nothing ever comes out there"
 					% [burrow_path, release, mound_path, frames])
 
+## A layout that disagrees with its atlas draws a wall with holes in it. A floor
+## without walls gets a plain line, which is not an error.
+func _validate_walls(where: String, walls: ArenaWallsData) -> void:
+	if walls == null:
+		return
+	for problem in walls.layout_problems():
+		_errors.append("%s : walls: %s" % [where, problem])
+
 ## A floor's mounds: each needs a picture and a rate, and all of them one rate,
 ## or a creature comes out sooner on one heap than on the next.
 func _validate_mounds(where: String, mounds: Array[FlipbookData]) -> void:
@@ -570,10 +629,10 @@ func _validate_status(path: String, status: StatusEffect) -> void:
 		_errors.append("%s : max_stacks below 1 means it can never apply" % path)
 	if status.tick_interval < 0.0:
 		_errors.append("%s : tick_interval cannot be negative" % path)
-	# A ticking status lives by its tick COUNT, so that is what has to be
-	# positive; base_duration governs only statuses that never tick.
-	if status.tick_interval > 0.0 and status.tick_count < 1:
-		_errors.append("%s : ticks but has no ticks to give, so it does nothing" % path)
+	# A ticking status lives by its tick COUNT, where 0 is endless; base_duration
+	# governs only statuses that never tick.
+	if status.tick_interval > 0.0 and status.tick_count < 0:
+		_errors.append("%s : negative tick_count - 0 is what never runs out" % path)
 
 	var valid_stats := StatTypes.Stat.values()
 	for i in status.scaling.size():
@@ -598,6 +657,8 @@ func _validate_shop(path: String, shop: ShopData) -> void:
 	# free and the whole economy stops mattering.
 	if shop.sell_ratio >= 1.0:
 		_errors.append("%s : sell_ratio at or above 1.0 makes selling a free undo" % path)
+	if shop.price_growth < 1.0:
+		_warnings.append("%s : price_growth below 1.0 makes the shop cheaper every wave" % path)
 	if shop.reroll_cost_growth < 1.0:
 		_warnings.append("%s : reroll_cost_growth below 1.0 makes rerolling cheaper each time" % path)
 
@@ -660,8 +721,8 @@ func _validate_shop(path: String, shop: ShopData) -> void:
 func _validate_item(path: String, item: ItemData) -> void:
 	if item.display_key.is_empty():
 		_errors.append("%s : empty display_key (translation key)" % path)
-	if item.tier < 1 or item.tier > 4:
-		_errors.append("%s : tier out of range 1-4 (%d)" % [path, item.tier])
+	if item.tier < 1 or item.tier > ShopData.TIERS:
+		_errors.append("%s : tier out of range 1-%d (%d)" % [path, ShopData.TIERS, item.tier])
 	if item.base_price < 0:
 		_errors.append("%s : base_price cannot be negative" % path)
 	if item.static_stats.is_empty() and item.dynamic_effects.is_empty():
@@ -669,6 +730,7 @@ func _validate_item(path: String, item: ItemData) -> void:
 
 	_validate_modifiers(path, item.static_stats)
 	_validate_effects(path, item.dynamic_effects)
+	_validate_layers(path, item.worn)
 
 ## Merging walks `upgrades_into` until it runs out, so a chain that loops back
 ## on itself is an infinite one. Nothing at runtime would catch it: the game
@@ -743,7 +805,7 @@ func _validate_weapon_class(path: String, weapon_class: WeaponClassData) -> void
 		if seen.has(tier.required):
 			_errors.append("%s : two tiers both require %d, and both will apply" % [path, tier.required])
 		seen[tier.required] = true
-		if tier.modifiers.is_empty():
+		if tier.modifiers.is_empty() and tier.effects.is_empty():
 			_warnings.append("%s : tiers[%d] grants nothing" % [path, i])
 		_validate_modifiers(path, tier.modifiers)
 
@@ -958,6 +1020,18 @@ func _validate_flipbook(path: String, book: FlipbookData) -> void:
 	if book.cycle_length <= 0.0:
 		_errors.append("%s : cycle_length must be positive or the frames never change" % path)
 
+## A wrong point loads and draws: the fist closes on thin air, or shots leave
+## from beside the gun.
+func _validate_weapon_look(path: String, look: WeaponLook) -> void:
+	if look.picture == null or look.length <= 0.0:
+		_errors.append("%s : needs a picture and a positive length - the weapon would be invisible" % path)
+		return
+	var drawn := Rect2(Vector2.ZERO, look.size())
+	if not drawn.has_point(look.grip) or not drawn.has_point(look.muzzle):
+		_errors.append("%s : its grip or its muzzle is outside its picture" % path)
+	if look.barrel().x <= 0.0:
+		_errors.append("%s : its muzzle is behind its grip - drawings point right" % path)
+
 func _validate_appearance(path: String, look: AppearanceData) -> void:
 	if look.body == null:
 		_errors.append("%s : appearance has no body texture - the wearer would be invisible" % path)
@@ -986,6 +1060,14 @@ func _validate_appearance(path: String, look: AppearanceData) -> void:
 		_warnings.append("%s : appearance has no hand texture - weapons will float unheld" % path)
 	elif look.hand_height <= 0.0:
 		_errors.append("%s : hand_height must be positive" % path)
+	if (look.hand_trigger != null or look.hand_support != null) and look.open_hand_height <= 0.0:
+		_errors.append("%s : open_hand_height must be positive" % path)
+	_validate_layers(path, look.layers)
+
+func _validate_layers(path: String, layers: Array[AppearanceLayer]) -> void:
+	for layer in layers:
+		if layer == null or layer.picture == null or layer.height <= 0.0 or layer.slot.is_empty():
+			_errors.append("%s : a layer needs a picture, a height and a slot" % path)
 
 func _validate_entity(path: String, entity: EntityData) -> void:
 	if entity.display_key.is_empty():
@@ -1160,6 +1242,19 @@ func _validate_effects(path: String, effects: Array) -> void:
 
 		if effect is EffectBlast:
 			_validate_blast(path, "effect[%d]" % i, (effect as EffectBlast).blast)
+		if effect is EffectOnEvent:
+			_validate_on_event(path, "effect[%d]" % i, effect as EffectOnEvent)
+
+		var live := effect as EffectStatPerValue
+		if live != null:
+			if live.step <= 0.0:
+				_errors.append("%s : effect[%d] counts in steps of %.2f" % [path, i, live.step])
+			if live.source == EffectStatPerValue.Source.STAT:
+				# Two such effects reading each other's stat climb on every tick.
+				if live.max_steps <= 0:
+					_errors.append("%s : effect[%d] reads a stat with no max_steps" % [path, i])
+				if live.read_stat == live.stat:
+					_errors.append("%s : effect[%d] feeds the very stat it reads" % [path, i])
 
 		var spawn := effect as EffectSpawn
 		if spawn != null:
@@ -1174,6 +1269,25 @@ func _validate_effects(path: String, effects: Array) -> void:
 					"%s : effect[%d] is on a timer of %.1fs, which never fires"
 					% [path, i, spawn.interval]
 				)
+
+## "When X, then Y" with a half missing: it loads, sells, describes itself and
+## never does a thing.
+func _validate_on_event(path: String, label: String, effect: EffectOnEvent) -> void:
+	if effect.chance <= 0.0:
+		_errors.append("%s : %s has no chance of ever happening" % [path, label])
+	if effect.every < 1:
+		_errors.append("%s : %s counts every %d occasions" % [path, label, effect.every])
+	if effect.occasion == EffectOnEvent.Occasion.INTERVAL and effect.interval <= 0.0:
+		_errors.append("%s : %s is on a timer of %.1fs" % [path, label, effect.interval])
+	if effect is EffectBlastOnEvent:
+		_validate_blast(path, label, (effect as EffectBlastOnEvent).blast)
+	if effect is EffectStatusOnEvent and (effect as EffectStatusOnEvent).status == null:
+		_errors.append("%s : %s puts no status on anybody" % [path, label])
+	if effect is EffectRandomStatOnEvent and (effect as EffectRandomStatOnEvent).options.is_empty():
+		_errors.append("%s : %s has nothing to pick from" % [path, label])
+	var buff := effect as EffectBuffOnEvent
+	if buff != null and buff.lasts == EffectBuffOnEvent.Lasts.SECONDS and buff.duration <= 0.0:
+		_errors.append("%s : %s is a buff of no length" % [path, label])
 
 ## An explosion that loads, prices, sells and goes off for nothing.
 ##
@@ -1211,6 +1325,9 @@ func _validate_blast(path: String, label: String, blast: BlastData) -> void:
 		if blast.stroke_taper < 0.0 or blast.stroke_taper > 1.0:
 			_errors.append("%s : %s has a stroke_taper of %.2f - it must be in [0, 1]"
 				% [path, label, blast.stroke_taper])
+
+	if blast.linger_time > 0.0 and blast.linger_interval <= 0.0:
+		_errors.append("%s : %s lingers with no interval between hits" % [path, label])
 
 	if blast.fuse_time < 0.0:
 		_errors.append("%s : %s has a negative fuse_time - 0 is an instant blast"

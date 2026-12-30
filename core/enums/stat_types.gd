@@ -82,6 +82,12 @@ enum Stat {
 	## WeaponModel.combined_stat when a weapon set the blast off, so a weapon can
 	## withhold it like any other stat.
 	AREA_SIZE,
+	## How many MORE enemies fire jumps to when something burning dies.
+	BURN_SPREAD_TARGETS,
+	## Chance that a bounce goes to the nearest target instead of a random one.
+	BOUNCE_SEEK,
+	## Chance that a bounce is not used up.
+	BOUNCE_KEEP,
 }
 
 ## get_stat() computes: (base + flat) * (1.0 + percent) * mult
@@ -110,6 +116,16 @@ enum DamageType {
 	BURN,
 	TRUE_DAMAGE,
 }
+
+## Stats whose own unit is a SHARE, so 0.05 of one reads as 5%. Used only for
+## wording an effect; a screen reads StatMetadata.format, and the validator
+## fails if the two disagree.
+const SHARES: Array[Stat] = [
+	Stat.LIFESTEAL, Stat.DODGE, Stat.ATTACK_SPEED, Stat.CRIT_CHANCE, Stat.CURRENCY_GAIN,
+	Stat.STATUS_CHANCE, Stat.MAP_SIZE, Stat.BLEED_CHANCE, Stat.BLEED_RATE, Stat.BURN_CHANCE,
+	Stat.BURN_RATE, Stat.POISON_CHANCE, Stat.POISON_RATE, Stat.SLOW_CHANCE, Stat.SLOW_POWER,
+	Stat.BURN_SPREAD_RADIUS, Stat.AREA_SIZE, Stat.BOUNCE_SEEK, Stat.BOUNCE_KEEP,
+]
 
 ## Lower bounds applied in get_stat(). Without them a single -100% modifier
 ## yields negative movement speed or zero max HP, which then divides by zero
@@ -155,6 +171,8 @@ static func is_multiplicative(stat: Stat) -> bool:
 ## health - strong, and still a game.
 const CAPS: Dictionary = {
 	Stat.DODGE: 0.6,
+	# At 1.0 a shot with somebody left to hit would never end.
+	Stat.BOUNCE_KEEP: 0.8,
 }
 
 ## Armor at which incoming damage is halved, and the whole armor curve:

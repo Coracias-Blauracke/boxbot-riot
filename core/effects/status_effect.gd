@@ -30,6 +30,8 @@ enum RefreshMode {
 ## arrives sooner, not in greater quantity, so RATE stays a pacing stat instead
 ## of a disguised damage one. Ignored when tick_interval is 0, where
 ## base_duration governs instead.
+##
+## 0 is ENDLESS: it ticks until its bearer dies, which is what poison is.
 @export var tick_count: int = 5
 
 @export var refresh_mode: RefreshMode = RefreshMode.REFRESH
@@ -79,7 +81,9 @@ func resolve_onto(status: EffectInstance, applier: EntityModel) -> void:
 		1, max_stacks + roundi(bonus_for(StatusScaling.Axis.MAX_STACKS, applier))
 	)
 
-	active.max_ticks = maxi(1, tick_count + roundi(bonus_for(StatusScaling.Axis.TICKS, applier)))
+	active.max_ticks = 0 if tick_count <= 0 else maxi(
+		1, tick_count + roundi(bonus_for(StatusScaling.Axis.TICKS, applier))
+	)
 
 	# RATE is additive "how much faster", so 0.1 divides the interval by 1.1.
 	# Additive because a stat starts at 0 and a multiplier neutral at 1.0 cannot

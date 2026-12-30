@@ -39,6 +39,8 @@ enum Axis {
 	## +0.2 makes a -30% slow into -36% and a +25% rage buff into +30%. Adding
 	## instead would strengthen buffs and WEAKEN debuffs with the same number.
 	POWER,
+	## Extra enemies a spreading status jumps to.
+	SPREAD_TARGETS,
 }
 
 @export var axis: Axis = Axis.DAMAGE

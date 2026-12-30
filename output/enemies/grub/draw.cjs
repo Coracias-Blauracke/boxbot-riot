@@ -1,4 +1,4 @@
-// Grub. Run from the project root using the Scuttleback toolchain.
+// Grub. Run from the project root with the toolchain in docs/art_guide.md.
 const fs = require('node:fs'), files = require('node:path');
 const {execFileSync} = require('node:child_process');
 const {createCanvas, Path2D, loadImage} = require('@napi-rs/canvas');

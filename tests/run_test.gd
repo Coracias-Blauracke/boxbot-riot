@@ -28,9 +28,12 @@ func _initialize() -> void:
 	_test_director_respects_availability()
 	_test_director_spreads_spawns_across_the_wave()
 	_test_director_ends_on_the_timer()
+	_test_scheduled_campaign()
+	_test_the_debug_menu_reaches_any_wave_or_shop()
 	_test_intermission_starts_the_next_wave()
 	_test_one_death_does_not_end_a_co_op_run()
 	_test_revive_rule_stands_players_up_at_the_shop()
+	_test_every_wave_starts_on_full_health()
 	_test_permanent_rule_leaves_them_down()
 	_test_shared_fate_ends_on_the_first_death()
 	_test_victory_on_the_last_wave()
@@ -64,6 +67,9 @@ func _initialize() -> void:
 	_test_ready_up_closes_the_shop()
 	_test_a_downed_player_does_not_hold_the_shop_open()
 	_test_shop_layout_divides_the_screen()
+	_test_a_shop_panel_holds_its_parts()
+	_test_owned_tiles_shrink_before_they_scroll()
+	_test_a_nudge_lands_on_the_nearest_thing_that_way()
 	_test_readiness_only_counts_when_it_goes_through_the_run()
 	_test_the_shop_waits_by_default()
 	_test_a_pickup_pays_the_players_in_turn()
@@ -167,6 +173,15 @@ func _test_map_geometry_rectangle() -> void:
 	_check_bool("centre is inside", world.is_inside(Vector2.ZERO), true)
 	_check_bool("corner is inside", world.is_inside(Vector2(99.0, 49.0)), true)
 	_check_bool("outside is outside", world.is_inside(Vector2(101.0, 0.0)), false)
+	# A body, unlike a point, keeps its sides and its feet on the floor - and may
+	# stand right under the far wall, in front of it.
+	var body := Vector2(10.0, 5.0)
+	_check_bool("a body stops short of the side and near walls",
+		world.clamp_body(Vector2(500.0, 500.0), body).is_equal_approx(Vector2(90.0, 45.0)), true)
+	_check_bool("and stands under the far one",
+		world.clamp_body(Vector2(-500.0, -500.0), body).is_equal_approx(Vector2(-90.0, -50.0)), true)
+	_check_bool("a body wider than the arena stands in its middle",
+		is_zero_approx(world.clamp_body(Vector2(500.0, 0.0), Vector2(900.0, 5.0)).x), true)
 	_check("clamping pulls a point back", world.clamp_to_bounds(Vector2(500.0, 0.0)).x, 100.0)
 
 	# Growing the arena makes a previously out-of-bounds point legal.
@@ -381,6 +396,110 @@ func _test_a_boss_wave_actually_puts_a_boss_on_the_floor() -> void:
 
 # --- wave director ---------------------------------------------------------
 
+func _test_the_debug_menu_reaches_any_wave_or_shop() -> void:
+	var run := RunModel.new(3, null, load("res://content/waves/default_waves.tres"))
+	run.shop_data = load("res://content/shop/default_shop.tres")
+	var player := EntityModel.new(load("res://content/old/characters/standard_unit.tres"))
+	run.add_player(player)
+	run.start_wave()
+	run.debug_go_to(7, true)
+	_check_bool("the shop after wave seven", run.phase == WorldTypes.Phase.SHOP and run.wave_number == 7, true)
+	_check_bool("with something in it", run.shop_for(0).offers.is_empty(), false)
+	run.debug_go_to(12, false)
+	_check_bool("out of a shop and into wave twelve", run.phase == WorldTypes.Phase.COMBAT and run.wave_number == 12, true)
+	run.debug_go_to(20, true)
+	_check_int("the last wave has no shop after it", run.wave_number, 19)
+	_check_int("a wave jumped out of was not survived", player.counters.get_value(CounterTypes.Counter.WAVES_SURVIVED), 0)
+
+## What a wave's drops are worth when everything it plans is killed.
+func _planned_scrap(table: WaveTable, wave: int) -> float:
+	var bodies := 0
+	for entry in table.available_entries(wave):
+		bodies += entry.wave_counts[wave - 1]
+	return bodies * table.scrap_chance(wave)
+
+func _test_scheduled_campaign() -> void:
+	var table := load("res://content/waves/default_waves.tres") as WaveTable
+	var director := WaveDirector.new()
+	director.table = table
+	var rng := RunRandom.new(17)
+	var boss := load("res://content/enemies/stiltfang.tres")
+	var larva := load("res://content/enemies/grub.tres")
+	var charger := load("res://content/enemies/shieldbrow.tres")
+	var explosive := load("res://content/enemies/burstback.tres")
+	director.begin(1)
+	_check_int("two opening clusters", _enemies_in(director.advance(0.01, rng)), 20)
+	_check_int("the rest across the opener", _enemies_in(director.advance(29.9, rng)), 30)
+	director.begin(1, 4)
+	_check_int("four-player scheduled crowd", _enemies_in(director.advance(29.9, rng)), 200)
+	director.begin(1, 1, false, 0.5)
+	_check_int("wave size effects scale scheduled counts", _enemies_in(director.advance(29.9, rng)), 25)
+	_check("schedule budget follows bodies", table.budget_for(1), 50.0)
+	_check_bool("no kill pays more than two pieces", Array(table.scrap_chances).max() <= 2.0, true)
+	_check_bool("horde pays better than adjacent waves", _planned_scrap(table, 9) > _planned_scrap(table, 8) and _planned_scrap(table, 9) > _planned_scrap(table, 10), true)
+	var chargers := 0
+	director.begin(8)
+	while not director.is_finished():
+		for group in director.advance(0.25, rng):
+			if group.enemy == charger:
+				chargers += group.count
+				_check_bool("strong kinds let the crowd in first", group.due >= 5.0, true)
+	_check_int("ones nobody kills pile up, with no cap", chargers, _scheduled(table, charger, 8))
+	var resistant := 0
+	var planned := 0
+	for entry in table.available_entries(8):
+		planned += entry.wave_counts[7]
+		if entry.enemy.display_key in ["ENEMY_VAULTSHELL", "ENEMY_SHINGLEHIDE", "ENEMY_SHIELDBROW"]:
+			resistant += entry.wave_counts[7]
+	_check_int("wave eight trades numbers for durability", planned, 249)
+	_check_int("wave eight mixes in durable targets", resistant, 59)
+	var crawler := load("res://content/enemies/scuttleback.tres")
+	var archer := load("res://content/enemies/archback.tres")
+	var young := load("res://content/enemies/silkfang.tres")
+	var broken_packs := 0
+	var loose_young := 0
+	for wave in range(1, 21):
+		loose_young += _scheduled(table, young, wave)
+		director.begin(wave)
+		while not director.is_finished():
+			for group in director.advance(0.25, rng):
+				if group.enemy in [crawler, archer] and group.count != 10:
+					broken_packs += 1
+	_check_int("Scuttlebacks and Archbacks always come ten at a time", broken_packs, 0)
+	_check_int("a Silkfang only ever comes out of an egg", loose_young, 0)
+	var times: Array[float] = []
+	var safe_hordes := true
+	var early_larvae := true
+	for wave in range(1, 21):
+		director.begin(wave, 1, table.is_boss_wave(wave))
+		var count := 0
+		while not director.is_finished():
+			for group in director.advance(0.25, rng):
+				count += group.count
+				if wave == 20 and group.enemy == boss:
+					times.append(group.due)
+				if wave in [9, 14, 19] and group.enemy == explosive:
+					safe_hordes = false
+				if group.enemy == larva and group.due > director.duration - 18:
+					early_larvae = false
+		_check_bool("scheduled wave %d populated" % wave, count > 0, true)
+	_check_bool("bosses enter separately", times == [0.0, 8.0, 16.0], true)
+	_check_bool("hordes exclude explosive enemies", safe_hordes, true)
+	_check_bool("larvae have time to hatch", early_larvae, true)
+	var shop := ShopManager.new()
+	shop.data = load("res://content/shop/default_shop.tres")
+	var buyer := EntityModel.new(load("res://content/old/characters/standard_unit.tres"))
+	buyer.add_currency(16)
+	shop.open(buyer, 1, rng)
+	_check_bool("first card is a cheap starter", shop.offers[0].entry is WeaponData and shop.offers[0].price <= 16, true)
+	_check_bool("second weapon choice", shop.offers[1].entry is WeaponData, true)
+
+func _scheduled(table: WaveTable, enemy: EnemyData, wave: int) -> int:
+	for entry in table.entries:
+		if entry.enemy == enemy:
+			return entry.wave_counts[wave - 1]
+	return 0
+
 func _make_enemy(hp: float) -> EnemyData:
 	var data := EnemyData.new()
 	data.display_key = "TEST_ENEMY"
@@ -576,6 +695,32 @@ func _test_revive_rule_stands_players_up_at_the_shop() -> void:
 
 	# Standing up must not cost the survivor anything either.
 	_check("the survivor is untouched", run.players[1].current_hp, 100.0)
+
+## Full health at the START of a wave, for everybody standing - including one
+## who was revived on half a bar - and never for a corpse.
+func _test_every_wave_starts_on_full_health() -> void:
+	var run := _run_with_players(2, RunTypes.DeathRule.REVIVE_NEXT_WAVE)
+	run.start_wave()
+	run.players[1].set_hp(20.0)
+	_kill(run.players[0])
+
+	var heals := [0]
+	run.players[1].hp_changed.connect(func(_current: float, _maximum: float) -> void: heals[0] += 1)
+
+	run.end_wave()
+	_check("the shop does not heal the wounded", run.players[1].current_hp, 20.0)
+	run.start_wave()
+	_check("the next wave starts them full", run.players[1].current_hp, 100.0)
+	_check_int("in one step", heals[0], 1)
+	_check("and the revived one too", run.players[0].current_hp, 100.0)
+
+	var harsh := _run_with_players(2, RunTypes.DeathRule.PERMANENT)
+	harsh.start_wave()
+	_kill(harsh.players[0])
+	harsh.end_wave()
+	harsh.start_wave()
+	_check_bool("a corpse stays a corpse", harsh.players[0].is_alive, false)
+	_check("with no health", harsh.players[0].current_hp, 0.0)
 
 func _test_permanent_rule_leaves_them_down() -> void:
 	var run := _run_with_players(2, RunTypes.DeathRule.PERMANENT)
@@ -1048,7 +1193,7 @@ func _test_the_broodweaver_tosses_its_eggs() -> void:
 	_check_bool("the Broodweaver's eggs fly", thrown, true)
 
 func _test_the_authored_waves_dig() -> void:
-	for path in ["res://content/waves/default_waves.tres", "res://content/waves/debug_waves.tres"]:
+	for path in ["res://content/waves/default_waves.tres"]:
 		var table := load(path) as WaveTable
 		var burrow := table.default_pattern as SpawnBurrow
 		_check_bool("%s digs by default" % path.get_file(), burrow != null, true)
@@ -1277,7 +1422,69 @@ func _test_shop_layout_divides_the_screen() -> void:
 	)
 	_check_bool("with none spare at four", ShopLayout.free_rect(4, screen) == Rect2(), true)
 
-	_check_bool("a quarter screen is not compact", ShopLayout.is_compact(ShopLayout.rect_for(0, 4, screen)), false)
+## The same cards at every player count, and nothing outside its panel or on top
+## of something else.
+func _test_a_shop_panel_holds_its_parts() -> void:
+	var screen := Vector2(1920.0, 1080.0)
+	for count in [1, 2, 4]:
+		for offers in [3, 4, 5]:
+			var panel := ShopLayout.rect_for(0, count, screen).size
+			var parts := ShopLayout.regions(panel, offers)
+			var cards := ShopLayout.cells(parts.offers, offers, parts.offer_columns)
+			_check_int("%d players, %d offers: a card each" % [count, offers], cards.size(), offers)
+
+			var rects: Array[Rect2] = [parts.header, parts.items, parts.weapons]
+			rects.append_array(cards)
+			if parts.stats.size != Vector2.ZERO:
+				rects.append_array([parts.stats, parts.ready])
+			var clean := true
+			for i in rects.size():
+				if not Rect2(Vector2.ZERO, panel).encloses(rects[i]):
+					clean = false
+				for j in range(i + 1, rects.size()):
+					if rects[i].intersects(rects[j]):
+						clean = false
+			_check_bool("inside the panel and apart", clean, true)
+
+func _test_owned_tiles_shrink_before_they_scroll() -> void:
+	var area := Rect2(0.0, 0.0, 900.0, 130.0)
+	_check("a few stay large", ShopLayout.tiles(area, 10, 48.0)[0].size.x, 48.0)
+	var many := ShopLayout.tiles(area, 60, 48.0)
+	_check_bool("many shrink", many[0].size.x < 48.0, true)
+	_check_bool("until all of them fit", many[59].end.y <= area.end.y and many[59].end.x <= area.end.x, true)
+	_check_bool("never past half", ShopLayout.tiles(area, 900, 48.0)[0].size.x >= 24.0, true)
+
+## The cursor goes where the eye goes: to the nearest thing that way.
+func _test_a_nudge_lands_on_the_nearest_thing_that_way() -> void:
+	var parts := ShopLayout.regions(Vector2(960.0, 540.0), 4)
+	var rects := ShopLayout.cells(parts.offers, 4, 4)
+	rects.append(Rect2(parts.header.end.x - 120.0, parts.header.position.y, 120.0, 30.0))
+	rects.append_array(ShopLayout.tiles(parts.weapons, 2, 48.0))
+	rects.append_array(ShopLayout.tiles(parts.items, 20, 48.0))
+	const REROLL := 4
+	const WEAPON := 5
+	const ITEM := 7
+
+	_check_int("right is the next card", ShopLayout.step(rects, 0, Vector2.RIGHT), 1)
+	_check_int("and wraps at the end of the row", ShopLayout.step(rects, 3, Vector2.RIGHT), 0)
+	_check_int("up from any card is reroll", ShopLayout.step(rects, 0, Vector2.UP), REROLL)
+	_check_int("and down from it is the card below", ShopLayout.step(rects, REROLL, Vector2.DOWN), 3)
+	_check_int("nothing is above reroll", ShopLayout.step(rects, REROLL, Vector2.UP), REROLL)
+	_check_bool("down from the first card is an item", ShopLayout.step(rects, 0, Vector2.DOWN) >= ITEM, true)
+	_check_bool("down from the last is a weapon", ShopLayout.step(rects, 3, Vector2.DOWN) in [WEAPON, WEAPON + 1], true)
+	_check_bool("left of the weapons are the items", ShopLayout.step(rects, WEAPON, Vector2.LEFT) >= ITEM, true)
+	_check_int("a lone rectangle stays put", ShopLayout.step([Rect2(0, 0, 9, 9)], 0, Vector2.RIGHT), 0)
+
+	var reached := {0: true}
+	var open: Array[int] = [0]
+	while not open.is_empty():
+		var from: int = open.pop_back()
+		for direction: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			var to := ShopLayout.step(rects, from, direction)
+			if not reached.has(to):
+				reached[to] = true
+				open.append(to)
+	_check_int("and everything can be reached", reached.size(), rects.size())
 
 # --- assertions ------------------------------------------------------------
 

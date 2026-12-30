@@ -29,6 +29,8 @@ extends SpawnPattern
 
 ## Radius the group is scattered over once its anchor is chosen.
 @export var cluster_radius: float = 80.0
+## Controlled surround test, four equal approaches.
+var fixed_quadrants := false
 
 @export_group("Warning")
 ## The frame of the mound clip on which the creature is born. The clip plays on
@@ -54,6 +56,9 @@ func positions(context: SpawnContext, count: int, rng: RunRandom) -> PackedVecto
 		return _scatter(context.view_centre, count, cluster_radius, context, rng)
 
 	var target := context.player_positions[posmod(context.turn, context.player_positions.size())]
+	if fixed_quadrants:
+		var centre := target + Vector2.RIGHT.rotated(context.turn * PI * 0.5) * 500.0
+		return _push_clear_of_players(_scatter(centre, count, cluster_radius, context, rng), min_distance, context)
 	var low := minf(min_distance, max_distance)
 	var high := maxf(min_distance, max_distance)
 
@@ -62,8 +67,19 @@ func positions(context: SpawnContext, count: int, rng: RunRandom) -> PackedVecto
 	# is re-rolled first and clamped only if every roll fell outside - a player
 	# in a corner of a small arena.
 	var anchor := target
+	var index := posmod(context.turn, context.player_positions.size())
+	var heading := Vector2.ZERO
+	if index < context.player_velocities.size():
+		heading = context.player_velocities[index]
 	for attempt in 8:
 		var angle := rng.randf_in(RunRandom.Stream.SPAWNS, 0.0, TAU)
+		# Bias some clusters across the player's route. Retry freely near walls.
+		if attempt < 4 and heading.length_squared() > 100.0:
+			var roll := rng.randf_in(RunRandom.Stream.SPAWNS, 0.0, 1.0)
+			if roll < 0.45:
+				angle = heading.angle() + rng.randf_in(RunRandom.Stream.SPAWNS, -0.5, 0.5)
+				if roll >= 0.25:
+					angle += PI * 0.5 if rng.chance(RunRandom.Stream.SPAWNS, 0.5) else -PI * 0.5
 		var distance := rng.randf_in(RunRandom.Stream.SPAWNS, low, high)
 		anchor = target + Vector2.RIGHT.rotated(angle) * distance
 		if context.world == null or context.world.is_inside(anchor):

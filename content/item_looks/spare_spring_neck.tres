@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AppearanceLayer" format=3]
+
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="1_layer"]
+[ext_resource type="Texture2D" path="res://art/robots/items/spare_spring_neck.png" id="2_picture"]
+
+[resource]
+script = ExtResource("1_layer")
+picture = ExtResource("2_picture")
+slot = &"neck"
+place = 1
+offset = Vector2(0, -2.5)
+height = 21.0
+head_lift = 9.0
