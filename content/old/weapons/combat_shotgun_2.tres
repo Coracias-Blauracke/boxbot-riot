@@ -53,6 +53,7 @@ base_chance = 0.47
 [sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_9")
 status_id = &"bleed"
+chance = 0.01
 
 [sub_resource type="Resource" id="sub_9"]
 script = ExtResource("ext_13")

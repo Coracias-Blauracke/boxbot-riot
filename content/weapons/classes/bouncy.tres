@@ -10,7 +10,7 @@
 script = ExtResource("3_mod")
 stat = 2
 modifier_type = 1
-value = 0.01
+value = 0.005
 
 [sub_resource type="Resource" id="e2"]
 script = ExtResource("5_damage")
@@ -61,7 +61,6 @@ bonus = 0.02
 [sub_resource type="Resource" id="t6"]
 script = ExtResource("2_tier")
 required = 6
-modifiers = Array[ExtResource("3_mod")]([SubResource("heal")])
 effects = Array[ExtResource("4_effect")]([SubResource("e6")])
 
 [resource]

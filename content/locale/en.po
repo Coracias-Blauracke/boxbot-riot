@@ -54,7 +54,7 @@ msgid "CHAR_BLOODLETTER"
 msgstr "Bloodletter"
 
 msgid "CHAR_BLOODLETTER_DESC"
-msgstr "Bleeds whatever it touches and drinks what runs out. The drill hits often enough to make six percent of a hit worth having."
+msgstr "Bleeds whatever it touches and drinks what runs out. The drill hits often enough to make a chance of one and a half percent worth having."
 
 msgid "CHAR_BLOOD_BANK"
 msgstr "Blood Bank"
@@ -78,7 +78,7 @@ msgid "CHAR_BULWARK"
 msgstr "Bulwark"
 
 msgid "CHAR_BULWARK_DESC"
-msgstr "Six points of armour behind a hundred and sixty five health, slow enough that the horde catches up. Carries one weapon fewer than everybody else, which is the one thing the shop cannot sell back to you."
+msgstr "Six points of armour behind thirty three health, slow enough that the horde catches up. Carries one weapon fewer than everybody else, which is the one thing the shop cannot sell back to you."
 
 msgid "CHAR_BUTCHER"
 msgstr "Butcher"
@@ -102,7 +102,7 @@ msgid "CHAR_COLOSSUS"
 msgstr "Colossus"
 
 msgid "CHAR_COLOSSUS_DESC"
-msgstr "Weight is its weapon. Every twenty points of maximum health put another point behind each swing."
+msgstr "Weight is its weapon. Every four points of maximum health put another point behind each swing."
 
 msgid "CHAR_CRASH_DUMMY"
 msgstr "Crash Dummy"
@@ -306,7 +306,7 @@ msgid "CHAR_SCAVENGER"
 msgstr "Scavenger"
 
 msgid "CHAR_SCAVENGER_DESC"
-msgstr "Bolts part of what it collects onto itself, so every eighth piece is a point of health for good. The shop gets what is left."
+msgstr "Bolts part of what it collects onto itself, so every fortieth piece is a point of health for good. The shop gets what is left."
 
 msgid "CHAR_SHOPKEEPER"
 msgstr "Shopkeeper"
@@ -324,7 +324,7 @@ msgid "CHAR_SKIRMISHER"
 msgstr "Skirmisher"
 
 msgid "CHAR_SKIRMISHER_DESC"
-msgstr "Never gets hit by the first bug through the door. Seventy health means the second one finishes it."
+msgstr "Never gets hit by the first bug through the door. Fourteen health means the second one finishes it."
 
 msgid "CHAR_STANDARD_UNIT"
 msgstr "Standard Unit"
@@ -915,7 +915,7 @@ msgid "STAT_ARMOR"
 msgstr "Armor"
 
 msgid "STAT_ARMOR_DESC"
-msgstr "Takes a share off every hit, armor / (armor + 15). The share climbs more slowly the higher it gets, but each point is worth the same amount of effective health."
+msgstr "Takes a share off every hit, armor / (armor + 15). What is left over a whole point is a chance to lose one more."
 
 msgid "STAT_ATTACK_SPEED"
 msgstr "Attack Speed"
@@ -1101,7 +1101,7 @@ msgid "STAT_HP_REGEN"
 msgstr "HP Regen"
 
 msgid "STAT_HP_REGEN_DESC"
-msgstr "Health restored every second."
+msgstr "Each point heals 1 HP every 20 seconds."
 
 msgid "STAT_LIFESTEAL"
 msgstr "Lifesteal"

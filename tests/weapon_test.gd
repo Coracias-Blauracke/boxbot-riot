@@ -448,7 +448,13 @@ func _test_the_bouncing_build() -> void:
 	for copy in 3:
 		gunner.add_weapon(carom)
 	_check("three Carom Pistols lend nobody a bounce", gunner.stats.get_stat(StatTypes.Stat.BOUNCING), 0.0)
-	_check("a hit in a hundred heals", gunner.stats.get_stat(StatTypes.Stat.LIFESTEAL), 0.01)
+	_check("a hit in two hundred heals", gunner.stats.get_stat(StatTypes.Stat.LIFESTEAL), 0.005)
+	var regular := EntityModel.new()
+	regular.stats.add_modifier(StatTypes.Stat.WEAPON_SLOTS, StatTypes.Modifier.BASE, 6.0, &"hands")
+	regular.weapon_classes = gunner.weapon_classes
+	for copy in 6:
+		regular.add_weapon(carom)
+	_check("and six heal no more than three", regular.stats.get_stat(StatTypes.Stat.LIFESTEAL), 0.005)
 	_check_bool("a bounce hits a little harder", hit.call(gunner, 100.0, 1) >= 104.0, true)
 	_check("a first hit does not", hit.call(gunner, 100.0, 0), 100.0)
 

@@ -140,12 +140,14 @@ func _initialize() -> void:
 	_test_a_threshold_can_grant_a_behaviour_and_take_it_back()
 	_test_armor_halves_at_fifteen_and_never_reaches_all()
 	_test_a_blow_lands_in_whole_points_rounded_down()
+	_test_a_players_armor_leaves_a_chance()
+	_test_health_is_whole()
 	_test_armor_is_taken_before_the_rounding()
 	_test_dodge_is_capped_and_only_answers_hits()
 	_test_armor_takes_a_share_of_what_is_left()
 	_test_the_riot_shield_finally_does_something()
 	_test_lifesteal_is_a_chance_of_one_point()
-	_test_regeneration_pays_out_once_a_second()
+	_test_regeneration_pays_whole_points()
 	_test_the_bloodstone_finally_does_something()
 	_test_merging_two_copies_frees_a_slot()
 	_test_a_full_rack_takes_a_purchase_only_when_it_merges()
@@ -1048,6 +1050,10 @@ func _test_modifier_text_reads_as_a_change_not_a_value() -> void:
 		chance.format_modifier(StatTypes.Modifier.FLAT, 0.08) == "+8%", true
 	)
 
+	_check_bool("half a percent is said", chance.format_value(0.005) == "0.5%", true)
+	_check_bool("as a change too", chance.format_modifier(StatTypes.Modifier.FLAT, -0.015) == "-1.5%", true)
+	_check_bool("a whole percent has no decimal", chance.format_value(0.07) == "7%", true)
+
 	# Good and bad is not the same as positive and negative: less spread is an
 	# improvement, which is what higher_is_better is for.
 	var spread := StatMetadata.new()
@@ -1090,7 +1096,7 @@ func _test_buying_an_authored_item_actually_changes_the_stat() -> void:
 
 	var hp_before := buyer.get_max_hp()
 	_check_bool("scrap plating is bought", shop.buy(buyer, 0), true)
-	_check("and max HP actually moves by the authored +8", buyer.get_max_hp(), hp_before + 8.0)
+	_check("and max HP actually moves by the authored +2", buyer.get_max_hp(), hp_before + 2.0)
 
 	# The other direction: an item whose whole point is a NEGATIVE modifier on a
 	# stat where less is better.
@@ -2269,6 +2275,70 @@ func _test_armor_is_taken_before_the_rounding() -> void:
 	_check("half of seven lands as three", _hit(_armoured(15.0), 7.0), 3.0)
 	_check("half of one is still the minimum of one", _hit(_armoured(15.0), 1.0), 1.0)
 
+## What `amount` costs on average with that much armor, over many hits.
+func _mean_hit(side: WorldTypes.Faction, armor: float, amount: float) -> float:
+	var victim := _armoured(armor, 1000000.0)
+	victim.faction = side
+	victim.rng = RunRandom.new(11)
+	var total := 0.0
+	for i in 2000:
+		total += _hit(victim, amount)
+	return total / 2000.0
+
+## A player is hit for 1 to 3. Rounded down, one point of armor would halve every
+## 2 and ten more would do nothing to a 1.
+func _test_a_players_armor_leaves_a_chance() -> void:
+	print("\n-- armor on a player --")
+	const PLAYERS := WorldTypes.Faction.PLAYERS
+	const ENEMIES := WorldTypes.Faction.ENEMIES
+	_check_bool("fifteen armor stops half the hits for 1", absf(_mean_hit(PLAYERS, 15.0, 1.0) - 0.5) < 0.05, true)
+	_check_bool("one armor is a sixteenth off a 2", absf(_mean_hit(PLAYERS, 1.0, 2.0) - 1.875) < 0.05, true)
+	_check_bool("five are a quarter", absf(_mean_hit(PLAYERS, 5.0, 2.0) - 1.5) < 0.05, true)
+	_check("none takes nothing off", _mean_hit(PLAYERS, 0.0, 1.0), 1.0)
+	_check("a hit under a whole point is made whole before the armor", _mean_hit(PLAYERS, 0.0, 1.9), 1.0)
+	_check_bool("so armor never makes it worse", _mean_hit(PLAYERS, 1.0, 1.9) <= 1.0, true)
+	_check("an enemy at fifteen still loses the least of 1", _mean_hit(ENEMIES, 15.0, 1.0), 1.0)
+	_check("and is rounded down as ever", _mean_hit(ENEMIES, 15.0, 7.0), 3.0)
+
+	# On a stream of its own, and only when there is armor to ask about.
+	var bare := _living()
+	bare.faction = PLAYERS
+	bare.rng = RunRandom.new(3)
+	_hit(bare, 2.0)
+	_check_int("without armor nothing is rolled", (bare.rng.to_dict()["states"] as Dictionary).size(), 0)
+	var plated := _armoured(1.0)
+	plated.faction = PLAYERS
+	plated.rng = RunRandom.new(3)
+	_hit(plated, 2.0)
+	var streams: Array = (plated.rng.to_dict()["states"] as Dictionary).keys()
+	_check_bool("with it only its own stream moves", streams == [RunRandom.Stream.ARMOR * 1000], true)
+
+	var bleed := DamageEvent.new()
+	bleed.amount = 1.0
+	bleed.damage_type = StatTypes.DamageType.BLEED
+	var bled := _armoured(100000.0)
+	bled.faction = PLAYERS
+	_check("a status tick on a player still takes one", bled.apply_damage(bleed), 1.0)
+
+func _test_health_is_whole() -> void:
+	print("\n-- whole health --")
+	var body := EntityModel.new()
+	body.stats.add_modifier(StatTypes.Stat.MAX_HP, StatTypes.Modifier.BASE, 23.0, &"body")
+	body.set_hp(23.0)
+	body.stats.add_modifier(StatTypes.Stat.MAX_HP, StatTypes.Modifier.PERCENT, -0.1, &"item")
+	_check("a tenth off 23 is 20", body.get_max_hp(), 20.0)
+	_check("the stat sheet says so too", body.stats.get_stat(StatTypes.Stat.MAX_HP), 20.0)
+	_check("and the bar follows", body.current_hp, 20.0)
+	body.stats.add_modifier(StatTypes.Stat.MAX_HP, StatTypes.Modifier.PERCENT, -5.0, &"more")
+	_check("never under one", body.get_max_hp(), 1.0)
+
+	var downed := _living(5.0)
+	_hit(downed, 50.0)
+	_check("half of 5 stands up with 3", downed.revive(0.5), 3.0)
+	var frail := _living(20.0)
+	_hit(frail, 50.0)
+	_check("two fifths of 20 are exactly 8", frail.revive(0.4), 8.0)
+
 func _test_dodge_is_capped_and_only_answers_hits() -> void:
 	print("\n-- dodge --")
 	var lucky := _living(1000.0)
@@ -2376,29 +2446,31 @@ func _test_lifesteal_is_a_chance_of_one_point() -> void:
 	_living(1000.0).apply_damage(tick)
 	_check("a bleed tick steals nothing", thief.current_hp, 100.0)
 
-func _test_regeneration_pays_out_once_a_second() -> void:
+func _test_regeneration_pays_whole_points() -> void:
 	print("\n-- regeneration --")
 	var mender := _living(200.0)
-	mender.stats.add_modifier(StatTypes.Stat.HP_REGEN, StatTypes.Modifier.BASE, 3.0, &"item")
+	mender.stats.add_modifier(StatTypes.Stat.HP_REGEN, StatTypes.Modifier.BASE, 4.0, &"item")
 	mender.set_hp(100.0)
+	var heals: Array[float] = []
+	mender.hp_changed.connect(func(now: float, _most: float) -> void: heals.append(now))
 
-	# Paid once a SECOND, not every frame. Sixty heals a second would fire
-	# CALCULATE_HEAL and ON_HEAL sixty times for fractions of a point.
-	for i in 30:
+	# One point is 1 HP every 20 seconds, so four are 1 HP every 5: paid as one
+	# whole HP, never as fractions of it.
+	for i in 299:
 		mender.tick_regen(1.0 / 60.0)
-	_check("half a second heals nothing yet", mender.current_hp, 100.0)
+	_check("nothing just before five seconds", mender.current_hp, 100.0)
+	mender.tick_regen(1.0 / 30.0)
+	_check("four points heal exactly 1 HP in five", mender.current_hp, 101.0)
+	_check_int("in one heal", heals.size(), 1)
 
-	for i in 30:
+	# Losing the item must not pay out what was never earned.
+	for i in 240:
 		mender.tick_regen(1.0 / 60.0)
-	_check("a full second pays the whole stat", mender.current_hp, 103.0)
-
-	# Losing the item must not pay out a second that was never earned.
 	mender.stats.remove_all_from_source(&"item")
-	for i in 30:
-		mender.tick_regen(1.0 / 60.0)
-	mender.stats.add_modifier(StatTypes.Stat.HP_REGEN, StatTypes.Modifier.BASE, 3.0, &"item")
-	mender.tick_regen(0.5)
-	_check("the debt was cleared while the stat was zero", mender.current_hp, 103.0)
+	mender.tick_regen(1.0 / 60.0)
+	mender.stats.add_modifier(StatTypes.Stat.HP_REGEN, StatTypes.Modifier.BASE, 4.0, &"item")
+	mender.tick_regen(2.0)
+	_check("the debt was cleared while the stat was zero", mender.current_hp, 101.0)
 
 	# A corpse does not regenerate. Standing up goes through revive() alone.
 	var corpse := _living(50.0)
@@ -2771,14 +2843,14 @@ func _test_the_blood_bank_pays_for_everything_in_blood() -> void:
 
 	var item_quote := shop.quote(buyer, _make_priced_item("ITEM", 1, 40))
 	_check_bool("an item is paid for in a stat", item_quote.uses_stat_payment, true)
-	_check_int("at the authored rate of 0.3", item_quote.price, 12)
+	_check_int("at the authored rate of 0.06", item_quote.price, 2)
 
 	# EVERYTHING, weapons included. Max HP is this character's currency, so a
 	# kind it could not buy with blood would be a kind it could barely buy at
 	# all - its money only pays for rerolls.
 	var weapon_quote := shop.quote(buyer, _make_weapon("WEAPON", 1, 40))
 	_check_bool("and so is a weapon", weapon_quote.uses_stat_payment, true)
-	_check_int("at the same rate", weapon_quote.price, 12)
+	_check_int("at the same rate", weapon_quote.price, 2)
 
 	# End to end, through the shop rather than through quote(): the pool here is
 	# items only, so the first offer is one.
@@ -3822,8 +3894,8 @@ func _test_burstback_death_blast() -> void:
 	fuse.advance(0.59)
 	_check("still nobody just before it goes", centre.current_hp, 100.0)
 	fuse.advance(0.02)
-	_check("Burstback deals full damage at the centre", centre.current_hp, 88.0)
-	_check("Burstback damage tapers halfway out", halfway.current_hp, 91.0)
+	_check("Burstback deals full damage at the centre", centre.current_hp, 97.0)
+	_check("Burstback damage tapers halfway out", halfway.current_hp, 98.0)
 	_check("Burstback spares players beyond 240", outside.current_hp, 100.0)
 
 ## The fuse in general: lit by detonate, resolved once, by whoever advances it.
@@ -4631,22 +4703,22 @@ const ARMED := {
 
 ## Health, armor, walking speed, contact damage.
 const NUMBERS := {
-	"scuttleback": [2.0, 0.0, 260.0, 5.0],
-	"silkfang": [3.0, 0.0, 330.0, 4.0],
-	"sicklewing": [5.0, 0.0, 420.0, 6.0],
-	"archback": [14.0, 0.0, 270.0, 6.0],
-	"silkpod": [6.0, 5.0, 0.0, 3.0],
-	"burstback": [8.0, 0.0, 290.0, 6.0],
-	"lyrehorn": [24.0, 0.0, 270.0, 5.0],
-	"shinglehide": [90.0, 15.0, 240.0, 8.0],
-	"spinecaster": [90.0, 0.0, 260.0, 5.0],
-	"grub": [50.0, 0.0, 40.0, 3.0],
-	"vaultshell": [32.0, 0.0, 230.0, 8.0],
-	"ironbloom": [160.0, 20.0, 200.0, 10.0],
-	"shieldbrow": [280.0, 0.0, 300.0, 14.0],
-	"broodweaver": [110.0, 0.0, 90.0, 8.0],
-	"reaperclaw": [320.0, 0.0, 300.0, 10.0],
-	"stiltfang": [900.0, 0.0, 290.0, 14.0],
+	"scuttleback": [2.0, 0.0, 260.0, 1.0],
+	"silkfang": [3.0, 0.0, 330.0, 1.0],
+	"sicklewing": [5.0, 0.0, 420.0, 1.0],
+	"archback": [14.0, 0.0, 270.0, 1.0],
+	"silkpod": [6.0, 5.0, 0.0, 1.0],
+	"burstback": [8.0, 0.0, 290.0, 1.0],
+	"lyrehorn": [24.0, 0.0, 270.0, 1.0],
+	"shinglehide": [90.0, 15.0, 240.0, 2.0],
+	"spinecaster": [90.0, 0.0, 260.0, 1.0],
+	"grub": [50.0, 0.0, 40.0, 1.0],
+	"vaultshell": [32.0, 0.0, 230.0, 2.0],
+	"ironbloom": [160.0, 20.0, 200.0, 2.0],
+	"shieldbrow": [280.0, 0.0, 300.0, 3.0],
+	"broodweaver": [110.0, 0.0, 90.0, 2.0],
+	"reaperclaw": [320.0, 0.0, 300.0, 2.0],
+	"stiltfang": [900.0, 0.0, 290.0, 3.0],
 }
 
 ## The species that never move - an egg sits where it was laid.
@@ -5114,14 +5186,14 @@ func _test_the_horn_orb_hits_through_the_shared_damage_system() -> void:
 	weapon.rng = lyrehorn.rng
 	var shot := weapon.build_shot(orb)
 	_check_bool("it is a ranged shot", shot.damage_type == StatTypes.DamageType.RANGED, true)
-	_check("for the orb's own 8", shot.to_damage_event(0.0, 1.0).amount, 8.0)
+	_check("for the orb's own 2", shot.to_damage_event(0.0, 1.0).amount, 2.0)
 
 	var player := _sided(Vector2.ZERO, WorldTypes.Faction.PLAYERS)
 	player.stats.add_modifier(StatTypes.Stat.ARMOR, StatTypes.Modifier.FLAT, 15.0, &"test_armor")
 	shot.crit_chance = 0.0
 	player.apply_damage(shot.to_damage_event(0.0, 1.0))
-	# Armor 15 is exactly half by armor / (armor + 15), and 4 is a whole point.
-	_check("and the player's armor halves it", player.current_hp, 96.0)
+	# Armor 15 is exactly half by armor / (armor + 15), and 1 is a whole point.
+	_check("and the player's armor halves it", player.current_hp, 99.0)
 
 	var charged := orb.projectile
 	_check_bool("it charges", charged.charge_time > 0.0, true)

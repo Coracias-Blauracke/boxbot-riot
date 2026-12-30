@@ -17,7 +17,7 @@ counter = 15
 step = 100
 stat = 1
 modifier_type = 1
-value_per_step = 0.2
+value_per_step = 1.0
 trigger_hooks = Array[int]([30])
 
 [resource]

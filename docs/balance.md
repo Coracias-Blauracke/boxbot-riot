@@ -11,6 +11,9 @@ How the game is tuned, how it is measured, and what the measurements showed.
   are multiples of ten. Two packs may land side by side.
 - **Waves 9, 14 and 19 are hordes**: many weak bodies, and the money waves.
 - **A wave starts on full health**, so each one is judged alone.
+- **Small numbers.** A player has 20 HP and is hit for 1, 2 or 3; a gun of tier I hits for 5 to
+  10, a blade a point or three more. A hit does not grow with the wave, only the kinds that come
+  do.
 - **A lucky run may break the game.** Rare, absurd combinations are welcome; common ones are
   not.
 - **A person decides.** A passing simulation is not an accepted balance. Play first.
@@ -93,11 +96,54 @@ shop screen in so many shows an item of ONE build, before any reroll:
 - With the debug menu's "only new content" there are ten items in all, so nearly every screen
   shows one of the build whatever these numbers are.
 
+## What the waves cost
+
+Bars lost by the bot that cannot die, 8 seeds, on these racks and with nothing else bought. It
+walks into things, so the numbers only compare one version with another.
+
+| wave | rack | bars |
+|---|---|---|
+| 1 | Bolt Driver I | 0.51 |
+| 3 | + Scatter Vent I, Patrol Carbine I | 0.78 |
+| 5 | + Battle Rifle I and a second Bolt Driver, one of them II | 2.16 |
+| 8 | Bolt Driver II and I, Scatter Vent II and I, Patrol Carbine II, Battle Rifle I | 18.98 |
+| 12 | Bolt Driver III, Scatter Vent III, Patrol Carbine II, Battle Rifle III and II, Hand Cannon II | 23.93 |
+| 3 | Brass Knuckles I, Glaive I, Baseball Bat I, by the `hunt` bot, 6 seeds | 1.24 |
+| 8 | Brass Knuckles II and I, Glaive II, Baseball Bat II, Bone Saw I, Fire Axe I, the same | 11.90 |
+
+Share of planned bodies that hit for 2 or more: none on waves 1 and 2, 3% on 3, 12% on 4, 18% on
+5, 33% on 8, 24% on 12, 32% on 20.
+
+What one point of Armor is worth to a player: 5% fewer bars on wave 8, and five are 24% on
+wave 3. Without the chance of one more point it would be 42% and 6%.
+
+## Open: a little more health for the crowd
+
+The user decides after playing. Everything else about enemies stays.
+
+| species | now | A | B |
+|---|---|---|---|
+| Scuttleback | 2 | 4 | 6 |
+| Archback | 14 | 18 | 20 |
+| Sicklewing | 5 | 7 | 8 |
+
+| wave | | now | A | B |
+|---|---|---|---|---|
+| 3 | bars, scrap, killed in one hit | 0.78, 92, 112 of 132 | 0.69, 84, 97 of 127 | 1.36, 78, 78 of 122 |
+| 5 | | 2.16, 166, 167 of 228 | 2.24, 151, 152 of 227 | 2.23, 149, 132 of 221 |
+| 12 | | 23.9, 318, 312 of 373 | 30.8, 325, 285 of 377 | not run |
+
+Bars move both ways and are noise. A costs 9% of the scrap of waves 3 and 5 and changes little,
+because the weakest guns hit for 5 and a Scuttleback has to pass that to survive anything. That
+is B, at up to 15% of the early scrap. Recommended: play first, then A if the crowd still melts.
+
 ## What was found
 
 - **The build decides more than the wave.** On one version of wave 8 a person's rack lost 0.7
   of a bar and the bot's lost 38.
-- **HP that grows with the wave changes nothing measurable.** It is not worth a mechanic.
+- **Enemies do not need to grow with the wave.** +5% HP a wave took wave 8 from 16 to 30 bars and
+  wave 12 from 24 to 48, +1 damage for every ten waves took wave 16 from 47 to 58: it only makes
+  the game harder.
 - **Mixing all strong species or featuring two or three a wave plays equally hard.** It is a
   question of taste.
 - **Whoever gets past wave 12 usually wins**: a build grows faster than the waves do.
@@ -107,8 +153,12 @@ shop screen in so many shows an item of ONE build, before any reroll:
   bonus, so it has to be small.
 - **Bouncing on every weapon is very strong.** Ricochet Kit is a legendary with -35% Ranged and
   Elemental Damage because of it.
-- **Lifesteal has not been balanced** since it became a chance to heal 1 HP; items and
-  characters kept their old numbers.
-- **Standing still**, with Scuttlebacks hitting for 5, 7 of 61 characters survive waves 1 and 2.
+- **Lifesteal is the easiest way to break the small numbers.** A rack of six lands 9 to 11 hits a
+  second whatever it is made of, 600 to 700 on wave 8, so 1% is about 6 of 20 HP a wave. Keep any
+  one source at 1% or below. How items that heal play has not been measured.
+- **Melee is held back by its swing and not by its damage.** A swing reaches 4 to 8 bugs, so no
+  damage number changes how fast a crowd dies on a bench; a lone boss takes blades as long as
+  guns.
+- **Standing still**, with a Scuttleback taking a twentieth of a bar, 7 of 61 characters survive waves 1 and 2.
 - The two fire characters and Arsenal did worst of all characters, Filament and Bloodletter
   best. The bot does not play to a character's strengths, so this only says where to look.

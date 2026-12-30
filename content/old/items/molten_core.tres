@@ -14,7 +14,7 @@ value = 2.0
 [sub_resource type="Resource" id="stat_per_counter_2"]
 script = ExtResource("4_effect_stat_per_counter")
 counter = 14
-step = 400
+step = 2000
 stat = 0
 modifier_type = 1
 value_per_step = 1.0

@@ -7,8 +7,8 @@
 [sub_resource type="Resource" id="heal_on_event_1"]
 script = ExtResource("3_effect_heal_on_event")
 occasion = 16
-every = 16
-successful_heals_per_wave = 12
+every = 60
+successful_heals_per_wave = 3
 
 [resource]
 script = ExtResource("1_item_data")

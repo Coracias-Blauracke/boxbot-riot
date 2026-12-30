@@ -9,9 +9,9 @@ script = ExtResource("3_effect_buff_on_event")
 occasion = 6
 stat = 0
 modifier_type = 1
-value = 2.0
+value = 1.0
 lasts = 2
-max_stacks = 0
+max_stacks = 8
 
 [resource]
 script = ExtResource("1_item_data")

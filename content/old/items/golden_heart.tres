@@ -14,8 +14,8 @@ value = 0.2
 [sub_resource type="Resource" id="stat_per_value_2"]
 script = ExtResource("4_effect_stat_per_value")
 source = 3
-step = 5.0
-max_steps = 100
+step = 25.0
+max_steps = 20
 stat = 0
 modifier_type = 1
 value_per_step = 1.0

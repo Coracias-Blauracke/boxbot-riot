@@ -12,7 +12,7 @@
 script = ExtResource("3_stat_modifier")
 stat = 0
 modifier_type = 0
-value = 75.0
+value = 15.0
 
 [sub_resource type="Resource" id="stat_modifier_2"]
 script = ExtResource("3_stat_modifier")
@@ -35,7 +35,7 @@ value = -0.1
 [sub_resource type="Resource" id="buff_on_event_5"]
 script = ExtResource("5_effect_buff_on_event")
 occasion = 16
-every = 8
+every = 40
 stat = 0
 modifier_type = 1
 value = 1.0

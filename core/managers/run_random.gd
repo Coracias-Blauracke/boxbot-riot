@@ -21,6 +21,9 @@ enum Stream {
 	WORLD,
 	## Cosmetic choices must never consume a gameplay roll.
 	VISUALS,
+	## What armor leaves over a whole point. Apart from COMBAT, or a run with
+	## armor would play out differently from the same seed without it.
+	ARMOR,
 }
 
 var run_seed: int = 0

@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="buff_on_event_1"]
 script = ExtResource("3_effect_buff_on_event")
 occasion = 0
-every = 50
+every = 250
 stat = 0
 modifier_type = 1
 value = 1.0

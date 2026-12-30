@@ -199,9 +199,16 @@ belongs to the hit: an item without a base chance grants none.
 - Dodge first, at most 60%. Then armour takes `armor / (armor + 15)` of what is left.
 - Damage lands in whole points, rounded down once at the end, at least 1. Numbers in this
   game are small on purpose, so that one more point can save a hit.
+- **A player has about 20 HP and is hit for 1 to 3**, so on a player what armour leaves over a
+  whole point is the chance of one more, rolled on its own stream (`RunRandom.Stream.ARMOR`).
+  2 damage at 5 armour is 1, and half the time 2. A hit may be brought to 0: it is then
+  `blocked`, and still counts as a hit taken for whatever answers one.
+- Max HP is whole (`StatTypes.WHOLE`), rounded down. A share of it, for standing up again, is
+  rounded up.
 - One crit roll per shot, shared by all its pellets and everything it goes through.
 - Dodge, lifesteal and on-hit effects answer hits, not status ticks. Lifesteal is the chance
-  that a hit heals 1 HP.
+  that a hit heals 1 HP. A rack lands about ten hits a second, so 1% is a lot.
+- One point of HP_REGEN heals 1 HP every 20 seconds, one whole HP at a time.
 - An explosion is a shot: it crits, meets armour and earns kills like any other. One set off
   by a bullet takes over the bullet's crit.
 - **A holder's stats reach their weapons only through `WeaponModel.combined_stat()`.**

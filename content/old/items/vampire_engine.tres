@@ -9,12 +9,12 @@
 script = ExtResource("2_stat_modifier")
 stat = 2
 modifier_type = 1
-value = 0.05
+value = 0.01
 
 [sub_resource type="Resource" id="heal_on_event_2"]
 script = ExtResource("4_effect_heal_on_event")
 occasion = 0
-every = 8
+every = 40
 amount = 1.0
 
 [resource]

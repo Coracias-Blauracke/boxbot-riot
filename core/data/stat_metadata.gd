@@ -12,7 +12,7 @@ extends Resource
 
 enum Format {
 	FLAT,      ## 25
-	PERCENT,   ## 25%
+	PERCENT,   ## 25%, 0.5%
 	INTEGER,   ## 25 (no fractional part, e.g. weapon slots)
 }
 
@@ -36,7 +36,7 @@ enum Format {
 func format_value(value: float) -> String:
 	match format:
 		Format.PERCENT:
-			return "%d%%" % roundi(value * 100.0)
+			return ("%.1f" % (value * 100.0)).trim_suffix(".0") + "%"
 		Format.INTEGER:
 			return str(roundi(value))
 		_:

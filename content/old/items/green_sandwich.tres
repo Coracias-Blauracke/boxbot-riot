@@ -14,7 +14,7 @@ value = 0.02
 [sub_resource type="Resource" id="heal_when_hitting_status_2"]
 script = ExtResource("4_effect_heal_when_hitting_status")
 status_id = &"poison"
-chance = 0.08
+chance = 0.02
 heal_amount = 1.0
 
 [resource]

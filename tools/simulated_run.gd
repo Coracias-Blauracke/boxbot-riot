@@ -396,7 +396,7 @@ func _buy_best(shop: ShopManager, model: EntityModel) -> bool:
 		if not shop.can_pay(model, offer.price, offer.uses_stat_payment, offer.pay_with_stat):
 			continue
 		# Paying in health is fine until there is little of it.
-		if offer.uses_stat_payment and model.get_max_hp() < 80.0:
+		if offer.uses_stat_payment and model.get_max_hp() < 16.0:
 			continue
 		var worth := 1.0 + float(offer.entry.tier)
 		if offer.entry is WeaponData:

@@ -30,7 +30,7 @@ value = 15.0
 script = ExtResource("2_mod")
 stat = 5
 modifier_type = 0
-value = 8.0
+value = 2.0
 
 [sub_resource type="Resource" id="Resource_chase"]
 script = ExtResource("3_chase")

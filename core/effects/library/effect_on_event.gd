@@ -10,7 +10,7 @@ extends DynamicEffect
 enum Occasion {
 	KILL,
 	CRIT,
-	HURT,            ## a blow that took health
+	HURT,            ## a blow that landed, even when armor took all of it
 	DODGE,
 	HEAL,
 	WAVE_STARTED,
@@ -141,7 +141,8 @@ func _is_the_occasion(host: EntityModel, inst: EffectInstance, event: EventPaylo
 			return waited >= interval
 		Occasion.HURT:
 			var blow := event as DamageEvent
-			return blow != null and blow.target == host and not blow.dodged and blow.final_amount() > 0.0
+			return blow != null and blow.target == host and not blow.dodged \
+				and (blow.blocked or blow.final_amount() > 0.0)
 		Occasion.DODGE:
 			var missed := event as DamageEvent
 			return missed != null and missed.target == host and missed.dodged

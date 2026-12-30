@@ -41,7 +41,7 @@ coefficient = 1.25
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_3")
 stat = 0
-coefficient = 0.132
+coefficient = 0.66
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_4")

@@ -277,7 +277,7 @@ func _apply_capture_roster(count: int) -> void:
 		var hp := StatModifier.new()
 		hp.stat = StatTypes.Stat.MAX_HP
 		hp.modifier_type = StatTypes.Modifier.BASE
-		hp.value = 100.0 + float(entry)
+		hp.value = 20.0 + float(entry)
 		character.base_stats = [hp]
 		made.append(character)
 

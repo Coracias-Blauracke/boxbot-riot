@@ -97,6 +97,8 @@ func get_stat(stat: StatTypes.Stat) -> float:
 		* (1.0 + pool[StatTypes.Modifier.PERCENT])
 		* pool[StatTypes.Modifier.MULT]
 	)
+	if StatTypes.WHOLE.has(stat):
+		value = floorf(value + StatTypes.WHOLE_DAMAGE_EPSILON)
 	if StatTypes.FLOORS.has(stat):
 		value = maxf(value, StatTypes.FLOORS[stat])
 	# Capped HERE rather than where the stat is used, so every reader sees the

@@ -8,17 +8,18 @@ fire is skipped for now. Every number is a starting value.
 
 - **every** is the whole time between attacks. For melee, `delay` for the table is given too; the motion takes the rest.
 - **grows with** is `share` (or `also`) in tools/weapon_families.gd. 50% = 0.5.
+- **Melee damage** follows one scale: a whole attack deals 8.5 for every second between attacks, 6 to 7.5 with a status or another extra, split over its blows. A gun that hits two or more has 7 to 8, one that hits a single enemy and nothing else up to 10. So a slow weapon only looks big.
 - **bench** is `mixed / boss` in seconds: time from the first hit to 80% of 45 bugs dead, and to 900 HP dead, six tier I weapons, no stats, class bonuses off, seed 1. Guns by the `play` bot, melee by `hunt`. One seed, so only for comparing. `-` = not dead in 30 s. These were run with the NEW numbers in a throwaway copy of the project. "est." = not run in this form.
-- **Yardstick**, finished build: Carom Pistol 16.5 / - (785 of 900), Lucky Break 11.4 / -, Tri Core 10.5 / 22.7, Spike Knuckles 2.3 / 9.4.
+- **Yardstick**, finished build: Carom Pistol 16.5 / - (785 of 900), Lucky Break 11.4 / -, Tri Core 10.5 / 22.7, Spike Knuckles 2.5 / 17.0.
 - A weapon carries ONLY its build's class, plus `elemental` when its damage is elemental. Drop `gun`, `blade` and `rapid` from what is taken over, as bouncing did.
 - "Hits deal N% less" = `EffectConditionalDamage`, ALWAYS, negative bonus. It does not touch status ticks.
-- Characters are 100 Max HP and 440 Movement Speed unless it says otherwise.
+- Characters are 20 Max HP and 440 Movement Speed unless it says otherwise.
 - **(code)** = the game cannot do it yet. No mark = data only.
 - `copies` empty = any number.
 
 ## Facts the numbers rest on
 
-1. **Whole points swallow small percentages.** Damage is floored once, at the end. A 5-damage pistol with +10% is 5.5, so 5: nothing. A cut costs a whole point at once: 5 x 0.95 = 4. So small class steps here are flat (+1), and percentages below about 15% are used only where hits are big or the reward is not damage.
+1. **Whole points swallow small percentages.** Damage is floored once, at the end. A 5-damage pistol with +10% is 5.5, so 5: nothing. A cut costs a whole point at once: 5 x 0.95 = 4. So small class steps here are flat (+1), and percentages below about 15% are used only where hits are big or the reward is not damage. An ordinary melee blow is 8 to 11 too: +10% of an 8 is nothing.
 2. **`share` does not reach explosions.** A weapon's blast reads `combined_stat`, which takes 100% of the holder's stat times the blast's own share. Every launcher, Molotov, cloud and strike breaks the "not 100%" rule today, whatever its row says. Fix once, in tools/build_weapons.gd: a row with a `share` and a blast or a strike also writes `stat_inheritance` for its own damage stat with that share. Tested in the copy; it is two lines.
 3. **`also` does not reach explosions either.** `_blast()` writes only the weapon's own stat. Needed by Mortar Nest and Pulse Emitter.
 4. **`cleave` above 1 is exponential.** Scythe Arm: 1.2^10 = 6 times. It gets a ceiling or loses it. `keep_pierce` and `keep_bounce` have one: a shot never grows past double (`ProjectileData.MOST_RETAINED`).
@@ -27,7 +28,9 @@ fire is skipped for now. Every number is a starting value.
 7. **`EffectDamageVersusStatus` does not ask `is_hit()`**, so on an item or a character it also multiplies burn, bleed and poison ticks. Add the check before Cold ships.
 8. **`STATUS_CHANCE` is read by bleed, shock and corrode only.** The `elemental` class steps at 3 and 5 do nothing for fire and cold.
 9. **Bleed and poison ticks are counted twice in DAMAGE_DEALT** (`damage_counter` is DAMAGE_DEALT and `apply_damage` adds it too). Harmless in play; bench "dealt" is too high for them.
-10. Siege Gun's note says 6% of max health; the table gives 13.2%.
+10. The Siege Gun in the game takes 66% of max health, 19 damage at 20 HP. The proposal below is 40%.
+11. **A player has 20 HP** and is hit for 1, 2 or 3. +1 Max HP is 5% of a bar, no item gives more than +9. One point of HP Regen is 1 HP every 20 s. A rack of six lands about 10 hits a second, so 1% Lifesteal is about 6 HP a wave: no single source above 1%, and 1.5% for a character who lives on it.
+12. **"Deals 1 less" does nothing to a hit for 1 and halves a hit for 2.** Protection is Armor: what it leaves over a whole point is a chance, so every point counts. An effect may add Armor against some attackers only, through `DamageEvent.armor` in TAKE_DAMAGE.
 
 ## Shared code, and which build brings it
 
@@ -53,11 +56,11 @@ fire is skipped for now. Every number is a starting value.
 
 | weapon | from | dmg I | every | range | grows with | piercing | its one effect | bench |
 |---|---|---|---|---|---|---|---|---|
-| Long Rifle | changed | 30 | 2.2 s | 1000 | Ranged 100% | 0 | none, the big single shot; crit 25% | 15.4 / 6.6 |
-| Overwatch Rifle | changed | 20 | 1.6 s | 950 | Ranged 90% | 0 | shoots the farthest enemy; crit 15% | 11.3 / 8.0 |
+| Long Rifle | changed | 22 | 2.2 s | 1000 | Ranged 100% | 0 | none, the big single shot; crit 25% | 15.4 / 11.0 |
+| Overwatch Rifle | changed | 16 | 1.6 s | 950 | Ranged 90% | 0 | shoots the farthest enemy; crit 15% | 11.3 / 11.2 |
 | Marksman Rifle | changed | 9 | 1.1 s | 820 | Ranged 60% | 0 | each hit in a row on the same enemy +15%, up to +75%; aims at the toughest | 17.0 / 10.2 |
-| Hand Cannon | changed | 16 | 1.4 s | 520 | Ranged 70% | 1 | none, the crowd one; crit 25% | 8.4 / 8.4 |
-| Bayonet | changed | 18 | 1.4 s (delay 0.5) | thrust 210, size 35 | Melee 80% | - | crit 25% | 2.8 / 8.4 |
+| Hand Cannon | changed | 12 | 1.4 s | 520 | Ranged 70% | 1 | none, the crowd one; crit 25% | 11.2 / 12.6 |
+| Bayonet | changed | 11 | 1.4 s (delay 0.5) | thrust 210, size 35 | Melee 80% | - | crit 25% | 2.8 / 12.7 |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
@@ -81,11 +84,11 @@ fire is skipped for now. Every number is a starting value.
 
 | weapon | from | dmg I | every | reach, size | grows with | its one effect | bench |
 |---|---|---|---|---|---|---|---|
-| Fire Axe | changed | 32 | 2.1 s (delay 1.1) | sweep 210, 60 | Melee 80% | none, the biggest plain blow | 2.3 / 8.5 |
-| Pickaxe | changed | 26 | 2.0 s (delay 0.9) | overhead 205, 60 | Melee 80% | ignores 60% of armor | 4.0 / 10.1 |
-| Baseball Bat | changed | 22 | 1.6 s (delay 0.6) | sweep 210, 60 | Melee 60% | knocks far away (knock 1200) | 3.2 / 14.7 |
-| Steel Pipe | changed | 13 | 2.1 s (delay 0.6) | cross cut 190, 44 | Melee 50% | two blows, down and back up | 2.3 / 11.2 |
-| Slug Gun | changed | 18 | 1.5 s | range 480 | Melee 60% (`share` 0, `also` MELEE_DAMAGE 0.6) | knocks back (700); no piercing | 15.1 / 10.7 |
+| Fire Axe | changed | 18 | 2.1 s (delay 1.1) | sweep 210, 60 | Melee 80% | none, the biggest plain blow | 2.3 / 14.8 |
+| Pickaxe | changed | 15 | 2.0 s (delay 0.9) | overhead 205, 60 | Melee 80% | ignores 60% of armor | 2.2 / 18.1 |
+| Baseball Bat | changed | 12 | 1.6 s (delay 0.6) | sweep 210, 60 | Melee 60% | knocks far away (knock 1200) | 3.2 / 25.9 |
+| Steel Pipe | changed | 8 | 2.1 s (delay 0.6) | cross cut 190, 44 | Melee 50% | two blows, down and back up | 2.3 / 19.1 |
+| Slug Gun | changed | 14 | 1.5 s | range 480 | Melee 60% (`share` 0, `also` MELEE_DAMAGE 0.6) | knocks back (700); no piercing | 16.7 / 15.1 |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
@@ -109,10 +112,10 @@ fire is skipped for now. Every number is a starting value.
 
 | weapon | from | dmg I | every | reach, size | grows with | its one effect | bench |
 |---|---|---|---|---|---|---|---|
-| Servo Fists | changed | 17 | 1.1 s (delay 0.2) | thrust 120, 36 | Melee 70% | none, the plain one | 2.4 / 8.8 |
-| Brass Knuckles | changed | 15 | 1.2 s (delay 0.2) | uppercut 130, 43 | Melee 70% | crit 20% | 2.4 / 9.6 |
-| Combo Gloves | changed | 12 | 1.1 s (delay 0.2) | 125, 125, 160 | Melee 50% | every third blow deals double and shoves | 2.4 / 10.3 |
-| Spike Knuckles | in game | 16 | 1.15 s | thrust 125, 38 | Melee 70% | throws a spike | 2.3 / 9.4 |
+| Servo Fists | changed | 9 | 1.1 s (delay 0.2) | thrust 120, 36 | Melee 70% | none, the plain one | 3.4 / 16.5 |
+| Brass Knuckles | changed | 8 | 1.2 s (delay 0.2) | uppercut 130, 43 | Melee 70% | crit 20% | 2.5 / 16.8 |
+| Combo Gloves | changed | 7 | 1.1 s (delay 0.2) | 125, 125, 160 | Melee 50% | every third blow deals double and shoves | 2.5 / 18.2 |
+| Spike Knuckles | in game | 9 | 1.15 s | thrust 125, 38 | Melee 70% | throws a spike | 2.5 / 17.0 |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
@@ -125,6 +128,8 @@ fire is skipped for now. Every number is a starting value.
 **Brawler**: Each hit: +1% Melee Damage for 2 s, up to 20 times; -50% Ranged and Elemental Damage. Starts with Brass Knuckles I.
 
 **Combination**: Title Belt with dodge and Second Skin. **Weak side**: must stand in the crowd. **Repaired by**: Second Skin and the class.
+
+**To settle when it is built**: Hand Wraps give an 8-damage fist nothing, 8 x 1.1 is still 8, and the +20% of the Brawler is one point at most.
 
 **Needs code**: `Lasts.UNTIL_HURT` appended in `EffectBuffOnEvent`. The rest is data.
 
@@ -140,11 +145,11 @@ fire is skipped for now. Every number is a starting value.
 | Dragon Breath | changed | 3 x 6 | 1.4 s | 360 | Elemental 20% | 0 | a wide shotgun | 9.4 / 9.8 |
 | Molotov | changed | 5 | 2.4 s | 440 | Elemental 20% | puddle 120, 60% every 0.5 s for 3 s | a burning puddle | 5.1 / 17.4 |
 | Nest Torch | changed | 4 x 3 | **1.0 s** | 260 | Elemental 25% | 3 | one breath a second, spread 12, no longer a stream | 6.4 / 10.8 |
-| Thermal Lance | changed | 14 | 1.5 s (delay 0.6) | thrust 240, 34 | Elemental 50% | - | a long thrust through a line; no armor effect | 3.0 / 12.5 |
+| Thermal Lance | changed | 9 | 1.5 s (delay 0.6) | thrust 240, 34 | Elemental 50% | - | a long thrust through a line; no armor effect | 3.1 / 19.5 |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
-| Hot Coil | 1 | 3 | +1 Burn Damage; -2 Max HP | top_cover | a red-hot stove ring over the whole lid |
+| Hot Coil | 1 | 3 | +1 Burn Damage; -1 Max HP | top_cover | a red-hot stove ring over the whole lid |
 | Dry Grass | 2 | 2 | +1 Burn Spread Targets | crown | a straw hat |
 | Flash Point | 3 | 2 | +1 Burn Max Stacks: one enemy can carry one fire more | lower_face | a gas burner with a blue flame (animated) |
 | Pyrojoy | 3 | 1 | +1% Attack Speed for every burning enemy, up to +15% **(code**: a ceiling**)** | core | a stove door, fire flickers behind the glass (animated) |
@@ -166,8 +171,8 @@ fire is skipped for now. Every number is a starting value.
 |---|---|---|---|---|---|---|---|---|
 | Frost Sprayer | changed | 2 x 3 | **1.0 s** | 280 | Elemental 20% | 3 | one cold breath a second, 60% to slow | 7.3 / 27.8 |
 | Cryo Grenade | changed | 3 | 2.8 s | 440 | Elemental 20% | patch 150, 70% every 0.5 s for 3 s | always slows whoever stands in it | 12.4 / - |
-| Icicle Rifle | changed | 11 | 1.15 s | 620 | Elemental 50% | 0 | +50% to slowed enemies; does not slow | 15.3 / 12.8 (nobody slowed) |
-| Ice Pick | changed | 15 | 1.2 s (delay 0.3) | thrust 140, 33 | Elemental 50% | - | +50% to slowed enemies; does not slow | 2.5 / 9.6 (nobody slowed) |
+| Icicle Rifle | changed | 9 | 1.15 s | 620 | Elemental 50% | 0 | +50% to slowed enemies; does not slow | 15.3 / 16.3 (nobody slowed) |
+| Ice Pick | changed | 9 | 1.2 s (delay 0.3) | thrust 140, 33 | Elemental 50% | - | +50% to slowed enemies; does not slow | 2.6 / 15.6 (nobody slowed) |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
@@ -194,13 +199,13 @@ fire is skipped for now. Every number is a starting value.
 | Toxic Dart | changed | 6 | 1.1 s | 600 | Ranged 30% | 0 | 50% to leave one dose | 23.9 / 15.9 with 5 damage |
 | Pest Sprayer | changed | 2 x 3 | **1.0 s** | 280 | Ranged 10% | 3 | one puff a second, 15% for a dose | 7.3 / 14.5 |
 | Gas Grenade | changed | 3 | 2.6 s | 480 | Ranged 20% | cloud 150, 100% every 0.75 s for 3 s | 25% for a dose, each time it bites | 5.3 / 16.1 |
-| Poison Dagger | changed | 16 | 1.15 s (delay 0.25) | thrust 150, 34 | Melee 40% | - | 40% to leave two doses | 2.4 / 8.0 |
+| Poison Dagger | changed | 8 | 1.15 s (delay 0.25) | thrust 150, 34 | Melee 40% | - | 40% to leave two doses | 3.4 / 12.0 |
 | Catalyst Rifle | new | 8 | 1.5 s | 640 | Ranged 50% | 0 | no poison; +1 damage for every dose on the target, up to +10 **(code)** | est. |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
 | Leaky Canister | 1 | | Hits have a 3% base chance to cause 1 poison | side_panel_torso | a green jerrycan that drips |
-| Weak Knees | 2 | 1 | Enemies with 3 or more doses deal 1 less damage to you **(code)** | leg_links | a pair of knee braces |
+| Weak Knees | 2 | 1 | You have +5 Armor against enemies with 3 or more doses **(code)** | leg_links | a pair of knee braces |
 | Plague Vector | 3 | 1 | A poisoned enemy that dies hands half its doses, at most 5, to the nearest within 200 **(code)** | lower_face | a gas mask with a big round filter |
 | Terminal Dose | 4 | 1 | +30% Poison Rate | visor | large chemist's goggles |
 | Concentrate | 5 | 1 | +1 Poison Damage, so a dose is worth two; hits deal 40% less | back | a dented chemical drum with a tap |
@@ -209,7 +214,7 @@ fire is skipped for now. Every number is a starting value.
 
 **Combination**: Plague Vector beside a boss. **Weak side**: a crowd dies before poison matters. **Repaired by**: Plague Vector, which keeps those doses.
 
-**Needs code**: `EffectPassStatusOnKill` (it must also answer kills made by the poison itself); a per-stack `flat` and a ceiling on `EffectDamageVersusStatus`; Weak Knees, a TAKE_DAMAGE effect that looks at the attacker's status.
+**Needs code**: `EffectPassStatusOnKill` (it must also answer kills made by the poison itself); a per-stack `flat` and a ceiling on `EffectDamageVersusStatus`; Weak Knees, a TAKE_DAMAGE effect that looks at the attacker's status and raises `DamageEvent.armor`.
 
 ## 4. Bleed
 
@@ -219,10 +224,10 @@ fire is skipped for now. Every number is a starting value.
 
 | weapon | from | dmg I | every | reach, size | grows with | its one effect | bench |
 |---|---|---|---|---|---|---|---|
-| Serrated Drill | changed | 5 x 4 bites | 1.5 s (delay 0.3) | grind 165, 38 | Melee 25% | each bite 25% to wound | 2.3 / 8.0 |
-| Kukri | changed | 10 x 2 | 1.8 s (delay 0.3) | cross cut 200, 38 | Melee 50% | each cut 35% to wound | 2.2 / 7.8 |
-| Glaive | changed | 18 | 1.6 s (delay 0.6) | sweep 235, 62 | Melee 50% | 50% to wound everyone it catches | 3.2 / 9.7 |
-| Bone Saw | changed | 18 | 1.4 s (delay 0.4) | sweep 195, 70 | Melee 50% | +40% to bleeding enemies; does not wound | 2.8 / 8.5 |
+| Serrated Drill | changed | 3 x 4 bites | 1.5 s (delay 0.3) | grind 165, 38 | Melee 25% | each bite 25% to wound | 3.2 / 12.2 |
+| Kukri | changed | 6 x 2 | 1.8 s (delay 0.3) | cross cut 200, 38 | Melee 50% | each cut 35% to wound | 2.3 / 12.8 |
+| Glaive | changed | 11 | 1.6 s (delay 0.6) | sweep 235, 62 | Melee 50% | 50% to wound everyone it catches | 1.9 / 14.4 |
+| Bone Saw | changed | 10 | 1.4 s (delay 0.4) | sweep 195, 70 | Melee 50% | +40% to bleeding enemies; does not wound | 1.8 / 15.5 |
 | Throwing Knives | changed | 6 | 1.0 s | range 460 | Ranged 40% | 30% to wound; piercing 1 | 12.4 / 15.6 |
 
 | item | tier | copies | exact effect | slot | looks like |
@@ -230,10 +235,10 @@ fire is skipped for now. Every number is a starting value.
 | Sharp Blade | 1 | 3 | Hits have a 10% base chance to cause 1 bleed | temple | a circular saw blade on a hub |
 | Pacemaker | 2 | 3 | +15% Bleed Rate | chest_plate | a heart monitor with a running line (animated) |
 | Arterial Spray | 3 | 1 | A bleeding enemy that dies hands half its stacks, at most 5, to the nearest within 200 **(code, from Poison)** | behind_head | a red shower head on a bent pipe |
-| Feeding Frenzy | 4 | 1 | 10% chance to heal 1 when hitting an enemy with bleed | lower_face | a steel trap for a jaw, snaps (animated) |
+| Feeding Frenzy | 4 | 1 | 2% chance to heal 1 when hitting an enemy with bleed | lower_face | a steel trap for a jaw, snaps (animated) |
 | Open Veins | 5 | 1 | +10 Bleed Max Stacks, so up to 20; hits deal 25% less | back | two blood bags on a frame |
 
-**Bloodletter**: hits have a 30% base chance to cause 1 bleed; 5% chance to heal 1 when hitting an enemy with bleed; 75 Max HP. Starts with Serrated Drill I.
+**Bloodletter**: hits have a 30% base chance to cause 1 bleed; 1% chance to heal 1 when hitting an enemy with bleed; 15 Max HP. Starts with Serrated Drill I.
 
 **Combination**: Serrated Drill and Open Veins on a boss, sustained by Feeding Frenzy. **Weak side**: changing the target loses everything. **Repaired by**: Arterial Spray.
 
@@ -251,7 +256,7 @@ fire is skipped for now. Every number is a starting value.
 | Sticky Charge | changed | 8 | 2.0 s | 520 | Ranged 50% | 150, 150% (edge 60%), fuse 0.8 s | sticks, blinks, goes off | 10.2 / 16.8 |
 | Cluster Bomb | changed | 9 | 3.0 s | 480 | Ranged 40% | 110, 80%, then 5 of 70 at half | one bomb, then five small ones | 6.2 / - |
 | Rocket Pod | changed | 4 x 4 | 2.6 s | 680 | Ranged 40% | 80, 80% | four rockets that steer | 12.4 / 18.1 |
-| Sledgehammer | changed | 24 | 2.2 s (delay 1.1) | overhead 190, 56 | Melee 60% | ring 180, 50% | the floor comes up round the blow | 2.3 / 8.8 |
+| Sledgehammer | changed | 14 | 2.2 s (delay 1.1) | overhead 190, 56 | Melee 60% | ring 180, 50% | the floor comes up round the blow | 4.4 / 13.3 |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
@@ -278,7 +283,7 @@ fire is skipped for now. Every number is a starting value.
 | Tesla Rifle | changed | 4 | 1.1 s | 420 | Elemental 40% | jumps to three more within 190 at 70% | 13.1 / - (668) |
 | Capacitor Pistol | changed | 7 | 1.1 s | 520 | Elemental 50% | every fifth shot x3; no chain | 20.4 / 19.3 with 6 damage |
 | Stun Grenade | changed | 7 | 2.0 s | 440 | Elemental 30% | blast 140, 40% to shock | 8.1 / 20.1 |
-| Cattle Prod | changed | 16 | 1.5 s (delay 0.6) | thrust 190, 28 | Elemental 60% | 40% to shock | 3.0 / 12.0 |
+| Cattle Prod | changed | 10 | 1.5 s (delay 0.6) | thrust 190, 28 | Elemental 60% | 40% to shock | 3.1 / 19.5 |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
@@ -298,24 +303,26 @@ fire is skipped for now. Every number is a starting value.
 
 **How it plays.** Wants to be hit. Armor and health feed the weapons, attackers hurt themselves.
 
-**Class `guard`** (new): 2: +1 Armor; 3: +4 Max HP; 4: +1 Armor; 5: +4 Max HP; 6: +1 Armor.
+**Class `guard`** (new): 2: +1 Armor; 3: +1 Max HP; 4: +1 Armor; 5: +1 Max HP; 6: +1 Armor.
 
 | weapon | from | dmg I | every | range | grows with | its one effect | bench |
 |---|---|---|---|---|---|---|---|
-| Shield Bash | changed | 14 | 1.4 s (delay 0.5) | thrust 140, 52 | Armor 80%, Melee 30% | shoves (800) | 2.9 / 15.8 |
-| Siege Gun | changed | 6 | 1.5 s | 560 | Max HP 8%, Ranged 30% | 14 damage at 100 HP; no piercing | 15.1 / 13.5 |
+| Shield Bash | changed | 9 | 1.4 s (delay 0.5) | thrust 140, 52 | Armor 80%, Melee 30% | shoves (800) | 3.3 / 26.9 |
+| Siege Gun | changed | 6 | 1.5 s | 560 | Max HP 40%, Ranged 30% | 14 damage at 20 HP; no piercing | 15.1 / 13.5 |
 | Port Gun | new | 7 | 1.4 s | 420 | Armor 60%, Ranged 30% | a gun behind a small shield; none | est. |
-| Grudge Hammer | new | 20 | 1.9 s (delay 0.8) | overhead 175, 60 | Melee 50% | each hit you take: +3 damage on this weapon for 4 s, up to 4 times | est. |
+| Grudge Hammer | new | 13 | 1.9 s (delay 0.8) | overhead 175, 60 | Melee 50% | each hit you take: +2 damage on this weapon for 4 s, up to 4 times | est. |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
 | Tin Bucket | 1 | | +1 Armor | crown | a bucket upside down on the head |
 | Scrap Shrapnel | 2 | 2 | Each hit you take: explode around you for 5 damage in a 140 radius, no stat added | leg_links | shin guards of bolted sheet metal |
 | Thorn Matrix | 3 | 2 | +1 Armor; Each hit you take: deal 4 damage + 50% Armor to the enemy | chest_plate | a plate with long steel spikes |
-| Juggernaut Frame | 4 | 2 | +30 Max HP; +3 Armor; -6% Movement Speed | behind_head | a roll cage |
+| Juggernaut Frame | 4 | 2 | +6 Max HP; +3 Armor; -6% Movement Speed | behind_head | a roll cage |
 | Immovable | 5 | 1 | +4 Armor; Hits on you deal 2 less; -15% Movement Speed | feet | concrete blocks instead of shoes |
 
 **Porcupine**: +3 Armor; Each hit you take: deal 4 damage + 100% Armor to the attacker; -30% Melee, Ranged and Elemental Damage. Starts with Shield Bash I.
+
+**In play.** Early every point of Armor is felt. At 15 Armor a Scuttleback bites every second time, and thorns answer each try: a hit that Armor takes whole still counts as a hit you take. With Immovable no blow is above 1, and with 15 Armor it is half a point whoever gives it. It is a legendary, but check it first when Tank is built.
 
 **Combination**: Thorn Matrix, Porcupine and Immovable: small ones die on him. **Weak side**: kills slowly, so earns less. **Repaired by**: Thorn Matrix, Scrap Shrapnel.
 
@@ -325,24 +332,26 @@ fire is skipped for now. Every number is a starting value.
 
 **How it plays.** Loses health and gets it back, and every heal does something.
 
-**Class `medical`** (new): 2: +0.2 HP Regen; 3: +3 Max HP; 4: +0.2 HP Regen; 5: +3 Max HP; 6: +0.2 HP Regen.
+**Class `medical`** (new): 2: +1 HP Regen; 3: +1 Max HP; 4: +1 HP Regen; 5: +1 Max HP; 6: +1 HP Regen.
 
 | weapon | from | dmg I | every | range | grows with | its one effect | bench |
 |---|---|---|---|---|---|---|---|
-| Suture Gun | new | 8 | 1.1 s | 540 | Ranged 60% | each kill, 5% chance: heal 1 | est., like Crossbow |
-| Feedback Rifle | new | 10 | 1.4 s | 620 | Ranged 60% | each heal: +1 damage on this weapon for 5 s, up to 10 times | est. |
-| Pulse Emitter | new | 5 | 2.0 s | ring 170 round you | HP Regen 300% | a shock wave round the wielder | est. |
-| Defibrillator | new | 18 | 1.5 s (delay 0.6) | thrust 150, 36 | Melee 60% | each hit, 6% chance: heal 1 | est. |
+| Suture Gun | new | 8 | 1.1 s | 540 | Ranged 60% | each kill, 2% chance: heal 1 | est., like Crossbow |
+| Feedback Rifle | new | 10 | 1.4 s | 620 | Ranged 60% | each heal: +3 damage on this weapon for 6 s, up to 3 times | est. |
+| Pulse Emitter | new | 5 | 2.0 s | ring 170 round you | HP Regen 100% | a shock wave round the wielder | est. |
+| Defibrillator | new | 11 | 1.5 s (delay 0.6) | thrust 150, 36 | Melee 60% | each hit, 1% chance: heal 1 | est. |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
-| Drip Feed | 1 | | +0.2 HP Regen | rear_corner | an infusion bottle on a stand, drips |
-| Nano Paste | 2 | | +0.5 HP Regen | back_of_head | a thick tube of paste in a clip |
+| Drip Feed | 1 | | +1 HP Regen | rear_corner | an infusion bottle on a stand, drips |
+| Nano Paste | 2 | | +2 HP Regen | back_of_head | a thick tube of paste in a clip |
 | Overflow Valve | 3 | 1 | Healing at full health still counts as a heal **(code)** | temple | a red tap wheel, turns on a heal (animated) |
-| Stim Pump | 4 | 2 | +0.5 HP Regen; Each heal: +10% Attack Speed for 2 s | core | a glass pump with a moving piston (animated) |
-| Living Battery | 5 | 1 | Each heal: deal 6 damage + 200% HP Regen to the 2 nearest enemies | back | a car battery with thick cables |
+| Stim Pump | 4 | 2 | +2 HP Regen; Each heal: +10% Attack Speed for 5 s | core | a glass pump with a moving piston (animated) |
+| Living Battery | 5 | 1 | Each heal: deal 12 damage + 100% HP Regen to the 2 nearest enemies | back | a car battery with thick cables |
 
-**Field Surgeon**: +1 HP Regen; HP Regen you collect counts 50% more; 75 Max HP; Lifesteal you collect counts 100% less. Starts with Suture Gun I.
+**Field Surgeon**: +4 HP Regen; HP Regen you collect counts 50% more; 15 Max HP; Lifesteal you collect counts 100% less. Starts with Suture Gun I.
+
+**In play.** 4 points are 1 HP in 5 s, 10 to 13 HP a wave, more than half a bar. The build should end near 12 points; above that it stops dying. A heal is a rare event, one in 20 / points seconds, so "each heal" effects last long; their durations are calculated and not run.
 
 **Combination**: Overflow Valve, Stim Pump and Living Battery: a heartbeat that hits. **Weak side**: nothing happens at full health. **Repaired by**: Overflow Valve.
 
@@ -359,7 +368,7 @@ fire is skipped for now. Every number is a starting value.
 | Kinetic Rifle | changed | 5 | 1.2 s | 600 | Movement Speed 1.8%, Ranged 40% | 13 damage at 440 speed; no piercing | 15.6 / 12.0 |
 | Rear Guard | changed | 8 | 1.1 s | 520 | Ranged 60% | one forwards, one backwards | 12.5 / 13.6 |
 | Mine Layer | changed | 10 | 2.2 s | 220 | Ranged 40% | mines, blast 120, wait 12 s | 8.8 / 16.0 |
-| Scythe Arm | changed | 16 | 1.8 s (delay 0.8) | sweep 230, 55 | Movement Speed 1%, Melee 40% | a wide cut in passing; no cleave bonus | 3.6 / 12.6 |
+| Scythe Arm | changed | 9 | 1.8 s (delay 0.8) | sweep 230, 55 | Movement Speed 1%, Melee 40% | a wide cut in passing; no cleave bonus | 2.0 / 18.1 |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
@@ -369,7 +378,7 @@ fire is skipped for now. Every number is a starting value.
 | Mirror Plating | 4 | 1 | +5% Dodge; Each dodge: explode around you for 10 damage in a 150 radius, no stat added | chest_plate | a polished chrome breastplate |
 | Slipstream | 5 | 1 | After 1 s on the move: +12% Dodge and +15% Melee, Ranged and Elemental Damage; -5 Armor | back | **mechanical wings**, beat while running (animated) |
 
-**Marathoner**: -15% Attack Speed; +4% Attack Speed for every 1 s on the move, up to +32%, lost on stopping; 80 Max HP. Starts with Kinetic Rifle I.
+**Marathoner**: -15% Attack Speed; +4% Attack Speed for every 1 s on the move, up to +32%, lost on stopping; 16 Max HP. Starts with Kinetic Rifle I.
 
 **Combination**: Mirror Plating and Slipstream: running through a pack is an attack. **Weak side**: stopping, and corners. **Repaired by**: Sprint Spikes and dodge.
 
@@ -385,7 +394,7 @@ fire is skipped for now. Every number is a starting value.
 | Bounty Board | 2 | 1 | Every 30 kills: +2 scrap | side_panel_head | a cork board with a notice |
 | Investor's Ledger | 3 | 1 | +1% Melee, Ranged and Elemental Damage for every 15 scrap held, up to +12% | core | a leather ledger with a clasp |
 | Compound Interest | 4 | 1 | Each wave survived: 10% interest on scrap held (max 20) | near_eye | a gold monocle |
-| Golden Heart | 5 | 1 | +10% Currency Gain; +1 Max HP for every 6 scrap held, up to +50 | chest_plate | a large gold heart |
+| Golden Heart | 5 | 1 | +10% Currency Gain; +1 Max HP for every 30 scrap held, up to +10 | chest_plate | a large gold heart |
 
 **Hoarder**: -20% Melee, Ranged and Elemental Damage; +1% of each for every 6 scrap held, up to +40%. Starts with Bolt Driver I, a general weapon, as the build has none.
 
@@ -406,7 +415,7 @@ fire is skipped for now. Every number is a starting value.
 | Pocket Turret | changed | 5 | 0.9 s | 520 | Engineering 40% | two turrets, 11 s, one set down every 5 s | 17.0 / 14.7 |
 | Mortar Nest | changed | 10 | 1.8 s | 700 | Engineering 50% | two, shells the crowd, blast 130, fuse 0.4 s | 5.4 / 21.1 |
 | Wasp Drone | changed | 6 | 0.9 s | 520 | Engineering 40% | one drone flies with you | 23.6 / 24.1 with 5 damage |
-| Monkey Wrench | changed | 18 | 1.5 s (delay 0.5) | sweep 175, 64 | Melee 50% | each hit: +15% Machine Attack Speed for 2 s, once | 3.0 / 9.2 |
+| Monkey Wrench | changed | 11 | 1.5 s (delay 0.5) | sweep 175, 64 | Melee 50% | each hit: +15% Machine Attack Speed for 2 s, once | 1.8 / 16.5 |
 
 | item | tier | copies | exact effect | slot | looks like |
 |---|---|---|---|---|---|
@@ -455,7 +464,7 @@ They suit every build, so nobody's shop is empty. All of them exist.
 | Lone Gun | changed | One weapon slot. That weapon deals twice the damage and shoots twice as fast. |
 | Collector | changed | +10% damage for every DIFFERENT weapon family, -20% damage to begin with. |
 | Bargain Bin | changed | Everything costs 25% less, and tiers 4 and 5 never turn up. |
-| Phoenix | old | 45 Max HP; survives a killing blow with full health once a wave. |
+| Phoenix | old | 9 Max HP; survives a killing blow with full health once a wave. |
 | Prototype | changed | Each wave survived gives two random stats for good. Starts with 10% less damage. |
 
 ## Bridges
@@ -487,8 +496,8 @@ pure piece for either side and stronger for whoever has both.
 | Thermal Shock | new | 3 | 1 | fire, cold | Lighting a slowed enemy explodes on it for 8 damage in a 120 radius. **(code)** |
 | Volatile Gas | new | 3 | 1 | poison, fire | A poisoned enemy that catches fire takes 2 damage for every dose, once every 3 s. **(code)** |
 | Whetted Edge | new | 3 | 1 | precision, bleed | A critical hit causes 2 bleed |
-| Overflowing Toxins | changed | 3 | 1 | poison, regeneration | +3% Poison Chance; +0.1 HP Regen for every 100 poisonings, up to +2 |
-| Red Harvest | new | 3 | 1 | bleed, tank | Enemies that bleed deal 2 less damage to you. **(code)** |
+| Overflowing Toxins | changed | 3 | 1 | poison, regeneration | +3% Poison Chance; +1 HP Regen for every 200 poisonings, up to +8 |
+| Red Harvest | new | 3 | 1 | bleed, tank | You have +5 Armor against enemies that bleed. **(code)** |
 | Hot Barrels | new | 2 | 2 | rapid, fire | One attack in 12 lights what it hits. **(code)** |
 | Rubber Bullets | new | 2 | 1 | bouncing, heavy | A hit after a bounce knocks back twice as far. **(code)** |
 | Live Wire | new | 3 | 1 | bouncing, lightning | Every bounce throws an arc at the nearest enemy: 2 damage + 50% Elemental Damage. **(code)** |
@@ -496,7 +505,7 @@ pure piece for either side and stronger for whoever has both.
 | Return Address | new | 4 | 1 | bouncing, explosions | The last hit of a shot that has bounced explodes for 6 damage in a 110 radius. **(code)** |
 | Smart Turrets | new | 3 | 1 | machines, precision | Machines gain all your Crit Chance and aim at the strongest enemy in reach. **(code)** |
 | Blast Plating | new | 3 | 1 | explosions, tank | Each hit you take: explode around you for 6 damage + 50% Armor. **(code)** |
-| Pressure Cooker | new | 3 | 1 | regeneration, explosions | Every 15 HP healed: explode around you for 15 damage in a 200 radius. **(code)** |
+| Pressure Cooker | new | 3 | 1 | regeneration, explosions | Every 3 HP healed: explode around you for 15 damage in a 200 radius. **(code)** |
 | Burning Rubber | new | 3 | 1 | runner, fire | Leave a trail that lights whoever steps on it. **(code)** |
 | Momentum | new | 3 | 1 | runner, heavy | +1 Melee Damage for every 5% of extra Movement Speed, up to +8. **(code)** |
 | Iron Knuckles | new | 2 | 2 | fists, tank | +1 Melee Damage for every 4 Armor, up to +4 |
@@ -511,7 +520,7 @@ pure piece for either side and stronger for whoever has both.
 | Alchemist | changed | every status | +30% damage for every different status on the target. -40% damage to a target without any. **(code)** |
 | Trapper | new | cold, machines | Machines slow what they hit. -30% damage of everything held in the hand. **(code)** |
 | Sapper | new | explosions, runner | Leaves a mine behind for every 25 steps: 12 damage in a 130 radius. Weapons deal 30% less. **(code)** |
-| Vampire | new | bleed, regeneration | Loses 1 HP a second. Every kill of a bleeding enemy heals 2. **(code)** |
+| Vampire | new | bleed, regeneration | Loses 1 HP every 5 s. Every third kill of a bleeding enemy heals 1. **(code)** |
 | Gunsmith | new | rapid, precision | Attack Speed above +50% turns into Crit Chance, half for half. **(code)** |
 | Lightning Rod | new | tank, lightning | Each hit taken throws an arc at the 4 nearest enemies: 4 damage + 100% Elemental Damage. +4 Armor, -30% damage. |
 | Daredevil | changed | fists, regeneration | +8% damage for every 10% of HP missing. Healing stops at 70% of max HP. **(code)** |
@@ -564,14 +573,14 @@ pure piece for either side and stronger for whoever has both.
 | Piercing x Overkill x crit | each enemy passed may start its own chain | Overkill's hits are `echoed`; three at most |
 | Shock from three builds | six weapons hold a boss for ever | 2 s without shock after each |
 | Living Battery x Lifesteal x Stim Pump | damage heals, healing deals damage | one step a heal (`busy`) |
-| Golden Heart x Siege Gun x Juggernaut | one stat pays three times | caps of 50 HP, 8%, two copies |
+| Golden Heart x Siege Gun x Juggernaut | one stat pays three times | caps of 10 HP, 40%, two copies |
 | Attack Speed from Pyrojoy, Flywheel, Stim Pump, Marathoner | all add up, and speed multiplies every chance on hit | caps of 12 to 15% an item |
 
 ## Order
 
-1. **Precision**: a handful of lines on top of the piercing fields; sets the scale for single shots.
-2. **Heavy blows**: sets the scale for melee; brings the amplifier.
-3. **Fists**: nearly all data once the melee scale stands.
+1. **Precision**: a handful of lines on top of the piercing fields.
+2. **Heavy blows**: brings the amplifier.
+3. **Fists**: nearly all data.
 4. **Fire**: `share` reaches blasts here; needed by six later builds.
 5. **Cold**: small, uses the same breath and patch.
 6. **Poison**: brings the passing on of stacks.

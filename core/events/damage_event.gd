@@ -25,7 +25,8 @@ var is_crit: bool = false
 ## Reduction computed in phase 2, kept separate so the UI can show
 ## "blocked X" rather than just the final number. After apply_damage it also
 ## carries the rounding to whole points (StatTypes.whole_damage), which makes it
-## slightly NEGATIVE when a hit under 1 is raised to the minimum of 1.
+## slightly NEGATIVE when a hit under 1 is raised to the minimum of 1, or when a
+## player's armor rolls the point it left over.
 var absorbed: float = 0.0
 
 ## The target's defences, SEEDED from their stats before TAKE_DAMAGE runs and
@@ -39,6 +40,10 @@ var armor: float = 0.0
 ## Set when the dodge roll took the hit away, so the view can say "MISS" rather
 ## than drawing a zero.
 var dodged: bool = false
+
+## Set when a player's armor took the whole of a hit. It landed all the same, so
+## what answers a blow still answers it.
+var blocked: bool = false
 
 ## Whether this is a HIT rather than damage over time. Dodge applies only to
 ## hits: dodging a tick of bleeding reads as nonsense and would quietly make

@@ -15,6 +15,12 @@
 - **Pace is Brotato's**: a pistol every 1.15 s, a sniper every 2.2, a launcher every 1.7 to
   2.6, and only machine guns and sprayers under half a second. A gun that fires one round
   needs piercing to keep up with a crowd.
+- **Melee hits a little harder than a gun and no more.** A whole attack deals about 8.5 for
+  every second between attacks, 6 to 7.5 with a status or another extra, split over its blows;
+  a gun has 7 to 8. A slow heavy blow only looks big. A swing also hits everybody it covers, so
+  if a blade is too good, make its swing smaller and not weaker.
+- **Old guns keep the numbers they had** until their build is made; waves 1 to 9 were tuned
+  with them.
 - **Tune the pace (`every`), not the damage.** Damage is whole points, so a step on a weapon
   of 3 is a third. For a slow weapon it matters how many it hits, not how hard.
 - **What feeds the damage**: `share` is how much of the holder's own damage bonus counts,
@@ -31,7 +37,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `gun` | RANGED_DAMAGE, RANGE |
 | `rapid` | ATTACK_SPEED |
 | `blade` | MELEE_DAMAGE, CRIT_CHANCE |
-| `bouncy` | damage after a bounce, a little LIFESTEAL |
+| `bouncy` | damage after a bounce, a very little LIFESTEAL |
 | `piercing` | damage to enemies behind the first, RANGE |
 | `bloody` | BLEED_CHANCE, BLEED_DAMAGE |
 | `fist` | ARMOR, DODGE |
@@ -110,7 +116,7 @@ a small `share`. One activation rolls one crit.
 | Carom Pistol | 5 / 8 / 12 / 19 | 1.25 s | 16 | Every round finds one more. |
 | Lucky Break | 5 / 8 / 12 / 19 | 1.1 s | 18 | Two dice in its side: a bounce may not be used up. |
 | Tri Core Cannon | 8 / 12 / 19 / 30 | 1.5 s | 20 | Fire, ice or lightning, whichever comes up. |
-| Spike Knuckles | 16 / 25 / 38 / 60 | 1.15 s | 18 | Every blow that lands sends a spike off to somebody else. |
+| Spike Knuckles | 9 / 14 / 22 / 34 | 1.15 s | 18 | Every blow that lands sends a spike off to somebody else. |
 | Trick Pistol | 5 / 8 / 12 / 19 | 1.1 s | 16 | Weak on the first bug, three times as strong after a bounce. |
 | Echo Rifle | 13 / 20 / 31 / 48 | 1.5 s | 20 | Heavy round, one bounce, no strength lost. |
 
@@ -122,7 +128,7 @@ a small `share`. One activation rolls one crit.
 | Harpoon Gun | 14 / 22 / 34 / 52 | 1.6 s | 20 | Goes through three and shoves back whatever it hits. |
 | Anti Tank Rifle | 9 / 14 / 22 / 34 | 1.7 s | 22 | Each bug it goes through makes the next hit harder, up to double. |
 | Coil Lance | 20 / 31 / 48 / 74 | 2.2 s | 28 | Charges in your hand, then goes through everything. |
-| Rebar Spear | 12 / 19 / 29 / 45 | 1.45 s | 18 | A blow that lands sends a bar straight on through the rest. |
+| Rebar Spear | 8 / 12 / 19 / 30 | 1.45 s | 18 | A blow that lands sends a bar straight on through the rest. |
 
 ### Explosive (13)
 
@@ -150,7 +156,7 @@ a small `share`. One activation rolls one crit.
 | Capacitor Pistol | 5 / 8 / 12 / 19 | 1 s | 18 | Every fifth shot lets the whole charge go. |
 | Arc Welder | 5 / 8 / 12 / 19 | 0.14 s | 26 | A steady flame of light that sets things on fire. |
 | Stun Grenade | 7 / 11 / 17 / 26 | 1.9 s | 22 | Stuns half of what it catches. |
-| Cattle Prod | 13 / 20 / 31 / 48 | 1.5 s | 18 | One hard jolt. It will not be moving for a moment. |
+| Cattle Prod | 10 / 16 / 24 / 37 | 1.5 s | 18 | One hard jolt. It will not be moving for a moment. |
 
 ### Heat (7)
 
@@ -161,8 +167,8 @@ a small `share`. One activation rolls one crit.
 | Plasma Cutter | 3 / 5 / 7 / 11 | 0.17 s | 24 | Short, white-hot, and shells do not matter. |
 | Molotov | 6 / 9 / 14 / 22 | 2.4 s | 22 | Breaks into a puddle of fire. |
 | Flare Gun | 8 / 12 / 19 / 30 | 1.3 s | 18 | Sticks in a crowd and burns there. |
-| Angle Grinder | 10 / 16 / 24 / 37 | 1.45 s | 20 | Every shower of sparks may set the bug on fire. |
-| Thermal Lance | 11 / 17 / 26 / 41 | 1.5 s | 20 | A long hot poke through the front rank. |
+| Angle Grinder | 2 / 3 / 5 / 7 | 1.45 s | 20 | Every shower of sparks may set the bug on fire. |
+| Thermal Lance | 9 / 14 / 22 / 34 | 1.5 s | 20 | A long hot poke through the front rank. |
 
 ### Cold (4)
 
@@ -171,7 +177,7 @@ a small `share`. One activation rolls one crit.
 | Frost Sprayer | 2 / 3 / 5 / 7 | 0.3 s | 22 | A cold fog that slows whatever walks into it. |
 | Icicle Rifle | 17 / 26 / 41 / 63 | 1.05 s | 18 | Shatters on what is already slow: +70%. |
 | Cryo Grenade | 3 / 5 / 7 / 11 | 2.8 s | 20 | Leaves a patch of winter. |
-| Ice Pick | 22 / 34 / 53 / 82 | 1.05 s | 16 | Quick stabs, double against the slowed. |
+| Ice Pick | 9 / 14 / 22 / 34 | 1.05 s | 16 | Quick stabs, double against the slowed. |
 
 ### Chemical (5)
 
@@ -181,48 +187,48 @@ a small `share`. One activation rolls one crit.
 | Toxic Dart | 6 / 9 / 14 / 22 | 0.85 s | 18 | One dart, one dose, no cure. |
 | Gas Grenade | 3 / 5 / 7 / 11 | 2.4 s | 24 | Leaves a cloud nobody should breathe. |
 | Acid Squirter | 7 / 11 / 17 / 26 | 0.8 s | 18 | Eats armor: five less for every splash. |
-| Poison Dagger | 19 / 29 / 46 / 71 | 1.15 s | 18 | Two doses with every stab. |
+| Poison Dagger | 8 / 12 / 19 / 30 | 1.15 s | 18 | Two doses with every stab. |
 
 ### Blood (6)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Serrated Drill | 4 / 6 / 10 / 15 | 1.5 s | 14 | Bores in: seven bites, and any of them may leave a wound. |
+| Serrated Drill | 2 / 3 / 5 / 7 | 1.5 s | 14 | Bores in: seven bites, and any of them may leave a wound. |
 | Combat Shotgun | 5 / 8 / 12 / 19 | 1.3 s | 32 | Opens them up and heals you off the bleeding. |
-| Bone Saw | 29 / 45 / 70 / 108 | 1.4 s | 18 | Half its cuts leave a wound, and the wounded take +50%. |
-| Glaive | 29 / 45 / 70 / 108 | 1.5 s | 20 | A long blade on a longer pole, and everybody it catches bleeds. |
-| Kukri | 11 / 17 / 26 / 41 | 1.7 s | 18 | Two crossed cuts, and two chances of a wound. |
-| Cargo Hook | 17 / 26 / 41 / 63 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
+| Bone Saw | 10 / 16 / 24 / 37 | 1.4 s | 18 | Half its cuts leave a wound, and the wounded take +50%. |
+| Glaive | 11 / 17 / 26 / 41 | 1.5 s | 20 | A long blade on a longer pole, and everybody it catches bleeds. |
+| Kukri | 6 / 9 / 14 / 22 | 1.7 s | 18 | Two crossed cuts, and two chances of a wound. |
+| Cargo Hook | 9 / 14 / 22 / 34 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
 
 ### Melee (25)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Servo Fists | 31 / 48 / 74 / 115 | 1 s | 10 | Left, right, left, right. |
-| Circular Saw | 7 / 11 / 17 / 26 | 1.5 s | 12 | Pushed into the front rank until it is through. |
-| Bayonet | 14 / 22 / 34 / 52 | 1.25 s | 24 | One long, deliberate thrust. A quarter of them crit. |
+| Servo Fists | 9 / 14 / 22 / 34 | 1 s | 10 | Left, right, left, right. |
+| Circular Saw | 3 / 5 / 7 / 11 | 1.5 s | 12 | Pushed into the front rank until it is through. |
+| Bayonet | 11 / 17 / 26 / 41 | 1.25 s | 24 | One long, deliberate thrust. A quarter of them crit. |
 | Chitin Rattler | 4 / 6 / 10 / 15 | 1.45 s | 18 | A jackhammer: every hit loosens the shell. |
-| Sledgehammer | 38 / 59 / 91 / 142 | 2.18 s | 20 | Goes up slowly, comes down once, and the floor comes up. |
-| Claw Hammer | 26 / 40 / 62 / 97 | 1.18 s | 14 | Light and quick. Every fourth swing drives the nail home. |
-| Pickaxe | 56 / 87 / 135 / 209 | 1.48 s | 20 | Made for rock. Shells do not even slow it down. |
-| Meat Tenderizer | 33 / 51 / 79 / 123 | 1.28 s | 16 | Softens the shell with every blow. |
-| Shovel | 13 / 20 / 31 / 48 | 1.5 s | 16 | Scoops up a whole shovelful and throws it back. |
-| Brass Knuckles | 23 / 36 / 55 / 86 | 1.15 s | 14 | Uppercuts, as fast as they come. A fifth of them crit. |
-| Katana | 15 / 23 / 36 / 56 | 2 s | 22 | Two long crossed cuts. A quarter of them crit. |
-| Monkey Wrench | 29 / 45 / 70 / 108 | 1.45 s | 14 | The right tool for everything. |
-| Steel Pipe | 17 / 26 / 41 / 63 | 1.95 s | 18 | Down, and straight back up again. Both send bugs flying. |
-| Baseball Bat | 30 / 47 / 72 / 112 | 1.45 s | 18 | Sends one bug to the other side of the arena. |
+| Sledgehammer | 14 / 22 / 34 / 52 | 2.18 s | 20 | Goes up slowly, comes down once, and the floor comes up. |
+| Claw Hammer | 8 / 12 / 19 / 30 | 1.18 s | 14 | Light and quick. Every fourth swing drives the nail home. |
+| Pickaxe | 15 / 23 / 36 / 56 | 1.48 s | 20 | Made for rock. Shells do not even slow it down. |
+| Meat Tenderizer | 9 / 14 / 22 / 34 | 1.28 s | 16 | Softens the shell with every blow. |
+| Shovel | 11 / 17 / 26 / 41 | 1.5 s | 16 | Scoops up a whole shovelful and throws it back. |
+| Brass Knuckles | 8 / 12 / 19 / 30 | 1.15 s | 14 | Uppercuts, as fast as they come. A fifth of them crit. |
+| Katana | 8 / 12 / 19 / 30 | 2 s | 22 | Two long crossed cuts. A quarter of them crit. |
+| Monkey Wrench | 11 / 17 / 26 / 41 | 1.45 s | 14 | The right tool for everything. |
+| Steel Pipe | 8 / 12 / 19 / 30 | 1.95 s | 18 | Down, and straight back up again. Both send bugs flying. |
+| Baseball Bat | 12 / 19 / 29 / 45 | 1.45 s | 18 | Sends one bug to the other side of the arena. |
 | Garden Fork | 7 / 11 / 17 / 26 | 1.45 s | 16 | Wide enough for three. |
 | Chainsaw | 3 / 5 / 7 / 11 | 1.4 s | 22 | Loud, and it does not let go. |
-| Box Cutter | 15 / 23 / 36 / 56 | 1.6 s | 14 | Small, quick, and it finds the gap: two cuts, 35% crits. |
-| Crowbar | 37 / 57 / 89 / 138 | 1.45 s | 16 | Opens crates and shells alike. |
-| Machete | 14 / 22 / 34 / 52 | 1.85 s | 20 | Below a third of their health it is over. |
-| Combo Gloves | 12 / 19 / 29 / 45 | 1.08 s | 16 | Jab, jab, and then the one that lands. |
-| Scythe Arm | 19 / 29 / 46 / 71 | 1.8 s | 20 | Stolen from a Reaperclaw. The more it catches, the harder it cuts. |
-| Shield Bash | 12 / 19 / 29 / 45 | 1.4 s | 16 | Your armor is the weapon. |
-| Fire Axe | 52 / 81 / 125 / 194 | 1.7 s | 18 | In case of bugs, break glass. |
+| Box Cutter | 6 / 9 / 14 / 22 | 1.6 s | 14 | Small, quick, and it finds the gap: two cuts, 35% crits. |
+| Crowbar | 11 / 17 / 26 / 41 | 1.45 s | 16 | Opens crates and shells alike. |
+| Machete | 5 / 8 / 12 / 19 | 1.85 s | 20 | Below a third of their health it is over. |
+| Combo Gloves | 7 / 11 / 17 / 26 | 1.08 s | 16 | Jab, jab, and then the one that lands. |
+| Scythe Arm | 9 / 14 / 22 / 34 | 1.8 s | 20 | Stolen from a Reaperclaw. The more it catches, the harder it cuts. |
+| Shield Bash | 9 / 14 / 22 / 34 | 1.4 s | 16 | Your armor is the weapon. |
+| Fire Axe | 18 / 28 / 43 / 67 | 1.7 s | 18 | In case of bugs, break glass. |
 | Hedge Trimmer | 4 / 6 / 10 / 15 | 1.2 s | 18 | Snips on the way out and on the way back. |
-| Tire Iron | 25 / 39 / 60 / 93 | 1.35 s | 12 | Cheap, and angrier the worse you are doing. |
+| Tire Iron | 10 / 16 / 24 / 37 | 1.35 s | 12 | Cheap, and angrier the worse you are doing. |
 
 ### Thrown and returning (1)
 
@@ -247,7 +253,7 @@ a small `share`. One activation rolls one crit.
 |---|---|---|---|---|
 | Tip Jar Pistol | 11 / 17 / 26 / 41 | 1 s | 20 | One kill in ten tips you a piece of scrap. |
 | Kinetic Rifle | 6 / 9 / 14 / 22 | 1.1 s | 18 | The faster your legs, the harder it hits. |
-| Siege Gun | 6 / 9 / 14 / 22 | 1.3 s | 18 | Fires a piece of you: 6% of max health as damage. |
+| Siege Gun | 6 / 9 / 14 / 22 | 1.3 s | 18 | Fires a piece of you: 66% of max health as damage. |
 | Show Off | 11 / 17 / 26 / 41 | 1 s | 16 | +60% for as long as nothing has touched you. |
 | Cornered Rat | 9 / 14 / 22 / 34 | 1.05 s | 14 | +100% below half health. |
 | Personal Space | 8 / 12 / 19 / 30 | 1.1 s | 14 | +80% to anything within 220. |

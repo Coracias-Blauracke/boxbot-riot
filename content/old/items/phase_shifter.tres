@@ -13,7 +13,7 @@ value = 0.1
 script = ExtResource("2_stat_modifier")
 stat = 0
 modifier_type = 1
-value = -10.0
+value = -2.0
 
 [resource]
 script = ExtResource("1_item_data")

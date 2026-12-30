@@ -21,7 +21,7 @@ func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 	inst.set_state(&"used", used + 1)
 	event.cancelled = true
 	var holder := host as EntityModel
-	holder.set_hp(holder.get_max_hp() * hp_share)
+	holder.set_hp(StatTypes.whole_share(holder.get_max_hp(), hp_share))
 
 func describe(inst: EffectInstance) -> String:
 	var times := "once" if inst.stacks == 1 else "%d times" % inst.stacks

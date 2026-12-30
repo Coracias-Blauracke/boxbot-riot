@@ -219,6 +219,16 @@ static func whole_damage(amount: float) -> float:
 		return 0.0
 	return maxf(1.0, floorf(amount + WHOLE_DAMAGE_EPSILON))
 
+## Stats that only exist in whole points, rounded DOWN by get_stat() like
+## damage: 10% off 23 health is 20, on the bar, on the sheet and for whatever
+## reads it.
+const WHOLE: Array[Stat] = [Stat.MAX_HP]
+
+## A share of somebody's health in whole points, rounded UP: standing up again
+## on half of 5 is 3.
+static func whole_share(maximum: float, share: float) -> float:
+	return maxf(1.0, ceilf(maximum * share - WHOLE_DAMAGE_EPSILON))
+
 static func armor_reduction(armor: float) -> float:
 	if armor <= 0.0:
 		return 0.0

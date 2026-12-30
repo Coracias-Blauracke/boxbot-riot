@@ -12,7 +12,7 @@
 script = ExtResource("3_stat_modifier")
 stat = 0
 modifier_type = 0
-value = 220.0
+value = 44.0
 
 [sub_resource type="Resource" id="stat_modifier_2"]
 script = ExtResource("3_stat_modifier")
@@ -24,7 +24,7 @@ value = 410.0
 script = ExtResource("3_stat_modifier")
 stat = 1
 modifier_type = 1
-value = 0.5
+value = 2.0
 
 [sub_resource type="Resource" id="stat_modifier_4"]
 script = ExtResource("3_stat_modifier")
@@ -38,7 +38,7 @@ price_share = 1.0
 applies_to = 0
 uses_stat_payment = true
 payment_stat = 0
-payment_rate = 0.3
+payment_rate = 0.06
 
 [resource]
 script = ExtResource("1_character_data")

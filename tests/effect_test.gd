@@ -302,6 +302,19 @@ func _test_thorns_and_arcs() -> void:
 	_strike(bug, player, 10.0)
 	_check("two and a fifth of the armor comes back", bug.current_hp, 45.0)
 	_check("at nobody else", near.current_hp, 50.0)
+	# Armor may take a whole hit, and whoever dealt it pays all the same.
+	var wall := _player(20.0)
+	wall.stats.add_modifier(S.ARMOR, FLAT, 1000000.0, &"plate")
+	var spikes := EffectDamageOnEvent.new()
+	spikes.occasion = EffectOnEvent.Occasion.HURT
+	spikes.damage = 2.0
+	spikes.scaling = StatScaling.new()
+	spikes.scaling.coefficient = 0.0
+	_give(wall, spikes)
+	var biter := _bug(50.0)
+	_check("armor takes all of a bite", _strike(biter, wall, 1.0), 0.0)
+	_check("no health is gone", wall.current_hp, 20.0)
+	_check("and the thorns answer it", biter.current_hp, 48.0)
 	var arc := EffectDamageOnEvent.new()
 	arc.occasion = EffectOnEvent.Occasion.STEP
 	arc.damage = 4.0
@@ -520,6 +533,10 @@ func _test_a_second_life() -> void:
 	_wave(player, false)
 	_strike(_bug(), player, 500.0)
 	_check_bool("once", player.is_alive, false)
+	var frail := _player(9.0)
+	_give(frail, EffectSecondLife.new())
+	_strike(_bug(), frail, 500.0)
+	_check("half of 9 is 5, a whole one", frail.current_hp, 5.0)
 
 # --- the run ----------------------------------------------------------------
 
@@ -588,31 +605,31 @@ func _test_duct_tape() -> void:
 	var tape := load("res://content/old/items/duct_tape.tres") as ItemData
 	player.add_item(tape, 4)
 	_wave(player, false)
-	for i in 16:
+	for i in 60:
 		run.credit_pickup(5)
 	player.set_hp(10.0)
-	for i in 15:
+	for i in 59:
 		run.credit_pickup(5)
 	_check("counts pickups, not scrap value", player.current_hp, 10.0)
 	run.credit_pickup(5)
 	_check("four copies heal four", player.current_hp, 14.0)
-	for i in 16 * 20 + 8:
+	for i in 60 * 5 + 8:
 		run.credit_pickup(5)
-	_check("twelve successful heals shared by the stack", player.current_hp, 58.0)
+	_check("three successful heals shared by the stack", player.current_hp, 22.0)
 	_wave(player, false)
-	for i in 15:
+	for i in 59:
 		run.credit_pickup(1)
-	_check("partial progress resets", player.current_hp, 58.0)
+	_check("partial progress resets", player.current_hp, 22.0)
 	run.credit_pickup(1)
-	_check("next wave renews the allowance", player.current_hp, 62.0)
+	_check("next wave renews the allowance", player.current_hp, 26.0)
 	player.remove_item(tape, 3)
-	for i in 16:
+	for i in 60:
 		run.credit_pickup(1)
-	_check("one remaining copy", player.current_hp, 63.0)
+	_check("one remaining copy", player.current_hp, 27.0)
 	player.remove_item(tape)
-	for i in 16:
+	for i in 60:
 		run.credit_pickup(1)
-	_check("selling stops healing", player.current_hp, 63.0)
+	_check("selling stops healing", player.current_hp, 27.0)
 
 func _test_pickups_are_announced() -> void:
 	var run := RunModel.new(3, null, _table())
@@ -673,7 +690,7 @@ func _put_through_a_wave(player: EntityModel, equip: Callable, label: String) ->
 		player.notify(Hooks.Hook.ON_WEAPON_FIRED, shot)
 		bugs[i % 12].apply_damage(shot.to_damage_event())
 		if i % 10 == 0:
-			_strike(bugs[11], player, 3.0)
+			_strike(bugs[11], player, 1.0)
 		_tick(player, 0.25, run.census)
 		run.credit_pickup(1)
 	run.end_wave()

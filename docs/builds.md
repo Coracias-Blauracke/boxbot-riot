@@ -19,7 +19,7 @@ the order of size, never a target.**
 |---|---|
 | pace | An ordinary weapon attacks about once a second at the fastest. Fast ones are few, because they pile up statuses too easily. |
 | numbers | Small ones, for damage and for health. Nobody starts with large damage; it grows with the run. |
-| health | A player starts with about 20 HP and not 100. What enemies deal, and everything that gives or costs health, follows from that. |
+| health | A player starts with about 20 HP. Enemies hit for 1, 2 or 3, and everything that gives or costs health follows from that. |
 | melee | It hits everybody its motion covers, so it has piercing without a limit built in. It also has to come close, and has no mechanic such as bouncing. So it hits a LITTLE harder than a gun, no more. |
 | enemies | They do not die in one hit in masses. A special one takes many: in Brotato with raised health, wave 5 has an enemy with about 150 HP against pistols that hit for 4 or 5. |
 | no weapon | mows down everything at once. |
@@ -81,7 +81,7 @@ Homing Core a shot at 100% would never end.
 | A class gives something at every count from two weapons up, not only at 3 and 6. | agreed |
 | The bouncy class does not make other weapons bounce. | in game |
 | Instead it gives more damage after a bounce: 2, 4, 6, 8, 10% at 2 to 6 weapons. | in game |
-| From 3 weapons a hit has a 1% chance to heal 1 HP, at 6 weapons 2%. No limit a second. If tests show it heals too much, 1% at 6. | in game |
+| From 3 weapons a hit has a 0.5% chance to heal 1 HP, no more at 6. No limit a second. It is about 3 HP a wave. | in game |
 | That bonus works on hits after a bounce only and multiplies the finished hit. Classes are meant to be subtle. | in game |
 | New class `fist`: a little armour and a little dodge. Servo Fists, Brass Knuckles, Combo Gloves and the Spike Knuckles carry it. | in game |
 | Its steps: +1 Armor at 2, +2% Dodge at 3, +1 Armor at 4, +2% Dodge at 5, +1 Armor and +2% Dodge at 6. | in game |
@@ -95,7 +95,7 @@ Homing Core a shot at 100% would never end.
 | Ricochet Kit | 5 | any | +1 Bouncing for the player, so for every weapon; -35% to ALL damage, melee too | in game |
 | Mirror Hull | 3 | 1 | the player's bouncing shots may pick the player as the next target and bounce off them, at no cost in bounces | in game |
 | Tracking Chip | 2 | 2 | a bounce has a 25% chance to go to the nearest target instead of a random one | in game |
-| Homing Core | 3 | 1 | every bounce goes to the nearest target; -5% Lifesteal, -3 Armor | in game |
+| Homing Core | 3 | 1 | every bounce goes to the nearest target; -1% Lifesteal, -3 Armor | in game |
 | Spare Spring | 1 | any | +1 Max HP, and a 3% chance that a bounce is not used up | in game |
 
 - "Nearest" is measured from where the shot has just hit, not from the player.

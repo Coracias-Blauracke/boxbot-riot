@@ -181,7 +181,7 @@ func setup_from_data(data: EntityData) -> void:
 		for modifier in (data as CharacterData).slot_modifiers():
 			stats.add_modifier(modifier.stat, modifier.modifier_type, modifier.value, data)
 
-	current_hp = stats.get_stat(StatTypes.Stat.MAX_HP)
+	current_hp = get_max_hp()
 	_last_max_hp = current_hp
 	hp_changed.emit(current_hp, _last_max_hp)
 
@@ -582,18 +582,9 @@ func apply_damage(event: DamageEvent) -> float:
 		notify(Hooks.Hook.ON_DAMAGE_TAKEN, event)
 		return 0.0
 
-	# Armor takes a share of WHAT IS LEFT, not of the original amount: an effect
-	# that already absorbed a flat 10 has removed that damage, and charging
-	# armor against it again would count the same hit twice.
-	var remaining := event.final_amount()
-	if remaining > 0.0 and event.armor > 0.0:
-		event.absorbed += remaining * StatTypes.armor_reduction(event.armor)
-
-	# Whole points, rounded down, LAST - after every pipeline and armor, so the
-	# fractions they produce add up before anything is cut. Written back through
-	# `absorbed` so every listener reading final_amount() sees the same number
-	# that comes off the bar.
-	var final := StatTypes.whole_damage(event.final_amount())
+	# Written back through `absorbed` so every listener reading final_amount()
+	# sees the same number that comes off the bar.
+	var final := _through_armor(event)
 	event.absorbed = event.amount - final
 
 	if final >= current_hp and is_alive:
@@ -625,6 +616,33 @@ func apply_damage(event: DamageEvent) -> float:
 
 	return final
 
+## What is left of a hit in WHOLE points, after armor.
+##
+## Armor takes a share of WHAT IS LEFT, not of the original amount: an effect
+## that already absorbed a flat 10 has removed that damage, and charging armor
+## against it again would count the same hit twice.
+##
+## A hit on an ENEMY is rounded down once, last, so the fractions of every pipeline
+## and of armor add up before anything is cut. A PLAYER is hit for 1 to 3, where
+## that would let one point of armor halve every 2 and ten more do nothing to a
+## 1. So for them what armor leaves over a whole point is the CHANCE of one more,
+## and every point is worth what the curve says. The hit is made whole first, or
+## armor would hand back a fraction that no armor had already dropped.
+func _through_armor(event: DamageEvent) -> float:
+	var left := event.final_amount()
+	if left <= 0.0 or event.armor <= 0.0:
+		return StatTypes.whole_damage(left)
+	var kept := 1.0 - StatTypes.armor_reduction(event.armor)
+	if faction != WorldTypes.Faction.PLAYERS or not event.is_hit():
+		return StatTypes.whole_damage(left * kept)
+
+	left = StatTypes.whole_damage(left) * kept
+	var landed := floorf(left + StatTypes.WHOLE_DAMAGE_EPSILON)
+	if rng.chance(RunRandom.Stream.ARMOR, left - landed):
+		landed += 1.0
+	event.blocked = landed <= 0.0
+	return landed
+
 ## How far one step carries, in world units. The robot's own stride.
 const STEP_LENGTH := 144.0
 
@@ -641,10 +659,13 @@ func walk(distance: float) -> void:
 		counters.add(CounterTypes.Counter.STEPS_TAKEN)
 		notify(Hooks.Hook.ON_STEP, EventPayload.new())
 
-## Seconds of regeneration owed. HP_REGEN is read as HP PER SECOND and paid out
-## once a second rather than every frame: sixty heals a second would fire
-## CALCULATE_HEAL and ON_HEAL sixty times for fractions of a point, so every
-## "when you are healed" effect would go off constantly for nothing.
+## Seconds one point of HP_REGEN takes to heal 1 HP.
+const REGEN_SECONDS := 20.0
+
+## Health owed by regeneration. Paid out one whole HP at a time rather than every
+## frame: sixty heals a second would fire CALCULATE_HEAL and ON_HEAL sixty times
+## for fractions of a point, so every "when you are healed" effect would go off
+## constantly for nothing.
 var _regen_owed: float = 0.0
 
 ## Called on the run's heartbeat. Healing goes through heal(), so regeneration
@@ -654,18 +675,17 @@ func tick_regen(delta: float) -> void:
 	if not is_alive:
 		return
 
-	var per_second := stats.get_stat(StatTypes.Stat.HP_REGEN)
-	if per_second <= 0.0:
-		# Not accumulated while the stat is zero, or losing a regen item would
-		# pay out a second of healing it never earned.
+	var points := stats.get_stat(StatTypes.Stat.HP_REGEN)
+	if points <= 0.0:
+		# Not kept while the stat is zero, or losing a regen item would pay out
+		# healing it never earned.
 		_regen_owed = 0.0
 		return
 
-	_regen_owed += delta
-	if _regen_owed < 1.0:
-		return
-	_regen_owed -= 1.0
-	heal(per_second, self)
+	_regen_owed += delta * points / REGEN_SECONDS
+	while _regen_owed >= 1.0:
+		_regen_owed -= 1.0
+		heal(1.0, self)
 
 ## LIFESTEAL is a CHANCE that a hit gives its attacker 1 HP, whatever it dealt:
 ## numbers here are small, and a share of the damage let one heavy blow fill the
@@ -725,7 +745,7 @@ func revive(fraction: float = 1.0) -> float:
 		return 0.0
 
 	is_alive = true
-	set_hp(get_max_hp() * clampf(fraction, 0.01, 1.0))
+	set_hp(StatTypes.whole_share(get_max_hp(), clampf(fraction, 0.01, 1.0)))
 	revived.emit()
 	return current_hp
 
