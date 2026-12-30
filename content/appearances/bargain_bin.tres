@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="AppearanceData" format=3]
+
+[ext_resource type="Script" path="res://core/data/appearance_data.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://art/robots/bargain_bin/body.png" id="2_body"]
+[ext_resource type="Texture2D" path="res://art/robots/bargain_bin/head.png" id="2_head"]
+[ext_resource type="Texture2D" path="res://art/robots/base/foot.png" id="3_foot"]
+[ext_resource type="Texture2D" path="res://art/robots/base/hand_back.png" id="4_hand"]
+[ext_resource type="Texture2D" path="res://art/robots/base/hand_trigger.png" id="5_trigger"]
+[ext_resource type="Texture2D" path="res://art/robots/base/hand_support.png" id="6_support"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="layer"]
+[ext_resource type="Texture2D" path="res://art/robots/cosmetics/near_eye/bargain_bin.png" id="near_eye"]
+[ext_resource type="Texture2D" path="res://art/robots/cosmetics/far_eye/bargain_bin.png" id="far_eye"]
+[ext_resource type="Texture2D" path="res://art/robots/cosmetics/temple/bargain_bin.png" id="temple"]
+[ext_resource type="Texture2D" path="res://art/robots/cosmetics/crown/bargain_bin.png" id="crown"]
+
+[sub_resource type="Resource" id="near_eye"]
+script = ExtResource("layer")
+picture = ExtResource("near_eye")
+slot = &"near_eye"
+place = 2
+offset = Vector2(3.5, -13.5)
+height = 11.0
+
+[sub_resource type="Resource" id="far_eye"]
+script = ExtResource("layer")
+picture = ExtResource("far_eye")
+slot = &"far_eye"
+place = 2
+offset = Vector2(15.5, -14.5)
+height = 11.0
+
+[sub_resource type="Resource" id="temple"]
+script = ExtResource("layer")
+picture = ExtResource("temple")
+slot = &"temple"
+place = 2
+offset = Vector2(-16.5, -12)
+height = 12.0
+
+[sub_resource type="Resource" id="crown"]
+script = ExtResource("layer")
+picture = ExtResource("crown")
+slot = &"crown"
+place = 2
+offset = Vector2(0, -38.5)
+height = 35.0
+
+[resource]
+script = ExtResource("1_look")
+body = ExtResource("2_body")
+head = ExtResource("2_head")
+body_height = 60.0
+body_offset = Vector2(0, -14)
+tint = Color(1, 1, 1, 1)
+bob = 2.5
+foot = ExtResource("3_foot")
+foot_art_faces_left = true
+foot_width = 22.0
+foot_spacing = 22.0
+foot_y = 28.0
+stride = 8.0
+lift = 7.0
+step_length = 144.0
+hand = ExtResource("4_hand")
+hand_height = 17.0
+hand_rotation_degrees = 90.0
+hand_trigger = ExtResource("5_trigger")
+hand_support = ExtResource("6_support")
+open_hand_height = 24.0
+foot_tint = Color(0.9098, 0.4392, 0.4784, 1)
+hand_tint = Color(0.851, 0.6275, 0.4667, 1)
+layers = Array[ExtResource("layer")]([SubResource("near_eye"), SubResource("far_eye"), SubResource("temple"), SubResource("crown")])

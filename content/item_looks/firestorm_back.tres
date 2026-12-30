@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AppearanceLayer" format=3]
+
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="1_layer"]
+[ext_resource type="Texture2D" path="res://art/robots/items/firestorm_back.png" id="2_picture"]
+
+[resource]
+script = ExtResource("1_layer")
+picture = ExtResource("2_picture")
+slot = &"back"
+place = 0
+offset = Vector2(-32, -17.5)
+height = 95.0
