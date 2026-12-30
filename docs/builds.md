@@ -834,3 +834,58 @@ Interest), a large gold heart (Golden Heart).
 | character | what it does | state |
 |---|---|---|
 | Hoarder | -20% Attack Speed; +1% for every 6 scrap held, up to 40%. Starts with a Crossbow, as the build has no weapon of its own | in game |
+
+## 15. Regeneration
+
+Loses health and gets it back, and every heal does something.
+
+### How it should work
+
+| point | state |
+|---|---|
+| One point of HP Regen is 1 HP every 20 s, about 3 in the whole of wave 8. | in game |
+| Drip Feed and Nano Paste together give 7 points, 22 HP on wave 8. More of either is not for sale. | in game |
+| Field Surgeon with every item and six weapons has 17 or 18 points, a heal every 1.1 s. | in game |
+| It heals through mistakes and not through a crowd: with the whole set of the tank as well, standing still kills on wave 8 after 49 s instead of 35. | in game |
+| At full health nothing is healed, so nothing happens. That is the weak side, and Overflow Valve repairs it. | in game |
+
+### Weapons
+
+All four carry the class `medical` and nothing else.
+
+| weapon | pace | grows with | its own effect | state |
+|---|---|---|---|---|
+| Suture Gun | one in 1.1 s | Ranged 60% | goes through one enemy; each kill has a 2% chance to heal 1 HP | in game |
+| Feedback Rifle | one in 1.4 s | Ranged 60% | each heal of its holder gives it +3 damage for 6 s, three times at most | in game |
+| Pulse Emitter | one in 2.0 s | all of HP Regen, nothing else | hits everybody within 170 of the player | in game |
+| Defibrillator | one in 1.5 s | Melee 60% | a melee weapon: each hit has a 1% chance to heal 1 HP | in game |
+
+### Class
+
+| point | state |
+|---|---|
+| +1 HP Regen at 2, 4 and 6 weapons, +1 Max HP at 3 and 5. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Drip Feed | 1 | 3 | +1 HP Regen | in game |
+| Nano Paste | 2 | 2 | +2 HP Regen | in game |
+| Overflow Valve | 3 | 1 | a heal at full health still counts as a heal | in game |
+| Stim Pump | 4 | 1 | +2 HP Regen; each heal gives +10% Attack Speed for 5 s | in game |
+| Living Battery | 5 | 1 | each heal deals 12 damage and all of HP Regen to the 2 nearest enemies | in game |
+
+- What Living Battery strikes with is lightning, so Conductor adds a target and Grounding Rod
+  takes armor away from it.
+- **The combination**: Overflow Valve, Stim Pump and Living Battery, a heartbeat that hits.
+
+What each looks like on the robot: an infusion bottle on a stand (Drip Feed), a tube of paste in a
+clip (Nano Paste), a red tap wheel that turns (Overflow Valve), a glass pump with a moving piston
+(Stim Pump), a car battery with thick cables (Living Battery).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Field Surgeon | +2 HP Regen; HP Regen counts 25% more, Lifesteal nothing; 15 Max HP | in game |

@@ -177,7 +177,7 @@ own properties (`scale`, `visible`, `name`) must not be shadowed.
 - **Effects are families.** `EffectOnEvent` holds every occasion and its subclasses what
   happens. "On X, do Y" is a `.tres`; a new X is one line in the base.
 - **A weapon's own effects** go through `EntityModel.notify_through(weapon, hook, event)`. They
-  hear of a hit on whoever holds the weapon too, and `EffectInstance.weapon` says which it is.
+  hear of a hit on whoever holds the weapon and of a heal too, and `EffectInstance.weapon` says which it is.
 - `ON_TICK` fires every frame, so an effect on it must give the same result when run twice.
 - An effect that reads a stat needs `max_steps`, or two of them feed each other for ever.
 - **Text shown to the player is derived** from the numbers by `EntryLines` and `describe()`.

@@ -138,7 +138,7 @@ msgid "CHAR_FIELD_SURGEON"
 msgstr "Field Surgeon"
 
 msgid "CHAR_FIELD_SURGEON_DESC"
-msgstr "Mends itself without stopping, and works faster just after each repair. A machine at full health has nothing to mend."
+msgstr "Mends itself without stopping and makes more of every remedy. Health stolen from an enemy does it no good."
 
 msgid "CHAR_FILAMENT"
 msgstr "Filament"
@@ -406,6 +406,9 @@ msgstr "Fist"
 
 msgid "CLASS_GUN"
 msgstr "Gun"
+
+msgid "CLASS_MEDICAL"
+msgstr "Medical"
 
 msgid "CLASS_GUARD"
 msgstr "Guard"
@@ -1126,6 +1129,12 @@ msgstr "Grounding Rod"
 
 msgid "ITEM_CONDUCTOR"
 msgstr "Conductor"
+
+msgid "ITEM_OVERFLOW_VALVE"
+msgstr "Overflow Valve"
+
+msgid "ITEM_LIVING_BATTERY"
+msgstr "Living Battery"
 
 msgid "ITEM_IMMOVABLE"
 msgstr "Immovable"
@@ -2482,6 +2491,57 @@ msgstr "Scythe Arm II"
 
 msgid "WEAPON_SCYTHE_ARM_I"
 msgstr "Scythe Arm I"
+
+msgid "PROJ_SUTURE_GUN_SHOT"
+msgstr "Suture Gun Shot"
+
+msgid "WEAPON_SUTURE_GUN_IV"
+msgstr "Suture Gun IV"
+
+msgid "WEAPON_SUTURE_GUN_III"
+msgstr "Suture Gun III"
+
+msgid "WEAPON_SUTURE_GUN_II"
+msgstr "Suture Gun II"
+
+msgid "WEAPON_SUTURE_GUN_I"
+msgstr "Suture Gun I"
+
+msgid "WEAPON_FEEDBACK_RIFLE_IV"
+msgstr "Feedback Rifle IV"
+
+msgid "WEAPON_FEEDBACK_RIFLE_III"
+msgstr "Feedback Rifle III"
+
+msgid "WEAPON_FEEDBACK_RIFLE_II"
+msgstr "Feedback Rifle II"
+
+msgid "WEAPON_FEEDBACK_RIFLE_I"
+msgstr "Feedback Rifle I"
+
+msgid "WEAPON_PULSE_EMITTER_IV"
+msgstr "Pulse Emitter IV"
+
+msgid "WEAPON_PULSE_EMITTER_III"
+msgstr "Pulse Emitter III"
+
+msgid "WEAPON_PULSE_EMITTER_II"
+msgstr "Pulse Emitter II"
+
+msgid "WEAPON_PULSE_EMITTER_I"
+msgstr "Pulse Emitter I"
+
+msgid "WEAPON_DEFIBRILLATOR_IV"
+msgstr "Defibrillator IV"
+
+msgid "WEAPON_DEFIBRILLATOR_III"
+msgstr "Defibrillator III"
+
+msgid "WEAPON_DEFIBRILLATOR_II"
+msgstr "Defibrillator II"
+
+msgid "WEAPON_DEFIBRILLATOR_I"
+msgstr "Defibrillator I"
 
 msgid "PROJ_BUG_BAZOOKA_SHOT"
 msgstr "Bug Bazooka Shot"

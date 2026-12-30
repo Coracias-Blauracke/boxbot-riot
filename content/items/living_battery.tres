@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="stat_scaling"]
+[ext_resource type="Script" path="res://core/effects/library/effect_damage_on_event.gd" id="effect_damage_on_event"]
+[ext_resource type="Resource" path="res://content/item_looks/living_battery_back.tres" id="living_battery_back"]
+
+[sub_resource type="Resource" id="scaling"]
+script = ExtResource("stat_scaling")
+stat = 1
+coefficient = 1.0
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_damage_on_event")
+occasion = 4
+damage = 12.0
+scaling = SubResource("scaling")
+targets = 2
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+tags = Array[StringName]([&"medical"])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_LIVING_BATTERY"
+tier = 5
+base_price = 190
+worn = Array[ExtResource("appearance_layer")]([ExtResource("living_battery_back")])

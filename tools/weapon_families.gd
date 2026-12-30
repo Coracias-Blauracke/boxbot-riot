@@ -184,6 +184,13 @@ const RUNNER: Array[Dictionary] = [
 	{"id": "scythe_arm", "build": "runner", "note": "Stolen from a Reaperclaw. One wide cut in passing, harder the faster you are.", "dmg": 9, "delay": 0.8, "price": 20, "share": 0.4, "also": {"MOVEMENT_SPEED": 0.01}, "swing": [{"m": "sweep", "reach": 230, "size": 55}], "tags": ["swift"]},
 ]
 
+const REGENERATION: Array[Dictionary] = [
+	{"id": "suture_gun", "build": "regeneration", "note": "A needle through the first bug. One kill in fifty heals a point.", "dmg": 8, "every": 1.1, "price": 16, "share": 0.6, "range": 540, "spread": 2, "pierce": 1, "kick": 9, "shot": {"shape": "SPINE", "size": 4, "length": 34, "speed": 2000, "tint": "dfe8ee"}, "fx": [["heal", "KILL", 0.02, 1.0]], "tags": ["medical"]},
+	{"id": "feedback_rifle", "build": "regeneration", "note": "Every heal makes it hit harder for a while.", "dmg": 10, "every": 1.4, "price": 18, "share": 0.6, "range": 620, "kick": 16, "fx": [["buff", "HEAL", "RANGED_DAMAGE", 3.0, 6.0, 3, "FLAT"]], "tags": ["medical"]},
+	{"id": "pulse_emitter", "build": "regeneration", "note": "A wave of sound all round you, as strong as you mend.", "dmg": 5, "every": 2.0, "price": 20, "share": 0.0, "also": {"HP_REGEN": 1.0}, "range": 170, "at_self": true, "strike": {"r": 170, "share": 1.0, "edge": 1.0, "tint": "8fe0c8"}, "tags": ["medical"]},
+	{"id": "defibrillator", "build": "regeneration", "note": "Two paddles and one long push. One hit in a hundred heals a point.", "dmg": 11, "delay": 0.6, "price": 18, "share": 0.6, "swing": [{"m": "thrust", "reach": 150, "size": 36}], "fx": [["heal", "HIT", 0.01, 1.0]], "tags": ["medical"]},
+]
+
 const EXPLOSIVE: Array[Dictionary] = [
 	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 18, "every": 1.9, "price": 30, "share": 1.1, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
 	{"id": "grenade_tosser", "note": "Goes off at the end of its throw, hit or no hit.", "dmg": 10, "every": 2, "price": 24, "share": 1.1, "range": 440, "target": "crowd", "spread": 4, "kick": 16, "shot": {"size": 11, "speed": 850, "end": true, "tint": "6f8a52", "blast": {"r": 170, "share": 1.0, "edge": 0.5}}, "tags": ["gun"]},
@@ -272,6 +279,7 @@ const THEMES: Array[Array] = [
 	["Lightning", LIGHTNING],
 	["Tank", TANK],
 	["Runner", RUNNER],
+	["Regeneration", REGENERATION],
 	["Explosive", EXPLOSIVE],
 	["Arcs", ARC],
 	["Heat", HEAT],

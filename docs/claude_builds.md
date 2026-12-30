@@ -39,43 +39,14 @@ fire is skipped for now. Every number is a starting value.
 | `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED, FIRST_HIT and NOT_CRITICAL in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
 | `DamageEvent.is_blow()`, struck by hand and no shot; condition MELEE_BLOW | in the game | bridges |
 | Condition NOT_BLAST and `DamageEvent.from_blast`; hook ON_BLAST | in the game | |
-| `share` and `also` reach blasts (builder) | in the game | Machines, Regeneration |
+| `share` and `also` reach blasts (builder) | in the game | Machines |
 | `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | bridges |
 | `EffectPassStatusOnKill` {status, share, most, radius}; `EffectArmorVersusStatus`; points for every stack in `EffectDamageVersusStatus` | in the game | bridges |
-| Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | Regeneration |
-| ON_DAMAGE_TAKEN reaches the effects of weapons held (`EntityModel._notify_hit_taken`), ON_HEAL not yet; flat `buff` in the builder | in the game | Regeneration |
-| `EffectDampenStats` may also amplify (`share_gained`) | in the game | Regeneration |
+| Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | |
+| ON_DAMAGE_TAKEN and ON_HEAL reach the effects of weapons held (`EntityModel._notify_with_weapons`); flat `buff` in the builder | in the game | bridges |
+| `EffectDampenStats` may also amplify (`share_gained`) | in the game | |
 
 ---
-
-## 14. Regeneration
-
-**How it plays.** Loses health and gets it back, and every heal does something.
-
-**Class `medical`** (new): 2: +1 HP Regen; 3: +1 Max HP; 4: +1 HP Regen; 5: +1 Max HP; 6: +1 HP Regen.
-
-| weapon | from | dmg I | every | range | grows with | its one effect | bench |
-|---|---|---|---|---|---|---|---|
-| Suture Gun | new | 8 | 1.1 s | 540 | Ranged 60% | each kill, 2% chance: heal 1 | est., like Crossbow |
-| Feedback Rifle | new | 10 | 1.4 s | 620 | Ranged 60% | each heal: +3 damage on this weapon for 6 s, up to 3 times | est. |
-| Pulse Emitter | new | 5 | 2.0 s | ring 170 round you | HP Regen 100% | a shock wave round the wielder | est. |
-| Defibrillator | new | 11 | 1.5 s (delay 0.6) | thrust 150, 36 | Melee 60% | each hit, 1% chance: heal 1 | est. |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Drip Feed | 1 | | +1 HP Regen | rear_corner | an infusion bottle on a stand, drips |
-| Nano Paste | 2 | | +2 HP Regen | back_of_head | a thick tube of paste in a clip |
-| Overflow Valve | 3 | 1 | Healing at full health still counts as a heal **(code)** | temple | a red tap wheel, turns on a heal (animated) |
-| Stim Pump | 4 | 2 | +2 HP Regen; Each heal: +10% Attack Speed for 5 s | core | a glass pump with a moving piston (animated) |
-| Living Battery | 5 | 1 | Each heal: deal 12 damage + 100% HP Regen to the 2 nearest enemies | back | a car battery with thick cables |
-
-**Field Surgeon**: +4 HP Regen; HP Regen you collect counts 50% more; 15 Max HP; Lifesteal you collect counts 100% less. Starts with Suture Gun I.
-
-**In play.** 4 points are 1 HP in 5 s, 10 to 13 HP a wave, more than half a bar. The build should end near 12 points; above that it stops dying. A heal is a rare event, one in 20 / points seconds, so "each heal" effects last long; their durations are calculated and not run.
-
-**Combination**: Overflow Valve, Stim Pump and Living Battery: a heartbeat that hits. **Weak side**: nothing happens at full health. **Repaired by**: Overflow Valve.
-
-**Needs code**: ON_HEAL passed on to weapons (see Tank); a flag on HealEvent so ON_HEAL fires with `applied` 0; HP_REGEN into the strike (`also` in blasts).
 
 ## 12. Machines (build last)
 
@@ -400,9 +371,8 @@ New: b = bridge, g = general. `ground` stays empty.
 | Shock from three builds | six weapons hold a boss for ever | in the game: 2 s without shock after each |
 | Living Battery x Lifesteal x Stim Pump | damage heals, healing deals damage | one step a heal (`busy`) |
 | Golden Heart x Siege Gun x Juggernaut | one stat pays three times | caps of 10 HP, 40%, one copy |
-| Attack Speed from Pyrojoy, Flywheel, Stim Pump, Marathoner | all add up, and speed multiplies every chance on hit | caps of 12 to 15% an item |
+| Attack Speed from Pyrojoy, Flywheel, Stim Pump, Marathoner | all add up, and speed multiplies every chance on hit | caps of 10 to 15% an item |
 
 ## Order
 
-1. **Regeneration**: needs `also` in blasts.
-2. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Machines**: two stats and most new behaviour. Then the bridges.

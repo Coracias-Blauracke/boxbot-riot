@@ -180,6 +180,10 @@ bodies; blades by the `hunt` bot:
 | Scythe Arm | 30 | 219 |
 | Rear Guard | 40 | 155 |
 | Kinetic Rifle | 46 | 126 |
+| Suture Gun | 39 | 151 |
+| Feedback Rifle | 44 | 117 |
+| Pulse Emitter | 42 | 214 |
+| Defibrillator | 37 | 215 |
 | three Frost Sprayers and three Icicle Rifles | 25 | 158 |
 
 Slowing alone saves little health, because a player outruns everybody anyway. Six Carom Pistols on
@@ -205,6 +209,7 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 | Wrecker | Baseball Bat | 0.47 | 50 |
 | Standard Unit | Bolt Driver | 0.51 | 45 |
 | Brawler | Brass Knuckles | 0.64 | 50 |
+| Field Surgeon | Suture Gun, with 15 health | 0.68 | 47 |
 | Bloodletter | Glaive | 0.72 | 50 |
 | Bloodletter | Serrated Drill | 1.05 | 50 |
 | Bullseye | Hand Cannon | 1.16 | 39 |
@@ -248,6 +253,10 @@ the build at its limit and the class, without the legendary:
 | runner | Mine Layer | 11.5 | 19.1 | 10.7 | 17.1 |
 | runner | Rear Guard | 14.4 | 12.8 | 10.1 | 12.5 |
 | runner | Kinetic Rifle | 16.9 | 13.9 | 9.1 | 10.4 |
+| regeneration | Suture Gun | 12.1 | 19.2 | 11.4 | 17.5 |
+| regeneration | Feedback Rifle | 22.0 | 19.0 | 11.3 | 9.9 |
+| regeneration | Pulse Emitter | 4.0 | not in 30 s | 3.1 | 11.7 |
+| regeneration | Defibrillator | 3.1 | 18.6 | 2.9 | 17.0 |
 
 A Demolitionist with the full set and Sticky Charges loses 4.4 bars on wave 8 and kills 235 of 249,
 a Tesla with Tesla Rifles 5.9 and 234. Against 30 armored bugs Grounding Rod gives six Tesla Rifles
@@ -258,6 +267,13 @@ of every other item, by the bot that never moves: 7.4 bars on wave 8 and 9.8 on 
 Immovable 2.9 and 4.4. Moving into the bugs costs 5.8 on wave 8. In those runs what the items deal
 back kills more than the weapons: the same set with one Bolt Driver clears 45 bugs in 3 s. With two
 copies of every item and thorns of the whole Armor it was 1.3 bars, and a boss died in 5 s.
+
+**What regeneration heals.** Wave 8 lasts 65 s. The plain items, three Drip Feeds and two Nano
+Pastes, heal 22 HP in it, a bar of 20. Field Surgeon with everything and six Suture Guns has 59
+heals in it. A bot that can die lives for 44 s of wave 8 with those guns at tier II instead of 28
+without the items, and 13 to 36 of the points found something to mend. On the tank that stands still the same items without the class heal 29, and
+one that can die lives for 49 s of wave 8 instead of 35 and for 33 s of wave 12 instead of 27.
+Living Battery takes Field Surgeon with six Suture Guns from 11.4 to 7.7 s on 45 bugs.
 
 **Speed is no shield.** Six Kinetic Rifles on wave 8 lose 46 bars, with three Rubber Treads 43. A
 Marathoner with the whole set and Slipstream loses 28 of his smaller bars.

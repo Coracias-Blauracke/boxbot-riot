@@ -95,6 +95,8 @@ func _initialize() -> void:
 	_test_the_tank_build()
 	_test_the_runner_build()
 	_test_the_scrap_build()
+	_test_the_regeneration_build()
+	_test_a_heal_is_heard()
 	_test_a_dodge_is_answered()
 	_test_a_weapon_answers_a_hit_on_its_holder()
 	_test_arcs_are_counted()
@@ -1903,6 +1905,92 @@ func _test_the_scrap_build() -> void:
 	for row: Array in [[0, 0.8], [120, 1.0], [240, 1.2], [900, 1.2]]:
 		hold.call(rich, row[0])
 		_check("Hoarder with %d scrap" % row[0], rich.stats.get_stat(S.ATTACK_SPEED), row[1])
+
+# --- regeneration --------------------------------------------------------------
+
+## Family: [damage, pace, share of its own stat, piercing].
+const REGENERATION_WEAPONS := {
+	"suture_gun": [8, 1.1, 0.6, 1], "feedback_rifle": [10, 1.4, 0.6, 0],
+	"pulse_emitter": [5, 2.0, 0.0, 0], "defibrillator": [11, 0.6, 0.6, 0],
+}
+
+## The items, class, weapons and character of the regeneration build, as authored.
+func _test_the_regeneration_build() -> void:
+	const S := StatTypes.Stat
+	_check_families(REGENERATION_WEAPONS, [&"medical"])
+	var medic := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	medic.stats.add_modifier(S.HP_REGEN, StatTypes.Modifier.FLAT, 6.0, &"test")
+	medic.stats.add_modifier(S.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 50.0, &"test")
+	var emitter := _weapon_from(_family("pulse_emitter", 1))
+	emitter.set_wielder(medic)
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2(100.0, 0.0))
+	var census := _field([medic, bug])
+	medic.detonate(_family("pulse_emitter", 1).strikes[0], Vector2.ZERO, emitter)
+	_check("Pulse Emitter: 5, a point for each of HP Regen, and nothing of Ranged Damage",
+		100.0 - bug.current_hp, 11.0)
+	_check_int("both live", census.count_alive(), 2)
+
+	_check("Drip Feed", _holding("drip_feed").stats.get_stat(S.HP_REGEN), 1.0)
+	_check("Nano Paste", _holding("nano_paste").stats.get_stat(S.HP_REGEN), 2.0)
+	_check("Stim Pump", _holding("stim_pump").stats.get_stat(S.HP_REGEN), 2.0)
+	for row: Array in [["drip_feed", 3], ["nano_paste", 2], ["overflow_valve", 1], ["stim_pump", 1], ["living_battery", 1]]:
+		_check_int("%s: this many and no more" % row[0], _item(row[0]).max_copies, row[1])
+
+	var regen := [0.0, 1.0, 1.0, 2.0, 2.0, 3.0]
+	var health := [0.0, 0.0, 1.0, 1.0, 2.0, 2.0]
+	for i in 6:
+		var rack := _rack_of("defibrillator", i + 1)
+		_check("%d medical: regeneration" % (i + 1), rack.stats.get_stat(S.HP_REGEN), regen[i])
+		_check("%d medical: health" % (i + 1), rack.stats.get_pool_breakdown(S.MAX_HP)[StatTypes.Modifier.FLAT], health[i])
+
+	var surgeon := EntityModel.new(load("res://content/characters/field_surgeon.tres") as CharacterData)
+	surgeon.stats.add_modifier(S.HP_REGEN, StatTypes.Modifier.FLAT, 6.0, &"test")
+	surgeon.stats.add_modifier(S.LIFESTEAL, StatTypes.Modifier.FLAT, 0.02, &"test")
+	surgeon.notify(Hooks.Hook.ON_TICK, TickEvent.new())
+	_check("Field Surgeon: 8 points are worth 10", surgeon.stats.get_stat(S.HP_REGEN), 10.0)
+	_check("and Lifesteal nothing", surgeon.stats.get_stat(S.LIFESTEAL), 0.0)
+
+## Whatever answers a heal: on the holder, on the weapon in the hand, and at full
+## health with Overflow Valve only.
+func _test_a_heal_is_heard() -> void:
+	const S := StatTypes.Stat
+	var holder := _body_with("stim_pump")
+	var rifle := _weapon_from(_family("feedback_rifle", 1))
+	rifle.set_wielder(holder)
+	holder.heal(1.0, holder)
+	_check("at full health nothing was healed", rifle.stats.get_stat(S.RANGED_DAMAGE), 10.0)
+	holder.set_hp(50.0)
+	holder.heal(1.0, holder)
+	_check("a heal: Feedback Rifle hits harder", rifle.stats.get_stat(S.RANGED_DAMAGE), 13.0)
+	_check("and Stim Pump speeds up", holder.stats.get_stat(S.ATTACK_SPEED), 1.1)
+	for i in 5:
+		holder.heal(1.0, holder)
+	_check("three times at most", rifle.stats.get_stat(S.RANGED_DAMAGE), 19.0)
+	var tick := TickEvent.new()
+	tick.delta = 6.1
+	tick.weapon = rifle
+	rifle.effects.dispatch(holder, Hooks.Hook.ON_TICK, tick)
+	_check("it wears off after six seconds", rifle.stats.get_stat(S.RANGED_DAMAGE), 10.0)
+
+	holder.add_item(_item("overflow_valve"))
+	holder.set_hp(100.0)
+	_check("with Overflow Valve full health heals nothing", holder.heal(1.0, holder), 0.0)
+	_check("and it still counts", rifle.stats.get_stat(S.RANGED_DAMAGE), 13.0)
+
+	var charged := _body_with("living_battery")
+	charged.stats.add_modifier(S.HP_REGEN, StatTypes.Modifier.FLAT, 3.0, &"test")
+	var bugs: Array[EntityModel] = []
+	for x: float in [60.0, 120.0, 180.0]:
+		bugs.append(_body(WorldTypes.Faction.ENEMIES, Vector2(x, 0.0)))
+	var census := _field([charged] + bugs)
+	charged.set_hp(50.0)
+	# Its own strikes may drink: a heal inside a heal sets nothing else off.
+	charged.stats.add_modifier(S.LIFESTEAL, StatTypes.Modifier.FLAT, 1.0, &"test")
+	charged.heal(1.0, charged)
+	_check_bool("Living Battery: 12 and the regeneration, to the two nearest",
+		bugs.map(func(bug: EntityModel) -> int: return roundi(100.0 - bug.current_hp)) == [15, 15, 0], true)
+	_check("a point healed and two drunk", charged.current_hp, 53.0)
+	_check_int("all live", census.count_alive(), 4)
 
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:

@@ -12,3 +12,6 @@ var target: EntityModel = null
 
 var amount: float = 0.0
 var applied: float = 0.0
+
+## Whether ON_HEAL is heard even when nothing was missing - Overflow Valve.
+var counts_when_full: bool = false

@@ -208,14 +208,14 @@ func hold(weapon: EntityModel) -> void:
 			_held.erase(known)
 	_held.append(weakref(weapon))
 
-## A hit on the holder, told to the weapons they hold first and then to them:
-## a weapon can answer what is done to whoever carries it.
-func _notify_hit_taken(event: DamageEvent) -> void:
+## A hit on the holder or a heal of theirs, told to the weapons they hold first and
+## then to them: a weapon can answer what is done to whoever carries it.
+func _notify_with_weapons(hook: Hooks.Hook, event: EventPayload) -> void:
 	for held in _held:
 		var weapon := held.get_ref() as WeaponModel
 		if weapon != null and weapon.get_wielder() == self:
-			weapon.effects.dispatch(self, Hooks.Hook.ON_DAMAGE_TAKEN, event)
-	notify(Hooks.Hook.ON_DAMAGE_TAKEN, event)
+			weapon.effects.dispatch(self, hook, event)
+	notify(hook, event)
 
 ## PIPELINE: "this is about to happen, change it". Effects mutate the payload
 ## one after another in `priority` order; the same object is returned carrying
@@ -599,7 +599,7 @@ func apply_damage(event: DamageEvent) -> float:
 	if _rolls_a_dodge(event):
 		event.dodged = true
 		counters.add(CounterTypes.Counter.DODGES)
-		_notify_hit_taken(event)
+		_notify_with_weapons(Hooks.Hook.ON_DAMAGE_TAKEN, event)
 		# Only now: a cancelled event reaches nobody, and whoever answers a dodge
 		# has to hear of it.
 		event.cancelled = true
@@ -626,7 +626,7 @@ func apply_damage(event: DamageEvent) -> float:
 		damage_landed.emit(world_position, final, event.damage_type, event.is_crit)
 		set_hp(current_hp - final)
 
-	_notify_hit_taken(event)
+	_notify_with_weapons(Hooks.Hook.ON_DAMAGE_TAKEN, event)
 	if event.source != null:
 		event.source.counters.add(CounterTypes.Counter.DAMAGE_DEALT, roundi(final))
 		event.source.notify_through(event.weapon, Hooks.Hook.ON_DAMAGE_DEALT, event)
@@ -796,8 +796,8 @@ func heal(amount: float, source: EntityModel = null) -> float:
 	set_hp(current_hp + event.amount)
 	event.applied = current_hp - before
 
-	if event.applied > 0.0:
-		notify(Hooks.Hook.ON_HEAL, event)
+	if event.applied > 0.0 or event.counts_when_full:
+		_notify_with_weapons(Hooks.Hook.ON_HEAL, event)
 		if source != null and source != self:
 			source.notify(Hooks.Hook.ON_HEAL, event)
 

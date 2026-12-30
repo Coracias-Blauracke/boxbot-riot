@@ -56,7 +56,7 @@ commit.
 | Ambusher | 18 Max HP; 450 Movement Speed; -15% Attack Speed; -25% damage; +140% damage to unhurt enemies | Bayonet I |
 | **Demolitionist** | 20 Max HP; 440 Movement Speed; +20% Area Size; -30% damage on hits that are not explosions | Slag Mortar I |
 | Scavenger | 15 Max HP; 460 Movement Speed; +60 Pickup Range; -10% Currency Gain; Every 40 scrap pickups: +1 Max HP for good | Bolt Driver I |
-| Field Surgeon | 20 Max HP; 440 Movement Speed; +4 HP Regen; Each heal: +30% Attack Speed for 4s | Circular Saw I |
+| **Field Surgeon** | 15 Max HP; 440 Movement Speed; +2 HP Regen; HP Regen you collect counts 25% more; Lifesteal you collect counts 100% less | Suture Gun I |
 | Siphon | 14 Max HP; 440 Movement Speed; +2.5% Lifesteal; -5 Armor | Combat Shotgun I |
 | Metronome | 20 Max HP; 430 Movement Speed; -15% Attack Speed; One attack in 4 deals x3 damage | Bolt Driver I |
 | Auditor | 18 Max HP; 430 Movement Speed; +2% Attack Speed for every item, up to +120% Attack Speed | Carom Pistol I |

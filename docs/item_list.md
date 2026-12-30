@@ -1,6 +1,6 @@
 # Item list
 
-The 181 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 183 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -36,7 +36,8 @@ Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Be
 `explosive` for Short Fuse, Direct Hit, Chain Detonator, Aftershock and Singularity Core,
 `elemental` for Soldering Iron, Static Soles, Grounding Rod, Conductor and Storm Crown,
 `guard` for Tin Bucket, Scrap Shrapnel, Thorn Matrix, Juggernaut Frame and Immovable,
-`swift` for Rubber Treads, Sprint Spikes, Flywheel, Mirror Plating and Slipstream.
+`swift` for Rubber Treads, Sprint Spikes, Flywheel, Mirror Plating and Slipstream,
+`medical` for Drip Feed, Nano Paste, Overflow Valve, Stim Pump and Living Battery.
 The shop offers it more often to whoever holds weapons of that class, and its card names the class. Items for anybody, those of
 the scrap build, which has no weapons, and all that wait in `old/` have none.
 
@@ -44,9 +45,9 @@ the scrap build, which has no weapons, and all that wait in `old/` have none.
 |---|---|---|---|
 | 1 common | 42 | 100 | -3 |
 | 2 uncommon | 48 | 24 | +1 |
-| 3 rare | 45 | 4 | +1.2 |
+| 3 rare | 46 | 4 | +1.2 |
 | 4 epic | 26 | 0 | +0.9 |
-| 5 legendary | 20 | -3 | +0.35 |
+| 5 legendary | 21 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
 have four tiers and never roll the fifth.
@@ -74,7 +75,7 @@ have four tiers and never roll the fifth.
 | Ballast | 14 | +3 Max HP; -3% Movement Speed |
 | Bent Antenna | 12 | +40 Range |
 | **Tin Bucket** | 14 | +1 Armor |
-| Drip Feed | 14 | +1 HP Regen |
+| **Drip Feed** | 14 | +1 HP Regen |
 | **Glass Eye** | 14 | +3% Crit Chance |
 | Cracked Lens | 15 | +8% Crit Chance; -30 Range |
 | **Coin Slot** | 16 | +5% Currency Gain |
@@ -118,7 +119,7 @@ have four tiers and never roll the fifth.
 | Gyroscope | 28 | +5% Dodge |
 | Targeting Module | 30 | +8% Crit Chance |
 | Capacitor | 28 | +2 Elemental Damage |
-| Nano Paste | 30 | +2 HP Regen |
+| **Nano Paste** | 30 | +2 HP Regen |
 | Leech Wire | 32 | +0.5% Lifesteal |
 | Golden Gear | 36 | +10% Currency Gain |
 | Adrenal Injector | 34 | Each kill: +3% Attack Speed for 3s, up to 5 times |
@@ -200,6 +201,7 @@ have four tiers and never roll the fifth.
 | **Black Ice** | 60 | Hits on enemies with slow have a 5% base chance to cause 1 shock |
 | **Arterial Spray** | 58 | An enemy you kill hands 50% of its bleed, up to 5, to the nearest within 200 |
 | **Grounding Rod** | 58 | Ignores 100% of armor with arcs of lightning |
+| **Overflow Valve** | 54 | Healing at full health still counts as a heal |
 
 ## Tier 4 - epic
 
@@ -226,7 +228,7 @@ have four tiers and never roll the fifth.
 | Black Market Pass | 100 | +50% odds of tier 4 and above in the shop |
 | Overtime Clause | 106 | +6% Attack Speed for every 10s of the wave |
 | **Frost Core** | 106 | +15% damage to targets with slow |
-| Stim Pump | 104 | +4 HP Regen; Each heal: +15% Attack Speed for 5s |
+| **Stim Pump** | 104 | +2 HP Regen; Each heal: +10% Attack Speed for 5s |
 | **Terminal Dose** | 106 | +30% Poison Rate |
 | **Feeding Frenzy** | 106 | 1% chance to heal 1 when hitting an enemy with bleed |
 | **Aftershock** | 108 | Explosions of your weapons go off again after 0.5s for 50% of the damage |
@@ -256,6 +258,7 @@ have four tiers and never roll the fifth.
 | **Open Veins** | 200 | +10 Bleed Max Stacks; -3 Max HP |
 | **Immovable** | 200 | +4 Armor; -15% Movement Speed; Hits on you deal 1 less |
 | **Slipstream** | 200 | -5 Armor; +12% Dodge after moving for 1s; +15% Attack Speed after moving for 1s |
+| **Living Battery** | 190 | Each heal: deal 12 damage + 100% HP Regen to the 2 nearest enemies |
 
 ## What an item cannot do yet
 

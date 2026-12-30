@@ -1,8 +1,8 @@
 # Weapon list
 
-126 families of four tiers. The tables are written by `tools/build_weapons.gd` from
+130 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed, explosions, lightning, tank and runner ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed, explosions, lightning, tank, runner and regeneration ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -25,8 +25,9 @@
   of 3 is a third. For a slow weapon it matters how many it hits, not how hard.
 - **What feeds the damage**: `share` is how much of the holder's own damage bonus counts, in
   the weapon's blast, puddle or strike as well,
-  `also` adds other stats. Six families use `also` today: Shield Bash and Port Gun (ARMOR), Kinetic
-  Rifle and Scythe Arm (MOVEMENT_SPEED), Siege Gun (MAX_HP) and Slug Gun (MELEE_DAMAGE, and nothing else).
+  `also` adds other stats. Seven families use `also` today: Shield Bash and Port Gun (ARMOR), Kinetic
+  Rifle and Scythe Arm (MOVEMENT_SPEED), Siege Gun (MAX_HP), and with nothing else Slug Gun
+  (MELEE_DAMAGE) and Pulse Emitter (HP_REGEN).
 
 ## Classes
 
@@ -50,6 +51,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `explosive` | AREA_SIZE |
 | `guard` | ARMOR, MAX_HP |
 | `swift` | MOVEMENT_SPEED, DODGE |
+| `medical` | HP_REGEN, MAX_HP |
 | `elemental` | ELEMENTAL_DAMAGE, STATUS_CHANCE; on every weapon whose damage is elemental |
 
 A class bonus lands on the holder and reaches every weapon they carry, so prefer stats that
@@ -231,6 +233,15 @@ a small `share`. One activation rolls one crit.
 | Rear Guard | 8 / 12 / 19 / 30 | 1.1 s | 14 | One forwards, one backwards. |
 | Mine Layer | 10 / 16 / 24 / 37 | 2.2 s | 20 | Rolls out mines that wait for a foot. |
 | Scythe Arm | 9 / 14 / 22 / 34 | 1.8 s | 20 | Stolen from a Reaperclaw. One wide cut in passing, harder the faster you are. |
+
+### Regeneration (4)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
+| Suture Gun | 8 / 12 / 19 / 30 | 1.1 s | 16 | A needle through the first bug. One kill in fifty heals a point. |
+| Feedback Rifle | 10 / 16 / 24 / 37 | 1.4 s | 18 | Every heal makes it hit harder for a while. |
+| Pulse Emitter | 5 / 8 / 12 / 19 | 2 s | 20 | A wave of sound all round you, as strong as you mend. |
+| Defibrillator | 11 / 17 / 26 / 41 | 1.5 s | 18 | Two paddles and one long push. One hit in a hundred heals a point. |
 
 ### Explosive (8)
 
