@@ -187,6 +187,10 @@ func bind(p_model: EntityModel, p_data: EntityData, p_world: WorldModel) -> void
 		model.revived.connect(_on_model_revived)
 
 func _ready() -> void:
+	# A robot's parts are four pixels a unit, like the weapons: jagged without
+	# mipmaps. A creature's sheet is two, which the plain filter shrinks cleanly.
+	if data != null and data.appearance != null:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if data != null:
 		var circle := CircleShape2D.new()
 		circle.radius = data.collider_radius
@@ -307,7 +311,7 @@ func _draw() -> void:
 		return
 
 	if data.appearance != null and data.appearance.body != null:
-		_draw_parts(data.appearance)
+		_draw_parts(_worn_look())
 		return
 	if look is LayeredFlipbookData and look.sheet != null:
 		_draw_layered(look as LayeredFlipbookData)
@@ -356,6 +360,19 @@ func _draw_health_bar(half_width: float, bar_top: float) -> void:
 		Color(0.3, 0.9, 0.4) if ratio > 0.3 else Color(0.9, 0.4, 0.3)
 	)
 
+var _worn: AppearanceData = null
+var _worn_version := -1
+
+## The look with everything bought so far on it, put together again only when
+## that changes.
+func _worn_look() -> AppearanceData:
+	if model == null:
+		return data.appearance
+	if _worn == null or _worn_version != model.items.version:
+		_worn = data.appearance.wearing(model.items)
+		_worn_version = model.items.version
+	return _worn
+
 ## A torso, two feet that walk on their own underneath it and nothing joining
 ## them. The hands belong to the weapons and are drawn by them, at each grip.
 ##
@@ -373,7 +390,7 @@ func _draw_parts(look: AppearanceData) -> void:
 		draw_set_transform(
 			Vector2(0.0, RobotFigure.floor_y(look) - body_size.x * 0.5), PI * 0.5 * _facing, Vector2.ONE
 		)
-		draw_texture_rect(look.body, Rect2(-body_size * 0.5, body_size), false, look.tint.darkened(0.6))
+		RobotFigure.draw_body(self, look, Rect2(-body_size * 0.5, body_size), look.tint.darkened(0.6))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 

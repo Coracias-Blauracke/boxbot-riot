@@ -109,6 +109,7 @@ spread = SubResource("sub_5")
 targeting = SubResource("sub_16")
 delivery = 3
 summon = SubResource("sub_15")
+tags = Array[StringName]([&"elemental"])
 look = ExtResource("ext_7")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])

@@ -21,7 +21,7 @@ static func draw(
 		var at := look.foot_offset(index, phase, motion)
 		at.x *= facing
 		canvas.draw_set_transform_matrix(place * Transform2D(0.0, Vector2(toe, 1.0), 0.0, at))
-		canvas.draw_texture_rect(look.foot, Rect2(-foot_size * 0.5, foot_size), false)
+		canvas.draw_texture_rect(look.foot, Rect2(-foot_size * 0.5, foot_size), false, look.foot_tint)
 
 	# Pivoted at the BOTTOM of the body, so a squash settles the torso onto its
 	# base instead of shrinking it about its middle.
@@ -31,10 +31,28 @@ static func draw(
 	canvas.draw_set_transform_matrix(
 		place * Transform2D(0.0, Vector2(facing * squashed.x, squashed.y), 0.0, base)
 	)
-	canvas.draw_texture_rect(
-		look.body, Rect2(Vector2(-body_size.x * 0.5, -body_size.y), body_size), false, look.tint
-	)
+	draw_body(canvas, look, Rect2(Vector2(-body_size.x * 0.5, -body_size.y), body_size), look.tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+static func draw_body(canvas: CanvasItem, look: AppearanceData, frame: Rect2, tint: Color) -> void:
+	var raised := Rect2(frame.position - Vector2(0.0, look.head_lift()), frame.size)
+	_draw_layers(canvas, look, AppearanceLayer.Place.BEHIND, frame, tint)
+	canvas.draw_texture_rect(look.body, frame, false, tint)
+	_draw_layers(canvas, look, AppearanceLayer.Place.ON_TORSO, frame, tint)
+	_draw_layers(canvas, look, AppearanceLayer.Place.BEHIND_HEAD, raised, tint)
+	if look.head != null:
+		canvas.draw_texture_rect(look.head, raised, false, tint)
+	_draw_layers(canvas, look, AppearanceLayer.Place.ON_HEAD, raised, tint)
+	_draw_layers(canvas, look, AppearanceLayer.Place.IN_FRONT, frame, tint)
+
+static func _draw_layers(
+	canvas: CanvasItem, look: AppearanceData, place: AppearanceLayer.Place, frame: Rect2, tint: Color
+) -> void:
+	for layer in look.layers:
+		if layer.place == place:
+			var size := layer.size()
+			var at := frame.get_center() + layer.offset - size * 0.5
+			canvas.draw_texture_rect(layer.picture, Rect2(at, size), false, tint)
 
 ## The disc a player's robot stands on, in that player's colour.
 static func draw_disc(
@@ -69,5 +87,5 @@ static func stand(
 	for side: float in [-1.0, 1.0]:
 		var at := Vector2(reach * side, look.body_offset.y + look.body_size().y * 0.22)
 		canvas.draw_set_transform_matrix(place * Transform2D(0.0, Vector2(-side, 1.0), 0.0, at))
-		canvas.draw_texture_rect(look.hand, Rect2(-hand * 0.5, hand), false)
+		canvas.draw_texture_rect(look.hand, Rect2(-hand * 0.5, hand), false, look.hand_tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)

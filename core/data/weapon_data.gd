@@ -67,6 +67,13 @@ enum DeliveryKind {
 ## rather than coded. One entry simply repeats.
 @export var melee_combo: Array[SwingPattern] = []
 
+## A shot a MELEE_SWEEP lets go when it lands: ONE a blow, however many the blow
+## hits, at a random other enemy anywhere in the arena. PIERCING and BOUNCING of
+## the weapon are the shot's.
+@export var thrown: ProjectileData
+## The shot's share of the blow's damage. It takes over the blow's crit.
+@export var thrown_share: float = 0.5
+
 ## Used when delivery is GROUND_STRIKE: the blasts it lays, one per attack,
 ## cycling through the list in order - so "a cross, then a long wave" is two
 ## entries. Each lands on the target, turned to face away from the wielder, and

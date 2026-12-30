@@ -7,10 +7,10 @@
 [ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
 [ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="ext_6"]
 [ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_7"]
-[ext_resource type="Resource" path="res://content/statuses/shock.tres" id="ext_8"]
-[ext_resource type="Resource" path="res://content/weapon_looks/cattle_prod.tres" id="ext_9"]
-[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_10"]
-[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_11"]
+[ext_resource type="Resource" path="res://content/weapon_looks/cattle_prod.tres" id="ext_8"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_9"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_10"]
+[ext_resource type="Resource" path="res://content/statuses/shock.tres" id="ext_11"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_12"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_13"]
 
@@ -35,7 +35,7 @@ base_interval = 0.6
 
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_6")
-status = ExtResource("ext_8")
+status = ExtResource("ext_11")
 base_chance = 1.0
 
 [sub_resource type="Resource" id="sub_6"]
@@ -47,20 +47,21 @@ strike_time = 0.36
 return_time = 0.38
 
 [sub_resource type="Resource" id="sub_7"]
-script = ExtResource("ext_11")
+script = ExtResource("ext_10")
 
 [sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_13")
 
 [resource]
-script = ExtResource("ext_10")
+script = ExtResource("ext_9")
 firing = SubResource("sub_4")
 spread = SubResource("sub_7")
 targeting = SubResource("sub_8")
 delivery = 1
 melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_6")])
+tags = Array[StringName]([&"elemental"])
 elemental = true
-look = ExtResource("ext_9")
+look = ExtResource("ext_8")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
 innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_5")])

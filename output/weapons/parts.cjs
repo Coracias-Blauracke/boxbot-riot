@@ -104,7 +104,7 @@ function render(paint,{hold,muzzle,hand='none',hand_at=hold}){
 }
 // Robots holding weapons, `cols` to a row: [{id,picture,layout}].
 async function preview(held,cols,file){
- const [body,foot,fist,trigger,support]=await Promise.all(['body','foot','hand_back','hand_trigger','hand_support'].map(n=>loadImage(`art/robots/base/${n}.png`)));
+ const [body,head,foot,fist,trigger,support]=await Promise.all(['body','head','foot','hand_back','hand_trigger','hand_support'].map(n=>loadImage(`art/robots/base/${n}.png`)));
  const Z=3,cw=500,ch=300,cv=createCanvas(cw*cols,ch*Math.ceil(held.length/cols)),g=cv.getContext('2d');
  g.fillStyle='#1c1f29';g.fillRect(0,0,cv.width,cv.height);
  held.forEach(({id,picture,layout},i)=>{
@@ -112,7 +112,8 @@ async function preview(held,cols,file){
   g.save();g.translate(x+90,y+150);g.scale(Z,Z);
   const fh=22*foot.height/foot.width,bw=60*body.width/body.height,fw=HAND*fist.width/fist.height;
   for(const s of [-11,11]){g.save();g.translate(s,28);g.scale(-1,1);g.drawImage(foot,-11,-fh/2,22,fh);g.restore()}
-  g.drawImage(body,-bw/2,-44,bw,60);g.translate(40,0);
+  for(const layer of [body,head])g.drawImage(layer,-bw/2,-44,bw,60);
+  g.translate(40,0);
   g.drawImage(picture,-layout.grip[0],-layout.grip[1],layout.length,picture.height/PX);
   g.translate(...layout.hand_at);
   if(layout.hand==='handle')g.rotate(Math.PI/2);

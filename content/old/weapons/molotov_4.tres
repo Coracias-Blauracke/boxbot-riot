@@ -49,6 +49,7 @@ firing = SubResource("sub_5")
 spread = SubResource("sub_6")
 targeting = SubResource("sub_7")
 projectile = ExtResource("ext_8")
+tags = Array[StringName]([&"elemental"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_4")])
 elemental = true
 look = ExtResource("ext_6")

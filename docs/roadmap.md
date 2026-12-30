@@ -15,9 +15,9 @@ share a screen. The players are box robots, the enemies are bugs of one nest.
 |---|---|
 | Run | 20 waves, 30 s growing to 65 s, a shop after each, victory and defeat, pause and restart |
 | Players | 1 to 4, keyboard and pads, lobby with character select |
-| Characters | 63, all on the same white robot; see [character_list.md](character_list.md) |
-| Weapons | 120 families in four tiers, all drawn; see [weapon_list.md](weapon_list.md) |
-| Items | 150 in five tiers; see [item_list.md](item_list.md) |
+| Characters | 63; Bank Shot and Pinball have their own look, the rest wear the white [B1 robot](art_guide.md#the-robot); see [character_list.md](character_list.md) |
+| Weapons | 123 families in four tiers, all drawn; see [weapon_list.md](weapon_list.md) |
+| Items | 150 in five tiers, the five bouncing ones drawn on the robot; see [item_list.md](item_list.md) |
 | Enemies | 16 species, all drawn and animated; see [enemy_list.md](enemy_list.md) |
 | Arena | 8 floors, each with its own wall and spawn mounds, one picked per run |
 | Statuses | bleed, burn, poison, slow, shock, corrode |
@@ -63,7 +63,7 @@ Method and findings are in [balance.md](balance.md).
 
 - Real bosses for waves 10 and 20. A Stiltfang stands in for them.
 - More enemy species. Special themed waves, once the ordinary ones are approved.
-- A look of its own for every character, and bought items drawn on the robot.
+- A look of its own for every other character, and for every other item on the robot.
 - Item icons.
 - Sound and music. There is none yet.
 - Saving progress. There is none yet.

@@ -205,6 +205,8 @@ static func _delivery_text(weapon: WeaponData) -> Array[String]:
 		WeaponData.DeliveryKind.SUMMON:
 			if weapon.summon != null:
 				texts.append(weapon.summon.describe())
+	if weapon.thrown != null:
+		texts.append("A blow that lands throws a spike at a random other enemy for %d%% damage" % roundi(weapon.thrown_share * 100.0))
 	for strike in weapon.strikes:
 		if strike == null:
 			continue

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CharacterData" format=3]
 
 [ext_resource type="Script" path="res://core/data/character_data.gd" id="1_character_data"]
-[ext_resource type="Resource" path="res://content/appearances/robot_base.tres" id="2_robot_base"]
+[ext_resource type="Resource" path="res://content/appearances/pinball.tres" id="2_appearance"]
 [ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="3_stat_modifier"]
 [ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="4_dynamic_effect"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="5_weapon_data"]
@@ -43,7 +43,7 @@ display_key = "CHAR_PINBALL"
 description_key = "CHAR_PINBALL_DESC"
 collider_radius = 24.0
 visual_radius = 32.0
-appearance = ExtResource("2_robot_base")
+appearance = ExtResource("2_appearance")
 base_stats = Array[ExtResource("3_stat_modifier")]([SubResource("stat_modifier_1"), SubResource("stat_modifier_2"), SubResource("stat_modifier_3")])
 innate_effects = Array[ExtResource("4_dynamic_effect")]([SubResource("effect_1"), SubResource("effect_2")])
 weapon_slots = 6

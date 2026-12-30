@@ -26,9 +26,9 @@ async function preview(name, {png, manifest}) {
     const width = 2048, height = 1536, margin = 128;
     const canvas = create_canvas((width + 2 * margin) * scale, (height + 2 * margin) * scale);
     const c = canvas.getContext('2d');
-    const [atlas, floor, body, foot, hand, scuttleback, archback, shinglehide] = await Promise.all([
+    const [atlas, floor, body, head, foot, hand, scuttleback, archback, shinglehide] = await Promise.all([
         load_image(png),
-        ...['floors/' + name + '/floor', 'robots/base/body', 'robots/base/foot', 'robots/base/hand_back',
+        ...['floors/' + name + '/floor', 'robots/base/body', 'robots/base/head', 'robots/base/foot', 'robots/base/hand_back',
             'enemies/scuttleback/walk', 'enemies/archback/crawl', 'enemies/shinglehide/walk']
             .map(file => load_image(path.join(art, file + '.png'))),
     ]);
@@ -112,7 +112,8 @@ async function preview(name, {png, manifest}) {
             c.drawImage(hand, 22, -9, 15, 17);
             c.restore();
         }
-        c.drawImage(body, -20, -44, 40, 60);
+        const bw = 60 * body.width / body.height;
+        for (const layer of [body, head]) c.drawImage(layer, -bw / 2, -44, bw, 60);
         c.restore();
     }
     function enemy(image, frames, h, x, y, frame) {

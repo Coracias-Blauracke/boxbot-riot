@@ -44,9 +44,9 @@ later, by simulation and by playing. Settled content is in `content/`, everythin
 | weapon | bounces | pace | grows with | its own effect | classes | state |
 |---|---|---|---|---|---|---|
 | Carom Pistol | 1 | a bit slower than one a second | Ranged, medium | none, the plain one | bouncy | in game |
-| The gambler (no name yet) | 1 | one a second, a bit faster than the Carom Pistol | Ranged, low: 30% | a 20% chance that a bounce is not used up, +5% a tier, so 35% at tier IV | bouncy | agreed |
-| The elemental ball (no name yet) | 1 | slow, one in 1.5 s | Elemental, medium: 60% | a 33% chance on every hit to put ONE random status on the enemy: burn, slow or shock | bouncy, elemental | agreed |
-| Spike knuckles (no name yet) | 1 | open | Melee, medium; the spike less than the blow | a melee weapon: every blow that lands, however many it hits, throws ONE spike at a random other enemy, and the spike bounces on to one more | bouncy, fist | agreed |
+| Lucky Break | 1 | one a second, a bit faster than the Carom Pistol | Ranged, low: 30% | a 20% chance that a bounce is not used up, +5% a tier, so 35% at tier IV | bouncy | in game |
+| Tri Core Cannon | 1 | slow, one in 1.5 s | Elemental, medium: 60% | a 33% chance on every hit to put ONE random status on the enemy: burn, slow or shock | bouncy, elemental | in game |
+| Spike Knuckles | 1 | a bit slower than one a second | Melee, medium: 70%; the spike deals half of the blow | a melee weapon: every blow that lands, however many it hits, throws ONE spike at a random other enemy, and the spike bounces on to one more | bouncy, fist | in game |
 
 The chance not to use up a bounce stops at 80%: with Mirror Hull and
 Homing Core a shot at 100% would never end.
@@ -60,10 +60,10 @@ Homing Core a shot at 100% would never end.
 | Instead it gives more damage after a bounce: 2, 4, 6, 8, 10% at 2 to 6 weapons. | in game |
 | From 3 weapons a hit has a 1% chance to heal 1 HP, at 6 weapons 2%. No limit a second. If tests show it heals too much, 1% at 6. | in game |
 | That bonus works on hits after a bounce only and multiplies the finished hit. Classes are meant to be subtle. | in game |
-| New class `fist`: a little armour and a little dodge. Servo Fists, Brass Knuckles, Combo Gloves and the spike knuckles carry it. | agreed |
-| Its steps: +1 Armor at 2, +2% Dodge at 3, +1 Armor at 4, +2% Dodge at 5, +1 Armor and +2% Dodge at 6. | agreed |
-| New class `elemental`, for the weapons that grow with Elemental Damage. | agreed |
-| Its steps: +1 Elemental Damage at 2, 4 and 6, +3% Status Chance at 3 and 5. | agreed |
+| New class `fist`: a little armour and a little dodge. Servo Fists, Brass Knuckles, Combo Gloves and the Spike Knuckles carry it. | in game |
+| Its steps: +1 Armor at 2, +2% Dodge at 3, +1 Armor at 4, +2% Dodge at 5, +1 Armor and +2% Dodge at 6. | in game |
+| New class `elemental`, for the weapons that grow with Elemental Damage. | in game |
+| Its steps: +1 Elemental Damage at 2, 4 and 6, +3% Status Chance at 3 and 5. | in game |
 
 ### Items
 
@@ -82,6 +82,10 @@ Homing Core a shot at 100% would never end.
 - **The combination**: Mirror Hull and Homing Core while standing next to a boss send a shot
   boss, player, boss. Taking both is what repairs the weak side of the build.
 
+What each looks like on the robot: a belt of rubber balls (Ricochet Kit), a car's wing
+mirrors (Mirror Hull), a radar dish on a corner of the head for each copy (Tracking Chip), a
+sight in the far eye (Homing Core), the head on a spring (Spare Spring).
+
 ### Characters
 
 | point | state |
@@ -98,7 +102,7 @@ Homing Core a shot at 100% would never end.
 
 | point | state |
 |---|---|
-| A melee blow can let go a projectile. | agreed |
+| A melee blow can let go a projectile. | in game |
 | The player chooses the starting weapon after the character, in the lobby. For the whole game; today every character has one fixed weapon. | agreed |
 | Each character has its own list to choose from, tier I weapons, generous: 6 to 10, fewer where the character is about one idea. | agreed |
 | The choice is a grid of tiles in two parts with a heading each: Melee Weapons first, Ranged Weapons below. Whatever does not strike by hand counts as ranged. | agreed |

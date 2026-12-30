@@ -226,6 +226,8 @@ func _validate(path: String) -> void:
 		_validate_pickup(path, resource)
 	elif resource is AppearanceData:
 		_validate_appearance(path, resource)
+	elif resource is AppearanceLayer:
+		_validate_layers(path, [resource])
 	elif resource is FlipbookData:
 		_validate_flipbook(path, resource)
 	elif resource is CharacterData:
@@ -373,6 +375,10 @@ func _validate_weapon(path: String, weapon: WeaponData) -> void:
 			_validate_blast(path, "strikes[%d]" % i, weapon.strikes[i])
 	if weapon.projectile != null:
 		_validate_flight(path, weapon.projectile)
+	if weapon.thrown != null:
+		_validate_flight(path, weapon.thrown)
+		if weapon.delivery != WeaponData.DeliveryKind.MELEE_SWEEP:
+			_errors.append("%s : only a melee blow throws something as it lands" % path)
 
 func _validate_summon(path: String, weapon: WeaponData) -> void:
 	var summon := weapon.summon
@@ -724,6 +730,7 @@ func _validate_item(path: String, item: ItemData) -> void:
 
 	_validate_modifiers(path, item.static_stats)
 	_validate_effects(path, item.dynamic_effects)
+	_validate_layers(path, item.worn)
 
 ## Merging walks `upgrades_into` until it runs out, so a chain that loops back
 ## on itself is an infinite one. Nothing at runtime would catch it: the game
@@ -1055,6 +1062,12 @@ func _validate_appearance(path: String, look: AppearanceData) -> void:
 		_errors.append("%s : hand_height must be positive" % path)
 	if (look.hand_trigger != null or look.hand_support != null) and look.open_hand_height <= 0.0:
 		_errors.append("%s : open_hand_height must be positive" % path)
+	_validate_layers(path, look.layers)
+
+func _validate_layers(path: String, layers: Array[AppearanceLayer]) -> void:
+	for layer in layers:
+		if layer == null or layer.picture == null or layer.height <= 0.0 or layer.slot.is_empty():
+			_errors.append("%s : a layer needs a picture, a height and a slot" % path)
 
 func _validate_entity(path: String, entity: EntityData) -> void:
 	if entity.display_key.is_empty():

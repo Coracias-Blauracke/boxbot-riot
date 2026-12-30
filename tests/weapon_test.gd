@@ -74,6 +74,9 @@ func _initialize() -> void:
 	_test_a_ricochet_is_told_apart()
 	_test_a_bounce_picks_its_target()
 	_test_the_bouncing_build()
+	_test_the_new_bouncing_weapons()
+	_test_one_status_of_several()
+	_test_the_fist_and_elemental_classes()
 	_test_an_elemental_weapon_reads_elemental_damage()
 	_test_every_family_is_whole()
 
@@ -118,6 +121,7 @@ func _finish() -> void:
 	# Needs a live tree, which there is none of before the first frame.
 	await process_frame
 	_test_a_shot_bounces_off_its_shooter()
+	_test_a_blow_throws_one_spike()
 
 	print("\n=== RESULT: %d passed, %d failed ===" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
@@ -440,6 +444,115 @@ func _test_the_bouncing_build() -> void:
 	_check("a hit in a hundred heals", gunner.stats.get_stat(StatTypes.Stat.LIFESTEAL), 0.01)
 	_check_bool("a bounce hits a little harder", hit.call(gunner, 100.0, 1) >= 104.0, true)
 	_check("a first hit does not", hit.call(gunner, 100.0, 0), 100.0)
+
+func _family(id: String, tier: int) -> WeaponData:
+	return load("res://content/weapons/%s_%d.tres" % [id, tier]) as WeaponData
+
+func _test_the_new_bouncing_weapons() -> void:
+	for tier in range(1, 5):
+		var dice := WeaponModel.new(_family("lucky_break", tier))
+		_check("Lucky Break %d keeps a bounce" % tier, dice.stats.get_stat(StatTypes.Stat.BOUNCE_KEEP), 0.15 + 0.05 * tier)
+		for id: String in ["carom_pistol", "lucky_break", "tri_core_cannon", "spike_knuckles"]:
+			_check("%s %d starts with one bounce" % [id, tier],
+				WeaponModel.new(_family(id, tier)).stats.get_stat(StatTypes.Stat.BOUNCING), 1.0)
+	_check_int("the cannon deals elemental damage", _family("tri_core_cannon", 1).own_damage_type(), StatTypes.DamageType.ELEMENTAL)
+
+func _bug_at(world: WorldModel, at: Vector2) -> Enemy:
+	var data := load("res://content/enemies/stiltfang.tres") as EnemyData
+	var bug := (load("res://scenes/actors/enemy.tscn") as PackedScene).instantiate() as Enemy
+	bug.bind(EntityModel.new(data), data, world)
+	bug.position = at
+	root.add_child(bug)
+	return bug
+
+func _spikes() -> Array:
+	return root.get_children().filter(func(node: Node) -> bool: return node is Projectile)
+
+## Spike Knuckles: one spike a blow, however many it lands on, and never at
+## whoever was struck.
+func _test_a_blow_throws_one_spike() -> void:
+	var world := WorldModel.new()
+	var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
+	var chassis := load("res://content/old/characters/standard_unit.tres") as CharacterData
+	player.bind(EntityModel.new(chassis), chassis, world)
+	root.add_child(player)
+	player.model.rng = RunRandom.new(4)
+	var near := _bug_at(world, Vector2(100.0, 0.0))
+	var fist := Weapon.new()
+	fist.bind(_family("spike_knuckles", 1), player)
+	fist.model.rng = player.model.rng
+	root.add_child(fist)
+
+	fist._start_swing(fist.model.build_shot(fist.data))
+	fist._land_swing_hit(near, Vector2.ZERO)
+	_check_int("nobody else to throw at", _spikes().size(), 0)
+
+	var beside := _bug_at(world, Vector2(100.0, 40.0))
+	var far := _bug_at(world, Vector2(-600.0, 0.0))
+	fist._cancel_swing()
+	var shot := fist.model.build_shot(fist.data)
+	fist._start_swing(shot)
+	fist._land_swing_hit(near, Vector2.ZERO)
+	fist._land_swing_hit(beside, Vector2.ZERO)
+	_check_int("one spike for a blow that hit two", _spikes().size(), 1)
+	var spike: Projectile = _spikes()[0]
+	_check("half as strong as the blow", spike.snapshot.amount, shot.amount * 0.5)
+	_check_int("it is a melee hit", spike.snapshot.damage_type, StatTypes.DamageType.MELEE)
+	_check_int("with a bounce left", spike.bounce_left, 1)
+	_check_bool("it leaves the struck one alone", spike._already_hit.has(near.model), true)
+	var towards: Array = [beside, far].map(
+		func(bug: Actor) -> float: return absf(spike.direction.angle_to(bug.global_position - near.global_position)))
+	_check("and flies straight at another", towards.min(), 0.0)
+	spike.free()
+
+	fist._cancel_swing()
+	fist._start_swing(fist.model.build_shot(fist.data))
+	fist._land_swing_hit(near, Vector2.ZERO)
+	_check_int("the next blow throws again", _spikes().size(), 1)
+	for node: Node in _spikes() + [fist, near, beside, far, player]:
+		node.free()
+
+## The Tri Core Cannon's: one of three, never two at once, a third of the time.
+func _test_one_status_of_several() -> void:
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	var effect: DynamicEffect = _family("tri_core_cannon", 1).innate_effects[0]
+	var cannon := _in_hands_of(holder, [effect], true)
+	var seen := {}
+	var landed := 0
+	for roll in 600:
+		var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO, 1000.0)
+		bug.rng = holder.rng
+		bug.apply_damage(_shot_from(cannon).to_damage_event())
+		var on_it: Array = ["burn", "slow", "shock"].filter(
+			func(id: String) -> bool: return bug.statuses.has(StringName(id)))
+		landed += on_it.size()
+		for id: String in on_it:
+			seen[id] = seen.get(id, 0) + 1
+		if on_it.size() > 1:
+			_check_int("never two from one hit", on_it.size(), 1)
+	_check_bool("a third of the hits (%d of 600)" % landed, landed > 160 and landed < 236, true)
+	_check_int("any of the three", seen.size(), 3)
+	for id: String in seen:
+		_check_bool("%s as often as the others (%d)" % [id, seen[id]], seen[id] > 40, true)
+	_check_bool("the card names them", effect.describe(EffectInstance.new(effect, null, 1)).contains("burn, slow or shock"), true)
+
+func _test_the_fist_and_elemental_classes() -> void:
+	var bonus := func(id: String, count: int, stat: StatTypes.Stat) -> float:
+		var holder := EntityModel.new()
+		holder.stats.add_modifier(StatTypes.Stat.WEAPON_SLOTS, StatTypes.Modifier.BASE, 6.0, &"hands")
+		holder.weapon_classes = load("res://content/weapons/classes/default_classes.tres")
+		for copy in count:
+			holder.add_weapon(_family(id, 1))
+		return holder.stats.get_stat(stat)
+	var armor := [0.0, 1.0, 1.0, 2.0, 2.0, 3.0]
+	var dodge := [0.0, 0.0, 0.02, 0.02, 0.04, 0.06]
+	var elemental := [0.0, 1.0, 1.0, 2.0, 2.0, 3.0]
+	var chance := [0.0, 0.0, 0.03, 0.03, 0.06, 0.06]
+	for i in 6:
+		_check("%d fists: armor" % (i + 1), bonus.call("spike_knuckles", i + 1, StatTypes.Stat.ARMOR), armor[i])
+		_check("%d fists: dodge" % (i + 1), bonus.call("spike_knuckles", i + 1, StatTypes.Stat.DODGE), dodge[i])
+		_check("%d elemental: damage" % (i + 1), bonus.call("tri_core_cannon", i + 1, StatTypes.Stat.ELEMENTAL_DAMAGE), elemental[i])
+		_check("%d elemental: status chance" % (i + 1), bonus.call("tri_core_cannon", i + 1, StatTypes.Stat.STATUS_CHANCE), chance[i])
 
 func _test_an_elemental_weapon_reads_elemental_damage() -> void:
 	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)

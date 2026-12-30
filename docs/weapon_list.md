@@ -1,8 +1,8 @@
 # Weapon list
 
-120 families of four tiers. The tables are written by `tools/build_weapons.gd` from
+123 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far the Carom Pistol alone; the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far the Carom Pistol, Lucky Break, Tri Core Cannon and Spike Knuckles; the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -33,6 +33,8 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `blade` | MELEE_DAMAGE, CRIT_CHANCE |
 | `bouncy` | damage after a bounce, a little LIFESTEAL |
 | `bloody` | BLEED_CHANCE, BLEED_DAMAGE |
+| `fist` | ARMOR, DODGE |
+| `elemental` | ELEMENTAL_DAMAGE, STATUS_CHANCE; on every weapon whose damage is elemental |
 
 A class bonus lands on the holder and reaches every weapon they carry, so prefer stats that
 only that class uses.
@@ -101,11 +103,14 @@ a small `share`. One activation rolls one crit.
 | Coil Lance | 31 / 48 / 74 / 115 | 1.9 s | 28 | Charges in your hand, then goes through everything. |
 | Laser Sight | 6 / 9 / 14 / 22 | 1 s | 18 | A thin red line that never misses. |
 
-### Ricochet (3)
+### Ricochet (6)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
 | Carom Pistol | 5 / 8 / 12 / 19 | 1.25 s | 16 | Every round finds one more. |
+| Lucky Break | 5 / 8 / 12 / 19 | 1.1 s | 18 | Two dice in its side: a bounce may not be used up. |
+| Tri Core Cannon | 8 / 12 / 19 / 30 | 1.5 s | 20 | Fire, ice or lightning, whichever comes up. |
+| Spike Knuckles | 16 / 25 / 38 / 60 | 1.15 s | 18 | Every blow that lands sends a spike off to somebody else. |
 | Trick Pistol | 5 / 8 / 12 / 19 | 1.1 s | 16 | Weak on the first bug, three times as strong after a bounce. |
 | Echo Rifle | 13 / 20 / 31 / 48 | 1.5 s | 20 | Heavy round, one bounce, no strength lost. |
 
@@ -255,4 +260,3 @@ a small `share`. One activation rolls one crit.
 
 - Take more projectiles, or more knockback, from an item or a class: there is no such stat.
 - Set down a machine and hit things itself. A turret or drone weapon only places machines.
-- Let go a projectile with a melee blow.

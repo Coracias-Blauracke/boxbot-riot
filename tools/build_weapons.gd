@@ -44,7 +44,7 @@ const KNOWN: Array[StringName] = [
 	&"id", &"note", &"tags", &"dmg", &"every", &"delay", &"price", &"range", &"crit", &"crit_x", &"el", &"share", &"also",
 	&"cone", &"fan", &"ring", &"spread", &"pierce", &"bounce", &"burst", &"windup", &"lead", &"heat", &"target",
 	&"shot", &"shot_id", &"beam", &"swing", &"orbit", &"machine", &"strike", &"at_self", &"pulses", &"scatter",
-	&"fx", &"stats", &"falloff", &"recoil", &"kick", &"look", &"build",
+	&"fx", &"stats", &"stats_per_tier", &"throw", &"falloff", &"recoil", &"kick", &"look", &"build",
 ]
 
 var _check_only := false
@@ -130,7 +130,7 @@ func _title(id: String) -> String:
 	return id.capitalize().replace("Smg", "SMG")
 
 func _weapon(family: Dictionary, tier: int, shot: ProjectileData) -> WeaponData:
-	var weapon := _armed(family, damage_at(family, tier), shot)
+	var weapon := _armed(_grown(family, tier), damage_at(family, tier), shot)
 	weapon.display_key = "WEAPON_%s_%s" % [String(family["id"]).to_upper(), ROMAN[tier - 1]]
 	weapon.tier = tier
 	weapon.base_price = price_at(family, tier)
@@ -151,6 +151,16 @@ func _weapon(family: Dictionary, tier: int, shot: ProjectileData) -> WeaponData:
 		summon.weapon.base_price = weapon.base_price
 		weapon.summon = summon
 	return weapon
+
+## The row with what a tier adds to its `stats`.
+func _grown(family: Dictionary, tier: int) -> Dictionary:
+	if not family.has("stats_per_tier"):
+		return family
+	var row := family.duplicate()
+	row["stats"] = (family.get("stats", {}) as Dictionary).duplicate()
+	for name: String in family["stats_per_tier"]:
+		row["stats"][name] = snappedf(row["stats"].get(name, 0.0) + family["stats_per_tier"][name] * (tier - 1), 0.001)
+	return row
 
 ## A weapon as its row describes it, before it has a name, a tier or a price.
 func _armed(row: Dictionary, damage: int, shot: ProjectileData) -> WeaponData:
@@ -208,6 +218,9 @@ func _armed(row: Dictionary, damage: int, shot: ProjectileData) -> WeaponData:
 		WeaponData.DeliveryKind.MELEE_SWEEP:
 			for blow: Dictionary in row["swing"]:
 				weapon.melee_combo.append(_swing(blow))
+			if row.has("throw"):
+				weapon.thrown = shot
+				weapon.thrown_share = row["throw"]
 		WeaponData.DeliveryKind.ORBIT:
 			var ring: Dictionary = row["orbit"]
 			weapon.orbit = OrbitData.new()
@@ -344,6 +357,12 @@ func _effect(row: Array, own: StatTypes.Stat) -> DynamicEffect:
 			status.base_chance = row[2]
 			status.stacks = row[3] if row.size() > 3 else 1
 			return status
+		"any_status":
+			var drawn := EffectRandomStatusOnHit.new()
+			for id: String in row[1]:
+				drawn.statuses.append(load("res://content/statuses/%s.tres" % id))
+			drawn.base_chance = row[2]
+			return drawn
 		"vs":
 			var versus := EffectDamageVersusStatus.new()
 			versus.status_id = row[1]

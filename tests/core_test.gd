@@ -198,6 +198,11 @@ func _initialize() -> void:
 	_test_the_two_feet_take_turns()
 	_test_steps_follow_distance_not_time()
 	_test_a_drawn_part_keeps_its_texture_shape()
+	_test_robot_base_layers()
+	_test_characters_with_a_look_of_their_own()
+	_test_the_top_counts_what_is_worn()
+	_test_bought_items_show_on_the_robot()
+	_test_the_bouncing_items_have_a_look()
 	_test_the_body_squashes_after_each_footfall()
 	_test_the_authored_robot_is_drawable()
 	_test_a_flipbook_steps_through_its_frames_by_distance()
@@ -4220,6 +4225,107 @@ func _test_a_drawn_part_keeps_its_texture_shape() -> void:
 	_check("width follows the texture", look.body_size().x, 35.0)
 	look.body_offset = Vector2(0.0, -12.0)
 	_check("the top of the body is above the collider", look.top(), -47.0)
+
+func _test_robot_base_layers() -> void:
+	var look := load("res://content/appearances/robot_base.tres") as AppearanceData
+	_check_bool("the base has both shell layers", look.body != null and look.head != null, true)
+	if look.body == null or look.head == null:
+		return
+	_check_bool("the head is a separate texture", look.head != look.body, true)
+	_check_bool("both layers use the same frame", look.head.get_size() == look.body.get_size(), true)
+	_check("the assembled robot keeps its body height", look.body_size().y, 60.0)
+	# Anything but a whole mipmap step is blurred when the game shrinks it.
+	_check("the head is four pixels a unit", look.head.get_height() / look.body_height, 4.0)
+	_check("so is the foot", look.foot.get_width() / look.foot_width, 4.0)
+	_check_bool("the head has mipmaps", look.head.get_image().has_mipmaps(), true)
+	_check_bool("so has the foot", look.foot.get_image().has_mipmaps(), true)
+
+func _test_characters_with_a_look_of_their_own() -> void:
+	var base := load("res://content/appearances/robot_base.tres") as AppearanceData
+	for id: String in ["bank_shot", "pinball"]:
+		var character := load("res://content/characters/%s.tres" % id) as CharacterData
+		var look := character.appearance
+		_check_bool("%s has a head and a torso of its own" % id,
+			look.head != base.head and look.body != base.body, true)
+		_check_bool("%s stands in the frame of the base" % id,
+			look.head.get_size() == base.head.get_size() and look.body.get_size() == base.body.get_size(), true)
+		_check("%s walks like the base" % id, look.step_length, base.step_length)
+		_check_bool("%s has its own feet and hands" % id,
+			look.foot_tint != Color.WHITE and look.hand_tint != Color.WHITE, true)
+		var slots: Array[StringName] = []
+		for layer in look.layers:
+			_check("%s: %s is four pixels a unit" % [id, layer.slot],
+				layer.picture.get_height() / layer.height, 4.0)
+			_check_bool("%s: %s has mipmaps" % [id, layer.slot], layer.picture.get_image().has_mipmaps(), true)
+			_check_bool("%s: one thing on %s" % [id, layer.slot], layer.slot in slots, false)
+			slots.append(layer.slot)
+		_check_bool("%s has two eyes" % id, &"near_eye" in slots and &"far_eye" in slots, true)
+
+func _worn_on(slot: StringName, lift: float = 0.0, from_copy: int = 1) -> ItemData:
+	var layer := AppearanceLayer.new()
+	layer.slot = slot
+	layer.head_lift = lift
+	layer.from_copy = from_copy
+	var item := ItemData.new()
+	item.worn = [layer]
+	return item
+
+func _test_bought_items_show_on_the_robot() -> void:
+	var own := AppearanceLayer.new()
+	own.slot = &"crown"
+	var look := AppearanceData.new()
+	look.layers = [own]
+	var holder := EntityModel.new()
+	_check_bool("nothing bought, nothing changed", look.wearing(holder.items) == look, true)
+
+	var hat := _worn_on(&"crown")
+	holder.add_item(hat)
+	_check_bool("an item takes the slot of what the character came with",
+		look.wearing(holder.items).layers == hat.worn, true)
+	_check_bool("without touching the look others share", look.layers == [own], true)
+	holder.remove_item(hat)
+	_check_bool("and gives it back when it is sold", look.wearing(holder.items) == look, true)
+
+	var spring := _worn_on(&"neck", 9.0)
+	var scarf := _worn_on(&"neck")
+	holder.add_item(spring)
+	_check("a spring lifts the head", look.wearing(holder.items).head_lift(), 9.0)
+	_check("and the top with it", look.wearing(holder.items).top(), look.top() - 9.0)
+	holder.add_item(scarf)
+	_check("another thing on the neck puts it back down", look.wearing(holder.items).head_lift(), 0.0)
+	holder.add_item(spring)
+	_check("the last bought shows, a second copy too", look.wearing(holder.items).head_lift(), 9.0)
+	holder.remove_item(spring, 2)
+	_check("selling it puts the head down as well", look.wearing(holder.items).head_lift(), 0.0)
+	_check_bool("and shows what it covered", look.wearing(holder.items).layers.has(scarf.worn[0]), true)
+
+	var second := _worn_on(&"front_corner", 0.0, 2)
+	var version := holder.items.version
+	holder.add_item(second)
+	_check_bool("whoever draws it is told", holder.items.version != version, true)
+	_check_bool("one copy does not show the second", look.wearing(holder.items).layers.has(second.worn[0]), false)
+	holder.add_item(second)
+	_check_bool("two do", look.wearing(holder.items).layers.has(second.worn[0]), true)
+
+func _test_the_bouncing_items_have_a_look() -> void:
+	for id: String in ["ricochet_kit", "mirror_hull", "tracking_chip", "homing_core", "spare_spring"]:
+		var item := load("res://content/items/%s.tres" % id) as ItemData
+		_check_bool("%s shows on the robot" % id, item.worn.is_empty(), false)
+		for layer in item.worn:
+			_check("%s is four pixels a unit" % layer.slot, layer.picture.get_height() / layer.height, 4.0)
+			_check_bool("%s has mipmaps" % layer.slot, layer.picture.get_image().has_mipmaps(), true)
+
+func _test_the_top_counts_what_is_worn() -> void:
+	var look := AppearanceData.new()
+	look.body_height = 60.0
+	look.body_offset = Vector2(0.0, -14.0)
+	var hat := AppearanceLayer.new()
+	hat.offset = Vector2(0.0, -35.0)
+	hat.height = 20.0
+	look.layers = [hat]
+	_check("a hat raises the top", look.top(), -59.0)
+	hat.offset = Vector2.ZERO
+	_check("a thing on the body does not", look.top(), -44.0)
 
 ## The squash answers the FEET: nothing at a footfall, deepest partway into the
 ## step, then a smaller stretch - and nothing at all standing still.

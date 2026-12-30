@@ -9,6 +9,9 @@ A bundle of stat lines is a `.tres` and no code. A behaviour is one of the class
 a new one. Damage lands in whole points and the weakest enemies have 2 HP, so +1 damage on
 a fast weapon is a lot.
 
+`worn` is what the robot wears for it, drawn by `output/robot_items/draw.cjs`; see the
+[art guide](art_guide.md#what-an-item-looks-like). Empty is an item that shows nowhere.
+
 `max_copies` limits how many one player may hold; at the limit the item leaves their shop until
 they sell one. 0, the default, is no limit.
 

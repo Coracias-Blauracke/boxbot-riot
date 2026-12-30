@@ -88,6 +88,8 @@ var _target_depth: float = INF
 ## that turned to the next bug whenever its own died cleared everything round the
 ## wielder in one attack.
 var _swing_target: Actor
+## Whether the blow under way has let its shot go, see WeaponData.thrown.
+var _has_thrown := false
 
 func _init() -> void:
 	# The drawings are four pixels a unit, so a weapon can be shown at 4K and on
@@ -546,6 +548,7 @@ func _start_swing(shot: ShotSnapshot) -> void:
 	_update_swing_depth(0.0)
 	_swing_phases = _swing.phase_durations(model.combined_stat(StatTypes.Stat.ATTACK_SPEED))
 	_swing_hits.clear()
+	_has_thrown = false
 
 	model.counters.add(CounterTypes.Counter.MELEE_SWINGS)
 	if wielder.model != null:
@@ -705,6 +708,9 @@ func _land_swing_hit(enemy: Actor, from: Vector2) -> void:
 
 	var damage := _swing_snapshot.to_damage_event(0.0, retained)
 	enemy.model.apply_damage(damage)
+	if data.thrown != null and not _has_thrown:
+		_has_thrown = true
+		_throw_from(enemy)
 
 	if _swing.knockback > 0.0:
 		var away := enemy.global_position - from
@@ -719,6 +725,24 @@ func _land_swing_hit(enemy: Actor, from: Vector2) -> void:
 		# Over the tool as well as the bug, or the blade hides it.
 		spark.z_index = wielder.z_index + 1
 		wielder.get_parent().add_child(spark)
+
+## Lets the blow's shot go from `struck`, which it leaves alone.
+func _throw_from(struck: Actor) -> void:
+	var others := _living_enemies().filter(func(enemy: Actor) -> bool: return enemy != struck)
+	if others.is_empty():
+		return
+	var target: Actor = others[model.rng.randi_in(RunRandom.Stream.COMBAT, 0, others.size() - 1)]
+	var projectile := PROJECTILE_SCENE.instantiate() as Projectile
+	projectile.launch(
+		data.thrown, _swing_snapshot.scaled(data.thrown_share), target.global_position - struck.global_position,
+		roundi(model.combined_stat(StatTypes.Stat.PIERCING)), roundi(model.combined_stat(StatTypes.Stat.BOUNCING)),
+		model.combined_stat(StatTypes.Stat.PROJECTILE_SPEED),
+		wielder.world, wielder.hostile_group, wielder.attack_layer, wielder.attack_mask
+	)
+	projectile.ricochet(model.combined_stat(StatTypes.Stat.BOUNCE_SEEK), model.combined_stat(StatTypes.Stat.BOUNCE_KEEP))
+	projectile.leave_alone(struck.model)
+	projectile.global_position = struck.global_position
+	wielder.get_parent().add_child(projectile)
 
 ## Seconds the flash at the barrel lasts. Three frames: long enough to be seen,
 ## short enough that a gun firing ten times a second flickers, not glows.
@@ -817,5 +841,5 @@ func _draw_hand(at: Vector2, along: float, mirror: float) -> void:
 	var flipped := Transform2D(Vector2(1.0, 0.0), Vector2(0.0, mirror), Vector2.ZERO)
 	var turned := Transform2D(look.hand_turn_for(data.look.hold), data.look.hand_offset)
 	draw_set_transform_matrix(placed * flipped * turned)
-	draw_texture_rect(picture, Rect2(-size * 0.5, size), false)
+	draw_texture_rect(picture, Rect2(-size * 0.5, size), false, look.hand_tint)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

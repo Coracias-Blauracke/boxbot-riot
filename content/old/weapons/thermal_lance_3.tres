@@ -67,6 +67,7 @@ targeting = SubResource("sub_9")
 delivery = 1
 melee_combo = Array[ExtResource("ext_8")]([SubResource("sub_7")])
 upgrades_into = ExtResource("ext_15")
+tags = Array[StringName]([&"elemental"])
 elemental = true
 look = ExtResource("ext_11")
 collider_radius = 13.0

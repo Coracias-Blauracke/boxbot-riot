@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" path="res://core/data/item_data.gd" id="1_item_data"]
 [ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_stat_modifier"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Resource" path="res://content/item_looks/tracking_chip_rear_corner.tres" id="tracking_chip_rear_corner"]
+[ext_resource type="Resource" path="res://content/item_looks/tracking_chip_front_corner.tres" id="tracking_chip_front_corner"]
 
 [sub_resource type="Resource" id="stat_modifier_1"]
 script = ExtResource("2_stat_modifier")
@@ -16,3 +19,4 @@ static_stats = Array[ExtResource("2_stat_modifier")]([SubResource("stat_modifier
 display_key = "ITEM_TRACKING_CHIP"
 tier = 2
 base_price = 30
+worn = Array[ExtResource("appearance_layer")]([ExtResource("tracking_chip_rear_corner"), ExtResource("tracking_chip_front_corner")])

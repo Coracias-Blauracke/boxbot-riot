@@ -15,12 +15,19 @@ extends RefCounted
 var _quantities: Dictionary = {}   # ItemData -> int
 var _handles: Dictionary = {}      # ItemData -> Array[Array[int]] (handles per copy)
 var _instances: Dictionary = {}    # ItemData -> Array[EffectInstance]
+var _bought: Array[ItemData] = []  # the last bought last
+
+## Goes up whenever what is held changes, for whoever draws it.
+var version: int = 0
 
 func add_item(host: EntityModel, item: ItemData, quantity: int = 1) -> void:
 	if item == null or quantity <= 0:
 		return
 
 	_quantities[item] = _quantities.get(item, 0) + quantity
+	_bought.erase(item)
+	_bought.append(item)
+	version += 1
 
 	# Each copy gets its own set of handles so that selling ONE unit removes
 	# exactly that unit's modifiers rather than the whole stack.
@@ -44,6 +51,7 @@ func remove_item(host: EntityModel, item: ItemData, quantity: int = 1) -> void:
 
 	var actual: int = mini(_quantities[item], quantity)
 	_quantities[item] -= actual
+	version += 1
 
 	for _i in actual:
 		var copy_handles: Array = (_handles[item] as Array).pop_back()
@@ -53,6 +61,7 @@ func remove_item(host: EntityModel, item: ItemData, quantity: int = 1) -> void:
 	if _quantities[item] <= 0:
 		_quantities.erase(item)
 		_handles.erase(item)
+		_bought.erase(item)
 		_clear_effects(host, item)
 	else:
 		_sync_effects(host, item)
@@ -62,6 +71,10 @@ func get_quantity(item: ItemData) -> int:
 
 func get_all() -> Dictionary:
 	return _quantities.duplicate()
+
+## Everything held, by when a copy of it was last bought.
+func in_order_bought() -> Array[ItemData]:
+	return _bought.duplicate()
 
 ## Every copy of everything held.
 func count() -> int:

@@ -63,6 +63,7 @@ spread = SubResource("sub_8")
 targeting = SubResource("sub_9")
 delivery = 2
 beam = SubResource("sub_4")
+tags = Array[StringName]([&"elemental"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_5")])
 elemental = true
 look = ExtResource("ext_9")

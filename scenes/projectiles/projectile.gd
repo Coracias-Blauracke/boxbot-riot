@@ -114,6 +114,10 @@ func ricochet(seek: float, keep: float) -> void:
 	_seek_chance = seek
 	_keep_chance = minf(keep, StatTypes.CAPS[StatTypes.Stat.BOUNCE_KEEP])
 
+## Somebody it goes past as if it had hit them already.
+func leave_alone(target: EntityModel) -> void:
+	_already_hit.append(target)
+
 ## Starts this shot `length` in front of the fist, at the end of the barrel. It
 ## still ends where the wielder's range does and hurts by the distance from the
 ## fist, and its first step reaches back down the barrel: a bug pressed up
@@ -290,7 +294,7 @@ func _break_up(struck: EntityModel) -> void:
 		)
 		fragment.dress(_size * 0.7, _trail_length * 0.5)
 		if struck != null:
-			fragment._already_hit.append(struck)
+			fragment.leave_alone(struck)
 		fragment.position = position
 		get_parent().add_child.call_deferred(fragment)
 

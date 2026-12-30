@@ -34,6 +34,9 @@ Run every script from the project root:
 | the enemy palette | `node output/enemies/palettes/loess.cjs` | the palette sheet |
 | a weapon | `node output/weapons/<family>/draw.cjs` | its picture and `layout.json` |
 | all weapons in hand | `node output/weapons/lineup.cjs` | the weapon lineup |
+| the robot base | `node output/robot_base/draw.cjs` | head, torso, foot, assembled preview and the V4 slot map |
+| a character's look | `node output/robot_looks/draw.cjs [look]` | its head, torso, layers and `content/appearances/<look>.tres` |
+| items on the robot | `node output/robot_items/draw.cjs` | `art/robots/items/` and `content/item_looks/` |
 | the robot's hands | `node output/robot_base/hands/draw.cjs` | the hand pictures |
 | a floor | `node output/floors/desert/draw.cjs [floor]` | `floor.png` |
 | its wall | `node output/floors/desert/walls/draw.cjs [floor]` | `walls.png`, `walls.json` |
@@ -139,6 +142,50 @@ world units; the atlas is drawn at 2 pixels each.
 
 ## The robot
 
-Every character wears the same white base for now: a body, two feet and a hand at each
+Bank Shot and Pinball have looks of their own. Every other character wears the same white
+base: a body, two feet and a hand at each
 weapon, drawn as separate floating parts (`AppearanceData`). It is a template. Characters
 get looks of their own later, so nothing else may be drawn as white as it is.
+
+The B1 body faces right at 45 degrees. The bare head (`head.png`) and torso
+(`body.png`) in `art/robots/base/` use separate textures with the same transparent
+frame. Keep the padding on both layers. `RobotFigure` draws them in one rectangle
+so the gap survives movement and mirroring. The foot texture faces left.
+`output/robot_base/empty_base.png` is the assembled preview for the lineup.
+Keep facial features and other decorations out of the base layers.
+
+Draw every robot part at 4 pixels a world unit with an outline of 1.55 units, and set
+`mipmaps/generate=true` in its `.import`. The game shrinks the parts, so another size is
+blurred and a thinner outline fades. Both numbers are in `output/robot_base/shell.cjs`.
+
+### A character's look
+
+A look is one file in `output/robot_looks/`: colours, what is painted on the planes of the
+two boxes, and layers. The generator writes the pictures and the `.tres`, so change neither
+by hand.
+
+- **Painted on the box** is what never comes off: a coat, a moustache, a waistcoat.
+- **A layer** (`AppearanceLayer`) is what could make room for an item: eyes, a hat, a bow tie.
+  It names a slot of the map, one thing to a slot. Its picture is in
+  `art/robots/cosmetics/<slot>/`.
+- Draw in the plane of the front or the side (`onPlane`), never flat on top.
+- The lid is seen almost from the side. What stands on it is narrow or covers all of it.
+- Feet and hands are the shared ones, tinted.
+- The health bar moves up by itself above whatever sticks out.
+- A new picture needs `mipmaps/generate=true` in its `.import`.
+
+### What an item looks like
+
+A plain, recognisable object with its own colours that the robot wears, not a change to its
+shell. It is one layer or more, like a character's, and the item names them in `worn`.
+
+- **One thing to a slot, the last bought.** It covers what the character came with, and that
+  comes back when the item is sold. Two items on one slot both work; one shows.
+- `from_copy` shows a layer from that many copies on.
+- `head_lift` raises the head for as long as the layer shows.
+- Whatever joins two parts needs a seat on both: a spring ends in a socket, not in the air.
+
+The [V4 slot map](../output/robot_base/slot_map_v4.png) is a drawing reference.
+It groups paired parts such as feet under one number. The shoulder guard (13) is
+retired, leaving 25 slots. Mirror the layout with the body. Hands and feet follow
+their own moving parts. The guide does not equip anything in the game.

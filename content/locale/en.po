@@ -386,6 +386,12 @@ msgstr "Bloody"
 msgid "CLASS_BOUNCY"
 msgstr "Bouncy"
 
+msgid "CLASS_ELEMENTAL"
+msgstr "Elemental"
+
+msgid "CLASS_FIST"
+msgstr "Fist"
+
 msgid "CLASS_GUN"
 msgstr "Gun"
 
@@ -1636,6 +1642,48 @@ msgstr "Carom Pistol II"
 
 msgid "WEAPON_CAROM_PISTOL_I"
 msgstr "Carom Pistol I"
+
+msgid "WEAPON_LUCKY_BREAK_IV"
+msgstr "Lucky Break IV"
+
+msgid "WEAPON_LUCKY_BREAK_III"
+msgstr "Lucky Break III"
+
+msgid "WEAPON_LUCKY_BREAK_II"
+msgstr "Lucky Break II"
+
+msgid "WEAPON_LUCKY_BREAK_I"
+msgstr "Lucky Break I"
+
+msgid "PROJ_TRI_CORE_CANNON_SHOT"
+msgstr "Tri Core Cannon Shot"
+
+msgid "WEAPON_TRI_CORE_CANNON_IV"
+msgstr "Tri Core Cannon IV"
+
+msgid "WEAPON_TRI_CORE_CANNON_III"
+msgstr "Tri Core Cannon III"
+
+msgid "WEAPON_TRI_CORE_CANNON_II"
+msgstr "Tri Core Cannon II"
+
+msgid "WEAPON_TRI_CORE_CANNON_I"
+msgstr "Tri Core Cannon I"
+
+msgid "PROJ_SPIKE_KNUCKLES_SHOT"
+msgstr "Spike Knuckles Shot"
+
+msgid "WEAPON_SPIKE_KNUCKLES_IV"
+msgstr "Spike Knuckles IV"
+
+msgid "WEAPON_SPIKE_KNUCKLES_III"
+msgstr "Spike Knuckles III"
+
+msgid "WEAPON_SPIKE_KNUCKLES_II"
+msgstr "Spike Knuckles II"
+
+msgid "WEAPON_SPIKE_KNUCKLES_I"
+msgstr "Spike Knuckles I"
 
 msgid "WEAPON_TRICK_PISTOL_IV"
 msgstr "Trick Pistol IV"

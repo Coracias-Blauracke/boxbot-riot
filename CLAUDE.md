@@ -7,6 +7,7 @@ players share one screen and one process: there is no networking.
 |---|---|
 | [docs/roadmap.md](docs/roadmap.md) | what exists, what is being worked on, what comes later. Start here. |
 | [docs/builds.md](docs/builds.md) | notes and ideas for each way of playing |
+| [docs/claude_builds.md](docs/claude_builds.md) | proposals for the remaining builds, waiting for the user; nothing in it is decided |
 | [docs/weapon_list.md](docs/weapon_list.md) | weapons, classes, melee motions |
 | [docs/item_list.md](docs/item_list.md) | items |
 | [docs/character_list.md](docs/character_list.md) | characters |
@@ -228,7 +229,8 @@ selector (at whom). A new one is usually a new combination and one line in
 - **A bounce** goes to a random enemy anywhere in the arena (`Ricochet`), at full damage and
   without a range. BOUNCE_SEEK and BOUNCE_KEEP are the chances of the nearest one and of not
   using it up.
-- A blow belongs to one target and never jumps to another. Melee motions stay small.
+- A blow belongs to one target and never jumps to another. Melee motions stay small. It can
+  throw one shot at somebody else as it lands (`WeaponData.thrown`).
 - A creature's weapon sits at the point its `Armament` gives.
 - A machine's weapon is wielded by the player: kills, crits and items are theirs.
 - `FiringChannel` ignores ATTACK_SPEED, so nothing for sale uses it.
@@ -292,6 +294,8 @@ selector (at whom). A new one is usually a new combination and one line in
   content.
 - Layers by `z_index`: pickups 0, enemies 1, flashes 2, shots 5, players 10, front wall props
   15, damage numbers 20. Enemies are sorted by depth.
+- **Bought items show on the robot** (`AppearanceData.wearing`), one to a slot, the last bought.
+  The look is put together again from what is held, never changed in place.
 - A robot is separate parts (`AppearanceData`), a creature is a flipbook that advances with
   distance (`FlipbookData`), or a body with a separate head (`LayeredFlipbookData`).
 - Only the floor in use is loaded: `WorldData.floor_paths` holds paths. A floor brings its

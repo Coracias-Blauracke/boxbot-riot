@@ -18,12 +18,9 @@ extends ShopEntryData
 @export var dynamic_effects: Array[DynamicEffect] = []
 
 @export_group("Character appearance")
-## Brotato-style layering: the most recently bought item for a given slot
-## overrides the look. The view REBUILDS itself from the model rather than
-## appending layers incrementally - otherwise selling an item or loading a save
-## drifts out of sync.
-@export var body_slot: StringName = &""
-@export var sprite_layer: Texture2D
+## What the robot wears for it, see AppearanceData.wearing(). Empty is an item
+## that shows nowhere. The files are written by output/robot_items/draw.cjs.
+@export var worn: Array[AppearanceLayer] = []
 
 func modifiers() -> Array[StatModifier]:
 	return static_stats

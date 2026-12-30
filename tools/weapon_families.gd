@@ -38,6 +38,8 @@ class_name WeaponFamilies
 ##   look [size, tail]   how its round is drawn; left out, it follows the kick
 ##   swing []           a blow each: m, reach, size; a cross_cut lands
 ##                       dmg TWICE, a grind once a pulse (docs/weapon_list.md)
+##   throw               the share of a blow's damage that its `shot` carries on to another
+##   stats, stats_per_tier   {STAT: value} of its own, and what each tier adds
 ##   beam {} orbit {} machine {} strike {}   what it is instead of a gun
 ##   fx []               effects, by the names build_weapons.gd knows
 ##   build              the build it was settled for (docs/builds.md); without one
@@ -95,6 +97,9 @@ const PRECISION: Array[Dictionary] = [
 
 const RICOCHET: Array[Dictionary] = [
 	{"id": "carom_pistol", "build": "bouncing", "note": "Every round finds one more.", "dmg": 5, "every": 1.25, "price": 16, "share": 0.7, "range": 540, "crit": 0.08, "spread": 4, "bounce": 1, "kick": 12, "tags": ["bouncy"]},
+	{"id": "lucky_break", "build": "bouncing", "note": "Two dice in its side: a bounce may not be used up.", "dmg": 5, "every": 1.1, "price": 18, "share": 0.3, "range": 540, "crit": 0.08, "spread": 4, "bounce": 1, "stats": {"BOUNCE_KEEP": 0.2}, "stats_per_tier": {"BOUNCE_KEEP": 0.05}, "kick": 11, "tags": ["bouncy"]},
+	{"id": "tri_core_cannon", "build": "bouncing", "note": "Fire, ice or lightning, whichever comes up.", "dmg": 8, "every": 1.5, "price": 20, "el": true, "share": 0.6, "range": 540, "spread": 3, "bounce": 1, "kick": 16, "shot": {"size": 11, "speed": 1100, "tint": "c9a6ff"}, "fx": [["any_status", ["burn", "slow", "shock"], 0.33]], "tags": ["bouncy", "elemental"]},
+	{"id": "spike_knuckles", "build": "bouncing", "note": "Every blow that lands sends a spike off to somebody else.", "dmg": 16, "delay": 0.25, "price": 18, "share": 0.7, "swing": [{"m": "thrust", "reach": 125, "size": 38}], "bounce": 1, "throw": 0.5, "shot": {"shape": "SPINE", "size": 6, "length": 32, "speed": 1500, "life": 3.0, "tint": "e3e9f2"}, "tags": ["bouncy", "fist"]},
 	{"id": "trick_pistol", "note": "Weak on the first bug, three times as strong after a bounce.", "dmg": 5, "every": 1.1, "price": 16, "share": 1.15, "range": 520, "bounce": 1, "spread": 3, "kick": 10, "fx": [["if", "BOUNCED", 0, 2.0]], "tags": ["bouncy", "gun"]},
 	{"id": "echo_rifle", "note": "Heavy round, one bounce, no strength lost.", "dmg": 13, "every": 1.5, "price": 20, "share": 1.1, "range": 640, "crit": 0.1, "bounce": 1, "kick": 20, "shot": {"shape": "TRACER", "size": 7, "speed": 2600, "keep_bounce": 1.0}, "tags": ["bouncy", "gun"]},
 ]
@@ -122,28 +127,28 @@ const EXPLOSIVE: Array[Dictionary] = [
 ]
 
 const ARC: Array[Dictionary] = [
-	{"id": "tesla_rifle", "note": "One bug, then the next three.", "dmg": 3, "every": 1, "price": 20, "share": 1.1, "range": 420, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 190, 0.7]]},
-	{"id": "capacitor_pistol", "note": "Every fifth shot lets the whole charge go.", "dmg": 5, "every": 1, "price": 18, "share": 1.1, "range": 520, "el": true, "spread": 3, "kick": 10, "shot": {"size": 6, "speed": 2000, "tint": "7fe0ff"}, "fx": [["nth", 5, 4.0], ["chain", 1, 200, 0.6]], "tags": ["gun"]},
-	{"id": "arc_welder", "note": "A steady flame of light that sets things on fire.", "dmg": 5, "every": 0.141, "price": 26, "range": 240, "el": true, "share": 0.3, "beam": {"width": 9, "tint": "9fe8ff", "jagged": true, "show": 0.1}, "fx": [["status", "burn", 0.1]], "tags": ["rapid"]},
-	{"id": "stun_grenade", "note": "Stuns half of what it catches.", "dmg": 7, "every": 1.9, "price": 22, "share": 1.1, "range": 440, "el": true, "target": "crowd", "shot": {"size": 11, "speed": 950, "end": true, "tint": "8fd0ff", "blast": {"r": 160, "share": 1.0, "edge": 1.0, "tint": "8fd0ff"}}, "fx": [["status", "shock", 0.63]]},
-	{"id": "cattle_prod", "note": "One hard jolt. It will not be moving for a moment.", "dmg": 13, "delay": 0.6, "price": 18, "el": true, "crit": 0.1, "swing": [{"m": "thrust", "reach": 190, "size": 28}], "fx": [["status", "shock", 1.0]]},
+	{"id": "tesla_rifle", "note": "One bug, then the next three.", "dmg": 3, "every": 1, "price": 20, "share": 1.1, "range": 420, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 190, 0.7]], "tags": ["elemental"]},
+	{"id": "capacitor_pistol", "note": "Every fifth shot lets the whole charge go.", "dmg": 5, "every": 1, "price": 18, "share": 1.1, "range": 520, "el": true, "spread": 3, "kick": 10, "shot": {"size": 6, "speed": 2000, "tint": "7fe0ff"}, "fx": [["nth", 5, 4.0], ["chain", 1, 200, 0.6]], "tags": ["gun", "elemental"]},
+	{"id": "arc_welder", "note": "A steady flame of light that sets things on fire.", "dmg": 5, "every": 0.141, "price": 26, "range": 240, "el": true, "share": 0.3, "beam": {"width": 9, "tint": "9fe8ff", "jagged": true, "show": 0.1}, "fx": [["status", "burn", 0.1]], "tags": ["rapid", "elemental"]},
+	{"id": "stun_grenade", "note": "Stuns half of what it catches.", "dmg": 7, "every": 1.9, "price": 22, "share": 1.1, "range": 440, "el": true, "target": "crowd", "shot": {"size": 11, "speed": 950, "end": true, "tint": "8fd0ff", "blast": {"r": 160, "share": 1.0, "edge": 1.0, "tint": "8fd0ff"}}, "fx": [["status", "shock", 0.63]], "tags": ["elemental"]},
+	{"id": "cattle_prod", "note": "One hard jolt. It will not be moving for a moment.", "dmg": 13, "delay": 0.6, "price": 18, "el": true, "crit": 0.1, "swing": [{"m": "thrust", "reach": 190, "size": 28}], "fx": [["status", "shock", 1.0]], "tags": ["elemental"]},
 ]
 
 const HEAT: Array[Dictionary] = [
-	{"id": "nest_torch", "note": "The flamethrower. Bugs have never liked it.", "dmg": 3, "every": 0.217, "price": 24, "range": 300, "el": true, "share": 0.3, "spread": 10, "pierce": 4, "shot": {"shape": "PUFF", "size": 22, "speed": 620, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 0.12]], "tags": ["rapid"]},
-	{"id": "dragon_breath", "note": "A shotgun that sets fire to what it hits.", "dmg": 4, "every": 1.3, "price": 20, "share": 1.2, "range": 360, "el": true, "cone": 6, "spread": 20, "kick": 14, "shot": {"size": 7, "speed": 1100, "tint": "ff6a3a"}, "fx": [["status", "burn", 0.48]]},
-	{"id": "plasma_cutter", "note": "Short, white-hot, and shells do not matter.", "dmg": 3, "every": 0.165, "price": 24, "range": 230, "el": true, "share": 0.4, "pierce": 1, "beam": {"width": 12, "tint": "ffb0f0", "show": 0.16}, "fx": [["armor", 0.6]], "tags": ["rapid"]},
-	{"id": "molotov", "note": "Breaks into a puddle of fire.", "dmg": 6, "every": 2.4, "price": 22, "share": 1.05, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 800, "end": true, "tint": "ffa03a", "blast": {"r": 120, "share": 0.6, "edge": 1.0, "linger": [3.0, 0.5], "tint": "ff6a30"}}},
-	{"id": "flare_gun", "note": "Sticks in a crowd and burns there.", "dmg": 8, "every": 1.3, "price": 18, "share": 1.15, "range": 600, "el": true, "kick": 14, "shot": {"size": 8, "speed": 1100, "tint": "ff4f6a", "blast": {"r": 90, "share": 0.5, "tint": "ff4f6a"}}, "fx": [["status", "burn", 0.92]]},
-	{"id": "angle_grinder", "note": "Every shower of sparks may set the bug on fire.", "dmg": 10, "delay": 0.25, "price": 20, "el": true, "share": 0.35, "swing": [{"m": "grind", "reach": 158, "size": 49, "pulses": 6}], "fx": [["status", "burn", 0.15]], "tags": ["rapid"]},
-	{"id": "thermal_lance", "note": "A long hot poke through the front rank.", "dmg": 11, "delay": 0.6, "price": 20, "el": true, "swing": [{"m": "thrust", "reach": 260, "size": 34}], "fx": [["status", "burn", 0.3], ["armor", 0.4]]},
+	{"id": "nest_torch", "note": "The flamethrower. Bugs have never liked it.", "dmg": 3, "every": 0.217, "price": 24, "range": 300, "el": true, "share": 0.3, "spread": 10, "pierce": 4, "shot": {"shape": "PUFF", "size": 22, "speed": 620, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 0.12]], "tags": ["rapid", "elemental"]},
+	{"id": "dragon_breath", "note": "A shotgun that sets fire to what it hits.", "dmg": 4, "every": 1.3, "price": 20, "share": 1.2, "range": 360, "el": true, "cone": 6, "spread": 20, "kick": 14, "shot": {"size": 7, "speed": 1100, "tint": "ff6a3a"}, "fx": [["status", "burn", 0.48]], "tags": ["elemental"]},
+	{"id": "plasma_cutter", "note": "Short, white-hot, and shells do not matter.", "dmg": 3, "every": 0.165, "price": 24, "range": 230, "el": true, "share": 0.4, "pierce": 1, "beam": {"width": 12, "tint": "ffb0f0", "show": 0.16}, "fx": [["armor", 0.6]], "tags": ["rapid", "elemental"]},
+	{"id": "molotov", "note": "Breaks into a puddle of fire.", "dmg": 6, "every": 2.4, "price": 22, "share": 1.05, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 800, "end": true, "tint": "ffa03a", "blast": {"r": 120, "share": 0.6, "edge": 1.0, "linger": [3.0, 0.5], "tint": "ff6a30"}}, "tags": ["elemental"]},
+	{"id": "flare_gun", "note": "Sticks in a crowd and burns there.", "dmg": 8, "every": 1.3, "price": 18, "share": 1.15, "range": 600, "el": true, "kick": 14, "shot": {"size": 8, "speed": 1100, "tint": "ff4f6a", "blast": {"r": 90, "share": 0.5, "tint": "ff4f6a"}}, "fx": [["status", "burn", 0.92]], "tags": ["elemental"]},
+	{"id": "angle_grinder", "note": "Every shower of sparks may set the bug on fire.", "dmg": 10, "delay": 0.25, "price": 20, "el": true, "share": 0.35, "swing": [{"m": "grind", "reach": 158, "size": 49, "pulses": 6}], "fx": [["status", "burn", 0.15]], "tags": ["rapid", "elemental"]},
+	{"id": "thermal_lance", "note": "A long hot poke through the front rank.", "dmg": 11, "delay": 0.6, "price": 20, "el": true, "swing": [{"m": "thrust", "reach": 260, "size": 34}], "fx": [["status", "burn", 0.3], ["armor", 0.4]], "tags": ["elemental"]},
 ]
 
 const COLD: Array[Dictionary] = [
-	{"id": "frost_sprayer", "note": "A cold fog that slows whatever walks into it.", "dmg": 2, "every": 0.297, "price": 22, "range": 300, "el": true, "share": 0.35, "spread": 12, "pierce": 4, "shot": {"shape": "PUFF", "size": 22, "speed": 560, "keep_pierce": 1.0, "tint": "a8dcff"}, "fx": [["status", "slow", 0.35]], "tags": ["rapid"]},
-	{"id": "icicle_rifle", "note": "Shatters on what is already slow: +70%.", "dmg": 17, "every": 1.05, "price": 18, "share": 1.15, "range": 620, "pierce": 1, "el": true, "crit": 0.1, "kick": 14, "shot": {"shape": "SPINE", "size": 6, "length": 46, "speed": 2100, "tint": "c4ecff"}, "fx": [["status", "slow", 0.64], ["vs", "slow", 0.7]], "tags": ["gun"]},
-	{"id": "cryo_grenade", "note": "Leaves a patch of winter.", "dmg": 3, "every": 2.8, "price": 20, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 850, "end": true, "tint": "e4f6ff", "blast": {"r": 150, "share": 0.7, "edge": 1.0, "linger": [3.0, 0.5], "tint": "bfe6ff"}}, "fx": [["status", "slow", 1.0]]},
-	{"id": "ice_pick", "note": "Quick stabs, double against the slowed.", "dmg": 22, "delay": 0.15, "price": 16, "el": true, "crit": 0.15, "swing": [{"m": "thrust", "reach": 140, "size": 33}], "fx": [["status", "slow", 0.6], ["vs", "slow", 1.0]]},
+	{"id": "frost_sprayer", "note": "A cold fog that slows whatever walks into it.", "dmg": 2, "every": 0.297, "price": 22, "range": 300, "el": true, "share": 0.35, "spread": 12, "pierce": 4, "shot": {"shape": "PUFF", "size": 22, "speed": 560, "keep_pierce": 1.0, "tint": "a8dcff"}, "fx": [["status", "slow", 0.35]], "tags": ["rapid", "elemental"]},
+	{"id": "icicle_rifle", "note": "Shatters on what is already slow: +70%.", "dmg": 17, "every": 1.05, "price": 18, "share": 1.15, "range": 620, "pierce": 1, "el": true, "crit": 0.1, "kick": 14, "shot": {"shape": "SPINE", "size": 6, "length": 46, "speed": 2100, "tint": "c4ecff"}, "fx": [["status", "slow", 0.64], ["vs", "slow", 0.7]], "tags": ["gun", "elemental"]},
+	{"id": "cryo_grenade", "note": "Leaves a patch of winter.", "dmg": 3, "every": 2.8, "price": 20, "range": 440, "el": true, "target": "crowd", "shot": {"size": 12, "speed": 850, "end": true, "tint": "e4f6ff", "blast": {"r": 150, "share": 0.7, "edge": 1.0, "linger": [3.0, 0.5], "tint": "bfe6ff"}}, "fx": [["status", "slow", 1.0]], "tags": ["elemental"]},
+	{"id": "ice_pick", "note": "Quick stabs, double against the slowed.", "dmg": 22, "delay": 0.15, "price": 16, "el": true, "crit": 0.15, "swing": [{"m": "thrust", "reach": 140, "size": 33}], "fx": [["status", "slow", 0.6], ["vs", "slow", 1.0]], "tags": ["elemental"]},
 ]
 
 const CHEMICAL: Array[Dictionary] = [
@@ -164,7 +169,7 @@ const BLOOD: Array[Dictionary] = [
 ]
 
 const MELEE: Array[Dictionary] = [
-	{"id": "servo_fists", "note": "Left, right, left, right.", "dmg": 31, "delay": 0.1, "price": 10, "crit": 0.08, "share": 1.0, "swing": [{"m": "thrust", "reach": 120, "size": 36}], "tags": ["rapid", "blade"]},
+	{"id": "servo_fists", "note": "Left, right, left, right.", "dmg": 31, "delay": 0.1, "price": 10, "crit": 0.08, "share": 1.0, "swing": [{"m": "thrust", "reach": 120, "size": 36}], "tags": ["rapid", "blade", "fist"]},
 	{"id": "circular_saw", "note": "Pushed into the front rank until it is through.", "dmg": 7, "delay": 0.3, "price": 12, "crit": 0.1, "swing": [{"m": "grind", "reach": 165, "size": 43, "pulses": 5}], "tags": ["blade"]},
 	{"id": "bayonet", "note": "One long, deliberate thrust. A quarter of them crit.", "dmg": 14, "delay": 0.35, "price": 24, "crit": 0.25, "swing": [{"m": "thrust", "reach": 210, "size": 35}], "tags": ["blade"]},
 	{"id": "chitin_rattler", "note": "A jackhammer: every hit loosens the shell.", "dmg": 4, "delay": 0.25, "price": 18, "share": 0.45, "swing": [{"m": "grind", "reach": 145, "size": 30, "pulses": 9}], "fx": [["status", "corrode", 0.2]], "tags": ["blade", "rapid"]},
@@ -173,7 +178,7 @@ const MELEE: Array[Dictionary] = [
 	{"id": "pickaxe", "note": "Made for rock. Shells do not even slow it down.", "dmg": 56, "delay": 0.4, "price": 20, "crit": 0.15, "swing": [{"m": "overhead", "reach": 205, "size": 92, "knock": 300}], "fx": [["armor", 0.9]], "tags": ["blade"]},
 	{"id": "meat_tenderizer", "note": "Softens the shell with every blow.", "dmg": 33, "delay": 0.2, "price": 16, "swing": [{"m": "overhead", "reach": 175, "size": 100, "knock": 300}], "fx": [["status", "corrode", 1.0]], "tags": ["blade"]},
 	{"id": "shovel", "note": "Scoops up a whole shovelful and throws it back.", "dmg": 13, "delay": 0.5, "price": 16, "swing": [{"m": "uppercut", "reach": 195, "size": 53, "knock": 1000}], "tags": ["blade"]},
-	{"id": "brass_knuckles", "note": "Uppercuts, as fast as they come. A fifth of them crit.", "dmg": 23, "delay": 0.15, "price": 14, "crit": 0.2, "share": 1.0, "swing": [{"m": "uppercut", "reach": 130, "size": 43}], "tags": ["blade", "rapid"]},
+	{"id": "brass_knuckles", "note": "Uppercuts, as fast as they come. A fifth of them crit.", "dmg": 23, "delay": 0.15, "price": 14, "crit": 0.2, "share": 1.0, "swing": [{"m": "uppercut", "reach": 130, "size": 43}], "tags": ["blade", "rapid", "fist"]},
 	{"id": "katana", "note": "Two long crossed cuts. A quarter of them crit.", "dmg": 15, "delay": 0.5, "price": 22, "crit": 0.25, "swing": [{"m": "cross_cut", "reach": 240, "size": 38}], "tags": ["blade"]},
 	{"id": "monkey_wrench", "note": "The right tool for everything.", "dmg": 29, "delay": 0.45, "price": 14, "crit": 0.12, "swing": [{"m": "sweep", "reach": 175, "size": 64, "knock": 200}], "tags": ["blade"]},
 	{"id": "rebar_spear", "note": "Reaches further than anything with a handle should.", "dmg": 5, "delay": 0.55, "price": 18, "swing": [{"m": "thrust", "reach": 300, "size": 28}], "tags": ["blade"]},
@@ -184,7 +189,7 @@ const MELEE: Array[Dictionary] = [
 	{"id": "box_cutter", "note": "Small, quick, and it finds the gap: two cuts, 35% crits.", "dmg": 15, "delay": 0.1, "price": 14, "crit": 0.35, "crit_x": 0.5, "swing": [{"m": "cross_cut", "reach": 170, "size": 37}], "tags": ["blade"]},
 	{"id": "crowbar", "note": "Opens crates and shells alike.", "dmg": 37, "delay": 0.45, "price": 16, "swing": [{"m": "sweep", "reach": 190, "size": 68}], "fx": [["armor", 0.7]], "tags": ["blade"]},
 	{"id": "machete", "note": "Below a third of their health it is over.", "dmg": 14, "delay": 0.35, "price": 20, "swing": [{"m": "cross_cut", "reach": 205, "size": 35}], "fx": [["if", "TARGET_BELOW", 0.35, 3.0]], "tags": ["blade"]},
-	{"id": "combo_gloves", "note": "Jab, jab, and then the one that lands.", "dmg": 12, "delay": 0.15, "price": 16, "share": 1.0, "swing": [{"m": "thrust", "reach": 125, "size": 46}, {"m": "thrust", "reach": 125, "size": 46}, {"m": "uppercut", "reach": 160, "size": 66, "knock": 600}], "fx": [["nth", 3, 2.5]], "tags": ["blade", "rapid"]},
+	{"id": "combo_gloves", "note": "Jab, jab, and then the one that lands.", "dmg": 12, "delay": 0.15, "price": 16, "share": 1.0, "swing": [{"m": "thrust", "reach": 125, "size": 46}, {"m": "thrust", "reach": 125, "size": 46}, {"m": "uppercut", "reach": 160, "size": 66, "knock": 600}], "fx": [["nth", 3, 2.5]], "tags": ["blade", "rapid", "fist"]},
 	{"id": "scythe_arm", "note": "Stolen from a Reaperclaw. The more it catches, the harder it cuts.", "dmg": 19, "delay": 0.8, "price": 20, "swing": [{"m": "sweep", "reach": 230, "size": 55, "cleave": 1.2}], "tags": ["blade"]},
 	{"id": "shield_bash", "note": "Your armor is the weapon.", "dmg": 12, "delay": 0.5, "price": 16, "also": {"ARMOR": 1.0}, "swing": [{"m": "thrust", "reach": 140, "size": 52, "knock": 800}], "tags": ["blade"]},
 	{"id": "fire_axe", "note": "In case of bugs, break glass.", "dmg": 52, "delay": 0.7, "price": 18, "crit": 0.15, "swing": [{"m": "sweep", "reach": 210, "size": 76, "knock": 300}], "tags": ["blade"]},
@@ -198,11 +203,11 @@ const THROWN: Array[Dictionary] = [
 
 const MACHINES: Array[Dictionary] = [
 	{"id": "pocket_turret", "note": "Two rivet turrets that stand where you put them.", "dmg": 5, "every": 5.0, "price": 20, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 11, "tint": "a8b4c0", "weapon": {"every": 0.55, "range": 520, "spread": 4, "kick": 7}}},
-	{"id": "flame_turret", "note": "Guards one spot very warmly.", "dmg": 6, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "d88a4a", "weapon": {"every": 0.15, "range": 270, "el": true, "spread": 12, "pierce": 3, "shot": {"shape": "PUFF", "size": 20, "speed": 560, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 0.1]]}}},
-	{"id": "tesla_post", "note": "A pole. Do not lean on it.", "dmg": 4, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8fb8d8", "weapon": {"every": 1.05, "range": 360, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 200, 0.7]]}}},
+	{"id": "flame_turret", "note": "Guards one spot very warmly.", "dmg": 6, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "d88a4a", "weapon": {"every": 0.15, "range": 270, "el": true, "spread": 12, "pierce": 3, "shot": {"shape": "PUFF", "size": 20, "speed": 560, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 0.1]]}}, "tags": ["elemental"]},
+	{"id": "tesla_post", "note": "A pole. Do not lean on it.", "dmg": 4, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8fb8d8", "weapon": {"every": 1.05, "range": 360, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 200, 0.7]]}}, "tags": ["elemental"]},
 	{"id": "mortar_nest", "note": "Shells the crowd from wherever you left it.", "dmg": 12, "every": 6.0, "price": 24, "range": 700, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8a8f6a", "weapon": {"every": 1.4, "range": 700, "target": "crowd", "strike": {"r": 130, "share": 1.0, "fuse": 0.4, "tint": "ffa840"}}}},
 	{"id": "wasp_drone", "note": "Keeps you company and shoots what you missed.", "dmg": 5, "every": 8.0, "price": 20, "range": 700, "machine": {"moves": "FOLLOWS", "alive": 1, "lasts": 9, "speed": 620, "size": 18, "tint": "f0c83a", "weapon": {"every": 0.45, "range": 520, "spread": 4, "shot": {"shape": "SPINE", "size": 4, "length": 28, "speed": 2000, "tint": "ffe07a"}}}},
-	{"id": "zap_drone", "note": "Follows you about, crackling.", "dmg": 3, "every": 8.0, "price": 22, "range": 700, "machine": {"moves": "FOLLOWS", "alive": 1, "lasts": 9, "speed": 620, "size": 18, "tint": "8fd0ff", "weapon": {"every": 0.8, "range": 380, "el": true, "beam": {"width": 5, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 2, 180, 0.8]]}}},
+	{"id": "zap_drone", "note": "Follows you about, crackling.", "dmg": 3, "every": 8.0, "price": 22, "range": 700, "machine": {"moves": "FOLLOWS", "alive": 1, "lasts": 9, "speed": 620, "size": 18, "tint": "8fd0ff", "weapon": {"every": 0.8, "range": 380, "el": true, "beam": {"width": 5, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 2, 180, 0.8]]}}, "tags": ["elemental"]},
 ]
 
 const ODDITIES: Array[Dictionary] = [
