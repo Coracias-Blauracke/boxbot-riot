@@ -516,15 +516,18 @@ func detonate_now(
 	weapon: WeaponModel = null,
 	inherited: ShotSnapshot = null,
 	power: float = 1.0,
-	aim: Vector2 = Vector2.RIGHT
+	aim: Vector2 = Vector2.RIGHT,
+	echoed: bool = false
 ) -> BlastEvent:
 	if blast == null:
 		return null
 
 	var event := blast.resolve(self, at, weapon, inherited, power, aim)
+	event.echoed = echoed
 	blast_resolved.emit(event)
 	if blast.linger_time > 0.0:
 		zone_laid.emit(BlastZone.new(self, blast, at, weapon, inherited, power))
+	notify(Hooks.Hook.ON_BLAST, event)
 	return event
 
 ## A push somebody gave this body, in world units a second, waiting for the view

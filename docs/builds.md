@@ -580,3 +580,59 @@ for a jaw that snaps (Feeding Frenzy), two blood bags on a frame (Open Veins).
 | character | what it does | state |
 |---|---|---|
 | Bloodletter | 30% of hits leave a wound, whatever the weapon; 0.5% of hits on the bleeding heal 1 HP; 15 Max HP | in game |
+
+## 10. Explosions
+
+Gather a crowd by walking round it, then one shot.
+
+### How it should work
+
+| point | state |
+|---|---|
+| Every weapon hits somebody first and then goes off. The explosion takes the share of a stat its weapon takes and deals less towards its edge. | in game |
+| What an item sets off takes no stat at all. | in game |
+| An explosion set off by a kill starts no other of its own kind, so nothing runs through a pack. | in game |
+| One fast enemy is the weak side. Rocket Pod and Direct Hit repair it. | in game |
+
+### Weapons
+
+All five carry the class `explosive` and nothing else.
+
+| weapon | pace | grows with | explosion | its own effect | state |
+|---|---|---|---|---|---|
+| Slag Mortar | one in 1.8 s | Ranged 50% | radius 130, 60% of the hit | bursts on the first thing it meets | in game |
+| Sticky Charge | slow, one in 2 s | Ranged 50% | radius 150, 150% | sticks and goes off 0.8 s later | in game |
+| Cluster Bomb | very slow, one in 3 s | Ranged 40% | radius 110, 80%, then five of 70 at half the damage | looks for the crowd | in game |
+| Rocket Pod | very slow, one in 2.6 s | Ranged 40% | radius 80, 80% | four rockets that steer | in game |
+| Sledgehammer | very slow, one in 2.2 s | Melee 60% | radius 180, 50% | a melee weapon: the floor comes up round the blow and throws them back | in game |
+
+### Class
+
+| point | state |
+|---|---|
+| +3% Area Size at 2, 3, 4, 5 and 6 weapons. Six catch a third more ground. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Short Fuse | 1 | 3 | +10% Area Size, a fifth more ground | in game |
+| Direct Hit | 2 | 1 | an explosion deals 25% more to the enemy nearest its centre | in game |
+| Chain Detonator | 3 | 1 | a quarter of kills explode for 3 damage, radius 110 | in game |
+| Aftershock | 4 | 1 | an explosion of a weapon goes off again half a second later for half the damage | in game |
+| Singularity Core | 5 | 1 | +15% Area Size; every 15th kill explodes for 20 damage, radius 220 | in game |
+
+- Aftershock leaves alone puddles, what items set off and its own echoes.
+- The floor that the Sledgehammer brings up is an explosion and no melee blow: Dead Weight and
+  Domino answer the blow alone.
+- **The combination**: Sticky Charge and Aftershock on a gathered crowd.
+
+What each looks like on the robot: a lit fuse (Short Fuse), an archery target (Direct Hit), a
+plunger box whose handle goes down when attacking (Chain Detonator), a siren lamp on a mast
+(Aftershock), a black steel ball in turning gyroscope rings (Singularity Core).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Demolitionist | +20% Area Size; hits that are not explosions deal 30% less | in game |

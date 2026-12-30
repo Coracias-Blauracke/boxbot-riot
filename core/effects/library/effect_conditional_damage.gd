@@ -22,6 +22,8 @@ enum Condition {
 	FIRST_HIT,       ## the first enemy a shot lands on; never a blow or a blast
 	NOT_CRITICAL,
 	MELEE_BLOW,      ## struck by hand; never a shot that a blow lets go
+	NOT_BLAST,       ## anything that did not go off with a radius
+	BLAST_CENTRE,    ## the one nearest the centre of an explosion
 }
 
 @export var condition: Condition = Condition.ALWAYS
@@ -84,6 +86,10 @@ func _holds(host: EntityModel, damage: DamageEvent) -> bool:
 			return not damage.is_crit
 		Condition.MELEE_BLOW:
 			return damage.is_blow()
+		Condition.NOT_BLAST:
+			return not damage.from_blast
+		Condition.BLAST_CENTRE:
+			return damage.blast_centre
 		_:
 			return true
 
@@ -137,5 +143,9 @@ func _condition_text() -> String:
 			return " on hits that are not critical"
 		Condition.MELEE_BLOW:
 			return " on melee blows"
+		Condition.NOT_BLAST:
+			return " on hits that are not explosions"
+		Condition.BLAST_CENTRE:
+			return " to the enemy nearest the centre of an explosion"
 		_:
 			return ""

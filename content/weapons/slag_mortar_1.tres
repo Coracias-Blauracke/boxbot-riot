@@ -12,11 +12,12 @@
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_11"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_12"]
+[ext_resource type="Resource" path="res://content/weapons/slag_mortar_2.tres" id="ext_13"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 6
-value = 63.0
+value = 12.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -35,18 +36,18 @@ value = 4.0
 
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_3")
-coefficient = 1.1
+coefficient = 0.5
 
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_4")
-base_interval = 1.37
+base_interval = 1.8
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_10")
 
 [sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_3")
-coefficient = 1.1
+coefficient = 0.5
 
 [sub_resource type="Resource" id="sub_9"]
 script = ExtResource("ext_12")
@@ -57,14 +58,14 @@ firing = SubResource("sub_6")
 spread = SubResource("sub_7")
 targeting = SubResource("sub_9")
 projectile = ExtResource("ext_8")
-tags = Array[StringName]([&"gun"])
+upgrades_into = ExtResource("ext_13")
+tags = Array[StringName]([&"explosive"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_5")])
 stat_inheritance = Array[ExtResource("ext_3")]([SubResource("sub_8")])
 look = ExtResource("ext_6")
 kick = 20.0
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4")])
-display_key = "WEAPON_SLAG_MORTAR_IV"
+display_key = "WEAPON_SLAG_MORTAR_I"
 icon = ExtResource("ext_1")
-tier = 4
-base_price = 319
+base_price = 22

@@ -2,7 +2,7 @@
 
 124 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison and bleed ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed and explosions ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -47,6 +47,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `fire` | BURN_SPREAD_RADIUS, BURN_DAMAGE |
 | `cold` | SLOW_CHANCE, SLOW_POWER |
 | `chemical` | POISON_CHANCE, POISON_RATE |
+| `explosive` | AREA_SIZE |
 | `elemental` | ELEMENTAL_DAMAGE, STATUS_CHANCE; on every weapon whose damage is elemental |
 
 A class bonus lands on the holder and reaches every weapon they carry, so prefer stats that
@@ -193,16 +194,22 @@ a small `share`. One activation rolls one crit.
 | Bone Saw | 10 / 16 / 24 / 37 | 1.4 s | 18 | Leaves no wound itself and cuts the wounded 40% deeper. |
 | Throwing Knives | 6 / 9 / 14 / 22 | 1 s | 14 | Pocketfuls of them, through two bugs each. |
 
-### Explosive (13)
+### Explosions (5)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Slag Mortar | 17 / 26 / 41 / 63 | 1.7 s | 30 | A lobbed charge that bursts on the first thing it meets. |
+| Slag Mortar | 12 / 19 / 29 / 45 | 1.8 s | 22 | A lobbed charge that bursts on the first thing it meets. |
+| Sticky Charge | 8 / 12 / 19 / 30 | 2 s | 22 | Sticks, blinks, and takes the crowd with it. |
+| Cluster Bomb | 9 / 14 / 22 / 34 | 3 s | 24 | One bomb, then five small ones. |
+| Rocket Pod | 4 / 6 / 10 / 15 | 2.6 s | 24 | Four little rockets that steer themselves. |
+| Sledgehammer | 14 / 22 / 34 / 52 | 2.18 s | 20 | Comes down once, and the floor comes up all round it. |
+
+### Explosive (9)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
 | Bug Bazooka | 18 / 28 / 43 / 67 | 1.9 s | 30 | The big one. Looks for the thickest crowd. |
-| Rocket Pod | 4 / 6 / 10 / 15 | 2.6 s | 26 | Four little rockets that steer themselves. |
 | Grenade Tosser | 10 / 16 / 24 / 37 | 2 s | 24 | Goes off at the end of its throw, hit or no hit. |
-| Cluster Bomb | 11 / 17 / 26 / 41 | 2.8 s | 28 | One bomb, then six small ones. |
-| Sticky Charge | 14 / 22 / 34 / 52 | 1.9 s | 22 | Lands, blinks, and takes the crowd with it. |
 | Mine Layer | 10 / 16 / 24 / 37 | 2 s | 22 | Rolls out mines that wait for a foot. |
 | Auto Grenadier | 3 / 5 / 7 / 11 | 0.7 s | 22 | Small grenades, one after another. |
 | Frag Shotgun | 5 / 8 / 12 / 19 | 1.8 s | 28 | A shotgun whose every pellet is a grenade. |
@@ -241,13 +248,12 @@ a small `share`. One activation rolls one crit.
 | Combat Shotgun | 5 / 8 / 12 / 19 | 1.3 s | 32 | Opens them up and heals you off the bleeding. |
 | Cargo Hook | 9 / 14 / 22 / 34 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
 
-### Melee (17)
+### Melee (16)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
 | Circular Saw | 3 / 5 / 7 / 11 | 1.5 s | 12 | Pushed into the front rank until it is through. |
 | Chitin Rattler | 4 / 6 / 10 / 15 | 1.45 s | 18 | A jackhammer: every hit loosens the shell. |
-| Sledgehammer | 14 / 22 / 34 / 52 | 2.18 s | 20 | Goes up slowly, comes down once, and the floor comes up. |
 | Claw Hammer | 8 / 12 / 19 / 30 | 1.18 s | 14 | Light and quick. Every fourth swing drives the nail home. |
 | Meat Tenderizer | 9 / 14 / 22 / 34 | 1.28 s | 16 | Softens the shell with every blow. |
 | Shovel | 11 / 17 / 26 / 41 | 1.5 s | 16 | Scoops up a whole shovelful and throws it back. |

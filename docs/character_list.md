@@ -54,7 +54,7 @@ commit.
 | **Brawler** | 20 Max HP; 440 Movement Speed; -50% Ranged Damage; -50% Elemental Damage; Each hit: +1 Melee Damage for 2s, up to 3 times | Brass Knuckles I |
 | Headsman | 20 Max HP; 430 Movement Speed; -20% damage; +120% damage to enemies below 40% HP | Bayonet I |
 | Ambusher | 18 Max HP; 450 Movement Speed; -15% Attack Speed; -25% damage; +140% damage to unhurt enemies | Bayonet I |
-| Demolitionist | 19 Max HP; 420 Movement Speed; -20% Ranged Damage; +15% Area Size; Explodes on every kill for 3 damage in a 140 radius | Slag Mortar I |
+| **Demolitionist** | 20 Max HP; 440 Movement Speed; +20% Area Size; -30% damage on hits that are not explosions | Slag Mortar I |
 | Scavenger | 15 Max HP; 460 Movement Speed; +60 Pickup Range; -10% Currency Gain; Every 40 scrap pickups: +1 Max HP for good | Bolt Driver I |
 | Field Surgeon | 20 Max HP; 440 Movement Speed; +4 HP Regen; Each heal: +30% Attack Speed for 4s | Circular Saw I |
 | Siphon | 14 Max HP; 440 Movement Speed; +2.5% Lifesteal; -5 Armor | Combat Shotgun I |

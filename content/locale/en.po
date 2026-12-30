@@ -120,7 +120,7 @@ msgid "CHAR_DEMOLITIONIST"
 msgstr "Demolitionist"
 
 msgid "CHAR_DEMOLITIONIST_DESC"
-msgstr "Everything it kills explodes. One good shot into a crowd can finish the crowd."
+msgstr "Its explosions reach further than anybody else's. Whatever does not explode, it does badly."
 
 msgid "CHAR_DRIFTER"
 msgstr "Drifter"
@@ -394,6 +394,9 @@ msgstr "Cold"
 
 msgid "CLASS_ELEMENTAL"
 msgstr "Elemental"
+
+msgid "CLASS_EXPLOSIVE"
+msgstr "Explosive"
 
 msgid "CLASS_FIRE"
 msgstr "Fire"
@@ -1099,6 +1102,12 @@ msgstr "Feeding Frenzy"
 
 msgid "ITEM_OPEN_VEINS"
 msgstr "Open Veins"
+
+msgid "ITEM_DIRECT_HIT"
+msgstr "Direct Hit"
+
+msgid "ITEM_AFTERSHOCK"
+msgstr "Aftershock"
 
 msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
@@ -2246,50 +2255,20 @@ msgstr "Slag Mortar II"
 msgid "WEAPON_SLAG_MORTAR_I"
 msgstr "Slag Mortar I"
 
-msgid "PROJ_BUG_BAZOOKA_SHOT"
-msgstr "Bug Bazooka Shot"
+msgid "PROJ_STICKY_CHARGE_SHOT"
+msgstr "Sticky Charge Shot"
 
-msgid "WEAPON_BUG_BAZOOKA_IV"
-msgstr "Bug Bazooka IV"
+msgid "WEAPON_STICKY_CHARGE_IV"
+msgstr "Sticky Charge IV"
 
-msgid "WEAPON_BUG_BAZOOKA_III"
-msgstr "Bug Bazooka III"
+msgid "WEAPON_STICKY_CHARGE_III"
+msgstr "Sticky Charge III"
 
-msgid "WEAPON_BUG_BAZOOKA_II"
-msgstr "Bug Bazooka II"
+msgid "WEAPON_STICKY_CHARGE_II"
+msgstr "Sticky Charge II"
 
-msgid "WEAPON_BUG_BAZOOKA_I"
-msgstr "Bug Bazooka I"
-
-msgid "PROJ_ROCKET_POD_SHOT"
-msgstr "Rocket Pod Shot"
-
-msgid "WEAPON_ROCKET_POD_IV"
-msgstr "Rocket Pod IV"
-
-msgid "WEAPON_ROCKET_POD_III"
-msgstr "Rocket Pod III"
-
-msgid "WEAPON_ROCKET_POD_II"
-msgstr "Rocket Pod II"
-
-msgid "WEAPON_ROCKET_POD_I"
-msgstr "Rocket Pod I"
-
-msgid "PROJ_GRENADE_TOSSER_SHOT"
-msgstr "Grenade Tosser Shot"
-
-msgid "WEAPON_GRENADE_TOSSER_IV"
-msgstr "Grenade Tosser IV"
-
-msgid "WEAPON_GRENADE_TOSSER_III"
-msgstr "Grenade Tosser III"
-
-msgid "WEAPON_GRENADE_TOSSER_II"
-msgstr "Grenade Tosser II"
-
-msgid "WEAPON_GRENADE_TOSSER_I"
-msgstr "Grenade Tosser I"
+msgid "WEAPON_STICKY_CHARGE_I"
+msgstr "Sticky Charge I"
 
 msgid "PROJ_CLUSTER_BOMB_SHOT"
 msgstr "Cluster Bomb Shot"
@@ -2306,20 +2285,62 @@ msgstr "Cluster Bomb II"
 msgid "WEAPON_CLUSTER_BOMB_I"
 msgstr "Cluster Bomb I"
 
-msgid "PROJ_STICKY_CHARGE_SHOT"
-msgstr "Sticky Charge Shot"
+msgid "PROJ_ROCKET_POD_SHOT"
+msgstr "Rocket Pod Shot"
 
-msgid "WEAPON_STICKY_CHARGE_IV"
-msgstr "Sticky Charge IV"
+msgid "WEAPON_ROCKET_POD_IV"
+msgstr "Rocket Pod IV"
 
-msgid "WEAPON_STICKY_CHARGE_III"
-msgstr "Sticky Charge III"
+msgid "WEAPON_ROCKET_POD_III"
+msgstr "Rocket Pod III"
 
-msgid "WEAPON_STICKY_CHARGE_II"
-msgstr "Sticky Charge II"
+msgid "WEAPON_ROCKET_POD_II"
+msgstr "Rocket Pod II"
 
-msgid "WEAPON_STICKY_CHARGE_I"
-msgstr "Sticky Charge I"
+msgid "WEAPON_ROCKET_POD_I"
+msgstr "Rocket Pod I"
+
+msgid "WEAPON_SLEDGEHAMMER_IV"
+msgstr "Sledgehammer IV"
+
+msgid "WEAPON_SLEDGEHAMMER_III"
+msgstr "Sledgehammer III"
+
+msgid "WEAPON_SLEDGEHAMMER_II"
+msgstr "Sledgehammer II"
+
+msgid "WEAPON_SLEDGEHAMMER_I"
+msgstr "Sledgehammer I"
+
+msgid "PROJ_BUG_BAZOOKA_SHOT"
+msgstr "Bug Bazooka Shot"
+
+msgid "WEAPON_BUG_BAZOOKA_IV"
+msgstr "Bug Bazooka IV"
+
+msgid "WEAPON_BUG_BAZOOKA_III"
+msgstr "Bug Bazooka III"
+
+msgid "WEAPON_BUG_BAZOOKA_II"
+msgstr "Bug Bazooka II"
+
+msgid "WEAPON_BUG_BAZOOKA_I"
+msgstr "Bug Bazooka I"
+
+msgid "PROJ_GRENADE_TOSSER_SHOT"
+msgstr "Grenade Tosser Shot"
+
+msgid "WEAPON_GRENADE_TOSSER_IV"
+msgstr "Grenade Tosser IV"
+
+msgid "WEAPON_GRENADE_TOSSER_III"
+msgstr "Grenade Tosser III"
+
+msgid "WEAPON_GRENADE_TOSSER_II"
+msgstr "Grenade Tosser II"
+
+msgid "WEAPON_GRENADE_TOSSER_I"
+msgstr "Grenade Tosser I"
 
 msgid "PROJ_MINE_LAYER_SHOT"
 msgstr "Mine Layer Shot"
@@ -2569,18 +2590,6 @@ msgstr "Chitin Rattler II"
 
 msgid "WEAPON_CHITIN_RATTLER_I"
 msgstr "Chitin Rattler I"
-
-msgid "WEAPON_SLEDGEHAMMER_IV"
-msgstr "Sledgehammer IV"
-
-msgid "WEAPON_SLEDGEHAMMER_III"
-msgstr "Sledgehammer III"
-
-msgid "WEAPON_SLEDGEHAMMER_II"
-msgstr "Sledgehammer II"
-
-msgid "WEAPON_SLEDGEHAMMER_I"
-msgstr "Sledgehammer I"
 
 msgid "WEAPON_CLAW_HAMMER_IV"
 msgstr "Claw Hammer IV"

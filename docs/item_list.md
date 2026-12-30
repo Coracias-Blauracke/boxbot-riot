@@ -1,6 +1,6 @@
 # Item list
 
-The 174 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 176 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -32,15 +32,16 @@ Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Be
 `fire` for Hot Coil, Dry Grass, Flash Point, Pyrojoy and Firestorm,
 `cold` for Damp Rag, Frost Vent, Black Ice, Frost Core and Absolute Zero,
 `chemical` for Leaky Canister, Weak Knees, Plague Vector, Terminal Dose and Concentrate,
-`bloody` for Sharp Blade, Pacemaker, Arterial Spray, Feeding Frenzy and Open Veins. The shop offers it more often to whoever holds weapons of
-that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
+`bloody` for Sharp Blade, Pacemaker, Arterial Spray, Feeding Frenzy and Open Veins,
+`explosive` for Short Fuse, Direct Hit, Chain Detonator, Aftershock and Singularity Core.
+The shop offers it more often to whoever holds weapons of that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
 | 1 common | 42 | 100 | -3 |
-| 2 uncommon | 45 | 24 | +1 |
+| 2 uncommon | 46 | 24 | +1 |
 | 3 rare | 45 | 4 | +1.2 |
-| 4 epic | 24 | 0 | +0.9 |
+| 4 epic | 25 | 0 | +0.9 |
 | 5 legendary | 18 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
@@ -74,7 +75,7 @@ have four tiers and never roll the fifth.
 | Cracked Lens | 15 | +8% Crit Chance; -30 Range |
 | Coin Slot | 16 | +5% Currency Gain |
 | Fridge Magnet | 10 | +50 Pickup Range |
-| Short Fuse | 12 | +10% Area Size |
+| **Short Fuse** | 12 | +10% Area Size |
 | Spiked Bumper | 14 | Each hit you take: deal 4 damage to the enemy |
 | Duct Tape | 14 | Every 60 scrap pickups: heal 1 HP (up to 3 heals per wave) |
 | First Aid Kit | 14 | Every 6 hits you take: heal 1 HP |
@@ -142,6 +143,7 @@ have four tiers and never roll the fifth.
 | **Railgun Coil** | 32 | +1 Piercing; -8% damage |
 | **Dry Grass** | 30 | +1 Burn Spread Targets |
 | **Weak Knees** | 30 | +5 Armor against enemies with poison |
+| **Direct Hit** | 28 | +25% damage to the enemy nearest the centre of an explosion |
 
 ## Tier 3 - rare
 
@@ -153,7 +155,7 @@ have four tiers and never roll the fifth.
 | Molten Core | 60 | +2 Burn Damage; +1 Max HP for every 2000 burn damage dealt |
 | Overflowing Toxins | 62 | +3% Poison Chance; +1 HP Regen for every 100 poisonings |
 | **Pyrojoy** | 60 | +1% Attack Speed for every enemy with burn, up to +15% Attack Speed |
-| Chain Detonator | 70 | Explodes on every kill for 3 damage in a 140 radius |
+| **Chain Detonator** | 62 | Each kill, 25% chance: explode on the target for 3 damage in a 110 radius |
 | Heavy Press | 58 | +4 Melee Damage; -6% Attack Speed |
 | Gatling Motor | 62 | +18% Attack Speed; +20% Spread Angle |
 | Titan Plate | 60 | +5 Armor; -5% Movement Speed |
@@ -221,13 +223,14 @@ have four tiers and never roll the fifth.
 | Stim Pump | 104 | +4 HP Regen; Each heal: +15% Attack Speed for 5s |
 | **Terminal Dose** | 106 | +30% Poison Rate |
 | **Feeding Frenzy** | 106 | 1% chance to heal 1 when hitting an enemy with bleed |
+| **Aftershock** | 108 | Explosions of your weapons go off again after 0.5s for 50% of the damage |
 
 ## Tier 5 - legendary
 
 | item | price | what it does |
 |---|---|---|
 | **Ricochet Kit** | 200 | +1 Bouncing; -35% damage |
-| Singularity Core | 200 | +20% Area Size; Every 10 kills: explode on the target for 20 damage in a 260 radius |
+| **Singularity Core** | 200 | +15% Area Size; Every 15 kills: explode on the target for 20 damage in a 220 radius |
 | Infinite Magazine | 210 | +1 Piercing; One attack in 4 deals x3 damage |
 | Phoenix Drive | 220 | Survives a killing blow with 50% HP, once a wave |
 | Swarm Engine | 200 | +1% Attack Speed for every living enemy, up to +80% Attack Speed |

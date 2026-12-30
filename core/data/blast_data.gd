@@ -248,6 +248,7 @@ func resolve(
 	event.centre = at
 	event.aim = aim
 	event.damage_type = damage_type
+	event.power = power
 
 	if source == null:
 		return event
@@ -266,13 +267,19 @@ func resolve(
 	if census == null or event.radius <= 0.0:
 		return event
 
-	for target in _targets(source, census, at, event.radius):
+	var caught := _targets(source, census, at, event.radius)
+	# A cut has no centre to be near.
+	var middle := _nearest(caught, at) if strokes.is_empty() else null
+	for target in caught:
 		var share := 1.0
 		if strokes.is_empty():
 			share = _share_at(at.distance_to(target.world_position), event.radius)
 		elif not covers(target.world_position - at, event.area_scale, aim):
 			continue
-		event.damage_dealt += target.apply_damage(shot.to_damage_event(0.0, share))
+		var blow := shot.to_damage_event(0.0, share)
+		blow.from_blast = true
+		blow.blast_centre = target == middle
+		event.damage_dealt += target.apply_damage(blow)
 		if not is_zero_approx(push):
 			target.shove((target.world_position - at).normalized() * push)
 		event.victims.append(target)
@@ -311,6 +318,13 @@ func _targets(
 			)
 	)
 	return found.slice(0, max_targets)
+
+func _nearest(caught: Array[EntityModel], at: Vector2) -> EntityModel:
+	var nearest: EntityModel = null
+	for target in caught:
+		if nearest == null or target.world_position.distance_squared_to(at) < nearest.world_position.distance_squared_to(at):
+			nearest = target
+	return nearest
 
 func _reaches(source: EntityModel, target: EntityModel) -> bool:
 	match reach:
@@ -400,7 +414,7 @@ func describe(stacks: int = 1) -> String:
 	if base_damage > 0.0 or damage_scaling.is_empty():
 		shares.append("%d damage" % roundi(base_damage * stacks))
 	for scaling in damage_scaling:
-		if scaling != null:
+		if scaling != null and not is_zero_approx(scaling.coefficient):
 			shares.append("%d%% of %s" % [
 				roundi(scaling.coefficient * 100.0),
 				tr("STAT_%s" % StatTypes.Stat.keys()[scaling.stat])

@@ -158,6 +158,14 @@ bodies; blades by the `hunt` bot:
 | Kukri | 33 | 219 |
 | Bone Saw | 30 | 221 |
 | Glaive | 29 | 228 |
+| Slag Mortar, 8 seeds | 27 | 180 |
+| the same with Aftershock | 31 | 191 |
+| the same with Singularity Core | 25 | 196 |
+| Sticky Charge | 20 | 208 |
+| the same with Aftershock | 10 | 220 |
+| Cluster Bomb | 32 | 187 |
+| Sledgehammer | 34 | 212 |
+| Rocket Pod | 40 | 176 |
 | three Frost Sprayers and three Icicle Rifles | 25 | 158 |
 
 Slowing alone saves little health, because a player outruns everybody anyway. Six Carom Pistols on
@@ -170,6 +178,7 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 |---|---|---|---|
 | Frostbite | Frost Sprayer | 0.02 | 49 |
 | Toxicologist | Toxic Dart | 0.20 | 47 |
+| Demolitionist | Slag Mortar | 0.07 | 50 |
 | Skewer | Crossbow | 0.24 | 50 |
 | Bank Shot | Carom Pistol | 0.31 | 45 |
 | Pyromaniac | Dragon Breath | 0.32 | 47 |
@@ -197,6 +206,19 @@ Seconds to 80% of 45 bugs and to the end of a boss of 900 HP:
 Ten wounds deal their 20 a second from the start. Poison of six Toxic Darts needs about twelve
 seconds to get there and goes on growing. So on what lives shorter the two play alike, and the
 difference shows on a boss.
+
+The other builds on the same benches, 3 seeds. "Full set" is their character with every item of
+the build at its limit and the class, without the legendary:
+
+| build | weapon | 45 bugs | boss | full set: 45 bugs | boss |
+|---|---|---|---|---|---|
+| explosions | Slag Mortar | 10.3 | 15.5 | 5.6 | 14.3 |
+| explosions | Sticky Charge | 8.0 | 17.8 | 4.9 | 13.0 |
+| explosions | Cluster Bomb | 7.3 | not in 30 s | 4.8 | 21.1 |
+| explosions | Rocket Pod | 11.2 | 19.6 | 6.0 | 20.6 |
+| explosions | Sledgehammer | 4.4 | 14.8 | 2.3 | 16.9 |
+
+A Demolitionist with the full set and Sticky Charges loses 4.4 bars on wave 8 and kills 235 of 249.
 
 ## Open: a little more health for the crowd
 

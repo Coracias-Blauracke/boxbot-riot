@@ -23,7 +23,7 @@ fire is skipped for now. Every number is a starting value.
 2. **A blast takes the weapon's `share`** of the holder's stat, and `also` by the same share as the weapon's damage.
 3. **A status reads the whole stat**, not the weapon's share: +1 Elemental Damage is +1 on every tick of a fire.
 4. **`cleave` above 1 is exponential.** Scythe Arm: 1.2^10 = 6 times. It gets a ceiling or loses it. `keep_pierce` and `keep_bounce` have one: a shot never grows past double (`ProjectileData.MOST_RETAINED`).
-5. **`EffectBlast` on a kill has no guard against its own kills**, so Chain Detonator runs through a pack without end. `EffectBlastOnEvent` has one (`busy`).
+5. **`EffectBlast` on a kill has no guard against its own kills**, so it runs through a pack without end. `EffectBlastOnEvent` has one (`busy`).
 6. **More copies of an `EffectApplyStatusOnHit`** are more stacks, and more chance for a status that has only one (slow, shock, burn). Items here give a base chance and no chance stat.
 7. **`EffectDamageVersusStatus` counts hits only**, never the ticks of a status.
 8. **`STATUS_CHANCE` is read by bleed, shock and corrode only.** The `elemental` class steps at 3 and 5 do nothing for fire and cold.
@@ -38,8 +38,8 @@ fire is skipped for now. Every number is a starting value.
 |---|---|---|
 | `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED, FIRST_HIT and NOT_CRITICAL in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
 | `DamageEvent.is_blow()`, struck by hand and no shot; condition MELEE_BLOW | in the game | bridges |
-| Condition NOT_BLAST (needs `DamageEvent.from_blast`) | Explosions | |
-| `share` and `also` reach blasts (builder) | in the game | Poison, Cold, Explosions, Lightning, Runner, Machines, Regeneration |
+| Condition NOT_BLAST and `DamageEvent.from_blast`; hook ON_BLAST | in the game | |
+| `share` and `also` reach blasts (builder) | in the game | Lightning, Runner, Machines, Regeneration |
 | `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | bridges |
 | `EffectPassStatusOnKill` {status, share, most, radius}; `EffectArmorVersusStatus`; points for every stack in `EffectDamageVersusStatus` | in the game | bridges |
 | Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | Lightning, Regeneration |
@@ -47,34 +47,6 @@ fire is skipped for now. Every number is a starting value.
 | `EffectDampenStats` may also amplify (`share_gained`) | in the game | Regeneration |
 
 ---
-
-## 9. Explosions
-
-**How it plays.** Gather a crowd by walking round it, then one shot.
-
-**Class `explosive`** (new): +3% Area Size at 2, 3, 4, 5 and 6.
-
-| weapon | from | dmg I | every | range | grows with | blast | its one effect | bench |
-|---|---|---|---|---|---|---|---|---|
-| Slag Mortar | changed | 12 | 1.8 s | 500 | Ranged 50% | 130, 60% (edge 40%) | bursts on the first thing it meets | 11.0 / 14.4 |
-| Sticky Charge | changed | 8 | 2.0 s | 520 | Ranged 50% | 150, 150% (edge 60%), fuse 0.8 s | sticks, blinks, goes off | 10.2 / 16.8 |
-| Cluster Bomb | changed | 9 | 3.0 s | 480 | Ranged 40% | 110, 80%, then 5 of 70 at half | one bomb, then five small ones | 6.2 / - |
-| Rocket Pod | changed | 4 x 4 | 2.6 s | 680 | Ranged 40% | 80, 80% | four rockets that steer | 12.4 / 18.1 |
-| Sledgehammer | changed | 14 | 2.2 s (delay 1.1) | overhead 190, 56 | Melee 60% | ring 180, 50% | the floor comes up round the blow | 4.4 / 13.3 |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Short Fuse | 1 | | +5% Area Size | front_corner | a lit fuse, sparks (animated) |
-| Direct Hit | 2 | 1 | An explosion deals 25% more to the enemy nearest its centre **(code)** | forehead | an archery target |
-| Chain Detonator | 3 | 1 | Each kill, 25% chance: explode on the target for 3 damage in a 110 radius, no stat added | side_panel_head | a plunger box, the handle goes down on a kill (animated) |
-| Aftershock | 4 | 1 | A weapon's explosion repeats after 0.5 s in the same place at 30% **(code)** | above_head | a siren lamp on a mast, turns (animated) |
-| Singularity Core | 5 | 1 | +15% Area Size; Every 15 kills: explode on the target for 20 damage in a 220 radius, no stat added | behind_head | a black steel ball in turning gyroscope rings (animated) |
-
-**Demolitionist**: +20% Area Size; hits that are not explosions deal 30% less **(code**: NOT_BLAST**)**. Starts with Slag Mortar I.
-
-**Combination**: Sticky Charge and Aftershock on a gathered crowd. **Weak side**: one fast target. **Repaired by**: Rocket Pod, Direct Hit.
-
-**Needs code**: `from_blast`; a multiplier for the nearest victim in `BlastData.resolve`; Aftershock through the existing `BlastFuse`, leaving alone puddles and its own echoes.
 
 ## 6. Lightning
 
@@ -524,8 +496,7 @@ New: b = bridge, g = general. `ground` stays empty.
 | what meets | why it runs away | the guard |
 |---|---|---|
 | any "chance on hit" x pellets, breaths, piercing, bounces, arcs | the chance is rolled for every hit: a Scatter Vent rolls six times a shot | item chances of 3 to 10%, characters 20 to 40%, no streams at all |
-| Elemental Damage x item explosions | an empty `damage_scaling` means 100% of it | coefficient 0 on Chain Detonator, Singularity Core, Scrap Shrapnel, Mirror Plating |
-| on-kill explosions x hordes | wave 19 has 1406 bodies | `busy`, a chance, every 15 kills |
+| Elemental Damage x item explosions | an empty `damage_scaling` means 100% of it | coefficient 0 on Scrap Shrapnel, Mirror Plating |
 | Piercing x Bouncing | pierces are used first, then the shot bounces with a clean list | a bounce ends Return Stroke; watch Ricochet Kit with Skewer |
 | Piercing x Overkill x crit | each enemy passed may start its own chain | Overkill's hits are `echoed`; three at most |
 | Shock from three builds | six weapons hold a boss for ever | in the game: 2 s without shock after each |
@@ -535,8 +506,7 @@ New: b = bridge, g = general. `ground` stays empty.
 
 ## Order
 
-1. **Explosions**: blasts are right by now.
-2. **Lightning**: arcs that a stat can multiply.
-3. **Tank**, 4. **Runner**, 5. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
-6. **Regeneration**: needs `also` in blasts.
-7. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Lightning**: arcs that a stat can multiply.
+2. **Tank**, 3. **Runner**, 4. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
+5. **Regeneration**: needs `also` in blasts.
+6. **Machines**: two stats and most new behaviour. Then the bridges.

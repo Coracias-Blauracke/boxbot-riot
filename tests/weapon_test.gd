@@ -88,6 +88,8 @@ func _initialize() -> void:
 	_test_the_poison_build()
 	_test_a_status_is_handed_on()
 	_test_the_bleed_build()
+	_test_the_explosions_build()
+	_test_an_explosion_goes_off_again()
 	_test_fire_is_not_lost_on_the_dead()
 	_test_a_blast_takes_the_weapons_share()
 	_test_a_killing_blow_shortens_the_pause_once()
@@ -1397,6 +1399,107 @@ func _test_the_bleed_build() -> void:
 		bug.apply_damage(event)
 	_check_int("whoever he keeps hitting carries all ten wounds", bug.statuses.get_stacks(&"bleed"), 10)
 
+# --- explosions ----------------------------------------------------------------
+
+## Family: [damage, pace, share of the stat, piercing].
+const EXPLOSION_WEAPONS := {
+	"slag_mortar": [12, 1.8, 0.5, 0], "sticky_charge": [8, 2.0, 0.5, 0], "cluster_bomb": [9, 3.0, 0.4, 0],
+	"rocket_pod": [4, 2.6, 0.4, 0], "sledgehammer": [14, 1.1, 0.6, 0],
+}
+
+func _plain_blast(damage: float, radius: float = 100.0) -> BlastData:
+	var blast := BlastData.new()
+	blast.radius = radius
+	blast.base_damage = damage
+	blast.edge_damage_share = 1.0
+	return blast
+
+## The items, class, weapons and character of the explosions build, as authored.
+func _test_the_explosions_build() -> void:
+	const S := StatTypes.Stat
+	_check_families(EXPLOSION_WEAPONS, [&"explosive"])
+	var small := _family("cluster_bomb", 1).projectile
+	_check_int("Cluster Bomb: five small ones", small.split_count, 5)
+	_check("each at half of the damage",
+		(small.split_into.innate_effects[0] as EffectBlast).blast.damage_scaling[0].coefficient, 0.5)
+
+	# What each of three bugs in a line loses to a blast on the first of them.
+	var losses := func(holder: EntityModel) -> Array:
+		var bugs: Array = [holder]
+		for i in 3:
+			bugs.append(_body(WorldTypes.Faction.ENEMIES, Vector2(300.0 + 30.0 * (2 - i), 0.0)))
+		var census := _field(bugs)
+		holder.detonate(_plain_blast(20.0), Vector2(300.0, 0.0))
+		_check_int("nobody died of it", census.count_alive(), 4)
+		return bugs.slice(1).map(func(bug: EntityModel) -> int: return roundi(100.0 - bug.current_hp))
+	_check_bool("a blast hurts all alike", losses.call(_body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)) == [20, 20, 20], true)
+	_check_bool("Direct Hit: a quarter more for the one in the middle", losses.call(_body_with("direct_hit")) == [20, 20, 25], true)
+	_check("and nothing for a plain hit", _hit_by(_holding("direct_hit"), StatTypes.DamageType.RANGED, 0), 20.0)
+	_check("Short Fuse: area", _holding("short_fuse").stats.get_stat(S.AREA_SIZE), 1.1)
+
+	var bomber := EntityModel.new(load("res://content/characters/demolitionist.tres") as CharacterData)
+	bomber.faction = WorldTypes.Faction.PLAYERS
+	_check("Demolitionist: a hit deals 30% less", _hit_by(bomber, StatTypes.DamageType.RANGED, 0), 14.0)
+	_check_bool("an explosion does not", losses.call(bomber) == [20, 20, 20], true)
+	_check("and reaches further", bomber.stats.get_stat(S.AREA_SIZE), 1.2)
+
+	# Two kinds of a blast on a kill, neither fed by a stat.
+	var charged := _body_with("singularity_core")
+	charged.stats.add_modifier(S.ELEMENTAL_DAMAGE, StatTypes.Modifier.FLAT, 50.0, &"test")
+	var field: Array = [charged]
+	var tough := _body(WorldTypes.Faction.ENEMIES, Vector2(500.0, 0.0))
+	field.append(tough)
+	for i in 15:
+		field.append(_body(WorldTypes.Faction.ENEMIES, Vector2(480.0, 0.0), 1.0))
+	var census := _field(field)
+	for i in 15:
+		_check("%d kills" % i, 100.0 - tough.current_hp, 0.0)
+		var event := DamageEvent.new()
+		event.source = charged
+		event.amount = 1.0
+		(field[i + 2] as EntityModel).apply_damage(event)
+	_check_bool("the fifteenth explodes for a part of 20 and none of the stat",
+		tough.current_hp > 79.0 and tough.current_hp < 90.0, true)
+	_check_int("the rest is dead", census.count_alive(), 2)
+	_check_bool("the card promises no share of a stat", _says("chain_detonator") ==
+		"Each kill, 25% chance: explode on the target for 3 damage in a 110 radius", true)
+
+	for i in 6:
+		_check("%d explosive weapons: area" % (i + 1), _rack_of("slag_mortar", i + 1).stats.get_stat(S.AREA_SIZE), 1.0 + 0.03 * i)
+
+## What a blow brings up from the floor is not the blow.
+func _test_an_explosion_goes_off_again() -> void:
+	var holder := _body_with("aftershock")
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2(40.0, 0.0))
+	var census := _field([holder, bug])
+	var lit: Array = []
+	holder.fuse_lit.connect(func(fuse: BlastFuse) -> void: lit.append(fuse))
+	var weapon := _in_hands_of(holder, [])
+	var blast := _plain_blast(20.0)
+	blast.damage_scaling = [_scaling(StatTypes.Stat.ELEMENTAL_DAMAGE, 0.0)]
+	holder.detonate(blast, Vector2.ZERO)
+	_check_int("Aftershock leaves an item's explosion alone", lit.size(), 0)
+	bug.set_hp(100.0)
+	holder.detonate(blast, Vector2.ZERO, weapon)
+	_check("a weapon's lands", bug.current_hp, 80.0)
+	_check_int("and lights another", lit.size(), 1)
+	var fuse := lit[0] as BlastFuse
+	fuse.advance(0.4)
+	_check("which waits", bug.current_hp, 80.0)
+	fuse.advance(0.2)
+	_check("and deals half", bug.current_hp, 70.0)
+	_check_int("but starts no third", lit.size(), 1)
+	blast.linger_time = 2.0
+	holder.detonate(blast, Vector2.ZERO, weapon)
+	_check_int("a puddle is left alone", lit.size(), 1)
+	_check_int("the bug lives", census.count_alive(), 2)
+
+	var ring := DamageEvent.new()
+	ring.damage_type = StatTypes.DamageType.MELEE
+	_check_bool("a blow is a blow", ring.is_blow(), true)
+	ring.from_blast = true
+	_check_bool("the floor coming up round it is not", ring.is_blow(), false)
+
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:
 	var burn := load("res://content/statuses/burn.tres") as StatusEffect
@@ -2552,7 +2655,7 @@ func _test_every_authored_card_reads() -> void:
 	_check_int("and none shows a key", raw, 0)
 
 	# The mortar's blast has no damage of its own, and its card promised 0.
-	var mortar := load("res://content/old/weapons/slag_mortar_1.tres") as WeaponData
+	var mortar := load("res://content/weapons/slag_mortar_1.tres") as WeaponData
 	var said := EntryLines.build(mortar, sheet)[-1].prose
 	_check_bool("a blast fed by a stat says which", said.contains("60%% of %s" % tr("STAT_RANGED_DAMAGE")), true)
 

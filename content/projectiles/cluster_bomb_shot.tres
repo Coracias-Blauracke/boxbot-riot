@@ -13,7 +13,7 @@ coefficient = 0.8
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_6")
-radius = 120.0
+radius = 110.0
 damage_scaling = Array[ExtResource("ext_2")]([SubResource("sub_1")])
 
 [sub_resource type="Resource" id="sub_3"]
@@ -23,10 +23,11 @@ trigger = 2
 
 [sub_resource type="Resource" id="sub_4"]
 script = ExtResource("ext_2")
+coefficient = 0.5
 
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_6")
-radius = 80.0
+radius = 70.0
 damage_scaling = Array[ExtResource("ext_2")]([SubResource("sub_4")])
 
 [sub_resource type="Resource" id="sub_6"]
@@ -54,8 +55,7 @@ expires_at_range = true
 tint = Color(0.56078434, 0.43529412, 0.2901961, 1)
 bursts_at_end = true
 split_into = SubResource("sub_7")
-split_count = 6
-split_share = 0.6
+split_count = 5
 damage_retained_on_pierce = 0.8
 collider_radius = 13.0
 innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_3")])

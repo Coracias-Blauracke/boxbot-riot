@@ -78,6 +78,9 @@ enum Hook {
 	## Fired on the SHOOTER with an ImpactEvent that has no target, and only for a
 	## shot that can turn back - see ProjectileData.can_turn_back().
 	ON_RANGE_END,
+	## An explosion of this entity's went off and has hurt whom it caught, a
+	## BlastEvent. A puddle fires it once, as it is laid, and not at every pulse.
+	ON_BLAST,
 }
 
 const KINDS: Dictionary = {
@@ -114,6 +117,7 @@ const KINDS: Dictionary = {
 	Hook.ON_TICK: Kind.NOTIFICATION,
 	Hook.ON_PICKUP: Kind.NOTIFICATION,
 	Hook.ON_RANGE_END: Kind.NOTIFICATION,
+	Hook.ON_BLAST: Kind.NOTIFICATION,
 }
 
 static func kind_of(hook: Hook) -> Kind:

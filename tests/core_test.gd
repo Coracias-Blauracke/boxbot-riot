@@ -4207,7 +4207,7 @@ func _test_a_chain_does_not_spend_its_targets_on_corpses() -> void:
 	_check_int("the census catches up on the next frame", census.count_alive(), 2)
 
 func _test_the_authored_mortar_explodes_where_it_lands() -> void:
-	var mortar := load("res://content/old/weapons/slag_mortar_1.tres") as WeaponData
+	var mortar := load("res://content/weapons/slag_mortar_1.tres") as WeaponData
 	var charge := load("res://content/projectiles/slag_charge.tres") as ProjectileData
 	_check_bool("the mortar and its charge load", mortar != null and charge != null, true)
 	_check_int("the charge carries exactly one effect", charge.innate_effects.size(), 1)
@@ -4478,7 +4478,7 @@ func _test_robot_base_layers() -> void:
 
 func _test_characters_with_a_look_of_their_own() -> void:
 	var base := load("res://content/appearances/robot_base.tres") as AppearanceData
-	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac", "frostbite", "toxicologist", "bloodletter"]:
+	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac", "frostbite", "toxicologist", "bloodletter", "demolitionist"]:
 		var character := load("res://content/characters/%s.tres" % id) as CharacterData
 		var look := character.appearance
 		_check_bool("%s has a head and a torso of its own" % id,
@@ -4554,6 +4554,7 @@ func _test_the_items_of_finished_builds_have_a_look() -> void:
 		"damp_rag", "frost_vent", "black_ice", "frost_core", "absolute_zero",
 		"leaky_canister", "weak_knees", "plague_vector", "terminal_dose", "concentrate",
 		"sharp_blade", "pacemaker", "arterial_spray", "feeding_frenzy", "open_veins",
+		"short_fuse", "direct_hit", "chain_detonator", "aftershock", "singularity_core",
 	]:
 		var item := load("res://content/items/%s.tres" % id) as ItemData
 		_check_bool("%s shows on the robot" % id, item.worn.is_empty(), false)

@@ -48,6 +48,11 @@ var amount: float = 0.0
 var damage_type: StatTypes.DamageType = StatTypes.DamageType.ELEMENTAL
 var is_crit: bool = false
 
+## What its authored damage was multiplied by, for whoever repeats it.
+var power: float = 1.0
+## Set off by the blast before it. It starts no other.
+var echoed: bool = false
+
 ## Everything the blast reached, in the order it was resolved - nearest first
 ## when a target cap made the order matter.
 var victims: Array[EntityModel] = []

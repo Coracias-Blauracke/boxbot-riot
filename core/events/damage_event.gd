@@ -66,6 +66,11 @@ var pierced: int = 0
 ## blast, a jump of lightning.
 var pierces_left: int = -1
 
+## Landed by something that goes off with a radius.
+var from_blast: bool = false
+## The one of all it caught that stood nearest its centre.
+var blast_centre: bool = false
+
 ## The amount as it was sent, before either side's effects had their say.
 var sent: float = 0.0
 ## Optional measurement only. A single shot can produce many damage events.
@@ -78,9 +83,10 @@ func is_hit() -> bool:
 		StatTypes.DamageType.ELEMENTAL,
 	]
 
-## A blow struck by hand, and what passes it on: not a shot it lets go.
+## A blow struck by hand, and what passes it on: not a shot it lets go, nor the
+## floor that comes up round it.
 func is_blow() -> bool:
-	return damage_type == StatTypes.DamageType.MELEE and pierces_left < 0
+	return damage_type == StatTypes.DamageType.MELEE and pierces_left < 0 and not from_blast
 
 func final_amount() -> float:
 	return maxf(0.0, amount - absorbed)

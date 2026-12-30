@@ -163,13 +163,17 @@ const BLEED: Array[Dictionary] = [
 	{"id": "throwing_knives", "build": "bleed", "note": "Pocketfuls of them, through two bugs each.", "dmg": 6, "every": 1.0, "price": 14, "share": 0.4, "range": 460, "pierce": 1, "spread": 6, "shot": {"shape": "SPINE", "length": 34, "size": 8, "speed": 1300, "tint": "d5dde6"}, "fx": [["status", "bleed", 0.3]], "tags": ["bloody"]},
 ]
 
+const EXPLOSIONS: Array[Dictionary] = [
+	{"id": "slag_mortar", "build": "explosions", "note": "A lobbed charge that bursts on the first thing it meets.", "dmg": 12, "every": 1.8, "price": 22, "share": 0.5, "range": 500, "spread": 4, "kick": 20, "shot_id": "slag_charge", "shot": {"size": 12, "speed": 1200, "blast": {"r": 130, "share": 0.6, "edge": 0.4, "tint": "ffa840"}}, "tags": ["explosive"]},
+	{"id": "sticky_charge", "build": "explosions", "note": "Sticks, blinks, and takes the crowd with it.", "dmg": 8, "every": 2.0, "price": 22, "share": 0.5, "range": 520, "kick": 12, "shot": {"size": 9, "speed": 1300, "tint": "c94f3d", "blast": {"r": 150, "share": 1.5, "edge": 0.6, "fuse": 0.8, "tint": "ff7043"}}, "tags": ["explosive"]},
+	{"id": "cluster_bomb", "build": "explosions", "note": "One bomb, then five small ones.", "dmg": 9, "every": 3.0, "price": 24, "share": 0.4, "range": 480, "target": "crowd", "kick": 18, "shot": {"size": 13, "speed": 900, "end": true, "tint": "8f6f4a", "blast": {"r": 110, "share": 0.8}, "split": [5, 0.5, {"size": 7, "speed": 700, "life": 0.22, "end": true, "tint": "d08a4a", "blast": {"r": 70, "share": 0.5}}]}, "tags": ["explosive"]},
+	{"id": "rocket_pod", "build": "explosions", "note": "Four little rockets that steer themselves.", "dmg": 4, "every": 2.6, "price": 24, "share": 0.4, "range": 680, "burst": [4, 0.12], "spread": 28, "kick": 14, "shot": {"shape": "TRACER", "size": 6, "speed": 800, "homing": 320, "life": 2.0, "blast": {"r": 80, "share": 0.8}}, "tags": ["explosive"]},
+	{"id": "sledgehammer", "build": "explosions", "note": "Comes down once, and the floor comes up all round it.", "dmg": 14, "delay": 1.1, "price": 20, "share": 0.6, "swing": [{"m": "overhead", "reach": 190, "size": 56, "knock": 500}], "strike": {"r": 180, "share": 0.5, "push": 450, "tint": "c2a06a"}, "tags": ["explosive"]},
+]
+
 const EXPLOSIVE: Array[Dictionary] = [
-	{"id": "slag_mortar", "note": "A lobbed charge that bursts on the first thing it meets.", "dmg": 17, "every": 1.7, "price": 30, "share": 1.1, "range": 500, "spread": 4, "kick": 20, "shot_id": "slag_charge", "shot": {"size": 12, "speed": 1200, "blast": {"r": 160, "share": 0.6, "edge": 0.4, "tint": "ffa840"}}, "tags": ["gun"]},
 	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 18, "every": 1.9, "price": 30, "share": 1.1, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
-	{"id": "rocket_pod", "note": "Four little rockets that steer themselves.", "dmg": 4, "every": 2.6, "price": 26, "share": 1.05, "range": 680, "burst": [4, 0.12], "spread": 28, "kick": 14, "shot": {"shape": "TRACER", "size": 6, "speed": 800, "homing": 320, "life": 2.0, "blast": {"r": 90, "share": 0.8}}, "tags": ["gun"]},
 	{"id": "grenade_tosser", "note": "Goes off at the end of its throw, hit or no hit.", "dmg": 10, "every": 2, "price": 24, "share": 1.1, "range": 440, "target": "crowd", "spread": 4, "kick": 16, "shot": {"size": 11, "speed": 850, "end": true, "tint": "6f8a52", "blast": {"r": 170, "share": 1.0, "edge": 0.5}}, "tags": ["gun"]},
-	{"id": "cluster_bomb", "note": "One bomb, then six small ones.", "dmg": 11, "every": 2.8, "price": 28, "share": 1.05, "range": 480, "target": "crowd", "kick": 18, "shot": {"size": 13, "speed": 900, "end": true, "tint": "8f6f4a", "blast": {"r": 120, "share": 0.8}, "split": [6, 0.6, {"size": 7, "speed": 700, "life": 0.22, "end": true, "tint": "d08a4a", "blast": {"r": 80, "share": 1.0}}]}, "tags": ["gun"]},
-	{"id": "sticky_charge", "note": "Lands, blinks, and takes the crowd with it.", "dmg": 14, "every": 1.9, "price": 22, "share": 1.1, "range": 520, "kick": 12, "shot": {"size": 9, "speed": 1300, "tint": "c94f3d", "blast": {"r": 170, "share": 1.3, "edge": 0.6, "fuse": 0.8, "tint": "ff7043"}}, "tags": ["gun"]},
 	{"id": "mine_layer", "note": "Rolls out mines that wait for a foot.", "dmg": 10, "every": 2, "price": 22, "share": 1.05, "range": 220, "spread": 50, "kick": 6, "shot": {"size": 16, "speed": 600, "life": 14.0, "rest": 12.0, "tint": "5c6b57", "blast": {"r": 150, "share": 1.0, "edge": 0.6}}},
 	{"id": "auto_grenadier", "note": "Small grenades, one after another.", "dmg": 3, "every": 0.7, "price": 22, "share": 1.1, "range": 440, "spread": 12, "kick": 7, "shot": {"size": 6, "speed": 1100, "end": true, "tint": "8fa35a", "blast": {"r": 75, "share": 1.0, "edge": 0.8, "tint": "ffd15c"}}, "tags": ["rapid"]},
 	{"id": "frag_shotgun", "note": "A shotgun whose every pellet is a grenade.", "dmg": 5, "every": 1.8, "price": 28, "share": 1.05, "range": 400, "cone": 5, "spread": 16, "kick": 22, "shot": {"size": 7, "speed": 1300, "end": true, "tint": "e0a040", "blast": {"r": 70, "share": 1.0}}, "tags": ["gun"]},
@@ -204,7 +208,6 @@ const BLOOD: Array[Dictionary] = [
 const MELEE: Array[Dictionary] = [
 	{"id": "circular_saw", "note": "Pushed into the front rank until it is through.", "dmg": 3, "delay": 0.3, "price": 12, "crit": 0.1, "swing": [{"m": "grind", "reach": 165, "size": 43, "pulses": 5}], "tags": ["blade"]},
 	{"id": "chitin_rattler", "note": "A jackhammer: every hit loosens the shell.", "dmg": 4, "delay": 0.25, "price": 18, "share": 0.45, "swing": [{"m": "grind", "reach": 145, "size": 30, "pulses": 9}], "fx": [["status", "corrode", 0.2]], "tags": ["blade", "rapid"]},
-	{"id": "sledgehammer", "note": "Goes up slowly, comes down once, and the floor comes up.", "dmg": 14, "delay": 1.1, "price": 20, "swing": [{"m": "overhead", "reach": 190, "size": 56, "knock": 500}], "strike": {"r": 235, "share": 0.6, "push": 450, "tint": "c2a06a"}, "tags": ["blade"]},
 	{"id": "claw_hammer", "note": "Light and quick. Every fourth swing drives the nail home.", "dmg": 8, "delay": 0.1, "price": 14, "crit": 0.12, "swing": [{"m": "overhead", "reach": 175, "size": 92, "knock": 250}], "fx": [["nth", 4, 3.0]], "tags": ["blade"]},
 	{"id": "meat_tenderizer", "note": "Softens the shell with every blow.", "dmg": 9, "delay": 0.2, "price": 16, "swing": [{"m": "overhead", "reach": 175, "size": 100, "knock": 300}], "fx": [["status", "corrode", 1.0]], "tags": ["blade"]},
 	{"id": "shovel", "note": "Scoops up a whole shovelful and throws it back.", "dmg": 11, "delay": 0.5, "price": 16, "swing": [{"m": "uppercut", "reach": 195, "size": 53, "knock": 1000}], "tags": ["blade"]},
@@ -254,6 +257,7 @@ const THEMES: Array[Array] = [
 	["Cold", COLD],
 	["Poison", POISON],
 	["Bleed", BLEED],
+	["Explosions", EXPLOSIONS],
 	["Explosive", EXPLOSIVE],
 	["Lightning", ARC],
 	["Heat", HEAT],

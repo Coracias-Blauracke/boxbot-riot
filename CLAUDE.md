@@ -246,7 +246,10 @@ selector (at whom). A new one is usually a new combination and one line in
   `echoed` and `settled`: the attacker's effects have changed that number already.
 - An effect may turn a shot back once at the end of its range (`ON_RANGE_END`), if
   `ProjectileData.can_turn_back()`: never one that homes, bursts or lies down where it ends.
-- `DamageEvent.is_blow()` is what is struck by hand, and never a shot that a blow lets go.
+- `DamageEvent.is_blow()` is what is struck by hand, and never a shot that a blow lets go nor
+  the blast it brings up from the floor.
+- `DamageEvent.from_blast` marks what goes off with a radius. `ON_BLAST` tells whoever set it off,
+  once and not for every pulse of a puddle; an effect that repeats a blast marks it `echoed`.
 - A blow belongs to one target and never jumps to another. Melee motions stay small. It can
   throw one shot as it lands (`WeaponData.thrown`), at somebody else or straight ahead
   (`thrown_ahead`).

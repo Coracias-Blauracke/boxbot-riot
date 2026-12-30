@@ -11,12 +11,11 @@
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_9"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_11"]
-[ext_resource type="Resource" path="res://content/old/weapons/sledgehammer_3.tres" id="ext_12"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 5
-value = 22.0
+value = 52.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -29,10 +28,15 @@ stat = 9
 value = 0.05
 
 [sub_resource type="Resource" id="sub_4"]
+script = ExtResource("ext_3")
+stat = 5
+coefficient = 0.6
+
+[sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_4")
 base_interval = 1.1
 
-[sub_resource type="Resource" id="sub_5"]
+[sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_7")
 motion = 2
 reach = 190.0
@@ -42,39 +46,44 @@ strike_time = 0.35
 return_time = 0.3
 knockback = 500.0
 
-[sub_resource type="Resource" id="sub_6"]
+[sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_9")
 
-[sub_resource type="Resource" id="sub_7"]
+[sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_3")
 stat = 5
 coefficient = 0.6
 
-[sub_resource type="Resource" id="sub_8"]
+[sub_resource type="Resource" id="sub_9"]
+script = ExtResource("ext_3")
+stat = 5
+coefficient = 0.5
+
+[sub_resource type="Resource" id="sub_10"]
 script = ExtResource("ext_10")
-radius = 235.0
-damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_7")])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_9")])
 damage_type = 0
 push = 450.0
 flash_color = Color(0.7607843, 0.627451, 0.41568628, 1)
 
-[sub_resource type="Resource" id="sub_9"]
+[sub_resource type="Resource" id="sub_11"]
 script = ExtResource("ext_11")
 
 [resource]
 script = ExtResource("ext_8")
-firing = SubResource("sub_4")
-spread = SubResource("sub_6")
-targeting = SubResource("sub_9")
+firing = SubResource("sub_5")
+spread = SubResource("sub_7")
+targeting = SubResource("sub_11")
 delivery = 1
-melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_5")])
-strikes = Array[ExtResource("ext_10")]([SubResource("sub_8")])
-upgrades_into = ExtResource("ext_12")
-tags = Array[StringName]([&"blade"])
+melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_6")])
+strikes = Array[ExtResource("ext_10")]([SubResource("sub_10")])
+tags = Array[StringName]([&"explosive"])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_4")])
+stat_inheritance = Array[ExtResource("ext_3")]([SubResource("sub_8")])
 look = ExtResource("ext_6")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
-display_key = "WEAPON_SLEDGEHAMMER_II"
+display_key = "WEAPON_SLEDGEHAMMER_IV"
 icon = ExtResource("ext_1")
-tier = 2
-base_price = 44
+tier = 4
+base_price = 213

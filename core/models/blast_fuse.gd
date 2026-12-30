@@ -29,6 +29,8 @@ var area_scale: float = 1.0
 var duration: float = 0.0
 var elapsed: float = 0.0
 var gone_off: bool = false
+## What goes off is the echo of another blast, see EffectBlastAgain.
+var echoed: bool = false
 
 var _weapon: WeaponModel = null
 var _inherited: ShotSnapshot = null
@@ -69,7 +71,7 @@ func advance(delta: float) -> BlastEvent:
 	gone_off = true
 	var event: BlastEvent = null
 	if source != null:
-		event = source.detonate_now(blast, centre, _weapon, _inherited, _power, aim)
+		event = source.detonate_now(blast, centre, _weapon, _inherited, _power, aim, echoed)
 	source = null
 	_weapon = null
 	_inherited = null
