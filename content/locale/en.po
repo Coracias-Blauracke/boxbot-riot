@@ -140,6 +140,12 @@ msgstr "Field Surgeon"
 msgid "CHAR_FIELD_SURGEON_DESC"
 msgstr "Mends itself without stopping and makes more of every remedy. Health stolen from an enemy does it no good."
 
+msgid "CHAR_FOREMAN"
+msgstr "Foreman"
+
+msgid "CHAR_FOREMAN_DESC"
+msgstr "Has one more machine out of everything that sets them down, and is not much use with a gun or a blade."
+
 msgid "CHAR_FILAMENT"
 msgstr "Filament"
 
@@ -406,6 +412,9 @@ msgstr "Fist"
 
 msgid "CLASS_GUN"
 msgstr "Gun"
+
+msgid "CLASS_MACHINE"
+msgstr "Machine"
 
 msgid "CLASS_MEDICAL"
 msgstr "Medical"
@@ -1130,6 +1139,21 @@ msgstr "Grounding Rod"
 msgid "ITEM_CONDUCTOR"
 msgstr "Conductor"
 
+msgid "ITEM_SPARE_PARTS"
+msgstr "Spare Parts"
+
+msgid "ITEM_OIL_CAN"
+msgstr "Oil Can"
+
+msgid "ITEM_TOW_CABLE"
+msgstr "Tow Cable"
+
+msgid "ITEM_BLUEPRINT"
+msgstr "Blueprint"
+
+msgid "ITEM_ASSEMBLY_LINE"
+msgstr "Assembly Line"
+
 msgid "ITEM_OVERFLOW_VALVE"
 msgstr "Overflow Valve"
 
@@ -1203,7 +1227,25 @@ msgid "STAT_ENGINEERING"
 msgstr "Engineering"
 
 msgid "STAT_ENGINEERING_DESC"
-msgstr "How well the things you build fight for you."
+msgstr "Damage of the turrets and drones you set down. Your other damage stats do nothing for them."
+
+msgid "STAT_MACHINE_SPEED"
+msgstr "Machine Attack Speed"
+
+msgid "STAT_MACHINE_SPEED_DESC"
+msgstr "How fast your turrets and drones attack, on top of your own Attack Speed."
+
+msgid "STAT_MACHINE_COUNT"
+msgstr "Machine Count"
+
+msgid "STAT_MACHINE_COUNT_DESC"
+msgstr "How many more machines every weapon that sets them down keeps out."
+
+msgid "STAT_MACHINE_TOW"
+msgstr "Machine Tow Speed"
+
+msgid "STAT_MACHINE_TOW_DESC"
+msgstr "How fast machines that stand roll after you once you are far from them."
 
 msgid "STAT_HARVESTING"
 msgstr "Harvesting"
@@ -2543,6 +2585,57 @@ msgstr "Defibrillator II"
 msgid "WEAPON_DEFIBRILLATOR_I"
 msgstr "Defibrillator I"
 
+msgid "WEAPON_POCKET_TURRET_IV"
+msgstr "Pocket Turret IV"
+
+msgid "WEAPON_POCKET_TURRET_III"
+msgstr "Pocket Turret III"
+
+msgid "WEAPON_POCKET_TURRET_II"
+msgstr "Pocket Turret II"
+
+msgid "WEAPON_POCKET_TURRET_I"
+msgstr "Pocket Turret I"
+
+msgid "WEAPON_MORTAR_NEST_IV"
+msgstr "Mortar Nest IV"
+
+msgid "WEAPON_MORTAR_NEST_III"
+msgstr "Mortar Nest III"
+
+msgid "WEAPON_MORTAR_NEST_II"
+msgstr "Mortar Nest II"
+
+msgid "WEAPON_MORTAR_NEST_I"
+msgstr "Mortar Nest I"
+
+msgid "PROJ_WASP_DRONE_SHOT"
+msgstr "Wasp Drone Shot"
+
+msgid "WEAPON_WASP_DRONE_IV"
+msgstr "Wasp Drone IV"
+
+msgid "WEAPON_WASP_DRONE_III"
+msgstr "Wasp Drone III"
+
+msgid "WEAPON_WASP_DRONE_II"
+msgstr "Wasp Drone II"
+
+msgid "WEAPON_WASP_DRONE_I"
+msgstr "Wasp Drone I"
+
+msgid "WEAPON_MONKEY_WRENCH_IV"
+msgstr "Monkey Wrench IV"
+
+msgid "WEAPON_MONKEY_WRENCH_III"
+msgstr "Monkey Wrench III"
+
+msgid "WEAPON_MONKEY_WRENCH_II"
+msgstr "Monkey Wrench II"
+
+msgid "WEAPON_MONKEY_WRENCH_I"
+msgstr "Monkey Wrench I"
+
 msgid "PROJ_BUG_BAZOOKA_SHOT"
 msgstr "Bug Bazooka Shot"
 
@@ -2801,18 +2894,6 @@ msgstr "Katana II"
 msgid "WEAPON_KATANA_I"
 msgstr "Katana I"
 
-msgid "WEAPON_MONKEY_WRENCH_IV"
-msgstr "Monkey Wrench IV"
-
-msgid "WEAPON_MONKEY_WRENCH_III"
-msgstr "Monkey Wrench III"
-
-msgid "WEAPON_MONKEY_WRENCH_II"
-msgstr "Monkey Wrench II"
-
-msgid "WEAPON_MONKEY_WRENCH_I"
-msgstr "Monkey Wrench I"
-
 msgid "WEAPON_GARDEN_FORK_IV"
 msgstr "Garden Fork IV"
 
@@ -2897,18 +2978,6 @@ msgstr "Tire Iron II"
 msgid "WEAPON_TIRE_IRON_I"
 msgstr "Tire Iron I"
 
-msgid "WEAPON_POCKET_TURRET_IV"
-msgstr "Pocket Turret IV"
-
-msgid "WEAPON_POCKET_TURRET_III"
-msgstr "Pocket Turret III"
-
-msgid "WEAPON_POCKET_TURRET_II"
-msgstr "Pocket Turret II"
-
-msgid "WEAPON_POCKET_TURRET_I"
-msgstr "Pocket Turret I"
-
 msgid "PROJ_FLAME_TURRET_SHOT"
 msgstr "Flame Turret Shot"
 
@@ -2935,33 +3004,6 @@ msgstr "Tesla Post II"
 
 msgid "WEAPON_TESLA_POST_I"
 msgstr "Tesla Post I"
-
-msgid "WEAPON_MORTAR_NEST_IV"
-msgstr "Mortar Nest IV"
-
-msgid "WEAPON_MORTAR_NEST_III"
-msgstr "Mortar Nest III"
-
-msgid "WEAPON_MORTAR_NEST_II"
-msgstr "Mortar Nest II"
-
-msgid "WEAPON_MORTAR_NEST_I"
-msgstr "Mortar Nest I"
-
-msgid "PROJ_WASP_DRONE_SHOT"
-msgstr "Wasp Drone Shot"
-
-msgid "WEAPON_WASP_DRONE_IV"
-msgstr "Wasp Drone IV"
-
-msgid "WEAPON_WASP_DRONE_III"
-msgstr "Wasp Drone III"
-
-msgid "WEAPON_WASP_DRONE_II"
-msgstr "Wasp Drone II"
-
-msgid "WEAPON_WASP_DRONE_I"
-msgstr "Wasp Drone I"
 
 msgid "WEAPON_ZAP_DRONE_IV"
 msgstr "Zap Drone IV"

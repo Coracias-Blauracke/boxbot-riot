@@ -191,6 +191,13 @@ const REGENERATION: Array[Dictionary] = [
 	{"id": "defibrillator", "build": "regeneration", "note": "Two paddles and one long push. One hit in a hundred heals a point.", "dmg": 11, "delay": 0.6, "price": 18, "share": 0.6, "swing": [{"m": "thrust", "reach": 150, "size": 36}], "fx": [["heal", "HIT", 0.01, 1.0]], "tags": ["medical"]},
 ]
 
+const MACHINES: Array[Dictionary] = [
+	{"id": "pocket_turret", "build": "machines", "note": "Two rivet turrets that stand where you put them.", "dmg": 5, "every": 5.0, "price": 20, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 11, "tint": "a8b4c0", "weapon": {"every": 1.0, "share": 0.0, "also": {"ENGINEERING": 0.5}, "range": 520, "spread": 4, "kick": 7}}, "tags": ["machine"]},
+	{"id": "mortar_nest", "build": "machines", "note": "Shells the crowd from wherever you left it.", "dmg": 10, "every": 6.0, "price": 24, "range": 700, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8a8f6a", "weapon": {"every": 1.8, "share": 0.0, "also": {"ENGINEERING": 0.5}, "range": 700, "target": "crowd", "strike": {"r": 115, "share": 1.0, "fuse": 0.4, "tint": "ffa840"}}}, "tags": ["machine"]},
+	{"id": "wasp_drone", "build": "machines", "note": "Two that keep you company and shoot what you missed.", "dmg": 4, "every": 5.0, "price": 20, "range": 700, "machine": {"moves": "FOLLOWS", "alive": 2, "lasts": 11, "speed": 620, "size": 18, "tint": "f0c83a", "weapon": {"every": 1.1, "share": 0.0, "also": {"ENGINEERING": 0.4}, "range": 520, "spread": 4, "shot": {"shape": "SPINE", "size": 4, "length": 28, "speed": 2000, "tint": "ffe07a"}}}, "tags": ["machine"]},
+	{"id": "monkey_wrench", "build": "machines", "note": "A wide swing, and every machine you have works faster for a moment.", "dmg": 11, "delay": 0.5, "price": 16, "share": 0.5, "swing": [{"m": "sweep", "reach": 175, "size": 54, "knock": 200}], "fx": [["cheer", "HIT", "MACHINE_SPEED", 0.15, 2.0]], "tags": ["machine"]},
+]
+
 const EXPLOSIVE: Array[Dictionary] = [
 	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 18, "every": 1.9, "price": 30, "share": 1.1, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
 	{"id": "grenade_tosser", "note": "Goes off at the end of its throw, hit or no hit.", "dmg": 10, "every": 2, "price": 24, "share": 1.1, "range": 440, "target": "crowd", "spread": 4, "kick": 16, "shot": {"size": 11, "speed": 850, "end": true, "tint": "6f8a52", "blast": {"r": 170, "share": 1.0, "edge": 0.5}}, "tags": ["gun"]},
@@ -234,7 +241,6 @@ const MELEE: Array[Dictionary] = [
 	{"id": "meat_tenderizer", "note": "Softens the shell with every blow.", "dmg": 9, "delay": 0.2, "price": 16, "swing": [{"m": "overhead", "reach": 175, "size": 100, "knock": 300}], "fx": [["status", "corrode", 1.0]], "tags": ["blade"]},
 	{"id": "shovel", "note": "Scoops up a whole shovelful and throws it back.", "dmg": 11, "delay": 0.5, "price": 16, "swing": [{"m": "uppercut", "reach": 195, "size": 53, "knock": 1000}], "tags": ["blade"]},
 	{"id": "katana", "note": "Two long crossed cuts. A quarter of them crit.", "dmg": 8, "delay": 0.5, "price": 22, "crit": 0.25, "swing": [{"m": "cross_cut", "reach": 240, "size": 38}], "tags": ["blade"]},
-	{"id": "monkey_wrench", "note": "The right tool for everything.", "dmg": 11, "delay": 0.45, "price": 14, "crit": 0.12, "swing": [{"m": "sweep", "reach": 175, "size": 64, "knock": 200}], "tags": ["blade"]},
 	{"id": "garden_fork", "note": "Wide enough for three.", "dmg": 7, "delay": 0.55, "price": 16, "swing": [{"m": "thrust", "reach": 200, "size": 54}], "tags": ["blade"]},
 	{"id": "chainsaw", "note": "Loud, and it does not let go.", "dmg": 3, "delay": 0.2, "price": 22, "share": 0.4, "swing": [{"m": "grind", "reach": 170, "size": 40, "pulses": 12}], "tags": ["blade", "rapid"]},
 	{"id": "box_cutter", "note": "Small, quick, and it finds the gap: two cuts, 35% crits.", "dmg": 6, "delay": 0.1, "price": 14, "crit": 0.35, "crit_x": 0.5, "swing": [{"m": "cross_cut", "reach": 170, "size": 37}], "tags": ["blade"]},
@@ -244,12 +250,9 @@ const MELEE: Array[Dictionary] = [
 	{"id": "tire_iron", "note": "Cheap, and angrier the worse you are doing.", "dmg": 10, "delay": 0.35, "price": 12, "swing": [{"m": "sweep", "reach": 175, "size": 60}], "fx": [["if", "SELF_BELOW", 0.5, 0.8]], "tags": ["blade"]},
 ]
 
-const MACHINES: Array[Dictionary] = [
-	{"id": "pocket_turret", "note": "Two rivet turrets that stand where you put them.", "dmg": 5, "every": 5.0, "price": 20, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 11, "tint": "a8b4c0", "weapon": {"every": 0.55, "range": 520, "spread": 4, "kick": 7}}},
+const OLD_MACHINES: Array[Dictionary] = [
 	{"id": "flame_turret", "note": "Guards one spot very warmly.", "dmg": 6, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "d88a4a", "weapon": {"every": 0.15, "range": 270, "el": true, "spread": 12, "pierce": 3, "shot": {"shape": "PUFF", "size": 20, "speed": 560, "keep_pierce": 1.0, "tint": "ff8a30"}, "fx": [["status", "burn", 0.1]]}}, "tags": ["elemental"]},
 	{"id": "tesla_post", "note": "A pole. Do not lean on it.", "dmg": 4, "every": 6.0, "price": 22, "range": 600, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8fb8d8", "weapon": {"every": 1.05, "range": 360, "el": true, "beam": {"width": 6, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 3, 200, 0.7]]}}, "tags": ["elemental"]},
-	{"id": "mortar_nest", "note": "Shells the crowd from wherever you left it.", "dmg": 12, "every": 6.0, "price": 24, "range": 700, "machine": {"moves": "STANDS", "alive": 2, "lasts": 12, "tint": "8a8f6a", "weapon": {"every": 1.4, "range": 700, "target": "crowd", "strike": {"r": 130, "share": 1.0, "fuse": 0.4, "tint": "ffa840"}}}},
-	{"id": "wasp_drone", "note": "Keeps you company and shoots what you missed.", "dmg": 5, "every": 8.0, "price": 20, "range": 700, "machine": {"moves": "FOLLOWS", "alive": 1, "lasts": 9, "speed": 620, "size": 18, "tint": "f0c83a", "weapon": {"every": 0.45, "range": 520, "spread": 4, "shot": {"shape": "SPINE", "size": 4, "length": 28, "speed": 2000, "tint": "ffe07a"}}}},
 	{"id": "zap_drone", "note": "Follows you about, crackling.", "dmg": 3, "every": 8.0, "price": 22, "range": 700, "machine": {"moves": "FOLLOWS", "alive": 1, "lasts": 9, "speed": 620, "size": 18, "tint": "8fd0ff", "weapon": {"every": 0.8, "range": 380, "el": true, "beam": {"width": 5, "tint": "8fd0ff", "jagged": true}, "fx": [["chain", 2, 180, 0.8]]}}, "tags": ["elemental"]},
 ]
 
@@ -280,13 +283,14 @@ const THEMES: Array[Array] = [
 	["Tank", TANK],
 	["Runner", RUNNER],
 	["Regeneration", REGENERATION],
+	["Machines", MACHINES],
 	["Explosive", EXPLOSIVE],
 	["Arcs", ARC],
 	["Heat", HEAT],
 	["Chemical", CHEMICAL],
 	["Blood", BLOOD],
 	["Melee", MELEE],
-	["Machines", MACHINES],
+	["Old machines", OLD_MACHINES],
 	["Oddities", ODDITIES],
 ]
 

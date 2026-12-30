@@ -15,12 +15,12 @@
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_13"]
 [ext_resource type="Resource" path="res://content/weapon_looks/wasp_drone_gun.tres" id="ext_14"]
 [ext_resource type="Resource" path="res://content/projectiles/wasp_drone_shot.tres" id="ext_15"]
-[ext_resource type="Resource" path="res://content/old/weapons/wasp_drone_3.tres" id="ext_16"]
+[ext_resource type="Resource" path="res://content/weapons/wasp_drone_4.tres" id="ext_16"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 6
-value = 8.0
+value = 10.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -34,7 +34,7 @@ value = 0.05
 
 [sub_resource type="Resource" id="sub_4"]
 script = ExtResource("ext_4")
-base_interval = 8.0
+base_interval = 5.0
 
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_9")
@@ -42,7 +42,7 @@ script = ExtResource("ext_9")
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_2")
 stat = 6
-value = 8.0
+value = 10.0
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_2")
@@ -60,53 +60,65 @@ stat = 26
 value = 4.0
 
 [sub_resource type="Resource" id="sub_10"]
-script = ExtResource("ext_4")
-base_interval = 0.45
+script = ExtResource("ext_3")
+coefficient = 0.0
 
 [sub_resource type="Resource" id="sub_11"]
-script = ExtResource("ext_9")
+script = ExtResource("ext_3")
+stat = 20
+coefficient = 0.4
 
 [sub_resource type="Resource" id="sub_12"]
-script = ExtResource("ext_13")
+script = ExtResource("ext_4")
+base_interval = 1.1
 
 [sub_resource type="Resource" id="sub_13"]
+script = ExtResource("ext_9")
+
+[sub_resource type="Resource" id="sub_14"]
+script = ExtResource("ext_13")
+
+[sub_resource type="Resource" id="sub_15"]
 script = ExtResource("ext_8")
-firing = SubResource("sub_10")
-spread = SubResource("sub_11")
-targeting = SubResource("sub_12")
+firing = SubResource("sub_12")
+spread = SubResource("sub_13")
+targeting = SubResource("sub_14")
 projectile = ExtResource("ext_15")
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_10"), SubResource("sub_11")])
 look = ExtResource("ext_14")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_6"), SubResource("sub_7"), SubResource("sub_8"), SubResource("sub_9")])
-display_key = "WEAPON_WASP_DRONE_II"
-tier = 2
-base_price = 44
+display_key = "WEAPON_WASP_DRONE_III"
+tier = 3
+base_price = 97
 
-[sub_resource type="Resource" id="sub_14"]
+[sub_resource type="Resource" id="sub_16"]
 script = ExtResource("ext_12")
-weapon = SubResource("sub_13")
+weapon = SubResource("sub_15")
 motion = 1
-lifetime = 9.0
+max_alive = 2
+lifetime = 11.0
 speed = 620.0
 look = ExtResource("ext_10")
 size = 18.0
 tint = Color(0.9411765, 0.78431374, 0.22745098, 1)
 
-[sub_resource type="Resource" id="sub_15"]
+[sub_resource type="Resource" id="sub_17"]
 script = ExtResource("ext_13")
 
 [resource]
 script = ExtResource("ext_8")
 firing = SubResource("sub_4")
 spread = SubResource("sub_5")
-targeting = SubResource("sub_15")
+targeting = SubResource("sub_17")
 delivery = 3
-summon = SubResource("sub_14")
+summon = SubResource("sub_16")
 upgrades_into = ExtResource("ext_16")
+tags = Array[StringName]([&"machine"])
 look = ExtResource("ext_6")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
-display_key = "WEAPON_WASP_DRONE_II"
+display_key = "WEAPON_WASP_DRONE_III"
 icon = ExtResource("ext_1")
-tier = 2
-base_price = 44
+tier = 3
+base_price = 97

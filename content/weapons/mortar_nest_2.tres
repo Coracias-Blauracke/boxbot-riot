@@ -15,12 +15,12 @@
 [ext_resource type="Script" path="res://core/weapons/target_by_place.gd" id="ext_13"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_14"]
 [ext_resource type="Resource" path="res://content/weapon_looks/mortar_nest_gun.tres" id="ext_15"]
-[ext_resource type="Resource" path="res://content/old/weapons/mortar_nest_2.tres" id="ext_16"]
+[ext_resource type="Resource" path="res://content/weapons/mortar_nest_3.tres" id="ext_16"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 6
-value = 12.0
+value = 16.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -42,7 +42,7 @@ script = ExtResource("ext_9")
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_2")
 stat = 6
-value = 12.0
+value = 16.0
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_2")
@@ -55,61 +55,84 @@ stat = 9
 value = 0.05
 
 [sub_resource type="Resource" id="sub_9"]
-script = ExtResource("ext_4")
-base_interval = 1.4
+script = ExtResource("ext_3")
+coefficient = 0.0
 
 [sub_resource type="Resource" id="sub_10"]
-script = ExtResource("ext_9")
+script = ExtResource("ext_3")
+stat = 20
+coefficient = 0.5
 
 [sub_resource type="Resource" id="sub_11"]
-script = ExtResource("ext_3")
+script = ExtResource("ext_4")
+base_interval = 1.8
 
 [sub_resource type="Resource" id="sub_12"]
+script = ExtResource("ext_9")
+
+[sub_resource type="Resource" id="sub_13"]
+script = ExtResource("ext_3")
+coefficient = 0.0
+
+[sub_resource type="Resource" id="sub_14"]
+script = ExtResource("ext_3")
+
+[sub_resource type="Resource" id="sub_15"]
+script = ExtResource("ext_3")
+stat = 20
+coefficient = 0.5
+
+[sub_resource type="Resource" id="sub_16"]
 script = ExtResource("ext_11")
-radius = 130.0
-damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_11")])
+radius = 115.0
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_14"), SubResource("sub_15")])
 damage_type = 1
 fuse_time = 0.4
 flash_color = Color(1, 0.65882355, 0.2509804, 1)
 
-[sub_resource type="Resource" id="sub_13"]
+[sub_resource type="Resource" id="sub_17"]
 script = ExtResource("ext_13")
 
-[sub_resource type="Resource" id="sub_14"]
+[sub_resource type="Resource" id="sub_18"]
 script = ExtResource("ext_8")
-firing = SubResource("sub_9")
-spread = SubResource("sub_10")
-targeting = SubResource("sub_13")
+firing = SubResource("sub_11")
+spread = SubResource("sub_12")
+targeting = SubResource("sub_17")
 delivery = 4
-strikes = Array[ExtResource("ext_11")]([SubResource("sub_12")])
+strikes = Array[ExtResource("ext_11")]([SubResource("sub_16")])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_9"), SubResource("sub_10")])
+stat_inheritance = Array[ExtResource("ext_3")]([SubResource("sub_13")])
 look = ExtResource("ext_15")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_6"), SubResource("sub_7"), SubResource("sub_8")])
-display_key = "WEAPON_MORTAR_NEST_I"
-base_price = 24
+display_key = "WEAPON_MORTAR_NEST_II"
+tier = 2
+base_price = 53
 
-[sub_resource type="Resource" id="sub_15"]
+[sub_resource type="Resource" id="sub_19"]
 script = ExtResource("ext_12")
-weapon = SubResource("sub_14")
+weapon = SubResource("sub_18")
 max_alive = 2
 look = ExtResource("ext_10")
 size = 24.0
 tint = Color(0.5411765, 0.56078434, 0.41568628, 1)
 
-[sub_resource type="Resource" id="sub_16"]
+[sub_resource type="Resource" id="sub_20"]
 script = ExtResource("ext_14")
 
 [resource]
 script = ExtResource("ext_8")
 firing = SubResource("sub_4")
 spread = SubResource("sub_5")
-targeting = SubResource("sub_16")
+targeting = SubResource("sub_20")
 delivery = 3
-summon = SubResource("sub_15")
+summon = SubResource("sub_19")
 upgrades_into = ExtResource("ext_16")
+tags = Array[StringName]([&"machine"])
 look = ExtResource("ext_6")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
-display_key = "WEAPON_MORTAR_NEST_I"
+display_key = "WEAPON_MORTAR_NEST_II"
 icon = ExtResource("ext_1")
-base_price = 24
+tier = 2
+base_price = 53

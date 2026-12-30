@@ -108,6 +108,16 @@ static func draw(canvas: CanvasItem, stat: int, at: Vector2, half: float, textur
 			pen.line([-0.9, 0.9, 0.4, -0.4], Color("3f6b30"), 0.14)
 		StatTypes.Stat.ENGINEERING:
 			_hex_nut(pen, _METAL, Color("23262e"))
+		StatTypes.Stat.MACHINE_SPEED:
+			_hex_nut(pen, _METAL, Color("23262e"))
+			pen.line([0.3, 0.9, 0.65, 0.5, 1.0, 0.9], Color.WHITE, 0.2)
+		StatTypes.Stat.MACHINE_COUNT:
+			_hex_nut(pen, _METAL, Color("23262e"))
+			pen.line([0.65, 0.3, 0.65, 1.0], Color.WHITE, 0.2)
+			pen.line([0.3, 0.65, 1.0, 0.65], Color.WHITE, 0.2)
+		StatTypes.Stat.MACHINE_TOW:
+			_hex_nut(pen, _METAL, Color("23262e"))
+			pen.line([-0.9, 0.9, 0.9, 0.9], Color.WHITE, 0.2)
 		StatTypes.Stat.STATUS_CHANCE:
 			_drop(pen, Color("b98cf0"))
 		StatTypes.Stat.BLEED_CHANCE, StatTypes.Stat.BLEED_DAMAGE, StatTypes.Stat.BLEED_RATE, StatTypes.Stat.BLEED_MAX_STACKS:

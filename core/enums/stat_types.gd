@@ -90,6 +90,12 @@ enum Stat {
 	BOUNCE_KEEP,
 	## How many MORE enemies an arc of lightning hits, a weapon's or an item's.
 	ARC_TARGETS,
+	## How fast MACHINES attack, on top of ATTACK_SPEED. A multiplier.
+	MACHINE_SPEED,
+	## How many MORE machines every weapon that sets them down keeps out.
+	MACHINE_COUNT,
+	## World units a second at which machines that stand roll after their owner.
+	MACHINE_TOW,
 }
 
 ## get_stat() computes: (base + flat) * (1.0 + percent) * mult
@@ -127,6 +133,7 @@ const SHARES: Array[Stat] = [
 	Stat.STATUS_CHANCE, Stat.MAP_SIZE, Stat.BLEED_CHANCE, Stat.BLEED_RATE, Stat.BURN_CHANCE,
 	Stat.BURN_RATE, Stat.POISON_CHANCE, Stat.POISON_RATE, Stat.SLOW_CHANCE, Stat.SLOW_POWER,
 	Stat.BURN_SPREAD_RADIUS, Stat.AREA_SIZE, Stat.BOUNCE_SEEK, Stat.BOUNCE_KEEP,
+	Stat.MACHINE_SPEED,
 ]
 
 ## Lower bounds applied in get_stat(). Without them a single -100% modifier
@@ -153,6 +160,7 @@ const NEUTRALS: Dictionary = {
 	Stat.PROJECTILE_SPEED: 1.0,
 	Stat.CRIT_MULTIPLIER: 1.0,
 	Stat.AREA_SIZE: 1.0,
+	Stat.MACHINE_SPEED: 1.0,
 }
 
 static func neutral_of(stat: Stat) -> float:
@@ -240,6 +248,7 @@ const FLOORS: Dictionary = {
 	Stat.MAX_HP: 1.0,
 	Stat.MOVEMENT_SPEED: 0.0,
 	Stat.ATTACK_SPEED: 0.05,
+	Stat.MACHINE_SPEED: 0.05,
 	Stat.RANGE: 0.0,
 	Stat.WEAPON_SLOTS: 0.0,
 	Stat.MAP_SIZE: 0.1,

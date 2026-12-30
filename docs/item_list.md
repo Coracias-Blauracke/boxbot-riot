@@ -1,6 +1,6 @@
 # Item list
 
-The 183 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 188 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -37,17 +37,18 @@ Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Be
 `elemental` for Soldering Iron, Static Soles, Grounding Rod, Conductor and Storm Crown,
 `guard` for Tin Bucket, Scrap Shrapnel, Thorn Matrix, Juggernaut Frame and Immovable,
 `swift` for Rubber Treads, Sprint Spikes, Flywheel, Mirror Plating and Slipstream,
-`medical` for Drip Feed, Nano Paste, Overflow Valve, Stim Pump and Living Battery.
+`medical` for Drip Feed, Nano Paste, Overflow Valve, Stim Pump and Living Battery,
+`machine` for Spare Parts, Oil Can, Tow Cable, Blueprint and Assembly Line.
 The shop offers it more often to whoever holds weapons of that class, and its card names the class. Items for anybody, those of
 the scrap build, which has no weapons, and all that wait in `old/` have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
-| 1 common | 42 | 100 | -3 |
-| 2 uncommon | 48 | 24 | +1 |
-| 3 rare | 46 | 4 | +1.2 |
-| 4 epic | 26 | 0 | +0.9 |
-| 5 legendary | 21 | -3 | +0.35 |
+| 1 common | 43 | 100 | -3 |
+| 2 uncommon | 49 | 24 | +1 |
+| 3 rare | 47 | 4 | +1.2 |
+| 4 epic | 27 | 0 | +0.9 |
+| 5 legendary | 22 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
 have four tiers and never roll the fifth.
@@ -98,6 +99,7 @@ have four tiers and never roll the fifth.
 | **Spare Spring** | 14 | +1 Max HP; +3% Free Bounce |
 | **Hand Wraps** | 16 | Each hit: +1 Melee Damage for 2s, up to 2 times |
 | **Waxed Rounds** | 16 | +1 damage to enemies behind the first |
+| **Spare Parts** | 14 | +2 Engineering |
 
 ## Tier 2 - uncommon
 
@@ -151,6 +153,7 @@ have four tiers and never roll the fifth.
 | **Direct Hit** | 28 | +25% damage to the enemy nearest the centre of an explosion |
 | **Sprint Spikes** | 28 | +2% Dodge; Each dodge: +12% Attack Speed for 3s |
 | **Bounty Board** | 30 | Every 30 kills: +2 scrap |
+| **Oil Can** | 30 | +5% Machine Attack Speed |
 
 ## Tier 3 - rare
 
@@ -202,6 +205,7 @@ have four tiers and never roll the fifth.
 | **Arterial Spray** | 58 | An enemy you kill hands 50% of its bleed, up to 5, to the nearest within 200 |
 | **Grounding Rod** | 58 | Ignores 100% of armor with arcs of lightning |
 | **Overflow Valve** | 54 | Healing at full health still counts as a heal |
+| **Tow Cable** | 54 | +90 Machine Tow Speed |
 
 ## Tier 4 - epic
 
@@ -233,6 +237,7 @@ have four tiers and never roll the fifth.
 | **Feeding Frenzy** | 106 | 1% chance to heal 1 when hitting an enemy with bleed |
 | **Aftershock** | 108 | Explosions of your weapons go off again after 0.5s for 50% of the damage |
 | **Conductor** | 108 | +1 Arc Targets |
+| **Blueprint** | 110 | +1 Machine Count |
 
 ## Tier 5 - legendary
 
@@ -259,10 +264,11 @@ have four tiers and never roll the fifth.
 | **Immovable** | 200 | +4 Armor; -15% Movement Speed; Hits on you deal 1 less |
 | **Slipstream** | 200 | -5 Armor; +12% Dodge after moving for 1s; +15% Attack Speed after moving for 1s |
 | **Living Battery** | 190 | Each heal: deal 12 damage + 100% HP Regen to the 2 nearest enemies |
+| **Assembly Line** | 200 | +20% Machine Attack Speed; -25% Melee Damage; -25% Ranged Damage |
 
 ## What an item cannot do yet
 
-- Give LUCK, HARVESTING or ENGINEERING: nothing reads those stats.
+- Give LUCK or HARVESTING: nothing reads those stats.
 - Add projectiles: the count belongs to the weapon's `SpreadPattern`.
 - Add knockback: weapons have it, there is no stat for it.
 - Set down a turret or a drone: only a weapon does.

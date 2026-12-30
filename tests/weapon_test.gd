@@ -96,6 +96,8 @@ func _initialize() -> void:
 	_test_the_runner_build()
 	_test_the_scrap_build()
 	_test_the_regeneration_build()
+	_test_the_machine_build()
+	_test_machines_are_set_down()
 	_test_a_heal_is_heard()
 	_test_a_dodge_is_answered()
 	_test_a_weapon_answers_a_hit_on_its_holder()
@@ -1991,6 +1993,128 @@ func _test_a_heal_is_heard() -> void:
 		bugs.map(func(bug: EntityModel) -> int: return roundi(100.0 - bug.current_hp)) == [15, 15, 0], true)
 	_check("a point healed and two drunk", charged.current_hp, 53.0)
 	_check_int("all live", census.count_alive(), 4)
+
+# --- machines ------------------------------------------------------------------
+
+## Family: [damage, seconds between two attacks of a machine, share of Engineering, how
+## many it keeps out, how long one lasts].
+const MACHINE_WEAPONS := {
+	"pocket_turret": [5, 1.0, 0.5, 2, 11.0], "mortar_nest": [10, 1.8, 0.5, 2, 12.0],
+	"wasp_drone": [4, 1.1, 0.4, 2, 11.0],
+}
+
+## The items, class, weapons and character of the machine build, as authored.
+func _test_the_machine_build() -> void:
+	const S := StatTypes.Stat
+	_check_families({"monkey_wrench": [11, 0.5, 0.5, 0]}, [&"machine"])
+	for id: String in MACHINE_WEAPONS:
+		var row: Array = MACHINE_WEAPONS[id]
+		for tier in range(1, 5):
+			var data := _family(id, tier)
+			_check_bool("%s %d is of its class alone" % [id, tier], data.tags == ([&"machine"] as Array[StringName]), true)
+			_check_int("%s %d: how many" % [id, tier], data.summon.max_alive, row[3])
+		var summon := _family(id, 1).summon
+		_check("%s: its pace" % id, summon.weapon.firing.base_interval, row[1])
+		_check("%s: how long it lasts" % id, summon.lifetime, row[4])
+		var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+		var gun := _weapon_from(summon.weapon)
+		gun.set_wielder(holder)
+		_check("%s: damage" % id, gun._base_damage(holder, summon.weapon.own_damage_type(), summon.weapon), row[0])
+		for stat: StatTypes.Stat in [S.RANGED_DAMAGE, S.MELEE_DAMAGE, S.ELEMENTAL_DAMAGE]:
+			holder.stats.add_modifier(stat, StatTypes.Modifier.FLAT, 7.0, &"test")
+			holder.stats.add_modifier(stat, StatTypes.Modifier.PERCENT, -0.4, &"test")
+		holder.stats.add_modifier(S.ENGINEERING, StatTypes.Modifier.FLAT, 10.0, &"test")
+		_check("%s: Engineering feeds it, and no other damage" % id,
+			gun._base_damage(holder, summon.weapon.own_damage_type(), summon.weapon), row[0] + 10.0 * row[2])
+		var card := EntryLines.build(_family(id, 1), load("res://content/stats/stat_sheet.tres"))[0]
+		_check_int("%s: its card names Engineering" % id, card.parts[card.parts.size() - 1].stat, S.ENGINEERING)
+
+	var smith := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	smith.stats.add_modifier(S.ENGINEERING, StatTypes.Modifier.FLAT, 4.0, &"test")
+	smith.stats.add_modifier(S.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 50.0, &"test")
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2(300.0, 0.0))
+	var census := _field([smith, bug])
+	var nest := _weapon_from(_family("mortar_nest", 1).summon.weapon)
+	nest.set_wielder(smith)
+	var shell: BlastData = _family("mortar_nest", 1).summon.weapon.strikes[0].duplicate()
+	shell.fuse_time = 0.0
+	smith.detonate(shell, bug.world_position, nest)
+	_check("a shell too: 10 and half of Engineering", 100.0 - bug.current_hp, 12.0)
+	_check_int("both live", census.count_alive(), 2)
+
+	_check("Spare Parts", _holding("spare_parts").stats.get_stat(S.ENGINEERING), 2.0)
+	_check("Oil Can", _holding("oil_can").stats.get_stat(S.MACHINE_SPEED), 1.05)
+	_check("Tow Cable", _holding("tow_cable").stats.get_stat(S.MACHINE_TOW), 90.0)
+	_check("Blueprint", _holding("blueprint").stats.get_stat(S.MACHINE_COUNT), 1.0)
+	_check("Assembly Line", _holding("assembly_line").stats.get_stat(S.MACHINE_SPEED), 1.2)
+	for row: Array in [["spare_parts", 2], ["oil_can", 3], ["tow_cable", 1], ["blueprint", 1], ["assembly_line", 1]]:
+		_check_int("%s: this many and no more" % row[0], _item(row[0]).max_copies, row[1])
+
+	var engineering := [0.0, 1.0, 1.0, 2.0, 2.0, 3.0]
+	var pace := [1.0, 1.0, 1.04, 1.04, 1.08, 1.08]
+	for i in 6:
+		var rack := _rack_of("wasp_drone", i + 1)
+		_check("%d machines: Engineering" % (i + 1), rack.stats.get_stat(S.ENGINEERING), engineering[i])
+		_check("%d machines: their pace" % (i + 1), rack.stats.get_stat(S.MACHINE_SPEED), pace[i])
+
+	var foreman := EntityModel.new(load("res://content/characters/foreman.tres") as CharacterData)
+	_check_int("Foreman: one more of each", _family("pocket_turret", 1).summon.most_alive(foreman), 3)
+	_check("a fifth slower", foreman.stats.get_stat(S.MACHINE_SPEED), 0.8)
+
+## What a weapon sets down: how many, for how long, how fast it attacks and whether it
+## comes along.
+func _test_machines_are_set_down() -> void:
+	const S := StatTypes.Stat
+	var world := WorldModel.new()
+	var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
+	var chassis := load("res://content/old/characters/standard_unit.tres") as CharacterData
+	player.bind(EntityModel.new(chassis), chassis, world)
+	player.model.rng = RunRandom.new(4)
+	root.add_child(player)
+	var held := Weapon.new()
+	held.bind(_family("pocket_turret", 1), player)
+	player.add_child(held)
+	var out := func() -> Array:
+		return root.get_children().filter(func(node: Node) -> bool: return node is Summon and not node.is_queued_for_deletion())
+
+	for i in 4:
+		held._deploy()
+	_check_int("two turrets and no more", out.call().size(), 2)
+	_check("each for eleven seconds", out.call()[0]._left, 11.0)
+	player.model.add_item(_item("blueprint"))
+	for i in 4:
+		held._deploy()
+	_check_int("three with a Blueprint", out.call().size(), 3)
+	_check("each lasts until the third stands and longer", out.call()[2]._left, 16.5)
+
+	var turret: Summon = out.call()[2]
+	player.model.stats.add_modifier(S.MACHINE_SPEED, StatTypes.Modifier.PERCENT, 0.5, &"test")
+	_check("a machine feels Machine Attack Speed", turret._weapon.model.combined_stat(S.ATTACK_SPEED), 1.5)
+	_check("what sets it down does not", held.model.combined_stat(S.ATTACK_SPEED), 1.0)
+	player.model.stats.add_modifier(S.ATTACK_SPEED, StatTypes.Modifier.PERCENT, 0.2, &"test")
+	_check("and plain Attack Speed on top", turret._weapon.model.combined_stat(S.ATTACK_SPEED), 1.8)
+
+	turret.position = player.position + Vector2(400.0, 0.0)
+	turret._physics_process(1.0)
+	_check("a turret stays where it stands", turret.position.x - player.position.x, 400.0)
+	player.model.add_item(_item("tow_cable"))
+	turret._physics_process(1.0)
+	_check("with Tow Cable it comes along", turret.position.x - player.position.x, 310.0)
+	for i in 5:
+		turret._physics_process(1.0)
+	_check_bool("until it is near enough", absf(turret.position.x - player.position.x - 220.0) < 0.01, true)
+
+	var wrench := _weapon_from(_family("monkey_wrench", 1))
+	wrench.set_wielder(player.model)
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2(60.0, 0.0))
+	for i in 3:
+		var blow := _shot_from(wrench).to_damage_event()
+		blow.target = bug
+		player.model.notify_through(wrench, Hooks.Hook.ON_DAMAGE_DEALT, blow)
+	_check("Monkey Wrench: 15% more, once", player.model.stats.get_stat(S.MACHINE_SPEED), 1.65)
+	for machine: Summon in out.call():
+		machine.free()
+	player.free()
 
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:

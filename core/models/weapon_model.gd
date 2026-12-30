@@ -35,6 +35,10 @@ var strike_index: int = 0
 ## Scales the next shot; charge weapons raise it, everything else leaves it at 1.
 var damage_scale: float = 1.0
 
+## Whether a machine fires it and not a hand - see Summon. Whose machine it is still
+## wields it.
+var on_a_machine: bool = false
+
 ## Seconds into the lead-in of the attack this weapon has committed to, or -1
 ## when it is not winding up. See WeaponData.attack_lead.
 var lead_clock: float = -1.0
@@ -88,6 +92,8 @@ func combined_stat(stat: StatTypes.Stat) -> float:
 	var holder := get_wielder()
 	if holder == null:
 		return own
+	if on_a_machine and stat == StatTypes.Stat.ATTACK_SPEED:
+		own *= holder.stats.get_stat(StatTypes.Stat.MACHINE_SPEED)
 
 	var share := inheritance_share(stat)
 	if is_zero_approx(share):

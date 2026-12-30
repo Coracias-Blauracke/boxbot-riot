@@ -10,18 +10,23 @@ const GROUP := &"summons"
 ## How fast one that FOLLOWS goes round its owner, radians a second.
 const HOVER := 0.8
 
+## One that STANDS is towed only from this far away, so that a fort stays a fort.
+const TOW_SLACK := 250.0
+
 var data: SummonData
 var _owner: Actor
 var _weapon: Weapon
 var _left: float = 0.0
+var _lasts: float = 0.0
 var _hover: float = 0.0
 ## -1 while it goes left: machines are drawn facing right.
 var _side: float = 1.0
 
-func setup(p_data: SummonData, p_owner: Actor, at: Vector2) -> void:
+func setup(p_data: SummonData, p_owner: Actor, at: Vector2, lasts: float) -> void:
 	data = p_data
 	_owner = p_owner
-	_left = p_data.lifetime
+	_left = lasts
+	_lasts = lasts
 	_hover = randf() * TAU
 	position = at
 	z_index = 1 if p_data.motion != SummonData.Motion.FOLLOWS else 8
@@ -29,6 +34,7 @@ func setup(p_data: SummonData, p_owner: Actor, at: Vector2) -> void:
 	_weapon = Weapon.new()
 	_weapon.handless = true
 	_weapon.bind(p_data.weapon, p_owner)
+	_weapon.model.on_a_machine = true
 	add_child(_weapon)
 
 func _physics_process(delta: float) -> void:
@@ -44,6 +50,10 @@ func _physics_process(delta: float) -> void:
 			position = position.move_toward(spot, data.speed * delta)
 		SummonData.Motion.HUNTS:
 			_hunt(delta)
+		SummonData.Motion.STANDS:
+			var tow := _owner.model.stats.get_stat(StatTypes.Stat.MACHINE_TOW)
+			if tow > 0.0 and position.distance_to(_owner.global_position) > TOW_SLACK:
+				position = position.move_toward(_owner.global_position, tow * delta)
 	if absf(position.x - before.x) > absf(position.y - before.y) * 0.1:
 		_side = signf(position.x - before.x)
 	queue_redraw()
@@ -75,5 +85,5 @@ func _draw() -> void:
 		draw_texture_rect(data.look.picture, drawn, false)
 		draw_set_transform(Vector2.ZERO)
 	# How much longer it lasts.
-	var share := clampf(_left / maxf(0.01, data.lifetime), 0.0, 1.0)
+	var share := clampf(_left / maxf(0.01, _lasts), 0.0, 1.0)
 	draw_arc(Vector2.ZERO, size * 1.35, -PI * 0.5, -PI * 0.5 + TAU * share, 28, Color(data.tint.lightened(0.4), 0.45), 2.0, true)

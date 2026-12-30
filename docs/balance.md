@@ -184,6 +184,10 @@ bodies; blades by the `hunt` bot:
 | Feedback Rifle | 44 | 117 |
 | Pulse Emitter | 42 | 214 |
 | Defibrillator | 37 | 215 |
+| Pocket Turret | 41 | 163 |
+| Mortar Nest, 8 seeds | 20 | 219 |
+| Wasp Drone | 36 | 128 |
+| Monkey Wrench | 29 | 219 |
 | three Frost Sprayers and three Icicle Rifles | 25 | 158 |
 
 Slowing alone saves little health, because a player outruns everybody anyway. Six Carom Pistols on
@@ -198,6 +202,7 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 | Toxicologist | Toxic Dart | 0.20 | 47 |
 | Tesla | Tesla Rifle | 0.02 | 50 |
 | Demolitionist | Slag Mortar | 0.07 | 50 |
+| Foreman | Mortar Nest | 0.16 | 50 |
 | Skewer | Crossbow | 0.24 | 50 |
 | Hoarder | Crossbow | 0.28 | 47 |
 | Bank Shot | Carom Pistol | 0.31 | 45 |
@@ -257,6 +262,10 @@ the build at its limit and the class, without the legendary:
 | regeneration | Feedback Rifle | 22.0 | 19.0 | 11.3 | 9.9 |
 | regeneration | Pulse Emitter | 4.0 | not in 30 s | 3.1 | 11.7 |
 | regeneration | Defibrillator | 3.1 | 18.6 | 2.9 | 17.0 |
+| machines | Pocket Turret | 22, once not in 30 s | 17.4 | 13.4 | 10.0 |
+| machines | Mortar Nest | 8.0 | 22.9, once not in 30 s | 7.6 | 15.5, once not in 30 s |
+| machines | Wasp Drone | 20.9 | 22.2 | 13.4 | 12.9 |
+| machines | Monkey Wrench | 2.7 | 19.0 | | |
 
 A Demolitionist with the full set and Sticky Charges loses 4.4 bars on wave 8 and kills 235 of 249,
 a Tesla with Tesla Rifles 5.9 and 234. Against 30 armored bugs Grounding Rod gives six Tesla Rifles
@@ -274,6 +283,27 @@ heals in it. A bot that can die lives for 44 s of wave 8 with those guns at tier
 without the items, and 13 to 36 of the points found something to mend. On the tank that stands still the same items without the class heal 29, and
 one that can die lives for 49 s of wave 8 instead of 35 and for 33 s of wave 12 instead of 27.
 Living Battery takes Field Surgeon with six Suture Guns from 11.4 to 7.7 s on 45 bugs.
+
+**Machines and everybody else's items.** Foreman, six weapons of tier I and the whole set without
+the legendary, bars and kills on wave 8 over 4 seeds. 24 machines stand at once.
+
+| rack | bars | kills |
+|---|---|---|
+| Pocket Turret | 19 | 222 |
+| the same with Assembly Line | 7.9 | 238 |
+| Mortar Nest | 11 | 232 |
+| the same with Assembly Line | 7.2 | 236 |
+| the same with three Short Fuses, Direct Hit and Aftershock | 5.4 | 242 |
+| Pocket Turret with three Sharp Blades, Pacemaker, Arterial Spray and Feeding Frenzy | 9.8 | 235 |
+| with three Glass Eyes, Hollow Points and Exit Wound | 11 | 237 |
+| with One-Two, Overkill and Chain Detonator | 6.0 | 237 |
+| with Flywheel, Sprint Spikes, Investor's Ledger, Stim Pump, Drip Feeds and Overflow Valve | 4.2 | 245 |
+| with three Spare Springs, Tracking Chip and Ricochet Kit | 3.2 | 244 |
+
+- With five machines a weapon instead of four, and more pace and Engineering to buy, Foreman lost
+  0.5 to 1.7 bars, so another source of Machine Count is what to be careful with.
+- A bot that stands still among them and can die lives 13 s on wave 8 and 11 on wave 12, two
+  Shield Bashes and the whole tank set 38 and 25.
 
 **Speed is no shield.** Six Kinetic Rifles on wave 8 lose 46 bars, with three Rubber Treads 43. A
 Marathoner with the whole set and Slipstream loses 28 of his smaller bars.

@@ -431,10 +431,11 @@ func _deploy() -> void:
 	if data.summon == null or data.summon.weapon == null:
 		return
 	_summons.assign(_summons.filter(func(held: Variant) -> bool: return is_instance_valid(held)))
-	while _summons.size() >= maxi(1, data.summon.max_alive):
+	var most := data.summon.most_alive(wielder.model)
+	while _summons.size() >= most:
 		_summons.pop_front().queue_free()
 	var summon := Summon.new()
-	summon.setup(data.summon, wielder, global_position)
+	summon.setup(data.summon, wielder, global_position, data.summon.lasting(wielder.model))
 	_summons.append(summon)
 	wielder.get_parent().add_child(summon)
 

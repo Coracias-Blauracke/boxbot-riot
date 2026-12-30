@@ -216,7 +216,7 @@ belongs to the hit: an item without a base chance grants none.
 - **A holder's stats reach their weapons only through `WeaponModel.combined_stat()`.**
   `StatTypes.NEUTRALS` says whether they add or multiply. `damage_scaling` and
   `stat_inheritance` on the weapon say how much counts, from any stat.
-- LUCK, HARVESTING and ENGINEERING are read by nothing yet.
+- LUCK and HARVESTING are read by nothing yet.
 
 ### Weapons
 
@@ -257,7 +257,9 @@ selector (at whom). A new one is usually a new combination and one line in
   throw one shot as it lands (`WeaponData.thrown`), at somebody else or straight ahead
   (`thrown_ahead`).
 - A creature's weapon sits at the point its `Armament` gives.
-- A machine's weapon is wielded by the player: kills, crits and items are theirs.
+- A machine's weapon is wielded by the player: kills, crits and items are theirs. Its damage grows
+  with ENGINEERING alone, its pace with MACHINE_SPEED on top of ATTACK_SPEED. MACHINE_COUNT is one
+  more from every weapon that sets them down (`SummonData.most_alive`), so it multiplies with six.
 - `FiringChannel` ignores ATTACK_SPEED, so nothing for sale uses it.
 - All gun rounds, flashes and sparks are drawn by `BrassArt`.
 

@@ -139,7 +139,9 @@ class _Pools:
 # --- weapons ---------------------------------------------------------------
 
 static func _add_weapon(lines: Array[Line], weapon: WeaponData, sheet: StatSheet) -> void:
-	lines.append(_damage_line(weapon))
+	# What a machine hits with is its own weapon's.
+	var machine := weapon.summon.weapon if weapon.summon != null else null
+	lines.append(_damage_line(machine if machine != null else weapon))
 	if weapon.firing != null:
 		lines.append(_row("Attack every", "%ss" % number(snappedf(weapon.attack_interval(), 0.01))))
 	if weapon.heat_per_shot > 0.0:
@@ -177,6 +179,10 @@ static func _add_weapon(lines: Array[Line], weapon: WeaponData, sheet: StatSheet
 	for text in _delivery_text(weapon):
 		lines.append(_prose(text))
 	_add_effects(lines, weapon.effects(), weapon)
+	if machine != null:
+		for text in _delivery_text(machine):
+			lines.append(_prose(text))
+		_add_effects(lines, machine.effects(), machine)
 	# What the shot does where it lands is authored on the PROJECTILE, but the
 	# player is buying the weapon.
 	if weapon.projectile != null:

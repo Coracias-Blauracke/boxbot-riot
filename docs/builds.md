@@ -889,3 +889,59 @@ clip (Nano Paste), a red tap wheel that turns (Overflow Valve), a glass pump wit
 | character | what it does | state |
 |---|---|---|
 | Field Surgeon | +2 HP Regen; HP Regen counts 25% more, Lifesteal nothing; 15 Max HP | in game |
+
+## 16. Machines
+
+Sets down turrets, then holds the place.
+
+### How it should work
+
+| point | state |
+|---|---|
+| A machine takes its damage from Engineering and from no other damage stat. Pace it takes from Machine Attack Speed and from the player's own Attack Speed. | in game |
+| Whatever a machine hits, the player hit: kills, crits, statuses and every item that answers a hit. | in game |
+| One weapon keeps two out. Foreman and Blueprint add one each, so six weapons have 12, 18 or 24. | in game |
+| With one more to keep, each lasts that much longer, because a weapon sets them down no faster. | in game |
+| Whoever stands still among them dies: Foreman with every item is dead after 13 s of wave 8 and 11 s of wave 12. | in game |
+| The fight moves away from what stands, which is the weak side. Tow Cable repairs it. | in game |
+
+### Weapons
+
+All four carry the class `machine` and nothing else.
+
+| weapon | pace | grows with | its own effect | state |
+|---|---|---|---|---|
+| Pocket Turret | sets one down every 5 s, which shoots once a second | Engineering 50% | two that stand, 11 s each | in game |
+| Mortar Nest | one every 6 s, which fires every 1.8 s | Engineering 50% | two that stand, 12 s each, and shell the thickest crowd within 700; radius 115 | in game |
+| Wasp Drone | one every 5 s, which shoots every 1.1 s | Engineering 40% | two that fly with the player, 11 s each | in game |
+| Monkey Wrench | one in 1.5 s | Melee 50% | a melee weapon: each hit gives +15% Machine Attack Speed for 2 s, once a wrench | in game |
+
+### Class
+
+| point | state |
+|---|---|
+| +1 Engineering at 2, 4 and 6 weapons, +4% Machine Attack Speed at 3 and 5. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Spare Parts | 1 | 2 | +2 Engineering, a point of damage for a turret | in game |
+| Oil Can | 2 | 3 | +5% Machine Attack Speed | in game |
+| Tow Cable | 3 | 1 | machines that stand roll after the player, 90 a second, from 250 away | in game |
+| Blueprint | 4 | 1 | +1 Machine Count: one more from every weapon that sets them down | in game |
+| Assembly Line | 5 | 1 | +20% Machine Attack Speed; -25% Melee and Ranged Damage | in game |
+
+- **What to watch**: items of other builds that answer a hit, because so many barrels hit so often.
+  Worst measured is Ricochet Kit with Tracking Chip, see [balance.md](balance.md).
+- **The combination**: Tow Cable and Mortar Nest, a fort that walks.
+
+What each looks like on the robot: an open toolbox (Spare Parts), an oil can with a long spout
+(Oil Can), a winch with a hook (Tow Cable), rolled plans in a drawing tube (Blueprint), a conveyor
+belt that runs (Assembly Line).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Foreman | +1 Machine Count; -20% Machine Attack Speed; -40% to Melee, Ranged and Elemental Damage, which machines do not feel. Starts with a Mortar Nest | in game |

@@ -437,6 +437,13 @@ func _effect(row: Array, own: StatTypes.Stat, also: Dictionary) -> DynamicEffect
 			if row.size() > 6:
 				buff.modifier_type = StatTypes.Modifier[row[6]]
 			return buff
+		"cheer":
+			var cheer := EffectBuffOnEvent.new()
+			cheer.occasion = EffectOnEvent.Occasion[row[1]]
+			cheer.stat = StatTypes.Stat[row[2]]
+			cheer.value = row[3]
+			cheer.duration = row[4]
+			return cheer
 		"reload":
 			var reload := EffectReloadOnEvent.new()
 			reload.occasion = EffectOnEvent.Occasion[row[1]]

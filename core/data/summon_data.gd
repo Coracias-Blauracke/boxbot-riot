@@ -27,6 +27,15 @@ enum Motion {
 @export var size: float = 22.0
 @export var tint: Color = Color(0.6, 0.7, 0.8)
 
+## How many one weapon of `holder` keeps out: its own, and MACHINE_COUNT more.
+func most_alive(holder: EntityModel) -> int:
+	return maxi(1, max_alive + roundi(holder.stats.get_stat(StatTypes.Stat.MACHINE_COUNT)))
+
+## Seconds one of them lasts. A weapon sets them down no faster for having more, so
+## each has to last longer, or the first would be gone before the last one stands.
+func lasting(holder: EntityModel) -> float:
+	return lifetime * maxf(1.0, float(most_alive(holder)) / float(maxi(1, max_alive)))
+
 const NOUN: Dictionary = {
 	Motion.STANDS: "turret",
 	Motion.FOLLOWS: "drone",

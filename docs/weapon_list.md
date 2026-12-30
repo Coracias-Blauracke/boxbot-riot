@@ -2,7 +2,7 @@
 
 130 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed, explosions, lightning, tank, runner and regeneration ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed, explosions, lightning, tank, runner, regeneration and machines ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -27,7 +27,8 @@
   the weapon's blast, puddle or strike as well,
   `also` adds other stats. Seven families use `also` today: Shield Bash and Port Gun (ARMOR), Kinetic
   Rifle and Scythe Arm (MOVEMENT_SPEED), Siege Gun (MAX_HP), and with nothing else Slug Gun
-  (MELEE_DAMAGE) and Pulse Emitter (HP_REGEN).
+  (MELEE_DAMAGE) and Pulse Emitter (HP_REGEN). What a machine
+  fires has `share` 0 and `also` ENGINEERING, so nothing else feeds it.
 
 ## Classes
 
@@ -52,6 +53,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `guard` | ARMOR, MAX_HP |
 | `swift` | MOVEMENT_SPEED, DODGE |
 | `medical` | HP_REGEN, MAX_HP |
+| `machine` | ENGINEERING, MACHINE_SPEED |
 | `elemental` | ELEMENTAL_DAMAGE, STATUS_CHANCE; on every weapon whose damage is elemental |
 
 A class bonus lands on the holder and reaches every weapon they carry, so prefer stats that
@@ -243,6 +245,15 @@ a small `share`. One activation rolls one crit.
 | Pulse Emitter | 5 / 8 / 12 / 19 | 2 s | 20 | A wave of sound all round you, as strong as you mend. |
 | Defibrillator | 11 / 17 / 26 / 41 | 1.5 s | 18 | Two paddles and one long push. One hit in a hundred heals a point. |
 
+### Machines (4)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
+| Pocket Turret | 5 / 8 / 12 / 19 | 1 s | 20 | Two rivet turrets that stand where you put them. |
+| Mortar Nest | 10 / 16 / 24 / 37 | 1.8 s | 24 | Shells the crowd from wherever you left it. |
+| Wasp Drone | 4 / 6 / 10 / 15 | 1.1 s | 20 | Two that keep you company and shoot what you missed. |
+| Monkey Wrench | 11 / 17 / 26 / 41 | 1.5 s | 16 | A wide swing, and every machine you have works faster for a moment. |
+
 ### Explosive (8)
 
 | family | damage, tiers I-IV | every | price I | what it is |
@@ -282,7 +293,7 @@ a small `share`. One activation rolls one crit.
 | Combat Shotgun | 5 / 8 / 12 / 19 | 1.3 s | 32 | Opens them up and heals you off the bleeding. |
 | Cargo Hook | 9 / 14 / 22 / 34 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
 
-### Melee (14)
+### Melee (13)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
@@ -292,7 +303,6 @@ a small `share`. One activation rolls one crit.
 | Meat Tenderizer | 9 / 14 / 22 / 34 | 1.28 s | 16 | Softens the shell with every blow. |
 | Shovel | 11 / 17 / 26 / 41 | 1.5 s | 16 | Scoops up a whole shovelful and throws it back. |
 | Katana | 8 / 12 / 19 / 30 | 2 s | 22 | Two long crossed cuts. A quarter of them crit. |
-| Monkey Wrench | 11 / 17 / 26 / 41 | 1.45 s | 14 | The right tool for everything. |
 | Garden Fork | 7 / 11 / 17 / 26 | 1.45 s | 16 | Wide enough for three. |
 | Chainsaw | 3 / 5 / 7 / 11 | 1.4 s | 22 | Loud, and it does not let go. |
 | Box Cutter | 6 / 9 / 14 / 22 | 1.6 s | 14 | Small, quick, and it finds the gap: two cuts, 35% crits. |
@@ -301,15 +311,12 @@ a small `share`. One activation rolls one crit.
 | Hedge Trimmer | 4 / 6 / 10 / 15 | 1.2 s | 18 | Snips on the way out and on the way back. |
 | Tire Iron | 10 / 16 / 24 / 37 | 1.35 s | 12 | Cheap, and angrier the worse you are doing. |
 
-### Machines (6)
+### Old machines (3)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Pocket Turret | 5 / 8 / 12 / 19 | 0.55 s | 20 | Two rivet turrets that stand where you put them. |
 | Flame Turret | 6 / 9 / 14 / 22 | 0.15 s | 22 | Guards one spot very warmly. |
 | Tesla Post | 4 / 6 / 10 / 15 | 1.05 s | 22 | A pole. Do not lean on it. |
-| Mortar Nest | 12 / 19 / 29 / 45 | 1.4 s | 24 | Shells the crowd from wherever you left it. |
-| Wasp Drone | 5 / 8 / 12 / 19 | 0.45 s | 20 | Keeps you company and shoots what you missed. |
 | Zap Drone | 3 / 5 / 7 / 11 | 0.8 s | 22 | Follows you about, crackling. |
 
 ### Oddities (7)

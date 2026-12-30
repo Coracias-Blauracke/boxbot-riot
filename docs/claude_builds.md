@@ -1,8 +1,8 @@
 # Build proposals
 
-Proposals for every build after bouncing. **What is described here is not in the game yet.** A
-build that goes into the game moves to [builds.md](builds.md) and is deleted from here. Rapid
-fire is skipped for now. Every number is a starting value.
+Proposals for what comes after the builds: bridges between them and general pieces. **What is
+described here is not in the game yet.** What goes into the game moves to [builds.md](builds.md)
+and is deleted from here. Rapid fire is skipped for now. Every number is a starting value.
 
 ## How to read it
 
@@ -39,43 +39,13 @@ fire is skipped for now. Every number is a starting value.
 | `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED, FIRST_HIT and NOT_CRITICAL in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
 | `DamageEvent.is_blow()`, struck by hand and no shot; condition MELEE_BLOW | in the game | bridges |
 | Condition NOT_BLAST and `DamageEvent.from_blast`; hook ON_BLAST | in the game | |
-| `share` and `also` reach blasts (builder) | in the game | Machines |
+| `share` and `also` reach blasts (builder) | in the game | bridges |
+| `StatTypes` MACHINE_SPEED, MACHINE_COUNT and MACHINE_TOW; `WeaponModel.on_a_machine` | in the game | bridges |
 | `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | bridges |
 | `EffectPassStatusOnKill` {status, share, most, radius}; `EffectArmorVersusStatus`; points for every stack in `EffectDamageVersusStatus` | in the game | bridges |
 | Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | |
 | ON_DAMAGE_TAKEN and ON_HEAL reach the effects of weapons held (`EntityModel._notify_with_weapons`); flat `buff` in the builder | in the game | bridges |
 | `EffectDampenStats` may also amplify (`share_gained`) | in the game | |
-
----
-
-## 12. Machines (build last)
-
-**How it plays.** Sets down turrets, then holds the place.
-
-**ENGINEERING** = damage of machines. This needs no code: `share` 0 and `also: {"ENGINEERING": x}` on the machine's weapon.
-
-**Class `machine`** (new): 2: +1 Engineering; 3: +4% Machine Attack Speed; 4: +1 Engineering; 5: +4% Machine Attack Speed; 6: +1 Engineering.
-
-| weapon | from | dmg I | machine attacks every | range | grows with | its one effect | bench |
-|---|---|---|---|---|---|---|---|
-| Pocket Turret | changed | 5 | 0.9 s | 520 | Engineering 40% | two turrets, 11 s, one set down every 5 s | 17.0 / 14.7 |
-| Mortar Nest | changed | 10 | 1.8 s | 700 | Engineering 50% | two, shells the crowd, blast 130, fuse 0.4 s | 5.4 / 21.1 |
-| Wasp Drone | changed | 6 | 0.9 s | 520 | Engineering 40% | one drone flies with you | 23.6 / 24.1 with 5 damage |
-| Monkey Wrench | changed | 11 | 1.5 s (delay 0.5) | sweep 175, 64 | Melee 50% | each hit: +15% Machine Attack Speed for 2 s, once | 1.8 / 16.5 |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Spare Parts | 1 | | +1 Engineering | core | a small open toolbox |
-| Oil Can | 2 | 3 | +8% Machine Attack Speed | back_of_head | an oil can with a long spout |
-| Tow Cable | 3 | 1 | Machines that stand roll after you, slowly (90 a second, beyond 250) **(code)** | waist | a winch with a hook |
-| Blueprint | 4 | 1 | +1 Machine Count: one more from every weapon that sets them down | shoulder_top | rolled plans in a drawing tube |
-| Assembly Line | 5 | 1 | +1 Machine Count; +20% Machine Attack Speed; -25% Melee and Ranged Damage | top_cover | a conveyor belt with gears, runs (animated) |
-
-**Foreman**: +1 Machine Count; -40% Melee, Ranged and Elemental Damage, which machines do not feel. Starts with Pocket Turret I.
-
-**Combination**: Tow Cable and Mortar Nest, a fort that walks. **Weak side**: the fight moves away. **Repaired by**: Tow Cable.
-
-**Needs code**: stats MACHINE_SPEED and MACHINE_COUNT (appended; read in weapon.gd `_deploy` and by a machine's own weapon); Tow Cable, a few lines in summon.gd.
 
 ---
 
@@ -375,4 +345,4 @@ New: b = bridge, g = general. `ground` stays empty.
 
 ## Order
 
-1. **Machines**: two stats and most new behaviour. Then the bridges.
+Every build above the bridges is in the game. The bridges come next, then the general pieces.
