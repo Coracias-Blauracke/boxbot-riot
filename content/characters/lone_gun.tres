@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
 [ext_resource type="Script" path="res://core/effects/library/effect_dampen_stats.gd" id="effect_dampen_stats"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="weapon_data"]
-[ext_resource type="Resource" path="res://content/old/weapons/battle_rifle_1.tres" id="battle_rifle_1"]
+[ext_resource type="Resource" path="res://content/weapons/battle_rifle_1.tres" id="battle_rifle_1"]
 
 [sub_resource type="Resource" id="stat_modifier_1"]
 script = ExtResource("stat_modifier")
@@ -42,7 +42,7 @@ value = 1.0
 script = ExtResource("stat_modifier")
 stat = 8
 modifier_type = 2
-value = 0.6
+value = 0.8
 
 [sub_resource type="Resource" id="stat_modifier_7"]
 script = ExtResource("stat_modifier")

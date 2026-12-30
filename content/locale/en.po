@@ -1487,18 +1487,6 @@ msgstr "Bolt Driver II"
 msgid "WEAPON_BOLT_DRIVER_I"
 msgstr "Bolt Driver I"
 
-msgid "WEAPON_RIVET_REPEATER_IV"
-msgstr "Rivet Repeater IV"
-
-msgid "WEAPON_RIVET_REPEATER_III"
-msgstr "Rivet Repeater III"
-
-msgid "WEAPON_RIVET_REPEATER_II"
-msgstr "Rivet Repeater II"
-
-msgid "WEAPON_RIVET_REPEATER_I"
-msgstr "Rivet Repeater I"
-
 msgid "WEAPON_PATROL_CARBINE_IV"
 msgstr "Patrol Carbine IV"
 
@@ -1522,6 +1510,90 @@ msgstr "Battle Rifle II"
 
 msgid "WEAPON_BATTLE_RIFLE_I"
 msgstr "Battle Rifle I"
+
+msgid "WEAPON_SCATTER_VENT_IV"
+msgstr "Scatter Vent IV"
+
+msgid "WEAPON_SCATTER_VENT_III"
+msgstr "Scatter Vent III"
+
+msgid "WEAPON_SCATTER_VENT_II"
+msgstr "Scatter Vent II"
+
+msgid "WEAPON_SCATTER_VENT_I"
+msgstr "Scatter Vent I"
+
+msgid "WEAPON_SAWN_PIPE_IV"
+msgstr "Sawn Pipe IV"
+
+msgid "WEAPON_SAWN_PIPE_III"
+msgstr "Sawn Pipe III"
+
+msgid "WEAPON_SAWN_PIPE_II"
+msgstr "Sawn Pipe II"
+
+msgid "WEAPON_SAWN_PIPE_I"
+msgstr "Sawn Pipe I"
+
+msgid "WEAPON_LASER_SIGHT_IV"
+msgstr "Laser Sight IV"
+
+msgid "WEAPON_LASER_SIGHT_III"
+msgstr "Laser Sight III"
+
+msgid "WEAPON_LASER_SIGHT_II"
+msgstr "Laser Sight II"
+
+msgid "WEAPON_LASER_SIGHT_I"
+msgstr "Laser Sight I"
+
+msgid "WEAPON_CLAW_HAMMER_IV"
+msgstr "Claw Hammer IV"
+
+msgid "WEAPON_CLAW_HAMMER_III"
+msgstr "Claw Hammer III"
+
+msgid "WEAPON_CLAW_HAMMER_II"
+msgstr "Claw Hammer II"
+
+msgid "WEAPON_CLAW_HAMMER_I"
+msgstr "Claw Hammer I"
+
+msgid "WEAPON_MACHETE_IV"
+msgstr "Machete IV"
+
+msgid "WEAPON_MACHETE_III"
+msgstr "Machete III"
+
+msgid "WEAPON_MACHETE_II"
+msgstr "Machete II"
+
+msgid "WEAPON_MACHETE_I"
+msgstr "Machete I"
+
+msgid "WEAPON_GARDEN_FORK_IV"
+msgstr "Garden Fork IV"
+
+msgid "WEAPON_GARDEN_FORK_III"
+msgstr "Garden Fork III"
+
+msgid "WEAPON_GARDEN_FORK_II"
+msgstr "Garden Fork II"
+
+msgid "WEAPON_GARDEN_FORK_I"
+msgstr "Garden Fork I"
+
+msgid "WEAPON_RIVET_REPEATER_IV"
+msgstr "Rivet Repeater IV"
+
+msgid "WEAPON_RIVET_REPEATER_III"
+msgstr "Rivet Repeater III"
+
+msgid "WEAPON_RIVET_REPEATER_II"
+msgstr "Rivet Repeater II"
+
+msgid "WEAPON_RIVET_REPEATER_I"
+msgstr "Rivet Repeater I"
 
 msgid "WEAPON_GRENADE_RIFLE_IV"
 msgstr "Grenade Rifle IV"
@@ -1606,30 +1678,6 @@ msgstr "Suppressed SMG II"
 
 msgid "WEAPON_SUPPRESSED_SMG_I"
 msgstr "Suppressed SMG I"
-
-msgid "WEAPON_SCATTER_VENT_IV"
-msgstr "Scatter Vent IV"
-
-msgid "WEAPON_SCATTER_VENT_III"
-msgstr "Scatter Vent III"
-
-msgid "WEAPON_SCATTER_VENT_II"
-msgstr "Scatter Vent II"
-
-msgid "WEAPON_SCATTER_VENT_I"
-msgstr "Scatter Vent I"
-
-msgid "WEAPON_SAWN_PIPE_IV"
-msgstr "Sawn Pipe IV"
-
-msgid "WEAPON_SAWN_PIPE_III"
-msgstr "Sawn Pipe III"
-
-msgid "WEAPON_SAWN_PIPE_II"
-msgstr "Sawn Pipe II"
-
-msgid "WEAPON_SAWN_PIPE_I"
-msgstr "Sawn Pipe I"
 
 msgid "WEAPON_DOUBLE_BARREL_IV"
 msgstr "Double Barrel IV"
@@ -1825,18 +1873,6 @@ msgstr "Jackpot Revolver II"
 
 msgid "WEAPON_JACKPOT_REVOLVER_I"
 msgstr "Jackpot Revolver I"
-
-msgid "WEAPON_LASER_SIGHT_IV"
-msgstr "Laser Sight IV"
-
-msgid "WEAPON_LASER_SIGHT_III"
-msgstr "Laser Sight III"
-
-msgid "WEAPON_LASER_SIGHT_II"
-msgstr "Laser Sight II"
-
-msgid "WEAPON_LASER_SIGHT_I"
-msgstr "Laser Sight I"
 
 msgid "WEAPON_CAROM_PISTOL_IV"
 msgstr "Carom Pistol IV"
@@ -2936,18 +2972,6 @@ msgstr "Chitin Rattler II"
 msgid "WEAPON_CHITIN_RATTLER_I"
 msgstr "Chitin Rattler I"
 
-msgid "WEAPON_CLAW_HAMMER_IV"
-msgstr "Claw Hammer IV"
-
-msgid "WEAPON_CLAW_HAMMER_III"
-msgstr "Claw Hammer III"
-
-msgid "WEAPON_CLAW_HAMMER_II"
-msgstr "Claw Hammer II"
-
-msgid "WEAPON_CLAW_HAMMER_I"
-msgstr "Claw Hammer I"
-
 msgid "WEAPON_MEAT_TENDERIZER_IV"
 msgstr "Meat Tenderizer IV"
 
@@ -2984,18 +3008,6 @@ msgstr "Katana II"
 msgid "WEAPON_KATANA_I"
 msgstr "Katana I"
 
-msgid "WEAPON_GARDEN_FORK_IV"
-msgstr "Garden Fork IV"
-
-msgid "WEAPON_GARDEN_FORK_III"
-msgstr "Garden Fork III"
-
-msgid "WEAPON_GARDEN_FORK_II"
-msgstr "Garden Fork II"
-
-msgid "WEAPON_GARDEN_FORK_I"
-msgstr "Garden Fork I"
-
 msgid "WEAPON_CHAINSAW_IV"
 msgstr "Chainsaw IV"
 
@@ -3031,18 +3043,6 @@ msgstr "Crowbar II"
 
 msgid "WEAPON_CROWBAR_I"
 msgstr "Crowbar I"
-
-msgid "WEAPON_MACHETE_IV"
-msgstr "Machete IV"
-
-msgid "WEAPON_MACHETE_III"
-msgstr "Machete III"
-
-msgid "WEAPON_MACHETE_II"
-msgstr "Machete II"
-
-msgid "WEAPON_MACHETE_I"
-msgstr "Machete I"
 
 msgid "WEAPON_HEDGE_TRIMMER_IV"
 msgstr "Hedge Trimmer IV"

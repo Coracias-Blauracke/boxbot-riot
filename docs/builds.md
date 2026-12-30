@@ -1035,6 +1035,20 @@ Meter), a jeweller's double loupe (Universal Doubler).
 
 What suits every build, so that nobody's shop is empty. None of it carries a class.
 
+### Weapons
+
+| weapon | pace | grows with | its own effect | state |
+|---|---|---|---|---|
+| Bolt Driver | one in 1.15 s | Ranged 70% | goes through one enemy, 10% crit | in game |
+| Patrol Carbine | one a second | Ranged 70% | none, and reaches 620 | in game |
+| Battle Rifle | one in 1.4 s | Ranged 80% | goes through one enemy, 10% crit, reaches 700 | in game |
+| Scatter Vent | one in 1.5 s | Ranged 25% | five pellets that fade with distance to a half | in game |
+| Sawn Pipe | one in 1.5 s | Ranged 20% | seven pellets, reaches 300 | in game |
+| Laser Sight | one a second | Ranged 60% | a beam, so it never misses; goes through one enemy | in game |
+| Claw Hammer | one in 1.2 s | Melee 60% | a melee weapon: every fourth blow is twice as hard | in game |
+| Machete | one in 1.85 s | Melee 50% | a melee weapon: two crossed cuts | in game |
+| Garden Fork | one in 1.45 s | Melee 60% | a melee weapon: one thrust wide enough for three | in game |
+
 ### Items
 
 Most of them are a line or two of stats, listed in [item_list.md](item_list.md) with prices. What
@@ -1090,8 +1104,25 @@ shoulder harness with holsters (Arsenal Harness).
 | character | what it does | state |
 |---|---|---|
 | Standard Unit | nothing; everybody else is measured against it | in game |
-| Lone Gun | one weapon slot, and nothing adds another; twice the damage stats, +60% Attack Speed, +3 Piercing. Starts with a Battle Rifle | in game |
+| Lone Gun | one weapon slot, and nothing adds another; twice the damage stats, +80% Attack Speed, +3 Piercing. Starts with a Battle Rifle | in game |
 | Collector | -20% to all damage stats, +8% for every different weapon, up to 48%. Tiers of one family are one weapon | in game |
-| Bargain Bin | everything costs a quarter less, and the shop shows nothing of tier 4 and above. Merging still gets there. Starts with a Claw Hammer | in game |
+| Bargain Bin | everything costs a quarter less, and the shop shows nothing of tier 4 and above. Merging still gets there. Starts with a Garden Fork | in game |
 | Phoenix | 10 Max HP; survives a killing blow with full health once a wave. Starts with a Machete | in game |
 | Prototype | 18 Max HP; -10% to all damage stats; two random stats after every wave | in game |
+
+## 19. Where items sit on the robot
+
+How many settled items want each slot. One shows at a time, the last bought. `ground` is empty.
+
+| slot | items | slot | items | slot | items |
+|---|---|---|---|---|---|
+| crown | 6 | far_eye | 4 | core | 5 |
+| above_head | 6 | visor | 5 | waist | 6 |
+| top_cover | 6 | lower_face | 5 | side_panel_torso | 5 |
+| forehead | 5 | side_panel_head | 4 | hands | 2 |
+| temple | 5 | back_of_head | 6 | leg_links | 5 |
+| near_eye | 4 | neck | 6 | feet | 6 |
+| front_corner | 5 | shoulder_top | 6 | behind_head | 6 |
+| rear_corner | 5 | chest_plate | 6 | back | 7 |
+
+No bridge shares a slot with an item of either of its two builds.

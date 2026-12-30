@@ -186,7 +186,7 @@ static func _add_weapon(lines: Array[Line], weapon: WeaponData, sheet: StatSheet
 	# What the shot does where it lands is authored on the PROJECTILE, but the
 	# player is buying the weapon.
 	if weapon.projectile != null:
-		_add_effects(lines, weapon.projectile.innate_effects, weapon.projectile)
+		_add_effects(lines, weapon.projectile.innate_effects, weapon)
 
 ## Deliveries whose RANGE is a multiplier or means nothing, not a distance.
 const NO_DISTANCE: Array = [
@@ -220,11 +220,11 @@ static func _delivery_text(weapon: WeaponData) -> Array[String]:
 		if strike == null:
 			continue
 		if weapon.strikes_at_self:
-			texts.append("Pulses round you for " + strike.describe())
+			texts.append("Pulses round you for " + strike.describe(1, weapon))
 		elif weapon.delivery == WeaponData.DeliveryKind.MELEE_SWEEP:
-			texts.append("Slams for " + strike.describe())
+			texts.append("Slams for " + strike.describe(1, weapon))
 		else:
-			texts.append("Strikes the ground for " + strike.describe())
+			texts.append("Strikes the ground for " + strike.describe(1, weapon))
 		if not is_zero_approx(strike.push):
 			texts.append("Pulls enemies in" if strike.push < 0.0 else "Throws enemies back")
 		# A cycle of the same blow in other shapes reads as one.

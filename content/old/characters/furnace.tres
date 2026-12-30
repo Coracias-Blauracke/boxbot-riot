@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="4_dynamic_effect"]
 [ext_resource type="Script" path="res://core/effects/library/effect_damage_versus_status.gd" id="5_effect_damage_versus_status"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="6_weapon_data"]
-[ext_resource type="Resource" path="res://content/old/weapons/scatter_vent_1.tres" id="7_scatter_vent_1"]
+[ext_resource type="Resource" path="res://content/weapons/scatter_vent_1.tres" id="7_scatter_vent_1"]
 [ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="20_apply"]
 [ext_resource type="Resource" path="res://content/statuses/burn.tres" id="21_burn"]
 

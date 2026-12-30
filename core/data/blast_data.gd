@@ -409,12 +409,19 @@ func _stat(source: EntityModel, weapon: WeaponModel, stat: StatTypes.Stat) -> fl
 
 ## "20 damage in a 260 radius", or "60% of Ranged Damage in a 160 radius" for a
 ## blast with no damage of its own, which would otherwise promise a flat 0.
-func describe(stacks: int = 1) -> String:
+## On a WEAPON it takes a share of whatever that weapon deals, so its card says that
+## and not which stat: with Ranged Damage named, a machine or a Pulse Emitter would
+## look as if the holder's fed it.
+func describe(stacks: int = 1, weapon: WeaponData = null) -> String:
 	var shares := PackedStringArray()
 	if base_damage > 0.0 or damage_scaling.is_empty():
 		shares.append("%d damage" % roundi(base_damage * stacks))
 	for scaling in damage_scaling:
-		if scaling != null and not is_zero_approx(scaling.coefficient):
+		if scaling == null or is_zero_approx(scaling.coefficient):
+			continue
+		if weapon != null and scaling.stat == weapon.own_damage_stat():
+			shares.append("%d%% of its damage" % roundi(scaling.coefficient * 100.0))
+		elif weapon == null or not weapon.damage_scaling.any(func(fed: StatScaling) -> bool: return fed.stat == scaling.stat):
 			shares.append("%d%% of %s" % [
 				roundi(scaling.coefficient * 100.0),
 				tr("STAT_%s" % StatTypes.Stat.keys()[scaling.stat])

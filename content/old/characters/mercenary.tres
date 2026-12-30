@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://core/effects/library/effect_currency_on_event.gd" id="5_effect_currency_on_event"]
 [ext_resource type="Script" path="res://core/effects/library/effect_price_modifier.gd" id="6_effect_price_modifier"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="7_weapon_data"]
-[ext_resource type="Resource" path="res://content/old/weapons/bolt_driver_1.tres" id="8_bolt_driver_1"]
+[ext_resource type="Resource" path="res://content/weapons/bolt_driver_1.tres" id="8_bolt_driver_1"]
 
 [sub_resource type="Resource" id="stat_modifier_1"]
 script = ExtResource("3_stat_modifier")

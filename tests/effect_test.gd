@@ -685,7 +685,7 @@ func _put_through_a_wave(player: EntityModel, equip: Callable, label: String) ->
 	run.shop_data = load("res://content/shop/default_shop.tres")
 	run.add_player(player)
 	equip.call()
-	var weapon: WeaponData = load("res://content/old/weapons/bolt_driver_1.tres")
+	var weapon: WeaponData = load("res://content/weapons/bolt_driver_1.tres")
 	player.add_weapon(weapon)
 	run.start_wave()
 	var bugs: Array[EntityModel] = []

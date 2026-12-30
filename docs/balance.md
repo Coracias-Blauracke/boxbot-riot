@@ -104,10 +104,10 @@ walks into things, so the numbers only compare one version with another.
 | wave | rack | bars |
 |---|---|---|
 | 1 | Bolt Driver I | 0.51 |
-| 3 | + Scatter Vent I, Patrol Carbine I | 0.78 |
-| 5 | + Battle Rifle I and a second Bolt Driver, one of them II | 2.16 |
-| 8 | Bolt Driver II and I, Scatter Vent II and I, Patrol Carbine II, Battle Rifle I | 18.98 |
-| 12 | Bolt Driver III, Scatter Vent III, Patrol Carbine II, Battle Rifle III and II, Hand Cannon II | 23.93 |
+| 3 | + Scatter Vent I, Patrol Carbine I | 1.10 |
+| 5 | + Battle Rifle I and a second Bolt Driver, one of them II | 5.33 |
+| 8 | Bolt Driver II and I, Scatter Vent II and I, Patrol Carbine II, Battle Rifle I | 35.62 |
+| 12 | Bolt Driver III, Scatter Vent III, Patrol Carbine II, Battle Rifle III and II, Hand Cannon II | 53.86 |
 | 3 | Brass Knuckles I, Glaive I, Baseball Bat I, by the `hunt` bot, 6 seeds | 1.24 |
 | 8 | Brass Knuckles II and I, Glaive II, Baseball Bat II, Bone Saw I, Fire Axe I, the same | 11.90 |
 
@@ -121,7 +121,7 @@ Six weapons of tier I in the hands of the `hunt` bot, 6 to 8 seeds:
 
 | rack | wave 3 | wave 5 |
 |---|---|---|
-| Standard Unit, two each of Claw Hammer, Machete and Garden Fork | 0.83 | 3.65 |
+| Standard Unit, two each of Claw Hammer, Machete and Garden Fork | 0.89 | 4.87 |
 | Brawler, Brass Knuckles | 0.68 | 3.46 |
 | the same with Second Skin | 0.60 | 3.06 |
 | Wrecker, Baseball Bats | 1.20 | 5.03 |
@@ -193,6 +193,15 @@ bodies; blades by the `hunt` bot:
 | Combat Shotgun | 36 | 141 |
 | Flame Turret | 16 | 222 |
 | Tesla Post | 37 | 175 |
+| Bolt Driver | 46 | 155 |
+| Patrol Carbine | 39 | 135 |
+| Battle Rifle | 34 | 146 |
+| Scatter Vent | 44 | 152 |
+| Sawn Pipe | 45 | 158 |
+| Laser Sight | 38 | 166 |
+| Claw Hammer | 37 | 210 |
+| Machete | 37 | 218 |
+| Garden Fork | 38 | 221 |
 | three Frost Sprayers and three Icicle Rifles | 25 | 158 |
 
 Slowing alone saves little health, because a player outruns everybody anyway. Six Carom Pistols on
@@ -207,7 +216,7 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 | Toxicologist | Toxic Dart | 0.20 | 47 |
 | Tesla | Tesla Rifle | 0.02 | 50 |
 | Demolitionist | Slag Mortar | 0.07 | 50 |
-| Lone Gun | Battle Rifle | 0.07 | 50 |
+| Lone Gun | Battle Rifle | 0.01 | 50 |
 | Foreman | Mortar Nest | 0.16 | 50 |
 | Trapper | Mortar Nest | 0.14 | 50 |
 | Sapper | Mine Layer | 0.21 | 46 |
@@ -228,7 +237,7 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 | Collector | Bolt Driver | 0.51 | 45 |
 | Prototype | Bolt Driver | 0.57 | 45 |
 | Brawler | Brass Knuckles | 0.64 | 50 |
-| Bargain Bin | Claw Hammer | 0.86 | 50 |
+| Bargain Bin | Garden Fork | 0.74 | 50 |
 | Phoenix | Machete, with 10 health and a second life | 1.41 | 50 |
 | Field Surgeon | Suture Gun, with 15 health | 0.68 | 47 |
 | Bloodletter | Glaive | 0.72 | 50 |
@@ -282,6 +291,20 @@ the build at its limit and the class, without the legendary:
 | machines | Mortar Nest | 8.0 | 22.9, once not in 30 s | 7.6 | 15.5, once not in 30 s |
 | machines | Wasp Drone | 20.9 | 22.2 | 13.4 | 12.9 |
 | machines | Monkey Wrench | 2.7 | 19.0 | | |
+| for anybody | Bolt Driver | 11.7 | 16.7 | | |
+| for anybody | Patrol Carbine | 16.9 | 17.6 | | |
+| for anybody | Battle Rifle | 11.7 | 15.8 | | |
+| for anybody | Scatter Vent | 13.0 | 11.5 | | |
+| for anybody | Sawn Pipe | 13.6 | 10.0 | | |
+| for anybody | Laser Sight | 8.6 | 20.4 | | |
+| for anybody | Claw Hammer | 2.6 | 15.0 | | |
+| for anybody | Machete | 2.4 | 18.6 | | |
+| for anybody | Garden Fork | 3.0 | 19.7 | | |
+
+**One gun against six.** Lone Gun with a Battle Rifle of tier III, which costs about what five guns
+do, loses 4.5 bars on wave 5, the five guns 4.8 (6 seeds). With tier IV he loses 19 on wave 8. At
++60% Attack Speed it was 13 and 27. The other end of him: with a Long Rifle of tier IV and nine
+general and precision items a boss is dead in 2.2 s, and 45 bugs take 10.3.
 
 The bridges, 3 seeds. "Both builds" is the character named, every item of the two builds at its limit
 with the bridges between them and without a legendary, and the class:
@@ -406,11 +429,36 @@ The user decides after playing. Everything else about enemies stays.
 | 5 | | 2.16, 166, 167 of 228 | 2.24, 151, 152 of 227 | 2.23, 149, 132 of 221 |
 | 12 | | 23.9, 318, 312 of 373 | 30.8, 325, 285 of 377 | not run |
 
-Bars move both ways and are noise. A costs 9% of the scrap of waves 3 and 5 and changes little,
+Measured with the heavier guns that wait in `old/`, so only the differences count. Bars move both
+ways and are noise. A costs 9% of the scrap of waves 3 and 5 and changes little,
 because the weakest guns hit for 5 and a Scuttleback has to pass that to survive anything. That
 is B, at up to 15% of the early scrap. Recommended: play first, then A if the crowd still melts.
 
+## What may run away, and what holds it
+
+| what meets | why it runs away | what holds it |
+|---|---|---|
+| any chance on hit with pellets, breaths, piercing, bounces, arcs or machines | it is rolled for every hit, so a Sawn Pipe rolls seven times a shot | 3 to 10% on an item, 20 to 40% on a character, no streams |
+| Piercing and Bouncing | a shot pierces first and then bounces with a clean list; with Fresh Point it pierces after every bounce too | one shot hits an enemy once; a kept bounce stops at 80%; a bounce ends Return Stroke |
+| Piercing, Overkill and crits | each enemy passed may start a chain | Overkill's hits are `echoed`, three at most |
+| Shock from three builds | six weapons would hold a boss for ever | 2 s without shock after each |
+| Living Battery, Pressure Cooker, Lifesteal, Stim Pump | damage heals and healing deals damage | nothing answers itself (`busy`) |
+| Golden Heart, Siege Gun, Juggernaut Frame | one stat pays three times | 10 HP at most, 40%, one copy |
+| Attack Speed from Pyrojoy, Flywheel, Stim Pump, Sprint Spikes, Slipstream, Investor's Ledger, Marathoner, Hoarder, Belt Feed | all of it adds up, and pace multiplies every chance on hit | 10 to 16% from one item with its copies, one or two copies |
+| Slots from Extra Arm and Arsenal Harness | nine weapons are half as many again | one copy each; Lone Gun gets nothing of them |
+
 ## What was found
+
+- **Whole points swallow small percentages.** A gun that hits for 5 and gets +10% still hits for 5,
+  and with -5% for 4. So small bonuses are flat points, a chance, or no damage at all.
+- **A status reads the whole stat** and not the weapon's share of it: +1 Elemental Damage is +1 on
+  every tick of a fire.
+- **`EffectBlast` on a kill answers its own kills** and runs through a pack without end. An item
+  that explodes on a kill uses `EffectBlastOnEvent`, which does not.
+- **Ticks of bleed and poison count twice in the damage dealt** that a simulation reports, which is
+  only a counter and hurts nobody twice.
+- **Status Chance is read by bleed, shock and corrode only**, so the steps of `elemental` at 3 and 5
+  do nothing for fire and cold.
 
 - **The build decides more than the wave.** On one version of wave 8 a person's rack lost 0.7
   of a bar and the bot's lost 38.

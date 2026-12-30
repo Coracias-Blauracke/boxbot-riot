@@ -64,11 +64,20 @@ const MOTION_TIMES: Dictionary = {
 	"grind": [0.14, 0.86, 0.2],
 }
 
+const GENERAL: Array[Dictionary] = [
+	{"id": "bolt_driver", "build": "general", "note": "The plain pistol. Straight through the first bug.", "dmg": 9, "every": 1.15, "price": 12, "share": 0.7, "range": 560, "pierce": 1, "crit": 0.1, "spread": 3, "kick": 12},
+	{"id": "patrol_carbine", "build": "general", "note": "The middle road: one round a second, a long way.", "dmg": 8, "every": 1.0, "price": 14, "share": 0.7, "range": 620, "spread": 3, "kick": 9},
+	{"id": "battle_rifle", "build": "general", "note": "Slower, heavier, further, and through the first bug.", "dmg": 11, "every": 1.4, "price": 18, "share": 0.8, "range": 700, "pierce": 1, "crit": 0.1, "spread": 1, "kick": 17},
+	{"id": "scatter_vent", "build": "general", "note": "Five pellets that fade with distance.", "dmg": 4, "every": 1.5, "price": 20, "share": 0.25, "range": 500, "cone": 5, "spread": 10, "falloff": [240, 480, 0.5], "kick": 20},
+	{"id": "sawn_pipe", "build": "general", "note": "Seven pellets at arm's length.", "dmg": 3, "every": 1.5, "price": 16, "share": 0.2, "range": 300, "cone": 7, "spread": 22, "kick": 28, "look": [0.8, 64]},
+	{"id": "laser_sight", "build": "general", "note": "A thin red line that never misses.", "dmg": 7, "every": 1.0, "price": 18, "share": 0.6, "range": 640, "pierce": 1, "beam": {"width": 5, "tint": "ff5a4a"}},
+	{"id": "claw_hammer", "build": "general", "note": "Light and quick. Every fourth swing drives the nail home.", "dmg": 8, "delay": 0.1, "price": 14, "share": 0.6, "crit": 0.12, "swing": [{"m": "overhead", "reach": 175, "size": 60, "knock": 250}], "fx": [["nth", 4, 2.0]]},
+	{"id": "machete", "build": "general", "note": "Two crossed cuts and no tricks.", "dmg": 7, "delay": 0.35, "price": 16, "share": 0.5, "swing": [{"m": "cross_cut", "reach": 205, "size": 35}]},
+	{"id": "garden_fork", "build": "general", "note": "One thrust, wide enough for three.", "dmg": 10, "delay": 0.55, "price": 16, "share": 0.6, "swing": [{"m": "thrust", "reach": 200, "size": 54}]},
+]
+
 const GUNS: Array[Dictionary] = [
-	{"id": "bolt_driver", "note": "The plain pistol. Straight through the first bug.", "dmg": 10, "every": 1.15, "price": 12, "share": 1.25, "range": 560, "pierce": 1, "crit": 0.1, "spread": 3, "kick": 12, "tags": ["gun"]},
 	{"id": "rivet_repeater", "note": "Fast and light: armor stops it.", "dmg": 4, "every": 0.5, "price": 14, "range": 500, "spread": 6, "share": 0.55, "kick": 7, "tags": ["gun", "rapid"]},
-	{"id": "patrol_carbine", "note": "The middle road: half the pace of a repeater, twice the bite.", "dmg": 7, "every": 0.85, "price": 14, "range": 620, "spread": 3, "share": 0.9, "kick": 9, "tags": ["gun"]},
-	{"id": "battle_rifle", "note": "Slower, heavier, further, and through the first bug.", "dmg": 22, "every": 1.35, "price": 18, "share": 1.25, "range": 700, "pierce": 1, "crit": 0.12, "spread": 1, "kick": 17, "tags": ["gun"]},
 	{"id": "grenade_rifle", "note": "Every fifth hit is a grenade from under the barrel.", "dmg": 6, "every": 0.9, "price": 20, "share": 1.15, "range": 580, "spread": 3, "kick": 10, "fx": [["blast_nth", "HIT", 5, {"r": 125, "share": 2.0, "edge": 0.6}]], "tags": ["gun"]},
 	{"id": "twin_pistols", "note": "Two rounds side by side, always.", "dmg": 5, "every": 1.2, "price": 14, "share": 1.15, "range": 500, "fan": 2, "spread": 5, "kick": 10, "tags": ["gun"]},
 	{"id": "burst_carbine", "note": "Three quick ones, then a breath.", "dmg": 6, "every": 1.6, "price": 16, "share": 1.2, "range": 600, "spread": 3, "burst": [3, 0.07], "kick": 10, "tags": ["gun", "rapid"]},
@@ -76,8 +85,6 @@ const GUNS: Array[Dictionary] = [
 	{"id": "belt_feeder", "note": "Spins up to three times its pace.", "dmg": 3, "every": 0.91, "price": 24, "range": 540, "spread": 9, "share": 0.4, "windup": [1.4, 1.0, 0.2, 3.0], "kick": 7, "tags": ["gun", "rapid"]},
 	{"id": "heavy_stubber", "note": "Hits hard and fast until it overheats.", "dmg": 5, "every": 0.27, "price": 24, "range": 580, "spread": 7, "share": 0.5, "heat": [4, 80, 9.32], "kick": 11, "tags": ["gun", "rapid"]},
 	{"id": "suppressed_smg", "note": "A quiet stream at whatever is weakest.", "dmg": 2, "every": 0.236, "price": 26, "range": 460, "crit": 0.08, "spread": 5, "share": 0.35, "target": "weak", "kick": 5, "tags": ["gun", "rapid"]},
-	{"id": "scatter_vent", "note": "Six pellets that fade with distance.", "dmg": 5, "every": 1.5, "price": 20, "share": 1.05, "range": 500, "cone": 6, "spread": 10, "falloff": [240, 480, 0.4], "kick": 20, "tags": ["gun"]},
-	{"id": "sawn_pipe", "note": "Nine pellets at arm's length, and it shoves you backwards.", "dmg": 5, "every": 1.45, "price": 16, "range": 300, "share": 0.25, "cone": 9, "spread": 22, "recoil": 380, "kick": 28, "look": [0.8, 64], "tags": ["gun"]},
 	{"id": "double_barrel", "note": "Both barrels, one after the other, then a long reload.", "dmg": 5, "every": 2.7, "price": 18, "share": 1.05, "range": 380, "cone": 7, "spread": 14, "burst": [2, 0.16], "falloff": [200, 380, 0.5], "kick": 26, "look": [0.8, 64], "tags": ["gun"]},
 	{"id": "wide_load", "note": "A wall of five, evenly spaced.", "dmg": 5, "every": 1.5, "price": 18, "share": 1.05, "range": 520, "fan": 5, "spread": 20, "kick": 16, "tags": ["gun"]},
 	{"id": "tommy_gun", "note": "Every hit speeds it up, until you pause.", "dmg": 4, "every": 0.85, "price": 16, "range": 520, "spread": 5, "share": 0.65, "kick": 7, "fx": [["buff", "HIT", "ATTACK_SPEED", 0.06, 1.5, 25]], "tags": ["gun", "rapid"]},
@@ -97,7 +104,6 @@ const PRECISION: Array[Dictionary] = [
 	{"id": "carapace_cracker", "note": "Ignores two thirds of a shell.", "dmg": 20, "every": 1.1, "price": 20, "share": 1.3, "range": 600, "pierce": 1, "crit": 0.05, "target": "tough", "kick": 20, "fx": [["armor", 0.65]], "tags": ["gun"]},
 	{"id": "trophy_rifle", "note": "Big game only: +80% against anything with 40 health or more.", "dmg": 25, "every": 1.4, "price": 20, "share": 1.3, "range": 760, "pierce": 1, "crit": 0.15, "target": "tough", "kick": 22, "fx": [["if", "TARGET_TOUGH", 40, 0.8]], "tags": ["gun"]},
 	{"id": "jackpot_revolver", "note": "One shot in eight pays five times over.", "dmg": 13, "every": 1.1, "price": 16, "share": 1.25, "range": 540, "pierce": 1, "crit": 0.12, "crit_x": 3.0, "spread": 3, "kick": 14, "tags": ["gun"]},
-	{"id": "laser_sight", "note": "A thin red line that never misses.", "dmg": 6, "every": 1, "price": 18, "range": 640, "pierce": 1, "share": 0.9, "beam": {"width": 5, "tint": "ff5a4a"}, "tags": ["gun"]},
 ]
 
 const RICOCHET: Array[Dictionary] = [
@@ -243,15 +249,12 @@ const BLOOD: Array[Dictionary] = [
 const MELEE: Array[Dictionary] = [
 	{"id": "circular_saw", "note": "Pushed into the front rank until it is through.", "dmg": 3, "delay": 0.3, "price": 12, "crit": 0.1, "swing": [{"m": "grind", "reach": 165, "size": 43, "pulses": 5}], "tags": ["blade"]},
 	{"id": "chitin_rattler", "note": "A jackhammer: every hit loosens the shell.", "dmg": 4, "delay": 0.25, "price": 18, "share": 0.45, "swing": [{"m": "grind", "reach": 145, "size": 30, "pulses": 9}], "fx": [["status", "corrode", 0.2]], "tags": ["blade", "rapid"]},
-	{"id": "claw_hammer", "note": "Light and quick. Every fourth swing drives the nail home.", "dmg": 8, "delay": 0.1, "price": 14, "crit": 0.12, "swing": [{"m": "overhead", "reach": 175, "size": 92, "knock": 250}], "fx": [["nth", 4, 3.0]], "tags": ["blade"]},
 	{"id": "meat_tenderizer", "note": "Softens the shell with every blow.", "dmg": 9, "delay": 0.2, "price": 16, "swing": [{"m": "overhead", "reach": 175, "size": 100, "knock": 300}], "fx": [["status", "corrode", 1.0]], "tags": ["blade"]},
 	{"id": "shovel", "note": "Scoops up a whole shovelful and throws it back.", "dmg": 11, "delay": 0.5, "price": 16, "swing": [{"m": "uppercut", "reach": 195, "size": 53, "knock": 1000}], "tags": ["blade"]},
 	{"id": "katana", "note": "Two long crossed cuts. A quarter of them crit.", "dmg": 8, "delay": 0.5, "price": 22, "crit": 0.25, "swing": [{"m": "cross_cut", "reach": 240, "size": 38}], "tags": ["blade"]},
-	{"id": "garden_fork", "note": "Wide enough for three.", "dmg": 7, "delay": 0.55, "price": 16, "swing": [{"m": "thrust", "reach": 200, "size": 54}], "tags": ["blade"]},
 	{"id": "chainsaw", "note": "Loud, and it does not let go.", "dmg": 3, "delay": 0.2, "price": 22, "share": 0.4, "swing": [{"m": "grind", "reach": 170, "size": 40, "pulses": 12}], "tags": ["blade", "rapid"]},
 	{"id": "box_cutter", "note": "Small, quick, and it finds the gap: two cuts, 35% crits.", "dmg": 6, "delay": 0.1, "price": 14, "crit": 0.35, "crit_x": 0.5, "swing": [{"m": "cross_cut", "reach": 170, "size": 37}], "tags": ["blade"]},
 	{"id": "crowbar", "note": "Opens crates and shells alike.", "dmg": 11, "delay": 0.45, "price": 16, "swing": [{"m": "sweep", "reach": 190, "size": 68}], "fx": [["armor", 0.7]], "tags": ["blade"]},
-	{"id": "machete", "note": "Below a third of their health it is over.", "dmg": 5, "delay": 0.35, "price": 20, "swing": [{"m": "cross_cut", "reach": 205, "size": 35}], "fx": [["if", "TARGET_BELOW", 0.35, 3.0]], "tags": ["blade"]},
 	{"id": "hedge_trimmer", "note": "Snips on the way out and on the way back.", "dmg": 4, "delay": 0.3, "price": 18, "swing": [{"m": "thrust", "reach": 210, "size": 36, "back": true, "cleave": 0.9}], "tags": ["blade"]},
 	{"id": "tire_iron", "note": "Cheap, and angrier the worse you are doing.", "dmg": 10, "delay": 0.35, "price": 12, "swing": [{"m": "sweep", "reach": 175, "size": 60}], "fx": [["if", "SELF_BELOW", 0.5, 0.8]], "tags": ["blade"]},
 ]
@@ -272,6 +275,7 @@ const ODDITIES: Array[Dictionary] = [
 
 ## In the order the list and the shop show them.
 const THEMES: Array[Array] = [
+	["For anybody", GENERAL],
 	["Plain guns", GUNS],
 	["Precision", PRECISION],
 	["Ricochet", RICOCHET],

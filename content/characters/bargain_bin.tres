@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://core/effects/library/effect_price_modifier.gd" id="effect_price_modifier"]
 [ext_resource type="Script" path="res://core/effects/library/effect_tier_odds.gd" id="effect_tier_odds"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="weapon_data"]
-[ext_resource type="Resource" path="res://content/old/weapons/claw_hammer_1.tres" id="claw_hammer_1"]
+[ext_resource type="Resource" path="res://content/weapons/garden_fork_1.tres" id="garden_fork_1"]
 
 [sub_resource type="Resource" id="stat_modifier_1"]
 script = ExtResource("stat_modifier")
@@ -41,4 +41,4 @@ base_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1")
 innate_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1"), SubResource("effect_2")])
 weapon_slots = 6
 shop_slots = 4
-starting_weapons = Array[ExtResource("weapon_data")]([ExtResource("claw_hammer_1")])
+starting_weapons = Array[ExtResource("weapon_data")]([ExtResource("garden_fork_1")])

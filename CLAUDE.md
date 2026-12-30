@@ -7,7 +7,6 @@ players share one screen and one process: there is no networking.
 |---|---|
 | [docs/roadmap.md](docs/roadmap.md) | what exists, what is being worked on, what comes later. Start here. |
 | [docs/builds.md](docs/builds.md) | notes and ideas for each way of playing |
-| [docs/claude_builds.md](docs/claude_builds.md) | proposals for the general weapons, not in the game yet |
 | [docs/weapon_list.md](docs/weapon_list.md) | weapons, classes, melee motions |
 | [docs/item_list.md](docs/item_list.md) | items |
 | [docs/character_list.md](docs/character_list.md) | characters |

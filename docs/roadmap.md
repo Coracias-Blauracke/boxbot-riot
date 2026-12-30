@@ -38,7 +38,8 @@ player can aim for. They are being gone through again, one way of playing at a t
 Notes and ideas are collected in [builds.md](builds.md). In the game: **bouncing**, **piercing**, **precision**,
 **heavy blows**, **fists**, **fire**,
 **cold**, **poison**, **bleed**, **explosions**, **lightning**, **tank**, **runner**, **scrap**, **regeneration** and **machines**, and
-the **bridges** between them. **Items and characters for anybody** are in too. What is proposed next, the general weapons, is in [claude_builds.md](claude_builds.md).
+the **bridges** between them, and what suits **anybody**. Nothing more is proposed. Rapid fire is
+skipped for now.
 
 **What is settled lives in `content/weapons`, `items` and `characters`. Everything designed
 before waits in `content/old/`** and stays in the game until it is adapted or removed. The debug
@@ -68,7 +69,7 @@ build and is not a good general piece is removed at the very end, not before.
 | Regeneration | in the game, waiting for the user to play it |
 | Machines | in the game, waiting for the user to play it |
 | Bridges between the builds | in the game, waiting for the user to play them |
-| Items and characters for anybody | in the game, waiting for the user to play them |
+| Weapons, items and characters for anybody | in the game, waiting for the user to play them |
 
 ## Balance
 

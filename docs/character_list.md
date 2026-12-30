@@ -35,7 +35,7 @@ commit.
 | Turret | 24 Max HP; 340 Movement Speed; -25% Attack Speed; +15% Attack Speed for every 1s standing still, up to +120% Attack Speed | Rivet Repeater I |
 | Daredevil | 17 Max HP; 450 Movement Speed; -2 HP Regen; +9% Attack Speed for every 10% of HP missing | Circular Saw I |
 | Exterminator | 20 Max HP; 440 Movement Speed; -25% Melee Damage; -25% Ranged Damage; -25% Elemental Damage; Every 30 kills: +2% Ranged Damage for good; Every 30 kills: +2% Melee Damage for good | Bolt Driver I |
-| **Lone Gun** | 20 Max HP; 440 Movement Speed; 1 weapon slot; +100% Melee Damage; +100% Ranged Damage; +100% Elemental Damage; +60% Attack Speed; +3 Piercing; Weapon Slots you collect count for nothing | Battle Rifle I |
+| **Lone Gun** | 20 Max HP; 440 Movement Speed; 1 weapon slot; +100% Melee Damage; +100% Ranged Damage; +100% Elemental Damage; +80% Attack Speed; +3 Piercing; Weapon Slots you collect count for nothing | Battle Rifle I |
 | Arsenal | 20 Max HP; 420 Movement Speed; -35% Attack Speed; -10% Ranged Damage; -10% Melee Damage | Bolt Driver I |
 | Shopkeeper | 18 Max HP; 430 Movement Speed; -20% Melee Damage; -20% Ranged Damage; -20% Elemental Damage; The first 2 rerolls of a visit are free | Servo Fists I |
 | **Pyromaniac** | 20 Max HP; 440 Movement Speed; Hits cause 1 burn; -40% damage | Dragon Breath I |
@@ -71,7 +71,7 @@ commit.
 | Late Shift | 22 Max HP; 430 Movement Speed; -30% Attack Speed; +8% Attack Speed for every 5s of the wave | Bolt Driver I |
 | **Prototype** | 18 Max HP; 440 Movement Speed; -10% Melee Damage; -10% Ranged Damage; -10% Elemental Damage; twice, each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +1 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance | Bolt Driver I |
 | Mercenary | 20 Max HP; 440 Movement Speed; Every 8 kills: +1 scrap; Items cost 25% more | Bolt Driver I |
-| **Bargain Bin** | 20 Max HP; 440 Movement Speed; Everything costs 25% less; Nothing of tier 4 and above in the shop | Claw Hammer I |
+| **Bargain Bin** | 20 Max HP; 440 Movement Speed; Everything costs 25% less; Nothing of tier 4 and above in the shop | Garden Fork I |
 | Warden | 15 Max HP; 420 Movement Speed; Blocks one hit every 5s | Bayonet I |
 | Colossus | 44 Max HP; 320 Movement Speed; -20% Attack Speed; +1 Melee Damage for every 4 Max HP, up to +40 Melee Damage | Bayonet I |
 | **Alchemist** | 20 Max HP; 440 Movement Speed; Hits have a 20% base chance to cause 1 burn, slow, bleed or poison; +40% damage to targets with 2+ statuses; -30% damage | Tri Core Cannon I |

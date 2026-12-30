@@ -2,7 +2,7 @@
 
 131 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed, explosions, lightning, tank, runner, regeneration, machines and the bridges between them ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison, bleed, explosions, lightning, tank, runner, regeneration and machines, the bridges between them and what suits anybody ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -19,8 +19,9 @@
   every second between attacks, 6 to 7.5 with a status or another extra, split over its blows;
   a gun has 7 to 8. A slow heavy blow only looks big. A swing also hits everybody it covers, so
   if a blade is too good, make its swing smaller and not weaker.
-- **Old guns keep the numbers they had** until their build is made; waves 1 to 9 were tuned
-  with them.
+- **What waits in `old/` keeps the numbers it had**, bigger ones; waves 1 to 9 were tuned with
+  such guns.
+- **On the card of a weapon an explosion is a share of its damage**, whatever feeds that.
 - **Tune the pace (`every`), not the damage.** Damage is whole points, so a step on a weapon
   of 3 is a third. For a slow weapon it matters how many it hits, not how hard.
 - **What feeds the damage**: `share` is how much of the holder's own damage bonus counts, in
@@ -38,9 +39,9 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 
 | tag | bonus |
 |---|---|
-| `gun` | RANGED_DAMAGE, RANGE |
-| `rapid` | ATTACK_SPEED |
-| `blade` | MELEE_DAMAGE, CRIT_CHANCE |
+| `gun` | RANGED_DAMAGE, RANGE; on old weapons only |
+| `rapid` | ATTACK_SPEED; on old weapons only |
+| `blade` | MELEE_DAMAGE, CRIT_CHANCE; on old weapons only |
 | `bouncy` | damage after a bounce, a very little LIFESTEAL |
 | `piercing` | damage to enemies behind the first, RANGE |
 | `precision` | CRIT_CHANCE, RANGE |
@@ -82,14 +83,25 @@ a small `share`. One activation rolls one crit.
 
 <!-- families: written by tools/build_weapons.gd -->
 
-### Plain guns (18)
+### For anybody (9)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Bolt Driver | 10 / 16 / 24 / 37 | 1.15 s | 12 | The plain pistol. Straight through the first bug. |
+| Bolt Driver | 9 / 14 / 22 / 34 | 1.15 s | 12 | The plain pistol. Straight through the first bug. |
+| Patrol Carbine | 8 / 12 / 19 / 30 | 1 s | 14 | The middle road: one round a second, a long way. |
+| Battle Rifle | 11 / 17 / 26 / 41 | 1.4 s | 18 | Slower, heavier, further, and through the first bug. |
+| Scatter Vent | 4 / 6 / 10 / 15 | 1.5 s | 20 | Five pellets that fade with distance. |
+| Sawn Pipe | 3 / 5 / 7 / 11 | 1.5 s | 16 | Seven pellets at arm's length. |
+| Laser Sight | 7 / 11 / 17 / 26 | 1 s | 18 | A thin red line that never misses. |
+| Claw Hammer | 8 / 12 / 19 / 30 | 1.18 s | 14 | Light and quick. Every fourth swing drives the nail home. |
+| Machete | 7 / 11 / 17 / 26 | 1.85 s | 16 | Two crossed cuts and no tricks. |
+| Garden Fork | 10 / 16 / 24 / 37 | 1.45 s | 16 | One thrust, wide enough for three. |
+
+### Plain guns (13)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
 | Rivet Repeater | 4 / 6 / 10 / 15 | 0.5 s | 14 | Fast and light: armor stops it. |
-| Patrol Carbine | 7 / 11 / 17 / 26 | 0.85 s | 14 | The middle road: half the pace of a repeater, twice the bite. |
-| Battle Rifle | 22 / 34 / 53 / 82 | 1.35 s | 18 | Slower, heavier, further, and through the first bug. |
 | Grenade Rifle | 6 / 9 / 14 / 22 | 0.9 s | 20 | Every fifth hit is a grenade from under the barrel. |
 | Twin Pistols | 5 / 8 / 12 / 19 | 1.2 s | 14 | Two rounds side by side, always. |
 | Burst Carbine | 6 / 9 / 14 / 22 | 1.6 s | 16 | Three quick ones, then a breath. |
@@ -97,15 +109,13 @@ a small `share`. One activation rolls one crit.
 | Belt Feeder | 3 / 5 / 7 / 11 | 0.91 s | 24 | Spins up to three times its pace. |
 | Heavy Stubber | 5 / 8 / 12 / 19 | 0.27 s | 24 | Hits hard and fast until it overheats. |
 | Suppressed SMG | 2 / 3 / 5 / 7 | 0.24 s | 26 | A quiet stream at whatever is weakest. |
-| Scatter Vent | 5 / 8 / 12 / 19 | 1.5 s | 20 | Six pellets that fade with distance. |
-| Sawn Pipe | 5 / 8 / 12 / 19 | 1.45 s | 16 | Nine pellets at arm's length, and it shoves you backwards. |
 | Double Barrel | 5 / 8 / 12 / 19 | 2.7 s | 18 | Both barrels, one after the other, then a long reload. |
 | Wide Load | 5 / 8 / 12 / 19 | 1.5 s | 18 | A wall of five, evenly spaced. |
 | Tommy Gun | 4 / 6 / 10 / 15 | 0.85 s | 16 | Every hit speeds it up, until you pause. |
 | Nail Gun | 4 / 6 / 10 / 15 | 0.6 s | 16 | Short range, straight through the first bug. |
 | Last Word | 6 / 9 / 14 / 22 | 1.5 s | 18 | A kill lets it speak again at once. |
 
-### Precision (12)
+### Precision (11)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
@@ -120,7 +130,6 @@ a small `share`. One activation rolls one crit.
 | Carapace Cracker | 20 / 31 / 48 / 74 | 1.1 s | 20 | Ignores two thirds of a shell. |
 | Trophy Rifle | 25 / 39 / 60 / 93 | 1.4 s | 20 | Big game only: +80% against anything with 40 health or more. |
 | Jackpot Revolver | 13 / 20 / 31 / 48 | 1.1 s | 16 | One shot in eight pays five times over. |
-| Laser Sight | 6 / 9 / 14 / 22 | 1 s | 18 | A thin red line that never misses. |
 
 ### Ricochet (6)
 
@@ -302,21 +311,18 @@ a small `share`. One activation rolls one crit.
 |---|---|---|---|---|
 | Cargo Hook | 9 / 14 / 22 / 34 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
 
-### Melee (13)
+### Melee (10)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
 | Circular Saw | 3 / 5 / 7 / 11 | 1.5 s | 12 | Pushed into the front rank until it is through. |
 | Chitin Rattler | 4 / 6 / 10 / 15 | 1.45 s | 18 | A jackhammer: every hit loosens the shell. |
-| Claw Hammer | 8 / 12 / 19 / 30 | 1.18 s | 14 | Light and quick. Every fourth swing drives the nail home. |
 | Meat Tenderizer | 9 / 14 / 22 / 34 | 1.28 s | 16 | Softens the shell with every blow. |
 | Shovel | 11 / 17 / 26 / 41 | 1.5 s | 16 | Scoops up a whole shovelful and throws it back. |
 | Katana | 8 / 12 / 19 / 30 | 2 s | 22 | Two long crossed cuts. A quarter of them crit. |
-| Garden Fork | 7 / 11 / 17 / 26 | 1.45 s | 16 | Wide enough for three. |
 | Chainsaw | 3 / 5 / 7 / 11 | 1.4 s | 22 | Loud, and it does not let go. |
 | Box Cutter | 6 / 9 / 14 / 22 | 1.6 s | 14 | Small, quick, and it finds the gap: two cuts, 35% crits. |
 | Crowbar | 11 / 17 / 26 / 41 | 1.45 s | 16 | Opens crates and shells alike. |
-| Machete | 5 / 8 / 12 / 19 | 1.85 s | 20 | Below a third of their health it is over. |
 | Hedge Trimmer | 4 / 6 / 10 / 15 | 1.2 s | 18 | Snips on the way out and on the way back. |
 | Tire Iron | 10 / 16 / 24 / 37 | 1.35 s | 12 | Cheap, and angrier the worse you are doing. |
 

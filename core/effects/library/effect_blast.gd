@@ -92,4 +92,4 @@ func describe(inst: EffectInstance) -> String:
 		Trigger.ON_IMPACT:
 			occasion = "where its shots land"
 
-	return "Explodes %s for %s" % [occasion, blast.describe(inst.stacks)]
+	return "Explodes %s for %s" % [occasion, blast.describe(inst.stacks, inst.source if inst.source is WeaponData else null)]

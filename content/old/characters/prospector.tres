@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://content/appearances/robot_base.tres" id="2_robot_base"]
 [ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="3_stat_modifier"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="4_weapon_data"]
-[ext_resource type="Resource" path="res://content/old/weapons/bolt_driver_1.tres" id="5_bolt_driver_1"]
+[ext_resource type="Resource" path="res://content/weapons/bolt_driver_1.tres" id="5_bolt_driver_1"]
 
 [sub_resource type="Resource" id="stat_modifier_1"]
 script = ExtResource("3_stat_modifier")

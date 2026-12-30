@@ -122,8 +122,8 @@ func _initialize() -> void:
 ## A node is ready only once the tree runs, so what needs one is asked last.
 func _test_eighth_wave_damage_breakpoints() -> void:
 	var holder := EntityModel.new()
-	holder.stats.add_modifier(StatTypes.Stat.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 6.0)
-	var pipe := load("res://content/old/weapons/sawn_pipe_1.tres") as WeaponData
+	holder.stats.add_modifier(StatTypes.Stat.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 15.0)
+	var pipe := load("res://content/weapons/sawn_pipe_1.tres") as WeaponData
 	var weapon := _weapon_from(pipe)
 	weapon.set_wielder(holder)
 	weapon.stats.add_modifier(StatTypes.Stat.CRIT_CHANCE, StatTypes.Modifier.PERCENT, -1.0)
@@ -134,7 +134,7 @@ func _test_eighth_wave_damage_breakpoints() -> void:
 	_check("a starting pistol's pace", pace.call("bolt_driver_1"), 1.15)
 	_check_bool("a red one shoots faster", pace.call("bolt_driver_4") < 0.95, true)
 	_check("a machine gun does not", pace.call("heavy_stubber_4"), pace.call("heavy_stubber_1"))
-	_check("Sawn Pipe keeps its recoil", pipe.recoil, 380.0)
+	_check("Sawn Pipe no longer throws the shooter back", pipe.recoil, 0.0)
 	var rocket := load("res://content/old/weapons/bug_bazooka_1.tres") as WeaponData
 	var explosion := rocket.projectile.innate_effects[0] as EffectBlast
 	_check_bool("a noncritical splash leaves a fresh Vaultshell alive at +6",
@@ -914,7 +914,7 @@ func _test_a_crit_goes_through_one_more() -> void:
 	for i in 3:
 		bugs.append(_standing_bug(player.world, Vector2(200.0 + 150.0 * i, 0.0)))
 	var laser := Weapon.new()
-	laser.bind(load("res://content/old/weapons/laser_sight_1.tres"), player)
+	laser.bind(load("res://content/weapons/laser_sight_1.tres"), player)
 	root.add_child(laser)
 	var beam := ShotSnapshot.new()
 	beam.source = player.model
@@ -2292,6 +2292,13 @@ func _test_a_bounce_sharpens_the_shot() -> void:
 
 # --- for anybody -----------------------------------------------------------------
 
+## Family: [damage, pause, share of the stat, piercing].
+const GENERAL_WEAPONS := {
+	"bolt_driver": [9, 1.15, 0.7, 1], "patrol_carbine": [8, 1.0, 0.7, 0], "battle_rifle": [11, 1.4, 0.8, 1],
+	"scatter_vent": [4, 1.5, 0.25, 0], "sawn_pipe": [3, 1.5, 0.2, 0], "laser_sight": [7, 1.0, 0.6, 1],
+	"claw_hammer": [8, 0.1, 0.6, 0], "machete": [7, 0.35, 0.5, 0], "garden_fork": [10, 0.55, 0.6, 0],
+}
+
 ## Item: [copies, {stat: what a holder with nothing else gets of it}].
 const GENERAL_ITEMS := {
 	"scrap_plating": [0, {StatTypes.Stat.MAX_HP: 102.0}], "reinforced_chassis": [0, {StatTypes.Stat.MAX_HP: 104.0}],
@@ -2311,9 +2318,15 @@ const GENERAL_ITEMS := {
 	"spare_core": [1, {}], "big_game_license": [1, {}], "black_market_pass": [1, {}], "phoenix_drive": [1, {}],
 }
 
-## The items and characters that belong to no build, as authored.
+## The weapons, items and characters that belong to no build, as authored.
 func _test_the_general_pieces() -> void:
 	const S := StatTypes.Stat
+	_check_families(GENERAL_WEAPONS, [])
+	_check_int("Scatter Vent: five pellets", (_family("scatter_vent", 1).spread as SpreadCone).count, 5)
+	_check_int("Sawn Pipe: seven", (_family("sawn_pipe", 1).spread as SpreadCone).count, 7)
+	_check_bool("Machete has no trick left", _family("machete", 1).innate_effects.is_empty(), true)
+	_check("the fourth blow of a Claw Hammer is twice as hard",
+		(_family("claw_hammer", 1).innate_effects[0] as EffectNthShot).multiplier, 2.0)
 	for id: String in GENERAL_ITEMS:
 		var row: Array = GENERAL_ITEMS[id]
 		_check_int("%s: how many" % id, _item(id).max_copies, row[0])
@@ -2426,7 +2439,7 @@ func _test_which_shots_can_turn_back() -> void:
 		_check_bool("%s can" % id, _family(id, 1).projectile.can_turn_back(), true)
 	_check_bool("the bar of the Rebar Spear can", _family("rebar_spear", 1).thrown.can_turn_back(), true)
 	for id: String in ["bug_bazooka", "flak_cannon", "scatter_vent"]:
-		_check_bool("%s can" % id, (load("res://content/old/weapons/%s_1.tres" % id) as WeaponData).projectile.can_turn_back(), true)
+		_check_bool("%s can" % id, (load(ShopEntryData.path_of("weapons", id + "_1")) as WeaponData).projectile.can_turn_back(), true)
 	for id: String in ["grenade_tosser", "mine_layer", "seeker_missile"]:
 		_check_bool("%s cannot" % id, (load(ShopEntryData.path_of("weapons", id + "_1")) as WeaponData).projectile.can_turn_back(), false)
 
@@ -2553,7 +2566,7 @@ func _test_a_beam_counts_who_it_passes() -> void:
 	var first := _standing_bug(player.world, Vector2(200.0, 0.0))
 	var second := _standing_bug(player.world, Vector2(400.0, 0.0))
 	var laser := Weapon.new()
-	laser.bind(load("res://content/old/weapons/laser_sight_1.tres"), player)
+	laser.bind(load("res://content/weapons/laser_sight_1.tres"), player)
 	root.add_child(laser)
 	var shot := ShotSnapshot.new()
 	shot.source = player.model
@@ -3531,7 +3544,13 @@ func _test_every_authored_card_reads() -> void:
 	# The mortar's blast has no damage of its own, and its card promised 0.
 	var mortar := load("res://content/weapons/slag_mortar_1.tres") as WeaponData
 	var said := EntryLines.build(mortar, sheet)[-1].prose
-	_check_bool("a blast fed by a stat says which", said.contains("60%% of %s" % tr("STAT_RANGED_DAMAGE")), true)
+	_check_bool("a blast of a weapon says how much of its damage", said.contains("60% of its damage"), true)
+	# None of the holder's Ranged Damage reaches these two, whatever their own is called.
+	for id: String in ["mortar_nest", "pulse_emitter"]:
+		var cards := EntryLines.build(_family(id, 1), sheet)
+		_check_bool("%s: its card names no stat it does not feel" % id,
+			cards.any(func(line: EntryLines.Line) -> bool: return line.prose.contains("for 100% of its damage in a"))
+				and not cards.any(func(line: EntryLines.Line) -> bool: return line.prose.contains(tr("STAT_RANGED_DAMAGE"))), true)
 
 	var tuned := load("res://content/items/machined_sights.tres") as ItemData
 	var spread := 0

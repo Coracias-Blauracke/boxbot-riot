@@ -26,5 +26,6 @@ func describe(inst: EffectInstance) -> String:
 	if blast == null:
 		return ""
 	return "%sexplode %s for %s" % [
-		_when(inst), "on the target" if on_the_other else "around you", blast.describe(inst.stacks)
+		_when(inst), "on the target" if on_the_other else "around you",
+		blast.describe(inst.stacks, inst.source if inst.source is WeaponData else null)
 	]
