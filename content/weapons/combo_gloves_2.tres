@@ -12,7 +12,7 @@
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_11"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_12"]
-[ext_resource type="Resource" path="res://content/old/weapons/combo_gloves_3.tres" id="ext_13"]
+[ext_resource type="Resource" path="res://content/weapons/combo_gloves_3.tres" id="ext_13"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
@@ -32,15 +32,15 @@ value = 0.05
 [sub_resource type="Resource" id="sub_4"]
 script = ExtResource("ext_3")
 stat = 5
+coefficient = 0.5
 
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_4")
-base_interval = 0.15
+base_interval = 0.2
 
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_6")
 every = 3
-multiplier = 2.5
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_7")
@@ -84,7 +84,7 @@ targeting = SubResource("sub_11")
 delivery = 1
 melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_7"), SubResource("sub_8"), SubResource("sub_9")])
 upgrades_into = ExtResource("ext_13")
-tags = Array[StringName]([&"blade", &"rapid", &"fist"])
+tags = Array[StringName]([&"fist"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_4")])
 look = ExtResource("ext_8")
 collider_radius = 13.0

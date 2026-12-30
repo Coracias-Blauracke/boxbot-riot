@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="1_item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="3_dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_buff_on_event.gd" id="4_effect_buff_on_event"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Resource" path="res://content/item_looks/title_belt_waist.tres" id="title_belt_waist"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("4_effect_buff_on_event")
+occasion = 15
+every = 10
+stat = 5
+modifier_type = 1
+value = 1.0
+lasts = 1
+max_stacks = 8
+
+[resource]
+script = ExtResource("1_item_data")
+max_copies = 1
+tags = Array[StringName]([&"fist"])
+dynamic_effects = Array[ExtResource("3_dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_TITLE_BELT"
+tier = 5
+base_price = 200
+worn = Array[ExtResource("appearance_layer")]([ExtResource("title_belt_waist")])

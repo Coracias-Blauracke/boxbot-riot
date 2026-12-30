@@ -81,6 +81,7 @@ func _initialize() -> void:
 	_test_the_precision_build()
 	_test_the_heavy_build()
 	_test_a_domino_falls_on_one_more()
+	_test_the_fists_build()
 	_test_a_killing_blow_shortens_the_pause_once()
 	_test_what_a_kill_did_not_need()
 	_test_overkill_is_not_boosted_twice()
@@ -564,8 +565,8 @@ func _test_the_fist_and_elemental_classes() -> void:
 		for copy in count:
 			holder.add_weapon(_family(id, 1))
 		return holder.stats.get_stat(stat)
-	var armor := [0.0, 1.0, 1.0, 2.0, 2.0, 3.0]
-	var dodge := [0.0, 0.0, 0.02, 0.02, 0.04, 0.06]
+	var armor := [0.0, 2.0, 2.0, 3.0, 3.0, 5.0]
+	var dodge := [0.0, 0.0, 0.03, 0.03, 0.06, 0.09]
 	var elemental := [0.0, 1.0, 1.0, 2.0, 2.0, 3.0]
 	var chance := [0.0, 0.0, 0.03, 0.03, 0.06, 0.06]
 	for i in 6:
@@ -962,6 +963,90 @@ func _test_a_killing_blow_shortens_the_pause_once() -> void:
 	gun.cooldown = 1.0
 	land.call(_shot_from(gun), 1.0)
 	_check("nothing for a gun", gun.cooldown, 1.0)
+
+# --- fists -------------------------------------------------------------------
+
+## Family: [damage, share of Melee Damage, crit].
+const FIST_WEAPONS := {"servo_fists": [9, 0.7, 0.05], "brass_knuckles": [8, 0.7, 0.2], "combo_gloves": [7, 0.5, 0.05]}
+
+## The items, weapons and character of the fists build, as authored.
+func _test_the_fists_build() -> void:
+	const S := StatTypes.Stat
+	for id: String in FIST_WEAPONS:
+		var data := _family(id, 1)
+		var model := WeaponModel.new(data)
+		_check("%s: damage" % id, model.stats.get_stat(S.MELEE_DAMAGE), FIST_WEAPONS[id][0])
+		_check("%s: share" % id, data.damage_scaling[0].coefficient, FIST_WEAPONS[id][1])
+		_check("%s: crit" % id, model.stats.get_stat(S.CRIT_CHANCE), FIST_WEAPONS[id][2])
+		_check("%s: pause" % id, data.firing.base_interval, 0.2)
+		_check_bool("%s is of its class alone" % id, data.tags == [&"fist"], true)
+	var gloves := WeaponModel.new(_family("combo_gloves", 1))
+	gloves.rng = RunRandom.new(5)
+	gloves.stats.add_modifier(S.CRIT_CHANCE, StatTypes.Modifier.FLAT, -1.0, &"test")
+	var blows: Array[float] = []
+	for i in 4:
+		blows.append(_shot_from(gloves).amount)
+	_check_bool("Combo Gloves: every third blow is double", blows == [7.0, 7.0, 14.0, 7.0], true)
+
+	# Melee Damage after so many hits, and two seconds without one.
+	var after := func(holder: EntityModel, hits: int) -> float:
+		for i in hits:
+			_hit_by(holder, StatTypes.DamageType.MELEE, -1)
+		return holder.stats.get_stat(S.MELEE_DAMAGE)
+	var rest := func(holder: EntityModel) -> float:
+		var tick := TickEvent.new()
+		tick.delta = 2.1
+		tick.in_combat = true
+		holder.notify(Hooks.Hook.ON_TICK, tick)
+		return holder.stats.get_stat(S.MELEE_DAMAGE)
+
+	var wraps := _holding("hand_wraps")
+	_check("Hand Wraps: one hit", after.call(wraps, 1), 1.0)
+	_check("two at most", after.call(wraps, 5), 2.0)
+	_check("gone after two seconds without a hit", rest.call(wraps), 0.0)
+	wraps.add_item(_item("hand_wraps"))
+	_check("two copies are four", after.call(wraps, 5), 4.0)
+	var brawler := EntityModel.new(load("res://content/characters/brawler.tres") as CharacterData)
+	_check("Brawler: three at most", after.call(brawler, 9), 3.0)
+	_check("gone after two seconds without a hit", rest.call(brawler), 0.0)
+	_check("20 HP", brawler.get_max_hp(), 20.0)
+	brawler.stats.add_modifier(S.RANGED_DAMAGE, StatTypes.Modifier.FLAT, 10.0, &"item")
+	_check("half of what a gun collects", brawler.stats.get_stat(S.RANGED_DAMAGE), 5.0)
+
+	var belt := _holding("title_belt")
+	_check("Title Belt: nothing for nine hits", after.call(belt, 9), 0.0)
+	_check("one for ten", after.call(belt, 1), 1.0)
+	_check("eight at most", after.call(belt, 200), 8.0)
+	_check("a pause costs nothing", rest.call(belt), 8.0)
+	var over := WaveEvent.new()
+	over.ended = true
+	belt.notify(Hooks.Hook.ON_WAVE_ENDED, over)
+	_check("the next wave starts from nothing", belt.stats.get_stat(S.MELEE_DAMAGE), 0.0)
+
+	var glass := _holding("close_quarters")
+	_check("Close Quarters: 15% from near", _hit_by(glass, StatTypes.DamageType.MELEE, -1), 23.0)
+	glass.world_position = Vector2(201.0, 0.0)
+	_check("nothing from further", _hit_by(glass, StatTypes.DamageType.MELEE, -1), 20.0)
+
+	var masked := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	masked.add_item(_item("second_skin"))
+	for near in [1, 3, 8]:
+		var crowd: Array = [masked, _body(WorldTypes.Faction.ENEMIES, Vector2(201.0, 0.0))]
+		for i in near:
+			crowd.append(_body(WorldTypes.Faction.ENEMIES, Vector2(150.0, 0.0)))
+		var tick := TickEvent.new()
+		tick.census = _field(crowd)
+		masked.notify(Hooks.Hook.ON_TICK, tick)
+		_check("Second Skin: armor with %d near" % near, masked.stats.get_stat(S.ARMOR), minf(near, 5.0))
+
+	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	holder.add_item(_item("one_two"))
+	var fist := _in_hands_of(holder, [])
+	var total := 0.0
+	for i in 8:
+		var shot := _shot_from(fist)
+		total += shot.amount / (2.0 if shot.is_crit else 1.0)
+	_check("One-Two: two attacks of eight are double", total, 100.0)
 
 ## Harder with every enemy passed is exponential, so it stops at double.
 func _test_a_shot_grows_to_double() -> void:

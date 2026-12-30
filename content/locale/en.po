@@ -66,7 +66,7 @@ msgid "CHAR_BRAWLER"
 msgstr "Brawler"
 
 msgid "CHAR_BRAWLER_DESC"
-msgstr "Hits half again as hard at arm's length. Guns do not agree with it."
+msgstr "Every punch that lands makes the next one harder. Guns do not agree with it."
 
 msgid "CHAR_BULLSEYE"
 msgstr "Bullseye"
@@ -1043,6 +1043,18 @@ msgstr "Domino"
 msgid "ITEM_FOLLOW_THROUGH"
 msgstr "Follow-Through"
 
+msgid "ITEM_HAND_WRAPS"
+msgstr "Hand Wraps"
+
+msgid "ITEM_SECOND_SKIN"
+msgstr "Second Skin"
+
+msgid "ITEM_ONE_TWO"
+msgstr "One-Two"
+
+msgid "ITEM_TITLE_BELT"
+msgstr "Title Belt"
+
 msgid "ITEM_DEAD_WEIGHT"
 msgstr "Dead Weight"
 
@@ -1880,6 +1892,42 @@ msgstr "Slug Gun II"
 msgid "WEAPON_SLUG_GUN_I"
 msgstr "Slug Gun I"
 
+msgid "WEAPON_SERVO_FISTS_IV"
+msgstr "Servo Fists IV"
+
+msgid "WEAPON_SERVO_FISTS_III"
+msgstr "Servo Fists III"
+
+msgid "WEAPON_SERVO_FISTS_II"
+msgstr "Servo Fists II"
+
+msgid "WEAPON_SERVO_FISTS_I"
+msgstr "Servo Fists I"
+
+msgid "WEAPON_BRASS_KNUCKLES_IV"
+msgstr "Brass Knuckles IV"
+
+msgid "WEAPON_BRASS_KNUCKLES_III"
+msgstr "Brass Knuckles III"
+
+msgid "WEAPON_BRASS_KNUCKLES_II"
+msgstr "Brass Knuckles II"
+
+msgid "WEAPON_BRASS_KNUCKLES_I"
+msgstr "Brass Knuckles I"
+
+msgid "WEAPON_COMBO_GLOVES_IV"
+msgstr "Combo Gloves IV"
+
+msgid "WEAPON_COMBO_GLOVES_III"
+msgstr "Combo Gloves III"
+
+msgid "WEAPON_COMBO_GLOVES_II"
+msgstr "Combo Gloves II"
+
+msgid "WEAPON_COMBO_GLOVES_I"
+msgstr "Combo Gloves I"
+
 msgid "PROJ_SLAG_CHARGE"
 msgstr "Slag Charge"
 
@@ -2429,18 +2477,6 @@ msgstr "Cargo Hook II"
 msgid "WEAPON_CARGO_HOOK_I"
 msgstr "Cargo Hook I"
 
-msgid "WEAPON_SERVO_FISTS_IV"
-msgstr "Servo Fists IV"
-
-msgid "WEAPON_SERVO_FISTS_III"
-msgstr "Servo Fists III"
-
-msgid "WEAPON_SERVO_FISTS_II"
-msgstr "Servo Fists II"
-
-msgid "WEAPON_SERVO_FISTS_I"
-msgstr "Servo Fists I"
-
 msgid "WEAPON_CIRCULAR_SAW_IV"
 msgstr "Circular Saw IV"
 
@@ -2512,18 +2548,6 @@ msgstr "Shovel II"
 
 msgid "WEAPON_SHOVEL_I"
 msgstr "Shovel I"
-
-msgid "WEAPON_BRASS_KNUCKLES_IV"
-msgstr "Brass Knuckles IV"
-
-msgid "WEAPON_BRASS_KNUCKLES_III"
-msgstr "Brass Knuckles III"
-
-msgid "WEAPON_BRASS_KNUCKLES_II"
-msgstr "Brass Knuckles II"
-
-msgid "WEAPON_BRASS_KNUCKLES_I"
-msgstr "Brass Knuckles I"
 
 msgid "WEAPON_KATANA_IV"
 msgstr "Katana IV"
@@ -2608,18 +2632,6 @@ msgstr "Machete II"
 
 msgid "WEAPON_MACHETE_I"
 msgstr "Machete I"
-
-msgid "WEAPON_COMBO_GLOVES_IV"
-msgstr "Combo Gloves IV"
-
-msgid "WEAPON_COMBO_GLOVES_III"
-msgstr "Combo Gloves III"
-
-msgid "WEAPON_COMBO_GLOVES_II"
-msgstr "Combo Gloves II"
-
-msgid "WEAPON_COMBO_GLOVES_I"
-msgstr "Combo Gloves I"
 
 msgid "WEAPON_SCYTHE_ARM_IV"
 msgstr "Scythe Arm IV"

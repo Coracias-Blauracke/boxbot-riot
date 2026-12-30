@@ -125,6 +125,12 @@ const HEAVY: Array[Dictionary] = [
 	{"id": "slug_gun", "build": "heavy", "note": "A shotgun with one fat slug that knocks bugs back. Grows with Melee Damage.", "dmg": 14, "every": 1.5, "price": 18, "share": 0.0, "also": {"MELEE_DAMAGE": 0.6}, "range": 480, "spread": 2, "kick": 24, "shot": {"shape": "TRACER", "size": 10, "speed": 2200, "knock": 700}, "tags": ["heavy"]},
 ]
 
+const FISTS: Array[Dictionary] = [
+	{"id": "servo_fists", "build": "fists", "note": "Left, right, left, right.", "dmg": 9, "delay": 0.2, "price": 10, "share": 0.7, "swing": [{"m": "thrust", "reach": 120, "size": 36}], "tags": ["fist"]},
+	{"id": "brass_knuckles", "build": "fists", "note": "Uppercuts. A fifth of them crit.", "dmg": 8, "delay": 0.2, "price": 14, "crit": 0.2, "share": 0.7, "swing": [{"m": "uppercut", "reach": 130, "size": 43}], "tags": ["fist"]},
+	{"id": "combo_gloves", "build": "fists", "note": "Jab, jab, and then one twice as hard that throws them back.", "dmg": 7, "delay": 0.2, "price": 16, "share": 0.5, "swing": [{"m": "thrust", "reach": 125, "size": 46}, {"m": "thrust", "reach": 125, "size": 46}, {"m": "uppercut", "reach": 160, "size": 66, "knock": 600}], "fx": [["nth", 3, 2.0]], "tags": ["fist"]},
+]
+
 const EXPLOSIVE: Array[Dictionary] = [
 	{"id": "slag_mortar", "note": "A lobbed charge that bursts on the first thing it meets.", "dmg": 17, "every": 1.7, "price": 30, "share": 1.1, "range": 500, "spread": 4, "kick": 20, "shot_id": "slag_charge", "shot": {"size": 12, "speed": 1200, "blast": {"r": 160, "share": 0.6, "edge": 0.4, "tint": "ffa840"}}, "tags": ["gun"]},
 	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 18, "every": 1.9, "price": 30, "share": 1.1, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
@@ -184,14 +190,12 @@ const BLOOD: Array[Dictionary] = [
 ]
 
 const MELEE: Array[Dictionary] = [
-	{"id": "servo_fists", "note": "Left, right, left, right.", "dmg": 9, "delay": 0.1, "price": 10, "crit": 0.08, "share": 1.0, "swing": [{"m": "thrust", "reach": 120, "size": 36}], "tags": ["rapid", "blade", "fist"]},
 	{"id": "circular_saw", "note": "Pushed into the front rank until it is through.", "dmg": 3, "delay": 0.3, "price": 12, "crit": 0.1, "swing": [{"m": "grind", "reach": 165, "size": 43, "pulses": 5}], "tags": ["blade"]},
 	{"id": "chitin_rattler", "note": "A jackhammer: every hit loosens the shell.", "dmg": 4, "delay": 0.25, "price": 18, "share": 0.45, "swing": [{"m": "grind", "reach": 145, "size": 30, "pulses": 9}], "fx": [["status", "corrode", 0.2]], "tags": ["blade", "rapid"]},
 	{"id": "sledgehammer", "note": "Goes up slowly, comes down once, and the floor comes up.", "dmg": 14, "delay": 1.1, "price": 20, "swing": [{"m": "overhead", "reach": 190, "size": 56, "knock": 500}], "strike": {"r": 235, "share": 0.6, "push": 450, "tint": "c2a06a"}, "tags": ["blade"]},
 	{"id": "claw_hammer", "note": "Light and quick. Every fourth swing drives the nail home.", "dmg": 8, "delay": 0.1, "price": 14, "crit": 0.12, "swing": [{"m": "overhead", "reach": 175, "size": 92, "knock": 250}], "fx": [["nth", 4, 3.0]], "tags": ["blade"]},
 	{"id": "meat_tenderizer", "note": "Softens the shell with every blow.", "dmg": 9, "delay": 0.2, "price": 16, "swing": [{"m": "overhead", "reach": 175, "size": 100, "knock": 300}], "fx": [["status", "corrode", 1.0]], "tags": ["blade"]},
 	{"id": "shovel", "note": "Scoops up a whole shovelful and throws it back.", "dmg": 11, "delay": 0.5, "price": 16, "swing": [{"m": "uppercut", "reach": 195, "size": 53, "knock": 1000}], "tags": ["blade"]},
-	{"id": "brass_knuckles", "note": "Uppercuts, as fast as they come. A fifth of them crit.", "dmg": 8, "delay": 0.15, "price": 14, "crit": 0.2, "share": 1.0, "swing": [{"m": "uppercut", "reach": 130, "size": 43}], "tags": ["blade", "rapid", "fist"]},
 	{"id": "katana", "note": "Two long crossed cuts. A quarter of them crit.", "dmg": 8, "delay": 0.5, "price": 22, "crit": 0.25, "swing": [{"m": "cross_cut", "reach": 240, "size": 38}], "tags": ["blade"]},
 	{"id": "monkey_wrench", "note": "The right tool for everything.", "dmg": 11, "delay": 0.45, "price": 14, "crit": 0.12, "swing": [{"m": "sweep", "reach": 175, "size": 64, "knock": 200}], "tags": ["blade"]},
 	{"id": "garden_fork", "note": "Wide enough for three.", "dmg": 7, "delay": 0.55, "price": 16, "swing": [{"m": "thrust", "reach": 200, "size": 54}], "tags": ["blade"]},
@@ -199,7 +203,6 @@ const MELEE: Array[Dictionary] = [
 	{"id": "box_cutter", "note": "Small, quick, and it finds the gap: two cuts, 35% crits.", "dmg": 6, "delay": 0.1, "price": 14, "crit": 0.35, "crit_x": 0.5, "swing": [{"m": "cross_cut", "reach": 170, "size": 37}], "tags": ["blade"]},
 	{"id": "crowbar", "note": "Opens crates and shells alike.", "dmg": 11, "delay": 0.45, "price": 16, "swing": [{"m": "sweep", "reach": 190, "size": 68}], "fx": [["armor", 0.7]], "tags": ["blade"]},
 	{"id": "machete", "note": "Below a third of their health it is over.", "dmg": 5, "delay": 0.35, "price": 20, "swing": [{"m": "cross_cut", "reach": 205, "size": 35}], "fx": [["if", "TARGET_BELOW", 0.35, 3.0]], "tags": ["blade"]},
-	{"id": "combo_gloves", "note": "Jab, jab, and then the one that lands.", "dmg": 7, "delay": 0.15, "price": 16, "share": 1.0, "swing": [{"m": "thrust", "reach": 125, "size": 46}, {"m": "thrust", "reach": 125, "size": 46}, {"m": "uppercut", "reach": 160, "size": 66, "knock": 600}], "fx": [["nth", 3, 2.5]], "tags": ["blade", "rapid", "fist"]},
 	{"id": "scythe_arm", "note": "Stolen from a Reaperclaw. The more it catches, the harder it cuts.", "dmg": 9, "delay": 0.8, "price": 20, "swing": [{"m": "sweep", "reach": 230, "size": 55, "cleave": 1.2}], "tags": ["blade"]},
 	{"id": "shield_bash", "note": "Your armor is the weapon.", "dmg": 9, "delay": 0.5, "price": 16, "also": {"ARMOR": 1.0}, "swing": [{"m": "thrust", "reach": 140, "size": 52, "knock": 800}], "tags": ["blade"]},
 	{"id": "hedge_trimmer", "note": "Snips on the way out and on the way back.", "dmg": 4, "delay": 0.3, "price": 18, "swing": [{"m": "thrust", "reach": 210, "size": 36, "back": true, "cleave": 0.9}], "tags": ["blade"]},
@@ -238,6 +241,7 @@ const THEMES: Array[Array] = [
 	["Ricochet", RICOCHET],
 	["Piercing", PIERCING],
 	["Heavy blows", HEAVY],
+	["Fists", FISTS],
 	["Explosive", EXPLOSIVE],
 	["Lightning", ARC],
 	["Heat", HEAT],

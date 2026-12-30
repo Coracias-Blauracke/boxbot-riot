@@ -84,7 +84,7 @@ Homing Core a shot at 100% would never end.
 | From 3 weapons a hit has a 0.5% chance to heal 1 HP, no more at 6. No limit a second. It is about 3 HP a wave. | in game |
 | That bonus works on hits after a bounce only and multiplies the finished hit. Classes are meant to be subtle. | in game |
 | New class `fist`: a little armour and a little dodge. Servo Fists, Brass Knuckles, Combo Gloves and the Spike Knuckles carry it. | in game |
-| Its steps: +1 Armor at 2, +2% Dodge at 3, +1 Armor at 4, +2% Dodge at 5, +1 Armor and +2% Dodge at 6. | in game |
+| Its steps: +2 Armor at 2, +3% Dodge at 3, +1 Armor at 4, +3% Dodge at 5, +2 Armor and +3% Dodge at 6. | in game |
 | New class `elemental`, for the weapons that grow with Elemental Damage. | in game |
 | Its steps: +1 Elemental Damage at 2, 4 and 6, +3% Status Chance at 3 and 5. | in game |
 
@@ -306,7 +306,58 @@ that turns when walking (Follow-Through), an anvil in a harness (Dead Weight).
 |---|---|---|
 | Wrecker | the Melee Damage they collect counts 30% more; -50% Ranged and Elemental Damage | in game |
 
-## 5. Statuses
+## 5. Fists
+
+Stands in the crowd and does not stop hitting.
+
+### How it should work
+
+| point | state |
+|---|---|
+| Fists reach 120 to 160, the least of all, and hit about once a second. | in game |
+| What the build collects are whole points of Melee Damage. A percentage of a blow of 8 is lost in rounding. | in game |
+| Standing in the crowd is the weak side. The class and Second Skin repair it with Armor and Dodge. | in game |
+
+### Weapons
+
+They carry the class `fist` and nothing else. Spike Knuckles of the bouncing build are the fourth.
+
+| weapon | pace | grows with | its own effect | state |
+|---|---|---|---|---|
+| Servo Fists | one in 1.1 s | Melee 70% | none, the plain one | in game |
+| Brass Knuckles | one in 1.2 s | Melee 70% | 20% crit | in game |
+| Combo Gloves | one in 1.1 s | Melee 50% | every third blow deals double and knocks back | in game |
+
+### Class
+
+The steps of `fist` are with [bouncing](#classes).
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Hand Wraps | 1 | 2 | each hit: +1 Melee Damage for 2 s, up to 2 times | in game |
+| Close Quarters | 2 | 2 | +15% damage to enemies within 200 | in game |
+| Second Skin | 3 | 1 | +1 Armor for every enemy within 200, up to +5 | in game |
+| One-Two | 4 | 1 | one attack in 4 deals double | in game |
+| Title Belt | 5 | 1 | every 10 hits: +1 Melee Damage for the wave, up to 8 times | in game |
+
+- A hit is one enemy hit by anything, so a blow into the crowd counts several times and a gun
+  counts as well.
+- **The combination**: Title Belt and Second Skin. Staying in pays twice.
+
+What each looks like on the robot: white bandages round hands and ankles (Hand Wraps), a
+magnifying glass (Close Quarters), a hockey mask (Second Skin), boxing gloves hung round the neck
+(One-Two), a champion's belt (Title Belt). A fist weapon brings its own hands, so with fists
+only the bandages at the ankles show.
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Brawler | each hit: +1 Melee Damage for 2 s, up to 3 times; -50% Ranged and Elemental Damage | in game |
+
+## 6. Statuses
 
 Not started. Noted while working on bouncing.
 

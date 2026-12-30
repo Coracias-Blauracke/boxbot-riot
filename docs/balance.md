@@ -117,6 +117,15 @@ Share of planned bodies that hit for 2 or more: none on waves 1 and 2, 3% on 3, 
 What one point of Armor is worth to a player: 5% fewer bars on wave 8, and five are 24% on
 wave 3. Without the chance of one more point it would be 42% and 6%.
 
+Six weapons of tier I in the hands of the `hunt` bot, 6 to 8 seeds:
+
+| rack | wave 3 | wave 5 |
+|---|---|---|
+| Standard Unit, two each of Claw Hammer, Machete and Garden Fork | 0.83 | 3.65 |
+| Brawler, Brass Knuckles | 0.68 | 3.46 |
+| the same with Second Skin | 0.60 | 3.06 |
+| Wrecker, Baseball Bats | 1.20 | 5.03 |
+
 ## Open: a little more health for the crowd
 
 The user decides after playing. Everything else about enemies stays.

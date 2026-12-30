@@ -37,7 +37,7 @@ fire is skipped for now. Every number is a starting value.
 | piece | first needed by | used again by |
 |---|---|---|
 | `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED, FIRST_HIT and NOT_CRITICAL in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
-| `DamageEvent.is_blow()`, struck by hand and no shot; condition MELEE_BLOW | in the game | Fists |
+| `DamageEvent.is_blow()`, struck by hand and no shot; condition MELEE_BLOW | in the game | bridges |
 | Condition NOT_BLAST (needs `DamageEvent.from_blast`) | Explosions | |
 | `share` and `also` reach blasts (builder) | Fire | Poison, Cold, Explosions, Lightning, Runner, Machines, Regeneration |
 | `TargetWithoutStatus` selector | Fire | bridges |
@@ -48,35 +48,6 @@ fire is skipped for now. Every number is a starting value.
 | `EffectDampenStats` may also amplify (`share_gained`) | in the game | Regeneration |
 
 ---
-
-## 11. Fists
-
-**How it plays.** Stands in the crowd and does not stop hitting.
-
-**Class `fist`**: in game, unchanged. Four weapons, the Spike Knuckles among them.
-
-| weapon | from | dmg I | every | reach, size | grows with | its one effect | bench |
-|---|---|---|---|---|---|---|---|
-| Servo Fists | changed | 9 | 1.1 s (delay 0.2) | thrust 120, 36 | Melee 70% | none, the plain one | 3.4 / 16.5 |
-| Brass Knuckles | changed | 8 | 1.2 s (delay 0.2) | uppercut 130, 43 | Melee 70% | crit 20% | 2.5 / 16.8 |
-| Combo Gloves | changed | 7 | 1.1 s (delay 0.2) | 125, 125, 160 | Melee 50% | every third blow deals double and shoves | 2.5 / 18.2 |
-| Spike Knuckles | in game | 9 | 1.15 s | thrust 125, 38 | Melee 70% | throws a spike | 2.5 / 17.0 |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Hand Wraps | 1 | 3 | Each hit: +1% Melee Damage for 2 s, up to 10 times | hands | white bandages round both hands |
-| Close Quarters | 2 | 2 | +10% damage to enemies within 200 | near_eye | a magnifying glass |
-| Second Skin | 3 | 1 | +1 Armor for every 2 enemies within 200, up to +4 | visor | a hockey mask |
-| One-Two | 4 | 1 | One attack in 4 deals x2 damage | neck | a pair of red boxing gloves hung by the laces |
-| Title Belt | 5 | 1 | Each hit: +1% Melee Damage, up to +40%, until you are hurt **(code)** | waist | a champion's belt with a gold plate |
-
-**Brawler**: Each hit: +1% Melee Damage for 2 s, up to 20 times; -50% Ranged and Elemental Damage. Starts with Brass Knuckles I.
-
-**Combination**: Title Belt with dodge and Second Skin. **Weak side**: must stand in the crowd. **Repaired by**: Second Skin and the class.
-
-**To settle when it is built**: Hand Wraps give an 8-damage fist nothing, 8 x 1.1 is still 8, and the +20% of the Brawler is one point at most.
-
-**Needs code**: `Lasts.UNTIL_HURT` appended in `EffectBuffOnEvent`. The rest is data.
 
 ## 2. Fire
 
@@ -456,7 +427,7 @@ How each is written:
 |---|---|---|---|
 | Black Ice | cold | elemental | the shock grows with the Status Chance of that class |
 | Scrap Shrapnel | guard | explosive | an explosion for every hit taken; it makes "Blast Plating" needless |
-| Second Skin | fist | guard | up to +4 Armor |
+| Second Skin | fist | guard | up to +5 Armor |
 | Exit Wound | precision | piercing | one more enemy for a critical shot |
 | Mirror Plating | swift | explosive | an explosion for every dodge |
 | Static Soles | elemental | swift | paid by steps |
@@ -676,15 +647,14 @@ New: b = bridge, g = general. `ground` stays empty.
 
 ## Order
 
-1. **Fists**: nearly all data.
-2. **Fire**: `share` reaches blasts here; needed by six later builds.
-3. **Cold**: small, uses the same breath and patch.
-4. **Poison**: brings the passing on of stacks.
-5. **Bleed**: then needs no code of its own.
-6. **Explosions**: blasts are right by now.
-7. **Lightning**: the pause between shocks, then its second user Black Ice can be switched on.
-8. **Tank**, 9. **Runner**, 10. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
-11. **Regeneration**: needs `also` in blasts.
-12. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Fire**: `share` reaches blasts here; needed by six later builds.
+2. **Cold**: small, uses the same breath and patch.
+3. **Poison**: brings the passing on of stacks.
+4. **Bleed**: then needs no code of its own.
+5. **Explosions**: blasts are right by now.
+6. **Lightning**: the pause between shocks, then its second user Black Ice can be switched on.
+7. **Tank**, 8. **Runner**, 9. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
+10. **Regeneration**: needs `also` in blasts.
+11. **Machines**: two stats and most new behaviour. Then the bridges.
 
-Black Ice waits for step 7 or brings the shock pause forward.
+Black Ice waits for step 6 or brings the shock pause forward.

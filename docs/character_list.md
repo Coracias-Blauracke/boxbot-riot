@@ -51,7 +51,7 @@ commit.
 | Swarm Caller | 22 Max HP; 440 Movement Speed; -10% Attack Speed; +35% enemies; +2% Attack Speed for every 3 living enemies, up to +80% Attack Speed | Carom Pistol I |
 | Hermit | 20 Max HP; 430 Movement Speed; +15% Currency Gain; -10% Attack Speed; -30% enemies | Slag Mortar I |
 | Marksman | 16 Max HP; 430 Movement Speed; +150 Range; +50% damage to enemies beyond 400; -40% damage to enemies within 220 | Rail Spike I |
-| Brawler | 26 Max HP; 460 Movement Speed; -40% Ranged Damage; +50% damage to enemies within 190 | Bayonet I |
+| **Brawler** | 20 Max HP; 440 Movement Speed; -50% Ranged Damage; -50% Elemental Damage; Each hit: +1 Melee Damage for 2s, up to 3 times | Brass Knuckles I |
 | Headsman | 20 Max HP; 430 Movement Speed; -20% damage; +120% damage to enemies below 40% HP | Bayonet I |
 | Ambusher | 18 Max HP; 450 Movement Speed; -15% Attack Speed; -25% damage; +140% damage to unhurt enemies | Bayonet I |
 | Demolitionist | 19 Max HP; 420 Movement Speed; -20% Ranged Damage; +15% Area Size; Explodes on every kill for 3 damage in a 140 radius | Slag Mortar I |

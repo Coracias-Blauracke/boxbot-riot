@@ -1,6 +1,6 @@
 # Item list
 
-The 159 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 163 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -28,16 +28,16 @@ they sell one. 0, the default, is no limit.
 Chip, Mirror Hull, Homing Core and Ricochet Kit, `piercing` for Waxed Rounds, Railgun Coil,
 Clean Exit, Dead End and Return Stroke, `precision` for Glass Eye, Spotting Scope, Exit Wound,
 Hollow Points and Overkill, `heavy` for Whetstone, Hydraulic Arm, Domino, Follow-Through and Dead
-Weight. The shop offers it more often to whoever holds weapons of
+Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Belt. The shop offers it more often to whoever holds weapons of
 that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
-| 1 common | 41 | 100 | -3 |
+| 1 common | 42 | 100 | -3 |
 | 2 uncommon | 43 | 24 | +1 |
-| 3 rare | 41 | 4 | +1.2 |
-| 4 epic | 21 | 0 | +0.9 |
-| 5 legendary | 13 | -3 | +0.35 |
+| 3 rare | 42 | 4 | +1.2 |
+| 4 epic | 22 | 0 | +0.9 |
+| 5 legendary | 14 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
 have four tiers and never roll the fifth.
@@ -86,6 +86,7 @@ have four tiers and never roll the fifth.
 | Fresh Paint | 15 | +6% Dodge after 5s without being hurt |
 | Opening Statement | 15 | +20% damage to unhurt enemies |
 | **Spare Spring** | 14 | +1 Max HP; +3% Free Bounce |
+| **Hand Wraps** | 16 | Each hit: +1 Melee Damage for 2s, up to 2 times |
 | **Waxed Rounds** | 16 | +1 damage to enemies behind the first |
 
 ## Tier 2 - uncommon
@@ -118,7 +119,7 @@ have four tiers and never roll the fifth.
 | Piggy Bank | 36 | Each wave survived: 10% interest on scrap held (max 10) |
 | Tip Jar | 28 | Each scrap you collect, 6% chance: +2 scrap |
 | Finishing Move | 30 | +35% damage to enemies below 40% HP |
-| Close Quarters | 30 | +20% damage to enemies within 200 |
+| **Close Quarters** | 30 | +15% damage to enemies within 200 |
 | **Spotting Scope** | 28 | +10% damage to enemies beyond 350 |
 | Can Opener | 32 | Ignores 35% of armor on armored enemies |
 | Crash Pad | 28 | Blocks the first hit of a wave |
@@ -179,6 +180,7 @@ have four tiers and never roll the fifth.
 | **Homing Core** | 62 | +100% Bounce Homing; -1% Lifesteal; -3 Armor |
 | **Clean Exit** | 62 | An enemy your projectile kills does not use up its piercing |
 | **Dead End** | 60 | +10% damage to the first enemy a shot hits for every piercing it has, up to +50% |
+| **Second Skin** | 60 | +1 Armor for every enemy within 200, up to +5 Armor |
 | **Domino** | 60 | Whoever a melee blow hits falls on the nearest enemy behind them for 50% of the blow |
 | **Exit Wound** | 60 | A critical shot goes through one more enemy |
 
@@ -201,6 +203,7 @@ have four tiers and never roll the fifth.
 | Mirror Plating | 108 | +8% Dodge; Each dodge: explode around you for 12 damage in a 190 radius |
 | Big Game License | 110 | +40% damage to enemies with 25+ max HP |
 | Cluster Charge | 112 | +10% Area Size; Each kill, 20% chance: explode on the target for 8 damage in a 170 radius |
+| **One-Two** | 106 | One attack in 4 deals x2 damage |
 | **Follow-Through** | 104 | A melee blow that kills: the pause before the next one is 33% shorter |
 | **Hollow Points** | 100 | +0.25 Crit Multiplier |
 | Black Market Pass | 100 | +50% odds of tier 4 and above in the shop |
@@ -223,6 +226,7 @@ have four tiers and never roll the fifth.
 | Paradox Battery | 210 | Blocks one hit every 4s, Hits on you deal 1 less |
 | Arsenal Harness | 220 | +2 Weapon Slots; +3% Attack Speed for every weapon |
 | **Return Stroke** | 200 | At the end of its range a projectile turns back once and can hit everybody again; -20% damage |
+| **Title Belt** | 200 | Every 10 hits: +1 Melee Damage for the wave, up to 8 times |
 | **Dead Weight** | 200 | -15% Attack Speed; +50% damage on melee blows |
 | **Overkill** | 200 | Damage a kill did not need goes to the nearest enemy within 250, up to 3 times |
 

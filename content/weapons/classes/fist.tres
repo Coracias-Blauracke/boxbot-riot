@@ -8,7 +8,7 @@
 script = ExtResource("3_mod")
 stat = 3
 modifier_type = 1
-value = 1.0
+value = 2.0
 
 [sub_resource type="Resource" id="t2"]
 script = ExtResource("2_tier")
@@ -19,7 +19,7 @@ modifiers = Array[ExtResource("3_mod")]([SubResource("m2_0")])
 script = ExtResource("3_mod")
 stat = 4
 modifier_type = 1
-value = 0.02
+value = 0.03
 
 [sub_resource type="Resource" id="t3"]
 script = ExtResource("2_tier")
@@ -41,7 +41,7 @@ modifiers = Array[ExtResource("3_mod")]([SubResource("m4_0")])
 script = ExtResource("3_mod")
 stat = 4
 modifier_type = 1
-value = 0.02
+value = 0.03
 
 [sub_resource type="Resource" id="t5"]
 script = ExtResource("2_tier")
@@ -52,13 +52,13 @@ modifiers = Array[ExtResource("3_mod")]([SubResource("m5_0")])
 script = ExtResource("3_mod")
 stat = 3
 modifier_type = 1
-value = 1.0
+value = 2.0
 
 [sub_resource type="Resource" id="m6_1"]
 script = ExtResource("3_mod")
 stat = 4
 modifier_type = 1
-value = 0.02
+value = 0.03
 
 [sub_resource type="Resource" id="t6"]
 script = ExtResource("2_tier")

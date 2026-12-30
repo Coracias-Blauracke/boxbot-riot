@@ -2,7 +2,7 @@
 
 123 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision and heavy blows ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows and fists ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -142,6 +142,14 @@ a small `share`. One activation rolls one crit.
 | Steel Pipe | 8 / 12 / 19 / 30 | 2.1 s | 18 | Down, and straight back up again. |
 | Slug Gun | 14 / 22 / 34 / 52 | 1.5 s | 18 | A shotgun with one fat slug that knocks bugs back. Grows with Melee Damage. |
 
+### Fists (3)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
+| Servo Fists | 9 / 14 / 22 / 34 | 1.1 s | 10 | Left, right, left, right. |
+| Brass Knuckles | 8 / 12 / 19 / 30 | 1.2 s | 14 | Uppercuts. A fifth of them crit. |
+| Combo Gloves | 7 / 11 / 17 / 26 | 1.13 s | 16 | Jab, jab, and then one twice as hard that throws them back. |
+
 ### Explosive (13)
 
 | family | damage, tiers I-IV | every | price I | what it is |
@@ -212,18 +220,16 @@ a small `share`. One activation rolls one crit.
 | Kukri | 6 / 9 / 14 / 22 | 1.7 s | 18 | Two crossed cuts, and two chances of a wound. |
 | Cargo Hook | 9 / 14 / 22 / 34 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
 
-### Melee (20)
+### Melee (17)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Servo Fists | 9 / 14 / 22 / 34 | 1 s | 10 | Left, right, left, right. |
 | Circular Saw | 3 / 5 / 7 / 11 | 1.5 s | 12 | Pushed into the front rank until it is through. |
 | Chitin Rattler | 4 / 6 / 10 / 15 | 1.45 s | 18 | A jackhammer: every hit loosens the shell. |
 | Sledgehammer | 14 / 22 / 34 / 52 | 2.18 s | 20 | Goes up slowly, comes down once, and the floor comes up. |
 | Claw Hammer | 8 / 12 / 19 / 30 | 1.18 s | 14 | Light and quick. Every fourth swing drives the nail home. |
 | Meat Tenderizer | 9 / 14 / 22 / 34 | 1.28 s | 16 | Softens the shell with every blow. |
 | Shovel | 11 / 17 / 26 / 41 | 1.5 s | 16 | Scoops up a whole shovelful and throws it back. |
-| Brass Knuckles | 8 / 12 / 19 / 30 | 1.15 s | 14 | Uppercuts, as fast as they come. A fifth of them crit. |
 | Katana | 8 / 12 / 19 / 30 | 2 s | 22 | Two long crossed cuts. A quarter of them crit. |
 | Monkey Wrench | 11 / 17 / 26 / 41 | 1.45 s | 14 | The right tool for everything. |
 | Garden Fork | 7 / 11 / 17 / 26 | 1.45 s | 16 | Wide enough for three. |
@@ -231,7 +237,6 @@ a small `share`. One activation rolls one crit.
 | Box Cutter | 6 / 9 / 14 / 22 | 1.6 s | 14 | Small, quick, and it finds the gap: two cuts, 35% crits. |
 | Crowbar | 11 / 17 / 26 / 41 | 1.45 s | 16 | Opens crates and shells alike. |
 | Machete | 5 / 8 / 12 / 19 | 1.85 s | 20 | Below a third of their health it is over. |
-| Combo Gloves | 7 / 11 / 17 / 26 | 1.08 s | 16 | Jab, jab, and then the one that lands. |
 | Scythe Arm | 9 / 14 / 22 / 34 | 1.8 s | 20 | Stolen from a Reaperclaw. The more it catches, the harder it cuts. |
 | Shield Bash | 9 / 14 / 22 / 34 | 1.4 s | 16 | Your armor is the weapon. |
 | Hedge Trimmer | 4 / 6 / 10 / 15 | 1.2 s | 18 | Snips on the way out and on the way back. |
