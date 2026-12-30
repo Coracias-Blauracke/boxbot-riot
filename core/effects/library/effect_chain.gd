@@ -28,7 +28,7 @@ func execute(host: Variant, _inst: EffectInstance, event: EventPayload) -> void:
 	var struck: Array[EntityModel] = [first.target]
 	var path := PackedVector2Array([first.target.world_position])
 	for jump in jumps:
-		var next := _nearest(holder, census, path[path.size() - 1], struck)
+		var next := census.nearest_hostile(path[path.size() - 1], radius, holder, struck)
 		if next == null:
 			break
 		struck.append(next)
@@ -43,18 +43,6 @@ func execute(host: Variant, _inst: EffectInstance, event: EventPayload) -> void:
 		next.apply_damage(blow)
 	if path.size() > 1:
 		holder.arc_struck.emit(path, tint)
-
-func _nearest(holder: EntityModel, census: WorldCensus, from: Vector2, struck: Array[EntityModel]) -> EntityModel:
-	var best: EntityModel = null
-	var best_distance := INF
-	for entity in census.entities_within(from, radius, holder):
-		if not entity.is_alive or struck.has(entity) or not WorldTypes.are_hostile(holder.faction, entity.faction):
-			continue
-		var distance := entity.world_position.distance_squared_to(from)
-		if distance < best_distance:
-			best_distance = distance
-			best = entity
-	return best
 
 func describe(_inst: EffectInstance) -> String:
 	return "Hits jump to %d more enem%s for %d%% damage" % [

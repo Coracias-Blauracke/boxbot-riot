@@ -2,7 +2,7 @@
 
 123 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing and piercing ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing and precision ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -39,6 +39,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `blade` | MELEE_DAMAGE, CRIT_CHANCE |
 | `bouncy` | damage after a bounce, a very little LIFESTEAL |
 | `piercing` | damage to enemies behind the first, RANGE |
+| `precision` | CRIT_CHANCE, RANGE |
 | `bloody` | BLEED_CHANCE, BLEED_DAMAGE |
 | `fist` | ARMOR, DODGE |
 | `elemental` | ELEMENTAL_DAMAGE, STATUS_CHANCE; on every weapon whose damage is elemental |
@@ -68,7 +69,7 @@ a small `share`. One activation rolls one crit.
 
 <!-- families: written by tools/build_weapons.gd -->
 
-### Plain guns (21)
+### Plain guns (20)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
@@ -77,7 +78,6 @@ a small `share`. One activation rolls one crit.
 | Patrol Carbine | 7 / 11 / 17 / 26 | 0.85 s | 14 | The middle road: half the pace of a repeater, twice the bite. |
 | Battle Rifle | 22 / 34 / 53 / 82 | 1.35 s | 18 | Slower, heavier, further, and through the first bug. |
 | Grenade Rifle | 6 / 9 / 14 / 22 | 0.9 s | 20 | Every fifth hit is a grenade from under the barrel. |
-| Hand Cannon | 23 / 36 / 55 / 86 | 1.3 s | 18 | One big round through three bugs. A third of them crit. |
 | Twin Pistols | 5 / 8 / 12 / 19 | 1.2 s | 14 | Two rounds side by side, always. |
 | Burst Carbine | 6 / 9 / 14 / 22 | 1.6 s | 16 | Three quick ones, then a breath. |
 | Lug Revolver | 7 / 11 / 17 / 26 | 2.6 s | 16 | Six shots, a long reload, and the sixth hits three times as hard. |
@@ -94,18 +94,20 @@ a small `share`. One activation rolls one crit.
 | Nail Gun | 4 / 6 / 10 / 15 | 0.6 s | 16 | Short range, straight through the first bug. |
 | Last Word | 6 / 9 / 14 / 22 | 1.5 s | 18 | A kill lets it speak again at once. |
 
-### Precision (10)
+### Precision (12)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
+| Long Rifle | 22 / 34 / 53 / 82 | 2.2 s | 24 | The sniper: one slow, heavy shot from across the arena. |
+| Overwatch Rifle | 16 / 25 / 38 / 60 | 1.6 s | 20 | Shoots the farthest bug. |
+| Marksman Rifle | 9 / 14 / 22 / 34 | 1.1 s | 20 | Every hit on the same bug lands harder than the last. |
+| Hand Cannon | 12 / 19 / 29 / 45 | 1.4 s | 18 | One big round through two bugs. A quarter of them crit. |
+| Bayonet | 11 / 17 / 26 / 41 | 1.4 s | 20 | One long, deliberate thrust. A quarter of them crit. |
 | Rail Spike | 55 / 85 / 132 / 205 | 1.6 s | 40 | Aims at the toughest thing in sight and goes through six more. |
-| Long Rifle | 65 / 101 / 156 / 242 | 2.2 s | 24 | The sniper: slow, sure, and from across the arena. |
-| Overwatch Rifle | 31 / 48 / 74 / 115 | 1.6 s | 20 | Shoots the farthest bug, harder beyond 450. |
 | First Impression | 16 / 25 / 38 / 60 | 1.2 s | 18 | Hits anything still unhurt a third harder. |
 | Mercy Pistol | 8 / 12 / 19 / 30 | 1 s | 14 | Finishes what others started: +200% below 40% health. |
 | Carapace Cracker | 20 / 31 / 48 / 74 | 1.1 s | 20 | Ignores two thirds of a shell. |
 | Trophy Rifle | 25 / 39 / 60 / 93 | 1.4 s | 20 | Big game only: +80% against anything with 40 health or more. |
-| Marksman Rifle | 14 / 22 / 34 / 52 | 0.95 s | 20 | Every hit on the same bug lands harder than the last. |
 | Jackpot Revolver | 13 / 20 / 31 / 48 | 1.1 s | 16 | One shot in eight pays five times over. |
 | Laser Sight | 6 / 9 / 14 / 22 | 1 s | 18 | A thin red line that never misses. |
 
@@ -200,13 +202,12 @@ a small `share`. One activation rolls one crit.
 | Kukri | 6 / 9 / 14 / 22 | 1.7 s | 18 | Two crossed cuts, and two chances of a wound. |
 | Cargo Hook | 9 / 14 / 22 / 34 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
 
-### Melee (25)
+### Melee (24)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
 | Servo Fists | 9 / 14 / 22 / 34 | 1 s | 10 | Left, right, left, right. |
 | Circular Saw | 3 / 5 / 7 / 11 | 1.5 s | 12 | Pushed into the front rank until it is through. |
-| Bayonet | 11 / 17 / 26 / 41 | 1.25 s | 24 | One long, deliberate thrust. A quarter of them crit. |
 | Chitin Rattler | 4 / 6 / 10 / 15 | 1.45 s | 18 | A jackhammer: every hit loosens the shell. |
 | Sledgehammer | 14 / 22 / 34 / 52 | 2.18 s | 20 | Goes up slowly, comes down once, and the floor comes up. |
 | Claw Hammer | 8 / 12 / 19 / 30 | 1.18 s | 14 | Light and quick. Every fourth swing drives the nail home. |

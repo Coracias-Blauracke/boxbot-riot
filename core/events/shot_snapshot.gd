@@ -27,6 +27,9 @@ var crit_multiplier: float = 2.0
 ## Set once the roll has happened; from then on it travels with every hit.
 var is_crit: bool = false
 
+## Enemies this one shot may go through on top of what its weapon gives.
+var extra_pierce: int = 0
+
 @export_group("Falloff")
 var falloff_start: float = 0.0
 var falloff_end: float = 0.0

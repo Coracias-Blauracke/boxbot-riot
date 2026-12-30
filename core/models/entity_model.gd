@@ -567,7 +567,7 @@ func apply_damage(event: DamageEvent) -> float:
 	event.armor = stats.get_stat(StatTypes.Stat.ARMOR)
 
 	event.sent = event.amount
-	if event.source != null:
+	if event.source != null and not event.settled:
 		if event.weapon != null:
 			event.weapon.effects.dispatch(event.source, Hooks.Hook.ON_OUTGOING_DAMAGE, event)
 		event.source.pipeline(Hooks.Hook.ON_OUTGOING_DAMAGE, event)
@@ -599,6 +599,7 @@ func apply_damage(event: DamageEvent) -> float:
 		counters.add(CounterTypes.Counter.DAMAGE_TAKEN, roundi(final))
 		if event.source != null:
 			last_attacker = weakref(event.source)
+		event.excess = maxf(0.0, final - current_hp)
 		damage_landed.emit(world_position, final, event.damage_type, event.is_crit)
 		set_hp(current_hp - final)
 

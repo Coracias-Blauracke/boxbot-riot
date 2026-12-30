@@ -11,12 +11,11 @@
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_9"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_11"]
-[ext_resource type="Resource" path="res://content/old/weapons/bayonet_2.tres" id="ext_12"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 5
-value = 11.0
+value = 41.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -29,10 +28,14 @@ stat = 9
 value = 0.25
 
 [sub_resource type="Resource" id="sub_4"]
-script = ExtResource("ext_4")
-base_interval = 0.35
+script = ExtResource("ext_3")
+stat = 5
+coefficient = 0.8
 
 [sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_4")
+
+[sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_7")
 motion = 1
 reach = 210.0
@@ -41,24 +44,25 @@ windup_time = 0.16
 strike_time = 0.36
 return_time = 0.38
 
-[sub_resource type="Resource" id="sub_6"]
+[sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_9")
 
-[sub_resource type="Resource" id="sub_7"]
+[sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_11")
 
 [resource]
 script = ExtResource("ext_8")
-firing = SubResource("sub_4")
-spread = SubResource("sub_6")
-targeting = SubResource("sub_7")
+firing = SubResource("sub_5")
+spread = SubResource("sub_7")
+targeting = SubResource("sub_8")
 delivery = 1
-melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_5")])
-upgrades_into = ExtResource("ext_12")
-tags = Array[StringName]([&"blade"])
+melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_6")])
+tags = Array[StringName]([&"precision"])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_4")])
 look = ExtResource("ext_6")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
-display_key = "WEAPON_BAYONET_I"
+display_key = "WEAPON_BAYONET_IV"
 icon = ExtResource("ext_1")
-base_price = 24
+tier = 4
+base_price = 213

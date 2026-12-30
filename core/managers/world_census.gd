@@ -84,6 +84,20 @@ func entities_within(centre: Vector2, radius: float, exclude: EntityModel = null
 			found.append(entity)
 	return found
 
+## The nearest living enemy of `seeker` round a point that is not in `passed`, or
+## null: where a jump goes next.
+func nearest_hostile(centre: Vector2, radius: float, seeker: EntityModel, passed: Array[EntityModel]) -> EntityModel:
+	var best: EntityModel = null
+	var best_distance := INF
+	for entity in entities_within(centre, radius, seeker):
+		if not entity.is_alive or passed.has(entity) or not WorldTypes.are_hostile(seeker.faction, entity.faction):
+			continue
+		var distance := entity.world_position.distance_squared_to(centre)
+		if distance < best_distance:
+			best_distance = distance
+			best = entity
+	return best
+
 ## Rebuilt at most once per generation, dropping anything that has been freed.
 ## The pruning is the point: it makes a stale entry impossible rather than
 ## unlikely.

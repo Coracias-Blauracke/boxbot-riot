@@ -192,7 +192,64 @@ weathervane that turns when shooting (Return Stroke).
 |---|---|---|
 | Skewer | +2 Piercing for every weapon, shotguns too; the first enemy a shot hits takes 40% less | in game |
 
-## 3. Statuses
+## 3. Precision
+
+One enemy at a time, the dangerous one first, from far away. A rack of six long guns shoots
+seldom, so every shot has to count.
+
+### How it should work
+
+| point | state |
+|---|---|
+| The rifles have no piercing. Hand Cannon has 1. | in game |
+| Crits carry the build: the weapons have 10 to 25%, class, items and character add more. | in game |
+| A crowd is the weak side. Hand Cannon, Exit Wound and Overkill repair it. | in game |
+
+### Weapons
+
+All five carry the class `precision` and nothing else.
+
+| weapon | crit | pace | range | grows with | its own effect | state |
+|---|---|---|---|---|---|---|
+| Long Rifle | 25% | very slow, one in 2.2 s | 1000 | Ranged 100%: it hits one enemy | none, the big single shot | in game |
+| Overwatch Rifle | 15% | slow, one in 1.6 s | 950 | Ranged 90% | shoots the farthest enemy | in game |
+| Marksman Rifle | 10% | one in 1.1 s | 820 | Ranged 60% | each hit in a row on the same enemy 15% harder, up to 75%; aims at the toughest | in game |
+| Hand Cannon | 25% | one in 1.4 s | 520 | Ranged 70% | none, the one for crowds: 1 piercing | in game |
+| Bayonet | 25% | one in 1.4 s | a thrust, 210 | Melee 80% | none, a melee weapon | in game |
+
+### Class
+
+| point | state |
+|---|---|
+| +2% Crit Chance at 2 and 4 weapons, +3% at 6, +20 Range at 3 and 5. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Glass Eye | 1 | any | +3% Crit Chance | in game |
+| Spotting Scope | 2 | 2 | +10% damage to enemies beyond 350 | in game |
+| Exit Wound | 3 | 1 | a critical shot goes through one more enemy. Beams and what a blow throws as well; the blow itself has no piercing | in game |
+| Hollow Points | 4 | 1 | +0.25 Crit Multiplier: a crit is x2.5 | in game |
+| Overkill | 5 | 1 | damage a kill did not need goes to the nearest enemy within 250, and what that one did not need to the next, 3 times at most | in game |
+
+- Overkill passes on a finished number: only the armor of the next enemy still counts, no bonus
+  comes twice. Blows and blasts pass it on too, status ticks do not. What it hits never starts
+  another Overkill.
+- Exit Wound gives its piercing to the whole shot, so all pellets of a shotgun have it.
+- **The combination**: Long Rifle and Overkill. One heavy shot and up to three more bugs.
+
+What each looks like on the robot: a glass eye with a blue iris (Glass Eye), a brass telescope
+(Spotting Scope), a bent exhaust pipe (Exit Wound), a necklace of cartridges (Hollow Points), a
+short ship's cannon on the shoulder (Overkill).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Bullseye | +10% Crit Chance; critical hits deal 30% more, all others 30% less | in game |
+
+## 4. Statuses
 
 Not started. Noted while working on bouncing.
 

@@ -28,6 +28,7 @@ func _initialize() -> void:
 	_test_live_values()
 	_test_streaks()
 	_test_conditional_damage()
+	_test_first_aid()
 	_test_ignoring_armor()
 	_test_every_nth_shot()
 	_test_focus()
@@ -453,6 +454,18 @@ func _test_conditional_damage() -> void:
 	tick.amount = 10.0
 	tick.damage_type = StatTypes.DamageType.BLEED
 	_check("a status tick is not a blow", bug.apply_damage(tick), 10.0)
+
+func _test_first_aid() -> void:
+	var player := _player()
+	var kit := load("res://content/old/items/first_aid_kit.tres") as ItemData
+	player.add_item(kit)
+	var healed := 0
+	for i in 12:
+		var before := player.current_hp
+		var taken := _strike(_bug(), player, 1.0)
+		healed += roundi(player.current_hp - before + taken)
+	_check("First Aid Kit: 1 HP for every six hits", float(healed), 2.0)
+	_check("one a player", float(kit.max_copies), 1.0)
 
 func _test_ignoring_armor() -> void:
 	var player := _player()

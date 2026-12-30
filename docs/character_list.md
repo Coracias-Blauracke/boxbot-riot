@@ -76,7 +76,7 @@ commit.
 | Colossus | 44 Max HP; 320 Movement Speed; -20% Attack Speed; +1 Melee Damage for every 4 Max HP, up to +40 Melee Damage | Bayonet I |
 | Alchemist | 20 Max HP; 440 Movement Speed; +15% Status Chance; -15% Ranged Damage; -15% Melee Damage; Hits have a 25% base chance to cause 1 bleed; Hits have a 20% base chance to cause 1 burn; Hits have a 4% base chance to cause 1 poison; 30% chance to apply x2 status stacks | Suppressed SMG I |
 | Tin Soldier | 20 Max HP; 410 Movement Speed; +2 Armor; -15% Attack Speed; +3% Attack Speed for every 1 Armor, up to +120% Attack Speed | Bolt Driver I |
-| Bullseye | 17 Max HP; 440 Movement Speed; +15% Crit Chance; -25% damage; +100% damage on critical hits | Rail Spike I |
+| **Bullseye** | 20 Max HP; 440 Movement Speed; +10% Crit Chance; -30% damage on hits that are not critical; +30% damage on critical hits | Hand Cannon I |
 | Drifter | 17 Max HP; 520 Movement Speed; -20% Attack Speed; Every 5 steps: deal 5 damage + 100% Elemental Damage to the 2 nearest enemies | Suppressed SMG I |
 | Tycoon | 13 Max HP; 420 Movement Speed; +10% Currency Gain; +1 Armor for every 10 scrap held, up to +20 Armor | Carom Pistol I |
 | Matador | 17 Max HP; 460 Movement Speed; +15% Dodge; Each dodge: explode around you for 14 damage in a 210 radius | Scatter Vent I |

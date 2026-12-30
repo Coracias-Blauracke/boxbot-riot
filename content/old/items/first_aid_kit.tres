@@ -7,11 +7,12 @@
 [sub_resource type="Resource" id="heal_on_event_1"]
 script = ExtResource("3_effect_heal_on_event")
 occasion = 2
-every = 3
+every = 6
 amount = 1.0
 
 [resource]
 script = ExtResource("1_item_data")
+max_copies = 1
 display_key = "ITEM_FIRST_AID_KIT"
 tier = 1
 base_price = 14

@@ -78,6 +78,9 @@ func _initialize() -> void:
 	_test_one_status_of_several()
 	_test_the_fist_and_elemental_classes()
 	_test_the_piercing_build()
+	_test_the_precision_build()
+	_test_what_a_kill_did_not_need()
+	_test_overkill_is_not_boosted_twice()
 	_test_a_shot_grows_to_double()
 	_test_which_shots_can_turn_back()
 	_test_an_elemental_weapon_reads_elemental_damage()
@@ -127,6 +130,7 @@ func _finish() -> void:
 	_test_a_blow_throws_one_spike()
 	_test_a_kill_costs_no_piercing()
 	_test_a_beam_counts_who_it_passes()
+	_test_a_crit_goes_through_one_more()
 	_test_a_blow_sends_a_bar_ahead()
 	await _test_a_shot_turns_back_once()
 
@@ -647,6 +651,183 @@ func _test_the_piercing_build() -> void:
 	_check_bool("the card of Waxed Rounds", says.call("waxed_rounds", "+1 damage to enemies behind the first"), true)
 	_check_bool("the card of Dead End", says.call("dead_end",
 		"+10% damage to the first enemy a shot hits for every piercing it has, up to +50%"), true)
+
+# --- precision ---------------------------------------------------------------
+
+## Family: [damage, piercing, crit, share of the stat, range].
+const PRECISION_WEAPONS := {
+	"long_rifle": [22, 0, 0.25, 1.0, 1000], "overwatch_rifle": [16, 0, 0.15, 0.9, 950],
+	"marksman_rifle": [9, 0, 0.1, 0.6, 820], "hand_cannon": [12, 1, 0.25, 0.7, 520],
+	"bayonet": [11, 0, 0.25, 0.8, 200],
+}
+
+## The items, class, weapons and character of the precision build, as authored.
+func _test_the_precision_build() -> void:
+	const S := StatTypes.Stat
+	var hit := func(holder: EntityModel, crit: bool, away: float = 0.0, melee: bool = false) -> float:
+		var bug := _body(WorldTypes.Faction.ENEMIES, Vector2(away, 0.0))
+		var event := DamageEvent.new()
+		event.source = holder
+		event.amount = 20.0
+		event.damage_type = StatTypes.DamageType.MELEE if melee else StatTypes.DamageType.RANGED
+		event.is_crit = crit
+		return bug.apply_damage(event)
+
+	_check("Glass Eye: crit chance", _holding("glass_eye").stats.get_stat(S.CRIT_CHANCE), 0.03)
+	var scope := _holding("spotting_scope")
+	_check("Spotting Scope: a tenth more from afar", hit.call(scope, false, 351.0), 22.0)
+	_check("and nothing from near", hit.call(scope, false, 349.0), 20.0)
+	scope.add_item(_item("spotting_scope"))
+	_check("two copies are a fifth", hit.call(scope, false, 351.0), 24.0)
+	var shells := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	shells.add_item(_item("hollow_points"))
+	_check("Hollow Points: what a crit multiplies by", _in_hands_of(shells, []).combined_stat(S.CRIT_MULTIPLIER), 2.5)
+	_check_int("one copy of it", _item("hollow_points").max_copies, 1)
+	_check_int("one copy of Exit Wound", _item("exit_wound").max_copies, 1)
+	_check_int("one of Overkill", _item("overkill").max_copies, 1)
+
+	var bullseye := EntityModel.new(load("res://content/characters/bullseye.tres") as CharacterData)
+	_check("Bullseye: crit chance", bullseye.stats.get_stat(S.CRIT_CHANCE), 0.1)
+	_check("20 HP", bullseye.get_max_hp(), 20.0)
+	_check("30% more on a crit", hit.call(bullseye, true), 26.0)
+	_check("30% less on the rest", hit.call(bullseye, false), 14.0)
+	_check("a blow counts too", hit.call(bullseye, false, 0.0, true), 14.0)
+
+	var chance := [0.0, 0.02, 0.02, 0.04, 0.04, 0.07]
+	var reach := [0.0, 0.0, 20.0, 20.0, 40.0, 40.0]
+	for i in 6:
+		var holder := EntityModel.new()
+		holder.stats.add_modifier(S.WEAPON_SLOTS, StatTypes.Modifier.BASE, 6.0, &"hands")
+		holder.weapon_classes = load("res://content/weapons/classes/default_classes.tres")
+		for copy in i + 1:
+			holder.add_weapon(_family("hand_cannon", 1))
+		_check("%d precision weapons: crit chance" % (i + 1), holder.stats.get_stat(S.CRIT_CHANCE), chance[i])
+		_check("%d precision weapons: range" % (i + 1), holder.stats.get_stat(S.RANGE), reach[i])
+
+	for id: String in PRECISION_WEAPONS:
+		var row: Array = PRECISION_WEAPONS[id]
+		_check("%s: damage" % id, WeaponModel.new(_family(id, 1)).stats.get_stat(_family(id, 1).own_damage_stat()), row[0])
+		for tier in range(1, 5):
+			var data := _family(id, tier)
+			var model := WeaponModel.new(data)
+			_check("%s %d: piercing" % [id, tier], model.stats.get_stat(S.PIERCING), row[1])
+			_check("%s %d: crit" % [id, tier], model.stats.get_stat(S.CRIT_CHANCE), row[2])
+			_check("%s %d: range" % [id, tier], model.stats.get_stat(S.RANGE), row[4])
+			_check("%s %d: share of the stat" % [id, tier], data.damage_scaling[0].coefficient, row[3])
+			_check_bool("%s %d is of its class alone" % [id, tier], data.tags == [&"precision"], true)
+
+	# In a row on one enemy, and from the start on another.
+	var marksman := WeaponModel.new(_family("marksman_rifle", 1))
+	var shooter := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	marksman.set_wielder(shooter)
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO, 1000.0)
+	var dealt: Array[float] = []
+	for i in 7:
+		var event := DamageEvent.new()
+		event.source = shooter
+		event.weapon = marksman
+		event.amount = 20.0
+		event.damage_type = StatTypes.DamageType.RANGED
+		dealt.append(bug.apply_damage(event))
+	_check_bool("Marksman Rifle: 15% a hit up to 75%", dealt == [20.0, 23.0, 26.0, 29.0, 32.0, 35.0, 35.0], true)
+
+	var says := func(id: String, words: String) -> bool:
+		var effect := _item(id).dynamic_effects[0]
+		return effect.describe(EffectInstance.new(effect, null, 1)) == words
+	_check_bool("the card of Exit Wound", says.call("exit_wound", "A critical shot goes through one more enemy"), true)
+	_check_bool("the card of Overkill", says.call("overkill",
+		"Damage a kill did not need goes to the nearest enemy within 250, up to 3 times"), true)
+
+## Bugs of 5 HP a hundred apart, the first one hit for `amount`. Returns their HP.
+func _overkill(holder: EntityModel, amount: float, bugs: Array, crit: bool = false, type: StatTypes.DamageType = StatTypes.DamageType.RANGED) -> Array[float]:
+	holder.add_item(_item("overkill"))
+	var census := _field([holder] + bugs)
+	var event := DamageEvent.new()
+	event.source = holder
+	event.amount = amount
+	event.damage_type = type
+	event.is_crit = crit
+	(bugs[0] as EntityModel).apply_damage(event)
+	var left: Array[float] = []
+	for bug: EntityModel in bugs:
+		left.append(bug.current_hp)
+	census.invalidate()
+	_check_int("only the dead are gone", census.count_alive(), 1 + bugs.size() - left.count(0.0))
+	return left
+
+func _line_of_bugs(count: int, apart: float = 100.0, hp: float = 5.0) -> Array:
+	var bugs: Array = []
+	for i in count:
+		bugs.append(_body(WorldTypes.Faction.ENEMIES, Vector2(apart * float(i + 1), 0.0), hp))
+	return bugs
+
+func _test_what_a_kill_did_not_need() -> void:
+	var shooter := func() -> EntityModel: return _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	_check_bool("the rest goes to the next one", _overkill(shooter.call(), 8.0, _line_of_bugs(3)) == [0.0, 2.0, 5.0], true)
+	_check_bool("and what that one did not need goes on",
+		_overkill(shooter.call(), 13.0, _line_of_bugs(3)) == [0.0, 0.0, 2.0], true)
+	_check_bool("three times at most",
+		_overkill(shooter.call(), 1000.0, _line_of_bugs(6)) == [0.0, 0.0, 0.0, 0.0, 5.0, 5.0], true)
+	_check_bool("nothing beyond 250", _overkill(shooter.call(), 50.0, _line_of_bugs(2, 251.0)) == [0.0, 5.0], true)
+	_check_bool("nothing when it was just enough", _overkill(shooter.call(), 5.0, _line_of_bugs(2)) == [0.0, 5.0], true)
+	_check_bool("a status tick passes nothing on",
+		_overkill(shooter.call(), 50.0, _line_of_bugs(2), false, StatTypes.DamageType.BLEED) == [0.0, 5.0], true)
+
+## The number that goes on has every bonus in it already.
+func _test_overkill_is_not_boosted_twice() -> void:
+	var bullseye := EntityModel.new(load("res://content/characters/bullseye.tres") as CharacterData)
+	bullseye.faction = WorldTypes.Faction.PLAYERS
+	var bugs := _line_of_bugs(2, 100.0, 50.0)
+	# 50 on a crit is 65: 15 too many, and 19 if the bonus came again.
+	_check_bool("a crit", _overkill(bullseye, 50.0, bugs, true) == [0.0, 35.0], true)
+	_check_int("the kill is the player's", bullseye.counters.get_value(CounterTypes.Counter.ENEMIES_KILLED), 1)
+
+## Exit Wound: a projectile, a beam, and what a blow throws; one crit, one more.
+func _test_a_crit_goes_through_one_more() -> void:
+	var player := _range_with(["exit_wound"])
+	var plain := _range_with([])
+	var pierce_of := func(holder: Character, id: String, crit: bool) -> int:
+		var gun := Weapon.new()
+		gun.bind(_family(id, 1), holder)
+		gun.model.rng = holder.model.rng
+		gun.model.stats.add_modifier(StatTypes.Stat.CRIT_CHANCE, StatTypes.Modifier.FLAT, 1.0 if crit else -1.0, &"test")
+		root.add_child(gun)
+		var shot := gun.model.build_shot(gun.data)
+		gun._fire_projectiles(shot, PackedVector2Array([Vector2.RIGHT]))
+		var bullet: Projectile = _spikes()[0]
+		var passes := bullet.pierce_left
+		bullet.free()
+		gun.free()
+		return passes
+	_check_int("Hand Cannon goes through one", pierce_of.call(player, "hand_cannon", false), 1)
+	_check_int("through two on a crit", pierce_of.call(player, "hand_cannon", true), 2)
+	_check_int("Long Rifle through one", pierce_of.call(player, "long_rifle", true), 1)
+	_check_int("and not without the item", pierce_of.call(plain, "long_rifle", true), 0)
+
+	var bugs: Array[Enemy] = []
+	for i in 3:
+		bugs.append(_standing_bug(player.world, Vector2(200.0 + 150.0 * i, 0.0)))
+	var laser := Weapon.new()
+	laser.bind(load("res://content/old/weapons/laser_sight_1.tres"), player)
+	root.add_child(laser)
+	var beam := ShotSnapshot.new()
+	beam.source = player.model
+	beam.amount = 20.0
+	beam.crit_chance = 1.0
+	beam.roll_crit(player.model.rng, laser.model, player.model)
+	laser._fire_beam(beam, Vector2.RIGHT)
+	_check_bool("a beam reaches the third", bugs[2].model.current_hp < 1000.0, true)
+
+	var spear := Weapon.new()
+	spear.bind(_family("rebar_spear", 1), player)
+	spear.model.rng = player.model.rng
+	spear.model.stats.add_modifier(StatTypes.Stat.CRIT_CHANCE, StatTypes.Modifier.FLAT, 1.0, &"test")
+	root.add_child(spear)
+	spear._start_swing(spear.model.build_shot(spear.data))
+	spear._land_swing_hit(bugs[0], Vector2.ZERO)
+	_check_int("so does the bar of a blow", (_spikes()[0] as Projectile).pierce_left, 3)
+	for node: Node in _spikes() + root.get_children().filter(func(one: Node) -> bool: return one is BeamFlash) + bugs + [laser, spear, player, plain]:
+		node.free()
 
 ## Harder with every enemy passed is exponential, so it stops at double.
 func _test_a_shot_grows_to_double() -> void:
@@ -1988,8 +2169,8 @@ func _test_everything_on_sale_is_drawn() -> void:
 	# Nothing on sale circles, so any drawing stands in for one that does.
 	_check("a circling blade is drawn as wide as it cuts", axe.look.barrel().x * axe.look.rim_scale(30.0), 30.0)
 
-	var tier := load("res://content/old/weapons/long_rifle_1.tres") as WeaponData
-	var top := load("res://content/old/weapons/long_rifle_4.tres") as WeaponData
+	var tier := load("res://content/weapons/long_rifle_1.tres") as WeaponData
+	var top := load("res://content/weapons/long_rifle_4.tres") as WeaponData
 	_check_bool("every tier wears the family's look", tier.look != null and tier.look == top.look, true)
 	_check_bool("and the shop shows it", tier.icon == tier.look.picture, true)
 

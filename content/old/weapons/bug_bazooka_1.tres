@@ -11,8 +11,8 @@
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_9"]
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_11"]
-[ext_resource type="Resource" path="res://content/old/weapons/bug_bazooka_2.tres" id="ext_12"]
-[ext_resource type="Script" path="res://core/weapons/target_by_place.gd" id="ext_13"]
+[ext_resource type="Script" path="res://core/weapons/target_by_place.gd" id="ext_12"]
+[ext_resource type="Resource" path="res://content/old/weapons/bug_bazooka_2.tres" id="ext_13"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
@@ -41,7 +41,7 @@ base_interval = 1.9000000000000001
 script = ExtResource("ext_10")
 
 [sub_resource type="Resource" id="sub_7"]
-script = ExtResource("ext_13")
+script = ExtResource("ext_12")
 
 [resource]
 script = ExtResource("ext_9")
@@ -49,7 +49,7 @@ firing = SubResource("sub_5")
 spread = SubResource("sub_6")
 targeting = SubResource("sub_7")
 projectile = ExtResource("ext_8")
-upgrades_into = ExtResource("ext_12")
+upgrades_into = ExtResource("ext_13")
 tags = Array[StringName]([&"gun"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_4")])
 look = ExtResource("ext_6")

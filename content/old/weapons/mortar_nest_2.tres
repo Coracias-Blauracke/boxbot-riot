@@ -12,9 +12,9 @@
 [ext_resource type="Resource" path="res://content/weapon_looks/mortar_nest_machine.tres" id="ext_10"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_11"]
 [ext_resource type="Script" path="res://core/data/summon_data.gd" id="ext_12"]
-[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_13"]
-[ext_resource type="Resource" path="res://content/weapon_looks/mortar_nest_gun.tres" id="ext_14"]
-[ext_resource type="Script" path="res://core/weapons/target_by_place.gd" id="ext_15"]
+[ext_resource type="Script" path="res://core/weapons/target_by_place.gd" id="ext_13"]
+[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_14"]
+[ext_resource type="Resource" path="res://content/weapon_looks/mortar_nest_gun.tres" id="ext_15"]
 [ext_resource type="Resource" path="res://content/old/weapons/mortar_nest_3.tres" id="ext_16"]
 
 [sub_resource type="Resource" id="sub_1"]
@@ -73,7 +73,7 @@ fuse_time = 0.4
 flash_color = Color(1, 0.65882355, 0.2509804, 1)
 
 [sub_resource type="Resource" id="sub_13"]
-script = ExtResource("ext_15")
+script = ExtResource("ext_13")
 
 [sub_resource type="Resource" id="sub_14"]
 script = ExtResource("ext_8")
@@ -82,7 +82,7 @@ spread = SubResource("sub_10")
 targeting = SubResource("sub_13")
 delivery = 4
 strikes = Array[ExtResource("ext_11")]([SubResource("sub_12")])
-look = ExtResource("ext_14")
+look = ExtResource("ext_15")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_6"), SubResource("sub_7"), SubResource("sub_8")])
 display_key = "WEAPON_MORTAR_NEST_II"
@@ -98,7 +98,7 @@ size = 24.0
 tint = Color(0.5411765, 0.56078434, 0.41568628, 1)
 
 [sub_resource type="Resource" id="sub_16"]
-script = ExtResource("ext_13")
+script = ExtResource("ext_14")
 
 [resource]
 script = ExtResource("ext_8")

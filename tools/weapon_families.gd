@@ -69,7 +69,6 @@ const GUNS: Array[Dictionary] = [
 	{"id": "patrol_carbine", "note": "The middle road: half the pace of a repeater, twice the bite.", "dmg": 7, "every": 0.85, "price": 14, "range": 620, "spread": 3, "share": 0.9, "kick": 9, "tags": ["gun"]},
 	{"id": "battle_rifle", "note": "Slower, heavier, further, and through the first bug.", "dmg": 22, "every": 1.35, "price": 18, "share": 1.25, "range": 700, "pierce": 1, "crit": 0.12, "spread": 1, "kick": 17, "tags": ["gun"]},
 	{"id": "grenade_rifle", "note": "Every fifth hit is a grenade from under the barrel.", "dmg": 6, "every": 0.9, "price": 20, "share": 1.15, "range": 580, "spread": 3, "kick": 10, "fx": [["blast_nth", "HIT", 5, {"r": 125, "share": 2.0, "edge": 0.6}]], "tags": ["gun"]},
-	{"id": "hand_cannon", "note": "One big round through three bugs. A third of them crit.", "dmg": 23, "every": 1.3, "price": 18, "share": 1.3, "range": 520, "pierce": 2, "crit": 0.33, "spread": 2, "kick": 24, "tags": ["gun"]},
 	{"id": "twin_pistols", "note": "Two rounds side by side, always.", "dmg": 5, "every": 1.2, "price": 14, "share": 1.15, "range": 500, "fan": 2, "spread": 5, "kick": 10, "tags": ["gun"]},
 	{"id": "burst_carbine", "note": "Three quick ones, then a breath.", "dmg": 6, "every": 1.6, "price": 16, "share": 1.2, "range": 600, "spread": 3, "burst": [3, 0.07], "kick": 10, "tags": ["gun", "rapid"]},
 	{"id": "lug_revolver", "note": "Six shots, a long reload, and the sixth hits three times as hard.", "dmg": 7, "every": 2.6, "price": 16, "share": 1.15, "range": 540, "crit": 0.1, "burst": [6, 0.3], "spread": 3, "kick": 14, "fx": [["nth", 6, 3.0]], "tags": ["gun"]},
@@ -88,14 +87,16 @@ const GUNS: Array[Dictionary] = [
 ]
 
 const PRECISION: Array[Dictionary] = [
+	{"id": "long_rifle", "build": "precision", "note": "The sniper: one slow, heavy shot from across the arena.", "dmg": 22, "every": 2.2, "price": 24, "share": 1.0, "range": 1000, "crit": 0.25, "kick": 28, "look": [1.3, 620], "tags": ["precision"]},
+	{"id": "overwatch_rifle", "build": "precision", "note": "Shoots the farthest bug.", "dmg": 16, "every": 1.6, "price": 20, "share": 0.9, "range": 950, "crit": 0.15, "target": "far", "kick": 20, "tags": ["precision"]},
+	{"id": "marksman_rifle", "build": "precision", "note": "Every hit on the same bug lands harder than the last.", "dmg": 9, "every": 1.1, "price": 20, "share": 0.6, "range": 820, "crit": 0.1, "target": "tough", "kick": 18, "fx": [["focus", 0.15, 5]], "tags": ["precision"]},
+	{"id": "hand_cannon", "build": "precision", "note": "One big round through two bugs. A quarter of them crit.", "dmg": 12, "every": 1.4, "price": 18, "share": 0.7, "range": 520, "crit": 0.25, "spread": 2, "pierce": 1, "kick": 24, "tags": ["precision"]},
+	{"id": "bayonet", "build": "precision", "note": "One long, deliberate thrust. A quarter of them crit.", "dmg": 11, "delay": 0.5, "price": 20, "share": 0.8, "crit": 0.25, "swing": [{"m": "thrust", "reach": 210, "size": 35}], "tags": ["precision"]},
 	{"id": "rail_spike", "note": "Aims at the toughest thing in sight and goes through six more.", "dmg": 55, "every": 1.6, "price": 40, "range": 880, "crit": 0.15, "spread": 0.5, "pierce": 6, "share": 1.95, "target": "tough", "kick": 26, "tags": ["gun"]},
-	{"id": "long_rifle", "note": "The sniper: slow, sure, and from across the arena.", "dmg": 65, "every": 2.2, "price": 24, "range": 1000, "crit": 0.25, "share": 2, "pierce": 4, "kick": 28, "look": [1.3, 620], "tags": ["gun"]},
-	{"id": "overwatch_rifle", "note": "Shoots the farthest bug, harder beyond 450.", "dmg": 31, "every": 1.6, "price": 20, "share": 1.35, "range": 950, "pierce": 2, "crit": 0.1, "target": "far", "kick": 20, "fx": [["if", "TARGET_FAR", 450, 0.6]], "tags": ["gun"]},
 	{"id": "first_impression", "note": "Hits anything still unhurt a third harder.", "dmg": 16, "every": 1.2, "price": 18, "share": 1.25, "range": 640, "pierce": 1, "crit": 0.1, "kick": 18, "fx": [["if", "TARGET_UNHURT", 0, 0.35]], "tags": ["gun"]},
 	{"id": "mercy_pistol", "note": "Finishes what others started: +200% below 40% health.", "dmg": 8, "every": 1, "price": 14, "share": 1.25, "range": 540, "pierce": 1, "target": "weak", "spread": 2, "kick": 12, "fx": [["if", "TARGET_BELOW", 0.4, 2.0]], "tags": ["gun"]},
 	{"id": "carapace_cracker", "note": "Ignores two thirds of a shell.", "dmg": 20, "every": 1.1, "price": 20, "share": 1.3, "range": 600, "pierce": 1, "crit": 0.05, "target": "tough", "kick": 20, "fx": [["armor", 0.65]], "tags": ["gun"]},
 	{"id": "trophy_rifle", "note": "Big game only: +80% against anything with 40 health or more.", "dmg": 25, "every": 1.4, "price": 20, "share": 1.3, "range": 760, "pierce": 1, "crit": 0.15, "target": "tough", "kick": 22, "fx": [["if", "TARGET_TOUGH", 40, 0.8]], "tags": ["gun"]},
-	{"id": "marksman_rifle", "note": "Every hit on the same bug lands harder than the last.", "dmg": 14, "every": 0.95, "price": 20, "share": 1.25, "range": 820, "pierce": 1, "crit": 0.1, "target": "tough", "kick": 18, "fx": [["focus", 0.4, 5]], "tags": ["gun"]},
 	{"id": "jackpot_revolver", "note": "One shot in eight pays five times over.", "dmg": 13, "every": 1.1, "price": 16, "share": 1.25, "range": 540, "pierce": 1, "crit": 0.12, "crit_x": 3.0, "spread": 3, "kick": 14, "tags": ["gun"]},
 	{"id": "laser_sight", "note": "A thin red line that never misses.", "dmg": 6, "every": 1, "price": 18, "range": 640, "pierce": 1, "share": 0.9, "beam": {"width": 5, "tint": "ff5a4a"}, "tags": ["gun"]},
 ]
@@ -178,7 +179,6 @@ const BLOOD: Array[Dictionary] = [
 const MELEE: Array[Dictionary] = [
 	{"id": "servo_fists", "note": "Left, right, left, right.", "dmg": 9, "delay": 0.1, "price": 10, "crit": 0.08, "share": 1.0, "swing": [{"m": "thrust", "reach": 120, "size": 36}], "tags": ["rapid", "blade", "fist"]},
 	{"id": "circular_saw", "note": "Pushed into the front rank until it is through.", "dmg": 3, "delay": 0.3, "price": 12, "crit": 0.1, "swing": [{"m": "grind", "reach": 165, "size": 43, "pulses": 5}], "tags": ["blade"]},
-	{"id": "bayonet", "note": "One long, deliberate thrust. A quarter of them crit.", "dmg": 11, "delay": 0.35, "price": 24, "crit": 0.25, "swing": [{"m": "thrust", "reach": 210, "size": 35}], "tags": ["blade"]},
 	{"id": "chitin_rattler", "note": "A jackhammer: every hit loosens the shell.", "dmg": 4, "delay": 0.25, "price": 18, "share": 0.45, "swing": [{"m": "grind", "reach": 145, "size": 30, "pulses": 9}], "fx": [["status", "corrode", 0.2]], "tags": ["blade", "rapid"]},
 	{"id": "sledgehammer", "note": "Goes up slowly, comes down once, and the floor comes up.", "dmg": 14, "delay": 1.1, "price": 20, "swing": [{"m": "overhead", "reach": 190, "size": 56, "knock": 500}], "strike": {"r": 235, "share": 0.6, "push": 450, "tint": "c2a06a"}, "tags": ["blade"]},
 	{"id": "claw_hammer", "note": "Light and quick. Every fourth swing drives the nail home.", "dmg": 8, "delay": 0.1, "price": 14, "crit": 0.12, "swing": [{"m": "overhead", "reach": 175, "size": 92, "knock": 250}], "fx": [["nth", 4, 3.0]], "tags": ["blade"]},

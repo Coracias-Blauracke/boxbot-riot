@@ -239,7 +239,10 @@ selector (at whom). A new one is usually a new combination and one line in
   using it up.
 - **A shot uses up its piercing first**, then its bounces. `DamageEvent.pierced` and
   `pierces_left` say where in the line a hit was; `pierces_left` is -1 for a blow, a blast and
-  a jump of lightning. No shot grows past double (`ProjectileData.MOST_RETAINED`).
+  a jump of lightning. A crit may add piercing to its own shot (`ShotSnapshot.extra_pierce`). No
+  shot grows past double (`ProjectileData.MOST_RETAINED`).
+- A hit that kills leaves `DamageEvent.excess`, what the kill did not need. Passed on, it is
+  `echoed` and `settled`: the attacker's effects have changed that number already.
 - An effect may turn a shot back once at the end of its range (`ON_RANGE_END`), if
   `ProjectileData.can_turn_back()`: never one that homes, bursts or lies down where it ends.
 - A blow belongs to one target and never jumps to another. Melee motions stay small. It can

@@ -398,6 +398,9 @@ msgstr "Gun"
 msgid "CLASS_PIERCING"
 msgstr "Piercing"
 
+msgid "CLASS_PRECISION"
+msgstr "Precision"
+
 msgid "CLASS_RAPID"
 msgstr "Rapid"
 
@@ -1025,6 +1028,12 @@ msgstr "Dead End"
 msgid "ITEM_RETURN_STROKE"
 msgstr "Return Stroke"
 
+msgid "ITEM_EXIT_WOUND"
+msgstr "Exit Wound"
+
+msgid "ITEM_OVERKILL"
+msgstr "Overkill"
+
 msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
 
@@ -1319,18 +1328,6 @@ msgstr "Grenade Rifle II"
 msgid "WEAPON_GRENADE_RIFLE_I"
 msgstr "Grenade Rifle I"
 
-msgid "WEAPON_HAND_CANNON_IV"
-msgstr "Hand Cannon IV"
-
-msgid "WEAPON_HAND_CANNON_III"
-msgstr "Hand Cannon III"
-
-msgid "WEAPON_HAND_CANNON_II"
-msgstr "Hand Cannon II"
-
-msgid "WEAPON_HAND_CANNON_I"
-msgstr "Hand Cannon I"
-
 msgid "WEAPON_TWIN_PISTOLS_IV"
 msgstr "Twin Pistols IV"
 
@@ -1517,18 +1514,6 @@ msgstr "Last Word II"
 msgid "WEAPON_LAST_WORD_I"
 msgstr "Last Word I"
 
-msgid "WEAPON_RAIL_SPIKE_IV"
-msgstr "Rail Spike IV"
-
-msgid "WEAPON_RAIL_SPIKE_III"
-msgstr "Rail Spike III"
-
-msgid "WEAPON_RAIL_SPIKE_II"
-msgstr "Rail Spike II"
-
-msgid "WEAPON_RAIL_SPIKE_I"
-msgstr "Rail Spike I"
-
 msgid "WEAPON_LONG_RIFLE_IV"
 msgstr "Long Rifle IV"
 
@@ -1552,6 +1537,54 @@ msgstr "Overwatch Rifle II"
 
 msgid "WEAPON_OVERWATCH_RIFLE_I"
 msgstr "Overwatch Rifle I"
+
+msgid "WEAPON_MARKSMAN_RIFLE_IV"
+msgstr "Marksman Rifle IV"
+
+msgid "WEAPON_MARKSMAN_RIFLE_III"
+msgstr "Marksman Rifle III"
+
+msgid "WEAPON_MARKSMAN_RIFLE_II"
+msgstr "Marksman Rifle II"
+
+msgid "WEAPON_MARKSMAN_RIFLE_I"
+msgstr "Marksman Rifle I"
+
+msgid "WEAPON_HAND_CANNON_IV"
+msgstr "Hand Cannon IV"
+
+msgid "WEAPON_HAND_CANNON_III"
+msgstr "Hand Cannon III"
+
+msgid "WEAPON_HAND_CANNON_II"
+msgstr "Hand Cannon II"
+
+msgid "WEAPON_HAND_CANNON_I"
+msgstr "Hand Cannon I"
+
+msgid "WEAPON_BAYONET_IV"
+msgstr "Bayonet IV"
+
+msgid "WEAPON_BAYONET_III"
+msgstr "Bayonet III"
+
+msgid "WEAPON_BAYONET_II"
+msgstr "Bayonet II"
+
+msgid "WEAPON_BAYONET_I"
+msgstr "Bayonet I"
+
+msgid "WEAPON_RAIL_SPIKE_IV"
+msgstr "Rail Spike IV"
+
+msgid "WEAPON_RAIL_SPIKE_III"
+msgstr "Rail Spike III"
+
+msgid "WEAPON_RAIL_SPIKE_II"
+msgstr "Rail Spike II"
+
+msgid "WEAPON_RAIL_SPIKE_I"
+msgstr "Rail Spike I"
 
 msgid "WEAPON_FIRST_IMPRESSION_IV"
 msgstr "First Impression IV"
@@ -1600,18 +1633,6 @@ msgstr "Trophy Rifle II"
 
 msgid "WEAPON_TROPHY_RIFLE_I"
 msgstr "Trophy Rifle I"
-
-msgid "WEAPON_MARKSMAN_RIFLE_IV"
-msgstr "Marksman Rifle IV"
-
-msgid "WEAPON_MARKSMAN_RIFLE_III"
-msgstr "Marksman Rifle III"
-
-msgid "WEAPON_MARKSMAN_RIFLE_II"
-msgstr "Marksman Rifle II"
-
-msgid "WEAPON_MARKSMAN_RIFLE_I"
-msgstr "Marksman Rifle I"
 
 msgid "WEAPON_JACKPOT_REVOLVER_IV"
 msgstr "Jackpot Revolver IV"
@@ -2365,18 +2386,6 @@ msgstr "Circular Saw II"
 
 msgid "WEAPON_CIRCULAR_SAW_I"
 msgstr "Circular Saw I"
-
-msgid "WEAPON_BAYONET_IV"
-msgstr "Bayonet IV"
-
-msgid "WEAPON_BAYONET_III"
-msgstr "Bayonet III"
-
-msgid "WEAPON_BAYONET_II"
-msgstr "Bayonet II"
-
-msgid "WEAPON_BAYONET_I"
-msgstr "Bayonet I"
 
 msgid "WEAPON_CHITIN_RATTLER_IV"
 msgstr "Chitin Rattler IV"

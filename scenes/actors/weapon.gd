@@ -339,13 +339,17 @@ func _fire() -> void:
 	if recoil > 0.0:
 		wielder.impulse -= aim * recoil
 
+## How many enemies this one shot goes through.
+func _piercing_of(shot: ShotSnapshot) -> int:
+	return roundi(model.combined_stat(StatTypes.Stat.PIERCING)) + shot.extra_pierce
+
 func _fire_projectiles(shot: ShotSnapshot, directions: PackedVector2Array) -> void:
 	if data.projectile == null:
 		push_warning("Weapon: PROJECTILE delivery with no projectile data")
 		return
 
 	var scene: PackedScene = data.projectile_scene if data.projectile_scene != null else PROJECTILE_SCENE
-	var pierce := roundi(model.combined_stat(StatTypes.Stat.PIERCING))
+	var pierce := _piercing_of(shot)
 	var bounce := roundi(model.combined_stat(StatTypes.Stat.BOUNCING))
 	var speed_multiplier := model.combined_stat(StatTypes.Stat.PROJECTILE_SPEED)
 	var charge := data.projectile.charge_duration(model.combined_stat(StatTypes.Stat.ATTACK_SPEED))
@@ -390,7 +394,7 @@ func _fire_beam(shot: ShotSnapshot, direction: Vector2) -> void:
 		positions.append(enemy.global_position)
 		radii.append(enemy.data.collider_radius)
 	var reach := model.combined_stat(StatTypes.Stat.RANGE)
-	var limit := 1 + roundi(model.combined_stat(StatTypes.Stat.PIERCING))
+	var limit := 1 + _piercing_of(shot)
 	# It hits from the fist outwards, so nothing is safe beside the barrel, and is
 	# drawn from the end of it.
 	var from := _breech_position()
@@ -743,7 +747,7 @@ func _throw_from(struck: Actor) -> void:
 	var projectile := PROJECTILE_SCENE.instantiate() as Projectile
 	projectile.launch(
 		data.thrown, _swing_snapshot.scaled(data.thrown_share), towards,
-		roundi(model.combined_stat(StatTypes.Stat.PIERCING)), roundi(model.combined_stat(StatTypes.Stat.BOUNCING)),
+		_piercing_of(_swing_snapshot), roundi(model.combined_stat(StatTypes.Stat.BOUNCING)),
 		model.combined_stat(StatTypes.Stat.PROJECTILE_SPEED),
 		wielder.world, wielder.hostile_group, wielder.attack_layer, wielder.attack_mask, reach
 	)

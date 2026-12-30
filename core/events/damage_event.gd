@@ -52,6 +52,12 @@ var blocked: bool = false
 ## the weapon itself. Whatever turns one hit into several leaves an echo alone.
 var echoed: bool = false
 
+## Damage the kill did not need, once this hit has killed.
+var excess: float = 0.0
+## What is left of a hit the source's effects have already changed, so they do
+## not get to change it twice.
+var settled: bool = false
+
 ## How many times the shot had ricocheted when it landed.
 var bounces: int = 0
 ## How many enemies the shot had been through before this one.

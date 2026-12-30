@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="1_item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="2_stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="3_dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_pierce_on_crit.gd" id="4_effect_pierce_on_crit"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Resource" path="res://content/item_looks/exit_wound_back_of_head.tres" id="exit_wound_back_of_head"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("4_effect_pierce_on_crit")
+
+[resource]
+script = ExtResource("1_item_data")
+max_copies = 1
+tags = Array[StringName]([&"precision"])
+dynamic_effects = Array[ExtResource("3_dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_EXIT_WOUND"
+tier = 3
+base_price = 60
+worn = Array[ExtResource("appearance_layer")]([ExtResource("exit_wound_back_of_head")])

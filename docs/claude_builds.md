@@ -36,8 +36,8 @@ fire is skipped for now. Every number is a starting value.
 
 | piece | first needed by | used again by |
 |---|---|---|
-| `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED and FIRST_HIT in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
-| Conditions NOT_CRITICAL, MELEE_BLOW, NOT_BLAST (needs `DamageEvent.from_blast`) | Precision, Heavy, Explosions | |
+| `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED, FIRST_HIT and NOT_CRITICAL in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
+| Conditions MELEE_BLOW, NOT_BLAST (needs `DamageEvent.from_blast`) | Heavy, Explosions | |
 | `share` and `also` reach blasts (builder) | Fire | Poison, Cold, Explosions, Lightning, Runner, Machines, Regeneration |
 | `TargetWithoutStatus` selector | Fire | bridges |
 | `EffectPassStatusOnKill` {status, share, most, radius} | Poison | Bleed |
@@ -47,34 +47,6 @@ fire is skipped for now. Every number is a starting value.
 | `EffectDampenStats` may also amplify (own field `share_gained`, own wording) | Heavy | Regeneration |
 
 ---
-
-## 7. Precision
-
-**How it plays.** One enemy at a time, the dangerous one first. Keeps its distance.
-
-**Class `precision`** (new): 2: +2% Crit Chance; 3: +20 Range; 4: +2% Crit Chance; 5: +20 Range; 6: +3% Crit Chance.
-
-| weapon | from | dmg I | every | range | grows with | piercing | its one effect | bench |
-|---|---|---|---|---|---|---|---|---|
-| Long Rifle | changed | 22 | 2.2 s | 1000 | Ranged 100% | 0 | none, the big single shot; crit 25% | 15.4 / 11.0 |
-| Overwatch Rifle | changed | 16 | 1.6 s | 950 | Ranged 90% | 0 | shoots the farthest enemy; crit 15% | 11.3 / 11.2 |
-| Marksman Rifle | changed | 9 | 1.1 s | 820 | Ranged 60% | 0 | each hit in a row on the same enemy +15%, up to +75%; aims at the toughest | 17.0 / 10.2 |
-| Hand Cannon | changed | 12 | 1.4 s | 520 | Ranged 70% | 1 | none, the crowd one; crit 25% | 11.2 / 12.6 |
-| Bayonet | changed | 11 | 1.4 s (delay 0.5) | thrust 210, size 35 | Melee 80% | - | crit 25% | 2.8 / 12.7 |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Glass Eye | 1 | | +3% Crit Chance | near_eye | a big glass eye with a blue iris |
-| Spotting Scope | 2 | 2 | +10% damage to enemies beyond 350 | far_eye | a brass telescope |
-| Exit Wound | 3 | 1 | A critical shot goes through one more enemy **(code)** | back_of_head | a bent exhaust pipe |
-| Hollow Points | 4 | 2 | +0.25 Crit Multiplier (a crit is x2.5, then x3) | neck | a necklace of large cartridges |
-| Overkill | 5 | 1 | Damage a kill did not need goes to the nearest enemy within 250, at most 3 times **(code)** | shoulder_top | a short ship's cannon |
-
-**Bullseye**: +10% Crit Chance; critical hits deal 50% more, all others 30% less **(code**: NOT_CRITICAL**)**. Starts with Hand Cannon I.
-
-**Combination**: Long Rifle and Overkill: one shot and up to three more bugs. **Weak side**: crowds. **Repaired by**: Overkill, Exit Wound, Hand Cannon.
-
-**Needs code**: NOT_CRITICAL; one more pierce at launch when the snapshot is a crit; Overkill as an ON_KILL effect that deals the excess as an `echoed` hit, which never starts another Overkill.
 
 ## 10. Heavy blows
 
@@ -433,134 +405,287 @@ fire is skipped for now. Every number is a starting value.
 
 ---
 
-## General pieces
-
-They suit every build, so nobody's shop is empty. All of them exist.
-
-**Weapons**, for the first waves and for filling a rack:
-
-| weapon | why it stays |
-|---|---|
-| Bolt Driver, Patrol Carbine, Battle Rifle | the plain pistol, carbine and rifle |
-| Scatter Vent, Sawn Pipe | the plain shotguns, middle and short |
-| Claw Hammer, Machete, Garden Fork | plain melee: one target, a cut, three at once |
-| Laser Sight | never misses |
-
-**Items**:
-
-| tier | items |
-|---|---|
-| 1 | Scrap Plating, Machined Sights, Bent Antenna, Fridge Magnet, First Aid Kit, Lunch Money, Coupon Book, Overclock Chip |
-| 2 | Long Barrel, Belt Feed, Reinforced Chassis, Gyroscope, Leech Wire, Finishing Move, Crash Pad, Training Dummy |
-| 3 | Titan Plate, Magnum Load, Emergency Shield, Growth Serum, Display Case, Silver Tongue |
-| 4 | Extra Arm, Glass Cannon, Spare Core, Big Game License, Black Market Pass |
-| 5 | Phoenix Drive, Arsenal Harness |
-
-**Characters**: they change how one shops or plays, not what one hits with.
-
-| character | from | what it does |
-|---|---|---|
-| Standard Unit | old | The baseline. |
-| Lone Gun | changed | One weapon slot. That weapon deals twice the damage and shoots twice as fast. |
-| Collector | changed | +10% damage for every DIFFERENT weapon family, -20% damage to begin with. |
-| Bargain Bin | changed | Everything costs 25% less, and tiers 4 and 5 never turn up. |
-| Phoenix | old | 9 Max HP; survives a killing blow with full health once a wave. |
-| Prototype | changed | Each wave survived gives two random stats for good. Starts with 10% less damage. |
-
 ## Bridges
 
-Not judged against the rules for every build yet; they are made last.
+A bridge is a reason to leave a build half way, or to hold two of them: weaker than a pure
+piece for either side, stronger for whoever has both.
 
-A bridge is a reason to leave a build half way, or to hold two of them. It is weaker than a
-pure piece for either side and stronger for whoever has both.
+- An item carries the classes of BOTH builds in `tags`. The shop takes the best one held. Scrap has no class, so its bridges carry the other one alone.
+- A weapon carries both classes too, as Tri Core Cannon and Spike Knuckles do already.
+- Nothing here gives plain Attack Speed or Lifesteal.
 
 ### Weapons
 
-| weapon | from | joins | pace | what it does |
-|---|---|---|---|---|
-| Flame Turret | changed | machines, fire | 0.15 s | A turret that always lights. |
-| Tesla Post | old | machines, lightning | 1.05 s | A post that throws arcs. |
-| Blast SMG | old | rapid, explosions | 0.58 s | A quarter of its rounds explode. |
-| Magnum | old | precision, explosions | 1.3 s | What it kills blows up. |
-| Acid Squirter | old | poison, rapid | 0.8 s | Eats five points of armour with every splash. |
-| Meat Tenderizer | old | heavy, tank | 1.28 s | Softens the shell for everybody. |
-| Needle Pistol | new | bouncing, poison | 1.2 s | One bounce. Every hit has a 25% chance of a dose. |
-| Combat Shotgun | old | bleed, regeneration | 1.3 s | Opens them up and heals off the bleeding. |
-| Cornered Rat | old | regeneration, precision | 1.05 s | +100% below half health. |
+| weapon | from | classes | dmg I | every | range | grows with | piercing | its one effect | price | bench |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Needle Pistol | new | bouncy, chemical | 4 | 1.25 s | 540 | Ranged 30% | 0, one bounce | every hit has a 25% chance to leave one dose; crit 5% | 18 | 16.5 / 22.8 |
+| Magnum | changed | precision, explosive | 10 | 1.4 s | 540 | Ranged 60% | 0 | what it kills explodes: 60% of the damage, 110 radius (edge 60%); crit 20% | 20 | 10.0 / 15.4 |
+| Combat Shotgun | changed | bloody, medical | 3 x 4 | 1.4 s | 380, spread 14 | Ranged 20% | 0 | each pellet 20% to wound; 1% chance to heal 1 when hitting an enemy with bleed | 22 | 12.6 / 12.6 |
+| Flame Turret | changed | machine, fire, elemental | 3 x 3 | machine: 1.2 s | 270, spread 12 | Engineering 25% | 2 | two turrets, 12 s, one set down every 6 s; always lights | 22 | 7.5 / 16.8 |
+| Tesla Post | changed | machine, elemental | 4 | machine: 1.2 s | 380 | Engineering 35% | - | two posts, 12 s, one set down every 6 s; jumps to two more within 190 at 70% | 22 | 15.7 / 25.3 |
+
+- Magnum: the blast belongs to the weapon and has the `busy` guard, so what a blast kills does not explode. Needs `share` in blasts (Fire).
+- Both turrets: `share` 0 and `also: {"ENGINEERING": x}`, as every machine. Not Elemental Damage: a character with -40% of it would take a whole point off a 4.
+- The burn of the Flame Turret still grows with the player's Burn Damage, and Conductor and Grounding Rod reach the arcs of the Tesla Post.
+- **Needs**: no code of their own. Only the Needle Pistol has no picture: a slim pistol with a glass ampoule of green on top.
+
+**Second classes for weapons the builds bring already.** One word in `tags`, nothing else changes:
+
+| weapon | its build | add | why |
+|---|---|---|---|
+| Sledgehammer | explosive | heavy | a slow overhead blow that grows with Melee |
+| Grudge Hammer | guard | heavy | the same |
+| Stun Grenade | elemental | explosive | a blast of 140; Area Size is what it wants |
+| Mine Layer | swift | explosive | mines are explosions |
+| Throwing Knives | bloody | piercing | one piercing; Waxed Rounds and Railgun Coil work on it |
 
 ### Items
 
-| item | from | tier | copies | joins | what it does |
-|---|---|---|---|---|---|
-| Wet Wires | new | 2 | 1 | cold, lightning | Arcs deal 50% more to slowed enemies. **(code)** |
-| Thermal Shock | new | 3 | 1 | fire, cold | Lighting a slowed enemy explodes on it for 8 damage in a 120 radius. **(code)** |
-| Volatile Gas | new | 3 | 1 | poison, fire | A poisoned enemy that catches fire takes 2 damage for every dose, once every 3 s. **(code)** |
-| Whetted Edge | new | 3 | 1 | precision, bleed | A critical hit causes 2 bleed |
-| Overflowing Toxins | changed | 3 | 1 | poison, regeneration | +3% Poison Chance; +1 HP Regen for every 200 poisonings, up to +8 |
-| Red Harvest | new | 3 | 1 | bleed, tank | You have +5 Armor against enemies that bleed. **(code)** |
-| Hot Barrels | new | 2 | 2 | rapid, fire | One attack in 12 lights what it hits. **(code)** |
-| Rubber Bullets | new | 2 | 1 | bouncing, heavy | A hit after a bounce knocks back twice as far. **(code)** |
-| Live Wire | new | 3 | 1 | bouncing, lightning | Every bounce throws an arc at the nearest enemy: 2 damage + 50% Elemental Damage. **(code)** |
-| Fresh Point | new | 3 | 1 | bouncing, piercing | Every bounce gives the shot one piercing back. **(code)** |
-| Return Address | new | 4 | 1 | bouncing, explosions | The last hit of a shot that has bounced explodes for 6 damage in a 110 radius. **(code)** |
-| Smart Turrets | new | 3 | 1 | machines, precision | Machines gain all your Crit Chance and aim at the strongest enemy in reach. **(code)** |
-| Blast Plating | new | 3 | 1 | explosions, tank | Each hit you take: explode around you for 6 damage + 50% Armor. **(code)** |
-| Pressure Cooker | new | 3 | 1 | regeneration, explosions | Every 3 HP healed: explode around you for 15 damage in a 200 radius. **(code)** |
-| Burning Rubber | new | 3 | 1 | runner, fire | Leave a trail that lights whoever steps on it. **(code)** |
-| Momentum | new | 3 | 1 | runner, heavy | +1 Melee Damage for every 5% of extra Movement Speed, up to +8. **(code)** |
-| Iron Knuckles | new | 2 | 2 | fists, tank | +1 Melee Damage for every 4 Armor, up to +4 |
-| Berserk Circuit | old | 3 | 2 | regeneration, rapid | +4% Attack Speed for every 10% of HP missing |
-| Universal Doubler | old | 4 | 1 | every status | +10% Status Chance; 20% chance to apply x2 status stacks |
-| Diverse Effect | old | 1 | any | every status | +15% damage to targets with 2+ statuses |
+| item | from | tier | price | copies | tags | exact effect | needs | slot | looks like |
+|---|---|---|---|---|---|---|---|---|---|
+| Duct Tape | old | 1 | 14 | 1 | medical (joins Scrap) | Every 60 scrap pickups: heal 1 HP (up to 3 heals per wave) | nothing | hands, second layer on the feet | a roll of silver tape round each wrist, a strip round each shoe |
+| Iron Gauntlet | new | 2 | 30 | 1 | fist, guard | +1 Melee Damage for every 3 Armor, up to +4 | nothing | front_corner | a knight's plate gauntlet, clenched and standing on its cuff |
+| Battering Ram | new | 2 | 30 | 1 | heavy, swift | +1 Melee Damage for every 2 s on the move, up to +3 | nothing | forehead | an iron ram's head with curled horns, as on the end of a siege ram |
+| Ice Pack | new | 2 | 30 | 1 | cold, guard | Each hit you take: put 1 slow on enemies within 150 | nothing | temple | a blue rubber ice bag with a screw cap, on a strap |
+| Butcher's Apron | new, was Red Harvest | 2 | 30 | 1 | bloody, guard | You have +5 Armor against enemies with bleed | the effect of Weak Knees, with bleed and from 1 stack | core | a leather apron with a pocket and stains |
+| Diverse Effect | changed | 2 | 28 | 2 | fire, cold, chemical, bloody, elemental | +20% damage to targets with 2+ statuses | the `is_hit()` check (Cold) | forehead | a headband holding four glass vials: red, blue, green, yellow |
+| Fresh Point | new | 3 | 60 | 1 | bouncy, piercing | Every bounce gives the shot 1 piercing | **code**, 1 | back_of_head | a big brass pencil sharpener with a pencil in it |
+| Straight Razor | new, was Whetted Edge | 3 | 58 | 1 | precision, bloody | Critical hits cause 2 bleed | **code**, 2 | waist | a barber's belt pouch with an open razor |
+| Spark Plug | new | 3 | 60 | 1 | precision, elemental | Each critical hit: deal 3 damage + 40% Elemental Damage to the 2 nearest enemies | nothing | above_head | a large spark plug screwed into the lid, sparks jump at its tip (animated) |
+| Road Flares | new, was Burning Rubber | 3 | 58 | 1 | swift, fire | Every 12 steps: put 1 burn on enemies within 150 | nothing | rear_corner | a lit red road flare in a bracket (animated) |
+| Overflowing Toxins | changed | 3 | 62 | 1 | chemical, medical | +2% Poison Chance; +1 HP Regen for every 200 poisonings, up to +4 | nothing, 3 | shoulder_top | a round flask that boils over, green foam down its side |
+| Pressure Cooker | new | 3 | 60 | 1 | medical, explosive | Every 3 heals: explode around you for 12 damage in a 180 radius (edge 50%), no stat added | nothing | top_cover | the lid of a pressure cooker with its whistling valve, puffs (animated) |
+| Parking Meter | new | 3 | 58 | 1 | machine (joins Scrap) | +1 Engineering for every 40 scrap held, up to +4 | nothing | above_head | a parking meter, its post seated in the lid |
+| Universal Doubler | changed | 4 | 105 | 1 | chemical, bloody | 25% chance to apply x2 status stacks | nothing | far_eye | a jeweller's double loupe on a brass arm |
+
+How each is written:
+
+| item | effect |
+|---|---|
+| Duct Tape | as it is in content/old, plus `max_copies` 1 and the tag |
+| Iron Gauntlet | `EffectStatPerValue` STAT ARMOR, step 3, max_steps 4, MELEE_DAMAGE FLAT 1 |
+| Battering Ram | `EffectStatPerValue` MOVING_SECONDS, step 2, max_steps 3, MELEE_DAMAGE FLAT 1 |
+| Ice Pack | `EffectStatusOnEvent` HURT, slow, radius 150 |
+| Spark Plug | `EffectDamageOnEvent` CRIT, damage 3, ELEMENTAL_DAMAGE 0.4, targets 2, radius 400 |
+| Road Flares | `EffectStatusOnEvent` STEP, every 12, burn, radius 150. 12 steps are 4 s at 440 |
+| Overflowing Toxins | the second line is `EffectStatPerValue` COUNTER ENEMIES_POISONED, step 200, max_steps 4, HP_REGEN FLAT 1 |
+| Pressure Cooker | `EffectBlastOnEvent` HEAL, every 3; `damage_scaling` with a coefficient of 0 |
+| Parking Meter | `EffectStatPerValue` SCRAP_HELD, step 40, max_steps 4, ENGINEERING FLAT 1 |
+| Universal Doubler | the Status Chance line goes: only bleed, shock and corrode read it |
+
+1. A field on `ImpactEvent`, `pierce_after_bounce`, set by a small effect on ON_IMPACT and added to `pierce_left` in the bounce branch of `Projectile._hit`. It cannot raise `pierce_left` itself: the shot would then pierce instead of bouncing. A bounce off the player (Mirror Hull) gives none.
+2. A field on `EffectApplyStatusOnHit`, `only_critical`, and its wording. Base chance 100%, 2 stacks. Damage of status ticks is left out already.
+3. NOT `EffectStatPerCounter`, which the old item uses: that one has no ceiling.
+
+**Second classes for items the builds bring already.** One word in `tags`:
+
+| item | its build | add | why |
+|---|---|---|---|
+| Black Ice | cold | elemental | the shock grows with the Status Chance of that class |
+| Scrap Shrapnel | guard | explosive | an explosion for every hit taken; it makes "Blast Plating" needless |
+| Second Skin | fist | guard | up to +4 Armor |
+| Exit Wound | precision | piercing | one more enemy for a critical shot |
+| Mirror Plating | swift | explosive | an explosion for every dodge |
+| Static Soles | elemental | swift | paid by steps |
+| Feeding Frenzy | bloody | medical | every heal sets off what the other build has |
+| Golden Heart | (Scrap) | guard | Max HP for the Siege Gun |
 
 ### Characters
 
-| character | from | joins | what it does |
+20 Max HP and 440 Movement Speed unless it says otherwise. None needs code but for one word on a card.
+
+| character | from | joins | exact effect | starts with | look |
+|---|---|---|---|---|---|
+| Alchemist | changed | fire, cold, poison, bleed | Hits have a 20% base chance to cause 1 burn, slow, bleed or poison; +50% damage to targets with 2+ statuses; -25% damage (1.12 times together) | Tri Core Cannon I | a Renaissance scholar: wine red velvet cap with ear flaps, gold pince-nez, forked white beard, a belt of coloured flasks |
+| Trapper | new | cold, machines | Hits have a 25% base chance to cause 1 slow; +1 Engineering; -40% Melee, Ranged and Elemental Damage, which machines do not feel | Pocket Turret I | a raccoon hat with its striped tail, a buckskin coat with fringes, a steel trap on the belt |
+| Sapper | new | explosions, runner | Every 12 steps: explode where you stood for 10 damage + 50% Ranged Damage in a 130 radius, 1 s later; -30% Melee, Ranged and Elemental Damage | Mine Layer I | an army engineer: olive steel helmet with a net and leaves, black paint under the eyes, a reel of wire on the back |
+| Lightning Rod | new | tank, lightning | +3 Armor; Each hit you take: deal 5 damage + 100% Elemental Damage to the 3 nearest enemies; -25% Melee and Ranged Damage | Cattle Prod I | a great helm of copper gone green, a lightning rod on top, a cable down to the ground clamp on his shoe |
+| Tycoon | changed | scrap, tank | 15 Max HP; +1 Armor for every 25 scrap held, up to +8 | Port Gun I | a black silk top hat, white side whiskers, a black coat with a fur collar and a gold watch chain |
+
+- Alchemist: `EffectRandomStatusOnHit`, `EffectDamageVersusStatus` with a count of 2, `EffectConditionalDamage` ALWAYS. 20% shared by four is 5% for a dose. Shock is left out, so nobody is held still.
+- Trapper: a machine's hits are the player's, so the plain effect reaches them.
+- Sapper: `EffectBlastOnEvent` STEP, every 12, `fuse_time` 1.0, scaling RANGED_DAMAGE 0.5. `BlastData.describe` has to name the fuse: "after 1 s". That is the one word.
+- Lightning Rod: `EffectDamageOnEvent` HURT, targets 3. A hit that Armor takes whole counts too. Conductor and Grounding Rod reach it.
+- Tycoon against Hoarder: one turns the purse into Armor, the other into damage. `EffectStatPerValue` SCRAP_HELD, step 25, max_steps 8.
+
+### How each build is reached
+
+In brackets: only a second class on what is there already.
+
+| build | weapons | items | characters |
 |---|---|---|---|
-| Alchemist | changed | every status | +30% damage for every different status on the target. -40% damage to a target without any. **(code)** |
-| Trapper | new | cold, machines | Machines slow what they hit. -30% damage of everything held in the hand. **(code)** |
-| Sapper | new | explosions, runner | Leaves a mine behind for every 25 steps: 12 damage in a 130 radius. Weapons deal 30% less. **(code)** |
-| Vampire | new | bleed, regeneration | Loses 1 HP every 5 s. Every third kill of a bleeding enemy heals 1. **(code)** |
-| Gunsmith | new | rapid, precision | Attack Speed above +50% turns into Crit Chance, half for half. **(code)** |
-| Lightning Rod | new | tank, lightning | Each hit taken throws an arc at the 4 nearest enemies: 4 damage + 100% Elemental Damage. +4 Armor, -30% damage. |
-| Daredevil | changed | fists, regeneration | +8% damage for every 10% of HP missing. Healing stops at 70% of max HP. **(code)** |
-| Banker | old | scrap | -25% Currency Gain; 25% interest on scrap held after each wave (max 40). |
+| Bouncing | Needle Pistol (Tri Core Cannon, Spike Knuckles) | Fresh Point | |
+| Piercing | (Throwing Knives) | Fresh Point (Exit Wound) | |
+| Precision | Magnum | Straight Razor, Spark Plug (Exit Wound) | |
+| Heavy blows | (Sledgehammer, Grudge Hammer) | Battering Ram | |
+| Fists | (Spike Knuckles) | Iron Gauntlet (Second Skin) | |
+| Fire | Flame Turret | Road Flares, Diverse Effect | Alchemist |
+| Cold | | Ice Pack, Diverse Effect (Black Ice) | Alchemist, Trapper |
+| Poison | Needle Pistol | Overflowing Toxins, Universal Doubler, Diverse Effect | Alchemist |
+| Bleed | Combat Shotgun (Throwing Knives) | Straight Razor, Butcher's Apron, Universal Doubler, Diverse Effect | Alchemist |
+| Explosions | Magnum (Stun Grenade, Mine Layer, Sledgehammer) | Pressure Cooker (Scrap Shrapnel, Mirror Plating) | Sapper |
+| Lightning | Tesla Post (Tri Core Cannon, Stun Grenade) | Spark Plug, Diverse Effect (Black Ice, Static Soles) | Lightning Rod |
+| Tank | (Grudge Hammer) | Iron Gauntlet, Ice Pack, Butcher's Apron (Scrap Shrapnel, Second Skin, Golden Heart) | Lightning Rod, Tycoon |
+| Regeneration | Combat Shotgun | Overflowing Toxins, Pressure Cooker, Duct Tape (Feeding Frenzy) | |
+| Runner | (Mine Layer) | Battering Ram, Road Flares (Mirror Plating, Static Soles) | Sapper |
+| Scrap | | Duct Tape, Parking Meter (Golden Heart) | Tycoon |
+| Machines | Flame Turret, Tesla Post | Parking Meter | Trapper |
+
+### Checked against the dangers
+
+| meets | what happens | the guard |
+|---|---|---|
+| Fresh Point x Ricochet Kit x Clean Exit | each bounce is two hits instead of one, and kills are free | every shot hits an enemy once; the bounce off the player gives nothing; chance to keep a bounce stops at 80% |
+| Fresh Point x a lone boss | after a bounce the shot goes through the boss and out of the arena, and the bounces it had left are lost | none. It is the weak side of the item: it is for crowds |
+| Needle Pistol and Combat Shotgun x a chance on hit | two hits a shot, four pellets a shot | one bounce, four pellets, once in 1.25 and 1.4 s |
+| Combat Shotgun x Feeding Frenzy x Bloodletter | 1 + 2 + 1% on enemies with bleed; six shotguns land about 8 such hits a second, so 14 HP a wave | the most any bridge gives, and it takes three pieces. Look at it first when Bleed and Regeneration are played |
+| Pressure Cooker x Lifesteal x Living Battery | a blast heals, a heal feeds the blast | every 3rd heal only, and 20 victims at 1% are 0.2 heals: it dies out |
+| Overflowing Toxins x the medical items | +4 of the 12 points the build should end near | the ceiling, one copy |
+| Spark Plug x a critical build | six weapons at 25% are about one crit a second: 6 damage a second | it answers attacks and blasts, never its own arcs; one copy |
+| Road Flares x Dry Grass x Firestorm | 15 damage of fire each, every 4 s, to whoever is within 150 | one fire an enemy |
+| Parking Meter, Tycoon, Investor's Ledger, Golden Heart, Hoarder | one purse feeds five | ceilings of +4, +8, 12%, +10, 40%; a shopping trip empties all of them |
+| Iron Gauntlet x Shield Bash | Armor counts twice: at 12 Armor +9.6 and +1.2 | the ceiling of +4, of which that weapon takes 30% |
+
+## General pieces
+
+They suit every build, so nobody's shop is empty. They have no `tags`, weapons included: `gun`,
+`blade` and `rapid` stay with the old content.
+
+### Weapons
+
+| weapon | dmg I, old | dmg I | every | range, reach | grows with | piercing | what changes | price | bench |
+|---|---|---|---|---|---|---|---|---|---|
+| Bolt Driver | 10 | **9** | 1.15 s | 560 | Ranged 70% (was 125%) | 1 | crit 10% stays | 12 | 11.7 / 16.3 |
+| Patrol Carbine | 7 | **8** | **1.0 s** (was 0.85) | 620 | Ranged 70% (was 90%) | 0 | slower, a little harder | 14 | 16.6 / 17.6 |
+| Battle Rifle | 22 | **11** | 1.4 s | 700 | Ranged 80% (was 125%) | 1 | twice a pistol for its pace; crit 10% | 18 | 12.6 / 15.4 |
+| Scatter Vent | 5 x 6 | **4 x 5** | 1.5 s | 500, fades from 240 to 480 to 50% | Ranged 25% (was 105%) | 0 | one pellet less | 20 | 12.0 / 10.5 |
+| Sawn Pipe | 5 x 9 | **3 x 7** | 1.5 s | 300, spread 22 | Ranged 20% | 0 | no longer throws the shooter back | 16 | 10.5 / 9.0 |
+| Laser Sight | 6 | **7** | 1.0 s | 640 | Ranged 60% (was 90%) | 1 | a beam, never misses | 18 | 8.3 / 19.7 |
+| Claw Hammer | 8 | 8 | 1.18 s (delay 0.1) | overhead 175, **60** (was 92) | Melee 60% | - | every fourth blow deals x2, not x3 | 14 | 2.6 / 14.4 |
+| Machete | 5 x 2 | **7 x 2** | 1.85 s (delay 0.35) | cross cut 205, 35 | Melee 50% | - | a plain double cut: the +300% to enemies below 35% goes, it is an odd condition | 16 (was 20) | 2.5 / 18.4 |
+| Garden Fork | 7 | **10** | 1.45 s (delay 0.55) | thrust 200, 54 | Melee 60% | - | 7 was half of what the scale gives | 16 | 2.9 / 18.7 |
+
+"dmg I, old" is what the table holds now, after the melee step of the small scale.
+
+**The guns cannot change alone.** Waves 1 to 9 were tuned with the old ones. Real waves, four
+seeds, a bot that cannot die; bars = damage taken / Max HP:
+
+| wave | rack | bars | scrap | alive on average |
+|---|---|---|---|---|
+| 1 | Bolt Driver, old and new | 0.64, 0.64 | 30, 30 | 9.6, 9.6 |
+| 3 | three guns, old and new | 0.93, 1.19 | 94, 87 | 17, 20 |
+| 5 | five guns, old and new | 2.7, 3.5 | 174, 152 | 18, 27 |
+| 5 | five guns of bouncing and piercing, in the game | 3.0 | 164 | 21 |
+| 8 | six guns, old and new | 18, 37 | 222, 176 | 28, 44 |
+| 8 | six guns of bouncing and piercing, in the game | 34 | 175 | 39 |
+
+So the new general guns land where the settled ones are, which is right, and wave 8 is about
+twice as hard for either as for the old rack it was made for. A Battle Rifle of 14 and a sixth
+pellet did not help (30 bars). Do not make the guns stronger for it: look at waves 6 to 9 once
+the builds are in, and until then change these guns last.
+
+### Items
+
+Slots are chosen so that each holds something of another build. Not named: right as it is.
+
+| item | tier | price | copies | exact effect | slot | looks like |
+|---|---|---|---|---|---|---|
+| Scrap Plating | 1 | 12 | | +2 Max HP | chest_plate | a dented hubcap |
+| Machined Sights | 1 | 15 | | +1 Ranged Damage; -20% Spread Angle | near_eye | a ring sight with cross wires on a hinged arm |
+| Bent Antenna | 1 | 12 | | +40 Range | crown | a TV's rabbit ears, one of them bent |
+| Fridge Magnet | 1 | 10 | 3 | +50 Pickup Range | feet | a red horseshoe magnet on the toe of each shoe |
+| First Aid Kit | 1 | 14 | **1** | **Every 6 hits you take**: heal 1 HP | side_panel_torso | a green box with a white cross and a handle |
+| Lunch Money | 1 | 16 | **3** | Each wave survived: +4 scrap | waist | a tin lunch box hung on a belt |
+| Coupon Book | 1 | 18 | **2** | The first reroll of a visit is free | crown | a hat folded from a page of coupons |
+| Overclock Chip | 1 | 16 | **3** | **+6% Attack Speed**; -1 Max HP | top_cover | a processor's cooler with a turning fan (animated) |
+| Long Barrel | 2 | 30 | | +1 Ranged Damage; +70 Range | behind_head | a long gun barrel slung behind the head |
+| Belt Feed | 2 | 30 | **3** | **+8% Attack Speed** | shoulder_top | an olive ammunition box, its belt runs while shooting (animated) |
+| Reinforced Chassis | 2 | 28 | | +4 Max HP | leg_links | a pair of axle stands, one over each foot |
+| Gyroscope | 2 | 28 | | +5% Dodge | above_head | a toy gyroscope on its pin, spins (animated) |
+| Leech Wire | 2 | 32 | **2** | +0.5% Lifesteal | neck | red and black jump leads with crocodile clips |
+| Crash Pad | 2 | 28 | **2** | **Blocks the first 3 hits of a wave** | back_of_head | a striped pillow strapped on |
+| Training Dummy | 2 | 36 | **1** | Each wave survived: +1 Max HP for good, **up to 6 times** | visor | a fencing mask |
+| Titan Plate | 3 | 60 | 2 | +5 Armor; -5% Movement Speed | visor | a knight's steel visor |
+| Magnum Load | 3 | 62 | | +3 Ranged Damage; -5% Attack Speed | lower_face | one huge cartridge held in the mouth like a cigar |
+| Emergency Shield | 3 | 66 | **1** | Blocks one hit every 12 s | above_head | an open umbrella, its handle seated in the lid |
+| Growth Serum | 3 | 72 | **1** | as it is: one random stat a wave | crown | a seedling in a clay pot |
+| Display Case | 3 | 64 | **2** | +1 Shop Slots | top_cover | a glass dome with a gold gear under it |
+| Silver Tongue | 3 | 62 | **2** | Items cost 10% less | lower_face | a silver megaphone |
+| Extra Arm | 4 | 130 | **1** | +1 Weapon Slots; -2 Max HP | side_panel_torso | a third hand on a jointed arm |
+| Glass Cannon | 4 | 105 | **1** | **+25%** Melee, Ranged and Elemental Damage; **-25% Max HP** | shoulder_top | a small cannon of clear blue glass on wheels |
+| Spare Core | 4 | 120 | **1** | Survives a killing blow with 40% HP, once a run | back_of_head | a big brass wind-up key, turns (animated) |
+| Big Game License | 4 | 110 | **1** | **+25% damage** to enemies with 25+ max HP | neck | one great tooth on a leather cord |
+| Black Market Pass | 4 | 100 | **1** | +50% odds of tier 4 and above in the shop | far_eye | a black eye patch |
+| Phoenix Drive | 5 | 220 | **1** | Survives a killing blow with 50% HP, once a wave | behind_head | a wide fan of red and gold tail feathers |
+| Arsenal Harness | 5 | 220 | **1** | +2 Weapon Slots; **the Attack Speed goes** | chest_plate | a leather shoulder harness with a holster on each side |
+
+Why:
+
+- **First Aid Kit was the hole in the new scale.** Most hits are for 1, so 1 HP for every 3 hits gave back a third, two copies two thirds and three copies everything, for 42 scrap. A hit that Armor takes whole counts as well. One copy, every 6 hits, is about what 3 Armor do.
+- Crash Pad blocked 1 to 3 points for 28 scrap while Scrap Plating gives 2 for 12. Three hits are about 4 points.
+- Glass Cannon at +40% was a legendary's number. Arsenal Harness gave two weapons and +24% Attack Speed on top.
+- **Finishing Move leaves the list**: "enemies below 40% HP" is the kind of condition the user does not want. Tier 2 keeps seven.
+
+### Characters
+
+| character | exact effect | starts with | look |
+|---|---|---|---|
+| Standard Unit | none; the baseline | Bolt Driver I | the bare white robot, straight from the factory: a number on the chest, a tag on the ear |
+| Lone Gun | One weapon slot, and nothing adds another; +100% Melee, Ranged and Elemental Damage; **+60% Attack Speed; +3 Piercing** | Battle Rifle I (was Rail Spike) | a private eye: brown fedora, turned up collar of a trench coat, stubble |
+| Collector | -20% Melee, Ranged and Elemental Damage; **+8%** of each for every different weapon family, **up to +48%** | Bolt Driver I | a butterfly collector: pith helmet, round glasses, a net on the back |
+| Bargain Bin | Everything costs 25% less; no tier 4 and 5 in the shop | Claw Hammer I | a market trader: striped apron with price tags, paper cap, a pencil behind the ear |
+| Phoenix | **10 Max HP** (was 9); survives a killing blow with full health once a wave | Machete I | a golden beak and a crest of orange feathers, an ash grey body with glowing seams |
+| Prototype | **18 Max HP** (was 15); -10% Melee, Ranged and Elemental Damage; each wave survived: two random stats, as today | Bolt Driver I | bare unpainted steel, one panel open on coloured wires, black and yellow tape, two different eyes |
+
+- **Lone Gun was measured**, because multipliers do not save one gun from a crowd. A Battle Rifle of the tier the same scrap buys (II, III, IV), four seeds; bars and kills on waves 3, 5 and 8:
+
+| variant | wave 3 | wave 5 | wave 8 |
+|---|---|---|---|
+| an ordinary rack of new guns | 1.0, 126 | 3.2, 203 | 30, 172 |
+| +100% damage, +100% Attack Speed (the old proposal) | 1.9, 101 | 17.4, 144 | 26, 172 |
+| two slots, +80% damage, +20% Attack Speed | 2.8, 112 | 12.0, 160 | 27, 153 |
+| **+100% damage, +60% Attack Speed, +3 Piercing** | 0.7, 125 | 9.6, 203 | 15, 193 |
+
+  It was run with 14 damage on the rifle, not 11, so expect a little less. Wave 5 stays his hard one.
+- Lone Gun **needs a guard (code)**: Extra Arm would double him and the Arsenal Harness triple him. `EffectDampenStats` on WEAPON_SLOTS with 100% lost would take his own slot too, because it counts BASE. It has to leave BASE alone for that stat; Field Surgeon and Pinball do not notice.
+- Collector **needs one line**: DIFFERENT_WEAPONS counts tiers of one family as different, so two Bolt Drivers of tiers I and II pay twice. It has to compare families. Three `EffectStatPerValue`, max_steps 6.
+- Bargain Bin is data: `EffectTierOdds` from tier 4 with -100%. 4 shop slots (3 today). Merging to tier IV still works.
 
 ---
 
 ## Slots
 
-25 on the map. `ground` stays EMPTY on purpose: nothing worn can stand there without sliding or floating, which the user turned down. In brackets: what the game has already.
+New: b = bridge, g = general. `ground` stays empty.
 
-| slot | items | together |
-|---|---|---|
-| crown | Tin Bucket 1, Dry Grass 2, Storm Crown 5 | 3 |
-| rear_corner | Drip Feed 1, Grounding Rod 3 (Tracking Chip, Clean Exit) | 4 |
-| front_corner | Soldering Iron 1, Short Fuse 1 (Tracking Chip, Waxed Rounds) | 4 |
-| top_cover | Hot Coil 1, Frost Core 4, Assembly Line 5 | 3 |
-| forehead | Coin Slot 1, Direct Hit 2 (Dead End) | 3 |
-| temple | Sharp Blade 1, Domino 3, Overflow Valve 3 (Mirror Hull) | 4 |
-| near_eye | Glass Eye 1, Close Quarters 2, Compound Interest 4 | 3 |
-| far_eye | Spotting Scope 2 (Homing Core) | 2 |
-| visor | Second Skin 3, Black Ice 3, Terminal Dose 4 | 3 |
-| lower_face | Flash Point 3, Plague Vector 3, Feeding Frenzy 4 | 3 |
-| side_panel_head | Frost Vent 2, Bounty Board 2, Chain Detonator 3, Conductor 4 | 4 |
-| back_of_head | Nano Paste 2, Oil Can 2, Exit Wound 3 | 3 |
-| neck | Damp Rag 1, Hollow Points 4, One-Two 4 (Spare Spring) | 4 |
-| shoulder_top | Hydraulic Arm 2, Blueprint 4, Overkill 5 | 3 |
-| chest_plate | Pacemaker 2, Thorn Matrix 3, Mirror Plating 4, Golden Heart 5 | 4 |
-| core | Spare Parts 1, Pyrojoy 3, Investor's Ledger 3, Stim Pump 4 | 4 |
-| side_panel_torso | Whetstone 1, Leaky Canister 1, Flywheel 3 | 3 |
-| waist | Tow Cable 3, Title Belt 5 (Ricochet Kit, Railgun Coil) | 4 |
-| hands | Hand Wraps 1 | 1 |
-| leg_links | Weak Knees 2, Scrap Shrapnel 2, Sprint Spikes 2, Follow-Through 4 | 4 |
-| feet | Rubber Treads 1, Static Soles 2, Immovable 5 | 3 |
-| back | Dead Weight 5, Firestorm 5, Absolute Zero 5, Concentrate 5, Open Veins 5, Living Battery 5, Slipstream 5 | 7 |
-| behind_head | Arterial Spray 3, Juggernaut Frame 4, Singularity Core 5 (Mirror Hull) | 4 |
-| above_head | Aftershock 4 (Return Stroke), both on a mast seated in the lid | 2 |
+| slot | builds | added | together |
+|---|---|---|---|
+| crown | 3 | Bent Antenna g, Coupon Book g, Growth Serum g | 6 |
+| rear_corner | 4 | Road Flares b | 5 |
+| front_corner | 4 | Iron Gauntlet b | 5 |
+| top_cover | 3 | Pressure Cooker b, Overclock Chip g, Display Case g | 6 |
+| forehead | 3 | Battering Ram b, Diverse Effect b | 5 |
+| temple | 4 | Ice Pack b | 5 |
+| near_eye | 3 | Machined Sights g | 4 |
+| far_eye | 2 | Universal Doubler b, Black Market Pass g | 4 |
+| visor | 3 | Training Dummy g, Titan Plate g | 5 |
+| lower_face | 3 | Magnum Load g, Silver Tongue g | 5 |
+| side_panel_head | 4 | | 4 |
+| back_of_head | 3 | Fresh Point b, Crash Pad g, Spare Core g | 6 |
+| neck | 4 | Leech Wire g, Big Game License g | 6 |
+| shoulder_top | 3 | Overflowing Toxins b, Belt Feed g, Glass Cannon g | 6 |
+| chest_plate | 4 | Scrap Plating g, Arsenal Harness g | 6 |
+| core | 4 | Butcher's Apron b | 5 |
+| side_panel_torso | 3 | First Aid Kit g, Extra Arm g | 5 |
+| waist | 4 | Straight Razor b, Lunch Money g | 6 |
+| hands | 1 | Duct Tape b | 2 |
+| leg_links | 4 | Reinforced Chassis g | 5 |
+| feet | 3 | Fridge Magnet g | 4 |
+| back | 7 | | 7 |
+| behind_head | 4 | Long Barrel g, Phoenix Drive g | 6 |
+| above_head | 2 | Spark Plug b, Parking Meter b, Gyroscope g, Emergency Shield g | 6 |
 
-- No build has two items on one slot. The back is the fullest, but all seven are legendaries, and a run rarely holds two.
-- Best three to animate first: the fan (Absolute Zero), the wings (Slipstream), the flywheel. All three only turn or swing one part.
+- No bridge shares a slot with an item of either of its two builds.
+- Animate first: the gyroscope, the cooler's fan, the wind-up key. Each only turns one part.
 
 ## Dangers across builds
 
@@ -578,17 +703,16 @@ pure piece for either side and stronger for whoever has both.
 
 ## Order
 
-1. **Precision**: a handful of lines on top of the piercing fields.
-2. **Heavy blows**: brings the amplifier.
-3. **Fists**: nearly all data.
-4. **Fire**: `share` reaches blasts here; needed by six later builds.
-5. **Cold**: small, uses the same breath and patch.
-6. **Poison**: brings the passing on of stacks.
-7. **Bleed**: then needs no code of its own.
-8. **Explosions**: blasts are right by now.
-9. **Lightning**: the pause between shocks, then its second user Black Ice can be switched on.
-10. **Tank**, 11. **Runner**, 12. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
-13. **Regeneration**: needs the amplifier and `also` in blasts.
-14. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Heavy blows**: brings the amplifier.
+2. **Fists**: nearly all data.
+3. **Fire**: `share` reaches blasts here; needed by six later builds.
+4. **Cold**: small, uses the same breath and patch.
+5. **Poison**: brings the passing on of stacks.
+6. **Bleed**: then needs no code of its own.
+7. **Explosions**: blasts are right by now.
+8. **Lightning**: the pause between shocks, then its second user Black Ice can be switched on.
+9. **Tank**, 10. **Runner**, 11. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
+12. **Regeneration**: needs the amplifier and `also` in blasts.
+13. **Machines**: two stats and most new behaviour. Then the bridges.
 
-Black Ice waits for step 9 or brings the shock pause forward.
+Black Ice waits for step 8 or brings the shock pause forward.
