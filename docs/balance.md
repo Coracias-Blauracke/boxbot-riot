@@ -176,6 +176,10 @@ bodies; blades by the `hunt` bot:
 | Grudge Hammer | 27 | 203 |
 | Siege Gun | 28 | 132 |
 | Port Gun | 33 | 110 |
+| Mine Layer | 21 | 179 |
+| Scythe Arm | 30 | 219 |
+| Rear Guard | 40 | 155 |
+| Kinetic Rifle | 46 | 126 |
 | three Frost Sprayers and three Icicle Rifles | 25 | 158 |
 
 Slowing alone saves little health, because a player outruns everybody anyway. Six Carom Pistols on
@@ -195,6 +199,8 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 | Pyromaniac | Dragon Breath | 0.32 | 47 |
 | Porcupine | Shield Bash | 0.38 | 50 |
 | Pyromaniac | Flare Gun, too slow for a crowd alone | 1.81 | 22 |
+| Marathoner | Mine Layer | 0.39 | 38 |
+| Marathoner | Kinetic Rifle, one bug at a time | 2.58 | 25 |
 | Wrecker | Baseball Bat | 0.47 | 50 |
 | Standard Unit | Bolt Driver | 0.51 | 45 |
 | Brawler | Brass Knuckles | 0.64 | 50 |
@@ -237,6 +243,10 @@ the build at its limit and the class, without the legendary:
 | tank | Grudge Hammer | 2.7 | 13.5 | 2.4 | 11.5 |
 | tank | Siege Gun | 14.6 | 14.4 | 8.7 | 8.9 |
 | tank | Port Gun | 25.2 | not in 30 s | 11.0 | 9.3 |
+| runner | Scythe Arm | 2.0 | 19.2 | 2.2 | 14.8 |
+| runner | Mine Layer | 11.5 | 19.1 | 10.7 | 17.1 |
+| runner | Rear Guard | 14.4 | 12.8 | 10.1 | 12.5 |
+| runner | Kinetic Rifle | 16.9 | 13.9 | 9.1 | 10.4 |
 
 A Demolitionist with the full set and Sticky Charges loses 4.4 bars on wave 8 and kills 235 of 249,
 a Tesla with Tesla Rifles 5.9 and 234. Against 30 armored bugs Grounding Rod gives six Tesla Rifles
@@ -247,6 +257,9 @@ of every other item, by the bot that never moves: 7.4 bars on wave 8 and 9.8 on 
 Immovable 2.9 and 4.4. Moving into the bugs costs 5.8 on wave 8. In those runs what the items deal
 back kills more than the weapons: the same set with one Bolt Driver clears 45 bugs in 3 s. With two
 copies of every item and thorns of the whole Armor it was 1.3 bars, and a boss died in 5 s.
+
+**Speed is no shield.** Six Kinetic Rifles on wave 8 lose 46 bars, with three Rubber Treads 43. A
+Marathoner with the whole set and Slipstream loses 28 of his smaller bars.
 
 ## Open: a little more health for the crowd
 

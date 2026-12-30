@@ -91,6 +91,8 @@ func _initialize() -> void:
 	_test_the_explosions_build()
 	_test_the_lightning_build()
 	_test_the_tank_build()
+	_test_the_runner_build()
+	_test_a_dodge_is_answered()
 	_test_a_weapon_answers_a_hit_on_its_holder()
 	_test_arcs_are_counted()
 	_test_an_explosion_goes_off_again()
@@ -1679,6 +1681,104 @@ func _test_a_weapon_answers_a_hit_on_its_holder() -> void:
 	_check("a hammer put down hears nothing", second.stats.get_stat(S.MELEE_DAMAGE), 13.0)
 	_check("the one still held does", hammer.stats.get_stat(S.MELEE_DAMAGE), 15.0)
 
+# --- runner --------------------------------------------------------------------
+
+## Family: [damage, pace, share of its own stat, piercing].
+const RUNNER_WEAPONS := {
+	"kinetic_rifle": [5, 1.2, 0.4, 0], "rear_guard": [8, 1.1, 0.6, 0],
+	"mine_layer": [10, 2.2, 0.4, 0], "scythe_arm": [9, 0.8, 0.4, 0],
+}
+
+## Seconds of combat in which `holder` moves at 100 a second, or stands.
+func _run_for(holder: EntityModel, seconds: float, moves: bool = true) -> void:
+	for i in roundi(seconds / 0.1):
+		if moves:
+			holder.world_position += Vector2(10.0, 0.0)
+		var tick := TickEvent.new()
+		tick.in_combat = true
+		tick.delta = 0.1
+		holder.notify(Hooks.Hook.ON_TICK, tick)
+
+## The items, class, weapons and character of the runner build, as authored.
+func _test_the_runner_build() -> void:
+	const S := StatTypes.Stat
+	_check_families(RUNNER_WEAPONS, [&"swift"])
+	var damage_at := func(id: String, speed: float) -> float:
+		var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+		holder.stats.add_modifier(S.MOVEMENT_SPEED, StatTypes.Modifier.BASE, speed, &"legs")
+		var weapon := _weapon_from(_family(id, 1))
+		weapon.set_wielder(holder)
+		return weapon._base_damage(holder, _family(id, 1).own_damage_type(), _family(id, 1))
+	_check("Kinetic Rifle at 440", damage_at.call("kinetic_rifle", 440.0), 12.92)
+	_check("and at 500", damage_at.call("kinetic_rifle", 500.0), 14.0)
+	_check("Scythe Arm at 440", damage_at.call("scythe_arm", 440.0), 13.4)
+	_check("Scythe Arm: as hard on the last one it cuts as on the first", _family("scythe_arm", 1).melee_combo[0].cleave_retained, 1.0)
+	_check("a mine waits", _family("mine_layer", 1).projectile.rest_time, 12.0)
+
+	var treads := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	treads.stats.add_modifier(S.MOVEMENT_SPEED, StatTypes.Modifier.BASE, 440.0, &"legs")
+	treads.add_item(_item("rubber_treads"))
+	_check("Rubber Treads", treads.stats.get_stat(S.MOVEMENT_SPEED), 453.2)
+
+	var wheel := _body_with("flywheel")
+	_run_for(wheel, 3.2)
+	_check("Flywheel after three seconds", wheel.stats.get_stat(S.ATTACK_SPEED), 1.06)
+	_run_for(wheel, 9.0)
+	_check("and at its most", wheel.stats.get_stat(S.ATTACK_SPEED), 1.12)
+	_run_for(wheel, 0.1, false)
+	_check("lost on stopping", wheel.stats.get_stat(S.ATTACK_SPEED), 1.0)
+
+	var wings := _body_with("slipstream")
+	_check("Slipstream costs armor", wings.stats.get_stat(S.ARMOR), -5.0)
+	_check("and gives nothing at rest", wings.stats.get_stat(S.DODGE), 0.0)
+	_run_for(wings, 1.2)
+	_check("a second on the move: dodge", wings.stats.get_stat(S.DODGE), 0.12)
+	_check("and attack speed", wings.stats.get_stat(S.ATTACK_SPEED), 1.15)
+
+	var speed := [1.0, 1.02, 1.02, 1.04, 1.04, 1.06]
+	var dodge := [0.0, 0.0, 0.03, 0.03, 0.06, 0.06]
+	for i in 6:
+		var rack := _rack_of("rear_guard", i + 1)
+		rack.stats.add_modifier(S.MOVEMENT_SPEED, StatTypes.Modifier.BASE, 100.0, &"legs")
+		_check("%d swift weapons: speed" % (i + 1), rack.stats.get_stat(S.MOVEMENT_SPEED), 100.0 * speed[i])
+		_check("%d swift weapons: dodge" % (i + 1), rack.stats.get_stat(S.DODGE), dodge[i])
+
+	var chassis := load("res://content/characters/marathoner.tres") as CharacterData
+	var runner := EntityModel.new(chassis)
+	_check_bool("Marathoner starts with what hits more than one", chassis.starting_weapons == [_family("mine_layer", 1)], true)
+	_check("16 HP", runner.get_max_hp(), 16.0)
+	_check("slow while standing", runner.stats.get_stat(S.ATTACK_SPEED), 0.85)
+	_run_for(runner, 12.0)
+	_check("fast after a run", runner.stats.get_stat(S.ATTACK_SPEED), 1.17)
+
+## Through a real hit: what answers a dodge was never told of one.
+func _test_a_dodge_is_answered() -> void:
+	const S := StatTypes.Stat
+	var holder := _body_with("sprint_spikes")
+	holder.add_item(_item("mirror_plating"))
+	holder.stats.add_modifier(S.DODGE, StatTypes.Modifier.FLAT, -1.0, &"never")
+	holder.stats.add_modifier(S.ELEMENTAL_DAMAGE, StatTypes.Modifier.FLAT, 50.0, &"test")
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+	var census := _field([holder, bug])
+	var bite := func() -> bool:
+		var event := DamageEvent.new()
+		event.source = bug
+		event.amount = 1.0
+		holder.apply_damage(event)
+		return event.dodged
+	bite.call()
+	_check("a hit that lands answers nothing", bug.current_hp, 100.0)
+	holder.stats.remove_all_from_source(&"never")
+	holder.stats.add_modifier(S.DODGE, StatTypes.Modifier.FLAT, 1.0, &"mostly")
+	for i in 50:
+		if bite.call():
+			break
+	_check("Mirror Plating: 10 damage and no share of a stat", bug.current_hp, 90.0)
+	_check("Sprint Spikes: faster for a while", holder.stats.get_stat(S.ATTACK_SPEED), 1.12)
+	_run_for(holder, 3.2)
+	_check("and then no more", holder.stats.get_stat(S.ATTACK_SPEED), 1.0)
+	_check_int("both live", census.count_alive(), 2)
+
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:
 	var burn := load("res://content/statuses/burn.tres") as StatusEffect
@@ -1733,7 +1833,7 @@ func _test_which_shots_can_turn_back() -> void:
 	for id: String in ["bug_bazooka", "flak_cannon", "scatter_vent"]:
 		_check_bool("%s can" % id, (load("res://content/old/weapons/%s_1.tres" % id) as WeaponData).projectile.can_turn_back(), true)
 	for id: String in ["grenade_tosser", "mine_layer", "seeker_missile"]:
-		_check_bool("%s cannot" % id, (load("res://content/old/weapons/%s_1.tres" % id) as WeaponData).projectile.can_turn_back(), false)
+		_check_bool("%s cannot" % id, (load(ShopEntryData.path_of("weapons", id + "_1")) as WeaponData).projectile.can_turn_back(), false)
 
 ## A standing target in front of a player who fires nothing alone.
 func _range_with(items: Array[String]) -> Character:

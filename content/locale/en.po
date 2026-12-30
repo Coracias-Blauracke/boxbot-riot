@@ -422,6 +422,9 @@ msgstr "Precision"
 msgid "CLASS_RAPID"
 msgstr "Rapid"
 
+msgid "CLASS_SWIFT"
+msgstr "Swift"
+
 msgid "ENEMY_ARCHBACK"
 msgstr "Archback"
 
@@ -1127,6 +1130,12 @@ msgstr "Conductor"
 msgid "ITEM_IMMOVABLE"
 msgstr "Immovable"
 
+msgid "ITEM_SPRINT_SPIKES"
+msgstr "Sprint Spikes"
+
+msgid "ITEM_SLIPSTREAM"
+msgstr "Slipstream"
+
 msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
 
@@ -1534,18 +1543,6 @@ msgstr "Double Barrel II"
 
 msgid "WEAPON_DOUBLE_BARREL_I"
 msgstr "Double Barrel I"
-
-msgid "WEAPON_REAR_GUARD_IV"
-msgstr "Rear Guard IV"
-
-msgid "WEAPON_REAR_GUARD_III"
-msgstr "Rear Guard III"
-
-msgid "WEAPON_REAR_GUARD_II"
-msgstr "Rear Guard II"
-
-msgid "WEAPON_REAR_GUARD_I"
-msgstr "Rear Guard I"
 
 msgid "WEAPON_WIDE_LOAD_IV"
 msgstr "Wide Load IV"
@@ -2435,6 +2432,57 @@ msgstr "Grudge Hammer II"
 msgid "WEAPON_GRUDGE_HAMMER_I"
 msgstr "Grudge Hammer I"
 
+msgid "WEAPON_KINETIC_RIFLE_IV"
+msgstr "Kinetic Rifle IV"
+
+msgid "WEAPON_KINETIC_RIFLE_III"
+msgstr "Kinetic Rifle III"
+
+msgid "WEAPON_KINETIC_RIFLE_II"
+msgstr "Kinetic Rifle II"
+
+msgid "WEAPON_KINETIC_RIFLE_I"
+msgstr "Kinetic Rifle I"
+
+msgid "WEAPON_REAR_GUARD_IV"
+msgstr "Rear Guard IV"
+
+msgid "WEAPON_REAR_GUARD_III"
+msgstr "Rear Guard III"
+
+msgid "WEAPON_REAR_GUARD_II"
+msgstr "Rear Guard II"
+
+msgid "WEAPON_REAR_GUARD_I"
+msgstr "Rear Guard I"
+
+msgid "PROJ_MINE_LAYER_SHOT"
+msgstr "Mine Layer Shot"
+
+msgid "WEAPON_MINE_LAYER_IV"
+msgstr "Mine Layer IV"
+
+msgid "WEAPON_MINE_LAYER_III"
+msgstr "Mine Layer III"
+
+msgid "WEAPON_MINE_LAYER_II"
+msgstr "Mine Layer II"
+
+msgid "WEAPON_MINE_LAYER_I"
+msgstr "Mine Layer I"
+
+msgid "WEAPON_SCYTHE_ARM_IV"
+msgstr "Scythe Arm IV"
+
+msgid "WEAPON_SCYTHE_ARM_III"
+msgstr "Scythe Arm III"
+
+msgid "WEAPON_SCYTHE_ARM_II"
+msgstr "Scythe Arm II"
+
+msgid "WEAPON_SCYTHE_ARM_I"
+msgstr "Scythe Arm I"
+
 msgid "PROJ_BUG_BAZOOKA_SHOT"
 msgstr "Bug Bazooka Shot"
 
@@ -2464,21 +2512,6 @@ msgstr "Grenade Tosser II"
 
 msgid "WEAPON_GRENADE_TOSSER_I"
 msgstr "Grenade Tosser I"
-
-msgid "PROJ_MINE_LAYER_SHOT"
-msgstr "Mine Layer Shot"
-
-msgid "WEAPON_MINE_LAYER_IV"
-msgstr "Mine Layer IV"
-
-msgid "WEAPON_MINE_LAYER_III"
-msgstr "Mine Layer III"
-
-msgid "WEAPON_MINE_LAYER_II"
-msgstr "Mine Layer II"
-
-msgid "WEAPON_MINE_LAYER_I"
-msgstr "Mine Layer I"
 
 msgid "PROJ_AUTO_GRENADIER_SHOT"
 msgstr "Auto Grenadier Shot"
@@ -2780,18 +2813,6 @@ msgstr "Machete II"
 msgid "WEAPON_MACHETE_I"
 msgstr "Machete I"
 
-msgid "WEAPON_SCYTHE_ARM_IV"
-msgstr "Scythe Arm IV"
-
-msgid "WEAPON_SCYTHE_ARM_III"
-msgstr "Scythe Arm III"
-
-msgid "WEAPON_SCYTHE_ARM_II"
-msgstr "Scythe Arm II"
-
-msgid "WEAPON_SCYTHE_ARM_I"
-msgstr "Scythe Arm I"
-
 msgid "WEAPON_HEDGE_TRIMMER_IV"
 msgstr "Hedge Trimmer IV"
 
@@ -2905,18 +2926,6 @@ msgstr "Tip Jar Pistol II"
 
 msgid "WEAPON_TIP_JAR_PISTOL_I"
 msgstr "Tip Jar Pistol I"
-
-msgid "WEAPON_KINETIC_RIFLE_IV"
-msgstr "Kinetic Rifle IV"
-
-msgid "WEAPON_KINETIC_RIFLE_III"
-msgstr "Kinetic Rifle III"
-
-msgid "WEAPON_KINETIC_RIFLE_II"
-msgstr "Kinetic Rifle II"
-
-msgid "WEAPON_KINETIC_RIFLE_I"
-msgstr "Kinetic Rifle I"
 
 msgid "WEAPON_SHOW_OFF_IV"
 msgstr "Show Off IV"

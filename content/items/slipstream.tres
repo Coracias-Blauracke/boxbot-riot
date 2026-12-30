@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_stat_per_value.gd" id="effect_stat_per_value"]
+[ext_resource type="Resource" path="res://content/item_looks/slipstream_back.tres" id="slipstream_back"]
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("stat_modifier")
+stat = 3
+modifier_type = 1
+value = -5.0
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_stat_per_value")
+source = 12
+step = 1.0
+max_steps = 1
+stat = 4
+modifier_type = 1
+value_per_step = 0.12
+
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("effect_stat_per_value")
+source = 12
+step = 1.0
+max_steps = 1
+stat = 8
+modifier_type = 2
+value_per_step = 0.15
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+tags = Array[StringName]([&"swift"])
+static_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1")])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1"), SubResource("effect_2")])
+display_key = "ITEM_SLIPSTREAM"
+tier = 5
+base_price = 200
+worn = Array[ExtResource("appearance_layer")]([ExtResource("slipstream_back")])

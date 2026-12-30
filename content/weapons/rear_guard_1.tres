@@ -12,12 +12,12 @@
 [ext_resource type="Script" path="res://core/weapons/spread_ring.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_11"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_12"]
-[ext_resource type="Resource" path="res://content/old/weapons/rear_guard_4.tres" id="ext_13"]
+[ext_resource type="Resource" path="res://content/weapons/rear_guard_2.tres" id="ext_13"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 6
-value = 19.0
+value = 8.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -36,11 +36,11 @@ value = 3.0
 
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_3")
-coefficient = 1.2
+coefficient = 0.6
 
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_4")
-base_interval = 0.86
+base_interval = 1.1
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_10")
@@ -56,14 +56,13 @@ spread = SubResource("sub_7")
 targeting = SubResource("sub_8")
 projectile = ExtResource("ext_8")
 upgrades_into = ExtResource("ext_13")
-tags = Array[StringName]([&"gun"])
+tags = Array[StringName]([&"swift"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_5")])
 look = ExtResource("ext_6")
 kick = 11.0
 shot_size = 0.74
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4")])
-display_key = "WEAPON_REAR_GUARD_III"
+display_key = "WEAPON_REAR_GUARD_I"
 icon = ExtResource("ext_1")
-tier = 3
-base_price = 68
+base_price = 14

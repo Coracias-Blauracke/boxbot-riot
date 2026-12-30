@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="Script" path="res://core/data/character_data.gd" id="character_data"]
+[ext_resource type="Resource" path="res://content/appearances/marathoner.tres" id="appearance"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/effects/library/effect_stat_per_value.gd" id="effect_stat_per_value"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="weapon_data"]
+[ext_resource type="Resource" path="res://content/weapons/mine_layer_1.tres" id="mine_layer_1"]
+
+[sub_resource type="Resource" id="stat_modifier_1"]
+script = ExtResource("stat_modifier")
+stat = 0
+modifier_type = 0
+value = 16.0
+
+[sub_resource type="Resource" id="stat_modifier_2"]
+script = ExtResource("stat_modifier")
+stat = 14
+modifier_type = 0
+value = 440.0
+
+[sub_resource type="Resource" id="stat_modifier_3"]
+script = ExtResource("stat_modifier")
+stat = 8
+modifier_type = 2
+value = -0.15
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_stat_per_value")
+source = 12
+step = 1.0
+max_steps = 8
+stat = 8
+modifier_type = 2
+value_per_step = 0.04
+
+[resource]
+script = ExtResource("character_data")
+display_key = "CHAR_MARATHONER"
+description_key = "CHAR_MARATHONER_DESC"
+collider_radius = 24.0
+visual_radius = 32.0
+appearance = ExtResource("appearance")
+base_stats = Array[ExtResource("stat_modifier")]([SubResource("stat_modifier_1"), SubResource("stat_modifier_2"), SubResource("stat_modifier_3")])
+innate_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+weapon_slots = 6
+shop_slots = 4
+starting_weapons = Array[ExtResource("weapon_data")]([ExtResource("mine_layer_1")])

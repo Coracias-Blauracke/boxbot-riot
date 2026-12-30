@@ -4478,7 +4478,7 @@ func _test_robot_base_layers() -> void:
 
 func _test_characters_with_a_look_of_their_own() -> void:
 	var base := load("res://content/appearances/robot_base.tres") as AppearanceData
-	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac", "frostbite", "toxicologist", "bloodletter", "demolitionist", "tesla", "porcupine"]:
+	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac", "frostbite", "toxicologist", "bloodletter", "demolitionist", "tesla", "porcupine", "marathoner"]:
 		var character := load("res://content/characters/%s.tres" % id) as CharacterData
 		var look := character.appearance
 		_check_bool("%s has a head and a torso of its own" % id,
@@ -4557,6 +4557,7 @@ func _test_the_items_of_finished_builds_have_a_look() -> void:
 		"short_fuse", "direct_hit", "chain_detonator", "aftershock", "singularity_core",
 		"soldering_iron", "static_soles", "grounding_rod", "conductor", "storm_crown",
 		"tin_bucket", "scrap_shrapnel", "thorn_matrix", "juggernaut_frame", "immovable",
+		"rubber_treads", "sprint_spikes", "flywheel", "mirror_plating", "slipstream",
 	]:
 		var item := load("res://content/items/%s.tres" % id) as ItemData
 		_check_bool("%s shows on the robot" % id, item.worn.is_empty(), false)

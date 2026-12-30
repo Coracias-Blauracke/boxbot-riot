@@ -39,7 +39,7 @@ fire is skipped for now. Every number is a starting value.
 | `DamageEvent.pierced` (enemies passed before this one) and `pierces_left` (-1 for what is no shot); conditions PIERCED, FIRST_HIT and NOT_CRITICAL in `EffectConditionalDamage`; a blow's shot straight ahead (`throw_ahead`) | in the game | bridges |
 | `DamageEvent.is_blow()`, struck by hand and no shot; condition MELEE_BLOW | in the game | bridges |
 | Condition NOT_BLAST and `DamageEvent.from_blast`; hook ON_BLAST | in the game | |
-| `share` and `also` reach blasts (builder) | in the game | Runner, Machines, Regeneration |
+| `share` and `also` reach blasts (builder) | in the game | Machines, Regeneration |
 | `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | bridges |
 | `EffectPassStatusOnKill` {status, share, most, radius}; `EffectArmorVersusStatus`; points for every stack in `EffectDamageVersusStatus` | in the game | bridges |
 | Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | Regeneration |
@@ -76,33 +76,6 @@ fire is skipped for now. Every number is a starting value.
 **Combination**: Overflow Valve, Stim Pump and Living Battery: a heartbeat that hits. **Weak side**: nothing happens at full health. **Repaired by**: Overflow Valve.
 
 **Needs code**: ON_HEAL passed on to weapons (see Tank); a flag on HealEvent so ON_HEAL fires with `applied` 0; HP_REGEN into the strike (`also` in blasts).
-
-## 15. Runner
-
-**How it plays.** Never stands. Shoots behind itself and leaves things on the floor.
-
-**Class `swift`** (new): 2: +1% Movement Speed; 3: +2% Dodge; 4: +1% Movement Speed; 5: +2% Dodge; 6: +1% of both.
-
-| weapon | from | dmg I | every | range | grows with | its one effect | bench |
-|---|---|---|---|---|---|---|---|
-| Kinetic Rifle | changed | 5 | 1.2 s | 600 | Movement Speed 1.8%, Ranged 40% | 13 damage at 440 speed; no piercing | 15.6 / 12.0 |
-| Rear Guard | changed | 8 | 1.1 s | 520 | Ranged 60% | one forwards, one backwards | 12.5 / 13.6 |
-| Mine Layer | changed | 10 | 2.2 s | 220 | Ranged 40% | mines, blast 120, wait 12 s | 8.8 / 16.0 |
-| Scythe Arm | changed | 9 | 1.8 s (delay 0.8) | sweep 230, 55 | Movement Speed 1%, Melee 40% | a wide cut in passing; no cleave bonus | 2.0 / 18.1 |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Rubber Treads | 1 | 3 | +2% Movement Speed | feet | small caterpillar tracks that run (animated) |
-| Sprint Spikes | 2 | 2 | +2% Dodge; Each dodge: +12% Attack Speed for 3 s | leg_links | running blades strapped to the legs |
-| Flywheel | 3 | 1 | +2% Attack Speed for every 1 s on the move, up to +12% | side_panel_torso | a spoked flywheel that spins with speed (animated) |
-| Mirror Plating | 4 | 1 | +5% Dodge; Each dodge: explode around you for 10 damage in a 150 radius, no stat added | chest_plate | a polished chrome breastplate |
-| Slipstream | 5 | 1 | After 1 s on the move: +12% Dodge and +15% Melee, Ranged and Elemental Damage; -5 Armor | back | **mechanical wings**, beat while running (animated) |
-
-**Marathoner**: -15% Attack Speed; +4% Attack Speed for every 1 s on the move, up to +32%, lost on stopping; 16 Max HP. Starts with Kinetic Rifle I.
-
-**Combination**: Mirror Plating and Slipstream: running through a pack is an attack. **Weak side**: stopping, and corners. **Repaired by**: Sprint Spikes and dodge.
-
-**Needs code**: nothing. Slipstream is four `EffectStatPerValue` with one step.
 
 ## 16. Scrap
 
@@ -440,7 +413,6 @@ New: b = bridge, g = general. `ground` stays empty.
 | what meets | why it runs away | the guard |
 |---|---|---|
 | any "chance on hit" x pellets, breaths, piercing, bounces, arcs | the chance is rolled for every hit: a Scatter Vent rolls six times a shot | item chances of 3 to 10%, characters 20 to 40%, no streams at all |
-| Elemental Damage x item explosions | an empty `damage_scaling` means 100% of it | coefficient 0 on Mirror Plating |
 | Piercing x Bouncing | pierces are used first, then the shot bounces with a clean list | a bounce ends Return Stroke; watch Ricochet Kit with Skewer |
 | Piercing x Overkill x crit | each enemy passed may start its own chain | Overkill's hits are `echoed`; three at most |
 | Shock from three builds | six weapons hold a boss for ever | in the game: 2 s without shock after each |
@@ -450,6 +422,6 @@ New: b = bridge, g = general. `ground` stays empty.
 
 ## Order
 
-1. **Runner**, 2. **Scrap**: data only. Good to fill in whenever code is stuck.
-3. **Regeneration**: needs `also` in blasts.
-4. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Scrap**: data only.
+2. **Regeneration**: needs `also` in blasts.
+3. **Machines**: two stats and most new behaviour. Then the bridges.

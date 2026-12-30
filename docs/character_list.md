@@ -67,7 +67,7 @@ commit.
 | Berserker | 19 Max HP; 450 Movement Speed; -4 Armor; Each kill: +3% Attack Speed for 4s, up to 25 times | Serrated Drill I |
 | Cockroach | 16 Max HP; 460 Movement Speed; +5% Dodge for every 3s without being hurt, up to +50% Dodge | Rivet Repeater I |
 | Crash Dummy | 30 Max HP; 420 Movement Speed; -20% Attack Speed; Each hit you take: +8% Attack Speed for the wave, up to 12 times | Scatter Vent I |
-| Marathoner | 16 Max HP; 480 Movement Speed; -25% Attack Speed; +10% Attack Speed for every 1s on the move, up to +80% Attack Speed | Rivet Repeater I |
+| **Marathoner** | 16 Max HP; 440 Movement Speed; -15% Attack Speed; +4% Attack Speed for every 1s on the move, up to +32% Attack Speed | Mine Layer I |
 | Late Shift | 22 Max HP; 430 Movement Speed; -30% Attack Speed; +8% Attack Speed for every 5s of the wave | Bolt Driver I |
 | Prototype | 15 Max HP; 430 Movement Speed; -10% Melee Damage; -10% Ranged Damage; -10% Elemental Damage; Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +1 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance; Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +1 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance | Bolt Driver I |
 | Mercenary | 20 Max HP; 440 Movement Speed; Every 8 kills: +1 scrap; Items cost 25% more | Bolt Driver I |

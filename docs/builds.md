@@ -744,3 +744,55 @@ back (Juggernaut Frame), concrete blocks for shoes (Immovable).
 | character | what it does | state |
 |---|---|---|
 | Porcupine | +3 Armor; each hit taken deals 4 damage and half of Armor to the attacker; -30% to all damage stats | in game |
+
+## 13. Runner
+
+Never stands. Shoots behind itself and leaves things on the floor.
+
+### How it should work
+
+| point | state |
+|---|---|
+| "On the move" is any walking. Standing for a moment starts the count again. | in game |
+| A dodged hit is answered at once, by whatever says "each dodge". | in game |
+| Speed alone does not win a wave: three Rubber Treads save a bot that keeps its distance 7% of the health it loses on wave 8. | in game |
+| Corners and stopping are the weak side. Dodge repairs them. | in game |
+
+### Weapons
+
+All four carry the class `swift` and nothing else.
+
+| weapon | pace | grows with | its own effect | state |
+|---|---|---|---|---|
+| Kinetic Rifle | one in 1.2 s | 1.8% of Movement Speed, Ranged 40% | none: 12 damage at the ordinary speed of 440, 14 with 15% more | in game |
+| Rear Guard | one in 1.1 s | Ranged 60% | one shot forwards, one backwards | in game |
+| Mine Layer | slow, one in 2.2 s | Ranged 40% | a mine that waits 12 s and explodes, radius 120 | in game |
+| Scythe Arm | one in 1.8 s | 1% of Movement Speed, Melee 40% | a melee weapon: one wide cut | in game |
+
+### Class
+
+| point | state |
+|---|---|
+| +2% Movement Speed at 2, 4 and 6 weapons, +3% Dodge at 3 and 5. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Rubber Treads | 1 | 3 | +3% Movement Speed | in game |
+| Sprint Spikes | 2 | 2 | +2% Dodge; each dodge gives 12% Attack Speed for 3 s | in game |
+| Flywheel | 3 | 1 | +2% Attack Speed for every second on the move, up to 12% | in game |
+| Mirror Plating | 4 | 1 | +5% Dodge; each dodge explodes round the player for 10 damage, radius 150 | in game |
+| Slipstream | 5 | 1 | after a second on the move +12% Dodge and +15% Attack Speed; -5 Armor | in game |
+
+- **The combination**: Mirror Plating and Slipstream, running through a pack is an attack.
+
+What each looks like on the robot: small caterpillar tracks that run (Rubber Treads), running
+blades on the legs (Sprint Spikes), a spoked flywheel that spins when walking (Flywheel), a chrome
+breastplate (Mirror Plating), mechanical wings that beat when walking (Slipstream).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Marathoner | -15% Attack Speed; +4% for every second on the move, up to 32%, lost on stopping; 16 Max HP | in game |

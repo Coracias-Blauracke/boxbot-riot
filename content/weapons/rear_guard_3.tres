@@ -1,73 +1,69 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/weapons/kinetic_rifle/weapon.png" id="ext_1"]
+[ext_resource type="Texture2D" path="res://art/weapons/rear_guard/weapon.png" id="ext_1"]
 [ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_2"]
 [ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_3"]
 [ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_4"]
 [ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
-[ext_resource type="Resource" path="res://content/weapon_looks/kinetic_rifle.tres" id="ext_6"]
+[ext_resource type="Resource" path="res://content/weapon_looks/rear_guard.tres" id="ext_6"]
 [ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_7"]
 [ext_resource type="Resource" path="res://content/projectiles/bullet.tres" id="ext_8"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_9"]
-[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_10"]
+[ext_resource type="Script" path="res://core/weapons/spread_ring.gd" id="ext_10"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_11"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_12"]
-[ext_resource type="Resource" path="res://content/old/weapons/kinetic_rifle_3.tres" id="ext_13"]
+[ext_resource type="Resource" path="res://content/weapons/rear_guard_4.tres" id="ext_13"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 6
-value = 9.0
+value = 19.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
 stat = 11
-value = 600.0
+value = 520.0
 
 [sub_resource type="Resource" id="sub_3"]
 script = ExtResource("ext_2")
 stat = 9
-value = 0.1
+value = 0.05
 
 [sub_resource type="Resource" id="sub_4"]
 script = ExtResource("ext_2")
-stat = 12
-value = 1.0
+stat = 26
+value = 3.0
 
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_3")
-coefficient = 1.25
+coefficient = 0.6
 
 [sub_resource type="Resource" id="sub_6"]
-script = ExtResource("ext_3")
-stat = 14
-coefficient = 0.0295
+script = ExtResource("ext_4")
+base_interval = 0.9500000000000001
 
 [sub_resource type="Resource" id="sub_7"]
-script = ExtResource("ext_4")
-base_interval = 1.02
+script = ExtResource("ext_10")
+count = 2
 
 [sub_resource type="Resource" id="sub_8"]
-script = ExtResource("ext_10")
-
-[sub_resource type="Resource" id="sub_9"]
 script = ExtResource("ext_12")
 
 [resource]
 script = ExtResource("ext_9")
-firing = SubResource("sub_7")
-spread = SubResource("sub_8")
-targeting = SubResource("sub_9")
+firing = SubResource("sub_6")
+spread = SubResource("sub_7")
+targeting = SubResource("sub_8")
 projectile = ExtResource("ext_8")
 upgrades_into = ExtResource("ext_13")
-tags = Array[StringName]([&"gun"])
-damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_5"), SubResource("sub_6")])
+tags = Array[StringName]([&"swift"])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_5")])
 look = ExtResource("ext_6")
-kick = 16.0
-shot_size = 1.2
+kick = 11.0
+shot_size = 0.74
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4")])
-display_key = "WEAPON_KINETIC_RIFLE_II"
+display_key = "WEAPON_REAR_GUARD_III"
 icon = ExtResource("ext_1")
-tier = 2
-base_price = 40
+tier = 3
+base_price = 68

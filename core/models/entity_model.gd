@@ -598,9 +598,11 @@ func apply_damage(event: DamageEvent) -> float:
 
 	if _rolls_a_dodge(event):
 		event.dodged = true
-		event.cancelled = true
 		counters.add(CounterTypes.Counter.DODGES)
 		_notify_hit_taken(event)
+		# Only now: a cancelled event reaches nobody, and whoever answers a dodge
+		# has to hear of it.
+		event.cancelled = true
 		return 0.0
 
 	# Written back through `absorbed` so every listener reading final_amount()

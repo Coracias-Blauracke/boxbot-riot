@@ -1,6 +1,6 @@
 # Item list
 
-The 179 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 181 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -35,16 +35,17 @@ Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Be
 `bloody` for Sharp Blade, Pacemaker, Arterial Spray, Feeding Frenzy and Open Veins,
 `explosive` for Short Fuse, Direct Hit, Chain Detonator, Aftershock and Singularity Core,
 `elemental` for Soldering Iron, Static Soles, Grounding Rod, Conductor and Storm Crown,
-`guard` for Tin Bucket, Scrap Shrapnel, Thorn Matrix, Juggernaut Frame and Immovable.
+`guard` for Tin Bucket, Scrap Shrapnel, Thorn Matrix, Juggernaut Frame and Immovable,
+`swift` for Rubber Treads, Sprint Spikes, Flywheel, Mirror Plating and Slipstream.
 The shop offers it more often to whoever holds weapons of that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
 | 1 common | 42 | 100 | -3 |
-| 2 uncommon | 46 | 24 | +1 |
+| 2 uncommon | 47 | 24 | +1 |
 | 3 rare | 46 | 4 | +1.2 |
 | 4 epic | 26 | 0 | +0.9 |
-| 5 legendary | 19 | -3 | +0.35 |
+| 5 legendary | 20 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
 have four tiers and never roll the fifth.
@@ -67,7 +68,7 @@ have four tiers and never roll the fifth.
 | Diverse Effect | 14 | +15% damage to targets with 2+ statuses |
 | Loose Bolts | 15 | +5% Attack Speed |
 | Overclock Chip | 16 | +10% Attack Speed; -1 Max HP |
-| Rubber Treads | 12 | +3% Movement Speed |
+| **Rubber Treads** | 12 | +3% Movement Speed |
 | Light Frame | 13 | +6% Movement Speed; -1 Max HP |
 | Ballast | 14 | +3 Max HP; -3% Movement Speed |
 | Bent Antenna | 12 | +40 Range |
@@ -146,6 +147,7 @@ have four tiers and never roll the fifth.
 | **Dry Grass** | 30 | +1 Burn Spread Targets |
 | **Weak Knees** | 30 | +5 Armor against enemies with poison |
 | **Direct Hit** | 28 | +25% damage to the enemy nearest the centre of an explosion |
+| **Sprint Spikes** | 28 | +2% Dodge; Each dodge: +12% Attack Speed for 3s |
 
 ## Tier 3 - rare
 
@@ -169,7 +171,7 @@ have four tiers and never roll the fifth.
 | Fifth Round | 60 | One attack in 5 deals x2 damage |
 | Grudge Engine | 56 | Each hit you take: +5% Attack Speed for the wave, up to 8 times |
 | Berserk Circuit | 62 | +4% Attack Speed for every 10% of HP missing |
-| Flywheel | 62 | +3% Attack Speed for every 1s on the move, up to +24% Attack Speed |
+| **Flywheel** | 60 | +2% Attack Speed for every 1s on the move, up to +12% Attack Speed |
 | Bunker Mode | 58 | +2 Armor for every 1s standing still, up to +10 Armor |
 | Bounty Board | 60 | Every 25 kills: +3 scrap |
 | Investor's Ledger | 60 | +1% Attack Speed for every 20 scrap held, up to +15% Attack Speed |
@@ -214,7 +216,7 @@ have four tiers and never roll the fifth.
 | Storm Coil | 115 | Every 10 attacks: deal 8 damage + 100% Elemental Damage to the 4 nearest enemies |
 | Compound Interest | 100 | Each wave survived: 15% interest on scrap held (max 35) |
 | Trophy Hunter | 108 | Every 250 kills: +1 Max HP for good |
-| Mirror Plating | 108 | +8% Dodge; Each dodge: explode around you for 12 damage in a 190 radius |
+| **Mirror Plating** | 108 | +5% Dodge; Each dodge: explode around you for 10 damage in a 150 radius |
 | Big Game License | 110 | +40% damage to enemies with 25+ max HP |
 | Cluster Charge | 112 | +10% Area Size; Each kill, 20% chance: explode on the target for 8 damage in a 170 radius |
 | **One-Two** | 106 | One attack in 4 deals x2 damage |
@@ -252,6 +254,7 @@ have four tiers and never roll the fifth.
 | **Concentrate** | 200 | +1 Poison Damage; -25% damage |
 | **Open Veins** | 200 | +10 Bleed Max Stacks; -3 Max HP |
 | **Immovable** | 200 | +4 Armor; -15% Movement Speed; Hits on you deal 1 less |
+| **Slipstream** | 200 | -5 Armor; +12% Dodge after moving for 1s; +15% Attack Speed after moving for 1s |
 
 ## What an item cannot do yet
 
