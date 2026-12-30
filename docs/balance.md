@@ -82,19 +82,86 @@ An item of a build is likelier with every weapon held of its class: `class_item_
 each and `class_item_most` 3.0 at most. It works inside the tier already rolled. On average one
 shop screen in so many shows an item of ONE build, before any reroll:
 
-| pool | wave | no weapon of its class | 1 | 3 | 6 | one weapon of each of six classes |
+| pool | the build | wave | no weapon of its class | 1 | 3 | 6 |
 |---|---|---|---|---|---|---|
-| all items of today, 154 | 8 | 15.2 | 10.1 | 6.4 | 4.4 | |
-| all items of today, 154 | 15 | 13.5 | 10.7 | 6.8 | 4.6 | |
-| planned, 130 with 17 builds of five | 3 | 19.4 | 16.3 | 9.8 | 6.5 | 16.7 |
-| planned, 130 with 17 builds of five | 8 | 10.0 | 7.4 | 4.7 | 3.3 | 8.1 |
-| planned, 130 with 17 builds of five | 15 | 11.5 | 7.8 | 4.9 | 3.4 | 8.2 |
+| everything, 198 items | bouncing, 6 items | 3 | 32.5 | 23.3 | 14.6 | 9.6 |
+| | | 8 | 17.0 | 10.5 | 6.7 | 4.5 |
+| | | 15 | 15.8 | 11.0 | 6.6 | 4.4 |
+| | tank, 10 items | 3 | 22.6 | 14.0 | 9.5 | 6.2 |
+| | | 8 | 10.7 | 7.0 | 4.6 | 3.3 |
+| | | 15 | 9.2 | 6.5 | 4.4 | 3.0 |
+| new content only, 122 items | bouncing | 8 | 9.8 | 6.5 | 4.2 | 3.0 |
+| | tank | 8 | 5.9 | 4.6 | 3.1 | 2.2 |
 
-- Two or more items of the build on one screen, with six weapons: 2 to 3% in the planned pool, so
-  it does not flood.
-- With a step of 0.1 and at most 0.5, six weapons made it 7.4 instead of 10.0 on wave 8.
-- With the debug menu's "only new content" there are ten items in all, so nearly every screen
-  shows one of the build whatever these numbers are.
+- Two or more items of the build on one screen, with six weapons: 1 to 4% with everything on sale,
+  3 to 10% with new content only, so it does not flood.
+- An ordinary game sells everything. Beside the settled content stand, not gone through:
+
+| in the default pools | settled | in `old/` |
+|---|---|---|
+| weapon families | 80 | 51 |
+| items | 122 | 76: 17, 26, 21, 8 and 4 of tiers 1 to 5 |
+| characters | 28 | 41 |
+
+- A bot that wants one build holds 1.5 weapons of its class on wave 5, 2.0 on wave 8 and 2.8 on wave
+  12, and 2.5, 2.3 and 1.4 weapons out of `old/`.
+
+## Waves with what a run pays for
+
+One run through 15 waves by a bot that cannot die, starting with nothing but the character's weapon
+and buying in the real shop with the scrap it earns, 4 seeds. Standard Unit buys the best tier on
+offer. The others want their build: weapons and items of its class, then what suits anybody, any
+other weapon only into an empty slot, and they sell one of those for one of the class. Brawler
+walks into the bugs, the rest keep away. Each cell: **bars lost, kills, scrap**.
+
+| wave | Standard Unit, whatever is best | Tesla, lightning | Skewer, piercing | Foreman, machines | Brawler, fists | Pyromaniac, fire | Demolitionist, explosions | scrap paid, average |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 0.6, 46, 30 | 0.0, 50, 54 | 0.3, 50, 43 | 0.2, 50, 52 | 0.7, 50, 55 | 0.3, 47, 35 | 0.1, 50, 54 | 46 |
+| 3 | 0.2, 122, 79 | 0.1, 149, 124 | 0.6, 142, 114 | 0.2, 145, 103 | 0.7, 147, 150 | 0.3, 139, 113 | 0.2, 145, 113 | 114 |
+| 5 | 1.2, 224, 163 | 0.6, 244, 203 | 0.6, 238, 176 | 1.3, 234, 174 | 2.8, 242, 262 | 0.5, 240, 180 | 0.7, 231, 159 | 188 |
+| 6 | 4.0, 220, 190 | 1.4, 236, 211 | 3.3, 227, 207 | 1.4, 230, 195 | 7.9, 229, 292 | 2.2, 232, 193 | 3.2, 220, 196 | 212 |
+| 7 | 5.9, 209, 190 | 6.0, 205, 204 | 6.8, 220, 224 | 6.4, 217, 176 | 12, 215, 309 | 5.2, 223, 204 | 12, 206, 224 | 219 |
+| 8 | 11, 205, 234 | 5.9, 213, 232 | 9.6, 219, 245 | 17, 228, 226 | 18, 225, 348 | 18, 214, 227 | 24, 212, 277 | 255 |
+| 9 | 8.2, 470, 568 | 4.5, 485, 617 | 3.6, 483, 568 | 8.9, 477, 488 | 4.4, 501, 750 | 13, 475, 547 | 5.5, 454, 590 | 590 |
+| 10 | 15, 334, 295 | 8.5, 346, 320 | 15, 337, 315 | 21, 353, 288 | 17, 350, 420 | 21, 336, 297 | 20, 336, 345 | 326 |
+| 12 | 21, 396, 406 | 15, 421, 427 | 15, 403, 385 | 24, 433, 341 | 17, 421, 522 | 22, 370, 332 | 24, 400, 424 | 405 |
+| 15 | 30, 406, 648 | 18, 411, 538 | 29, 444, 629 | 30, 441, 463 | 17, 466, 843 | 43, 359, 447 | 28, 430, 689 | 608 |
+
+- On average 1.1 bars on wave 5, 3.4 on 6, 7.8 on 7 and 14.7 on 8. Wave 9, the horde, is easier than 8
+  and pays more than twice as much. From wave 10 on it is 9 to 44.
+- What happens between 6 and 8: Shinglehides, 90 health and armored, go from 4 to 19 and 28, and
+  Shieldbrows, 280 health, come in with 2 and 7. All bodies together have about 2500 health on wave
+  6, 4700 on 7 and 7000 on 8. A bot earns 780 scrap by the end of wave 6 and 1250 by the end of 8.
+- With only new content on sale four of these builds lose on wave 7 and 8: Brawler 11 and 16,
+  Foreman 8 and 11, Pyromaniac 14 and 16, Skewer 12 and 18. So Skewer is worse off on both,
+  Pyromaniac on 7, and the other two are not.
+
+**Whole runs by a bot that dies**, every settled character with its own weapon, buying the best tier
+on offer, 4 seeds. Those who start with a blade walk into the bugs. The number is the wave they die
+on.
+
+| character | dies on wave | character | dies on wave |
+|---|---|---|---|
+| Tesla | 7.0: 6, 7, 7, 8 | Lightning Rod | 3.5: 2, 4, 4, 4 |
+| Pyromaniac | 6.0: 5, 6, 6, 7 | Brawler | 3.5: 2, 4, 4, 4 |
+| Foreman | 6.0: 5, 6, 6, 7 | Hoarder | 3.0: 1, 2, 4, 5 |
+| Trapper | 5.8: 4, 5, 7, 7 | Collector | 2.8: 1, 2, 2, 6 |
+| Demolitionist | 5.8: 4, 6, 6, 7 | Prototype | 2.8: 1, 1, 4, 5 |
+| Marathoner | 5.0: 2, 5, 6, 7 | Standard Unit | 2.5: 1, 2, 2, 5 |
+| Sapper | 4.5: 2, 5, 5, 6 | Alchemist | 2.5: 1, 2, 2, 5 |
+| Skewer | 4.5: 2, 4, 6, 6 | Toxicologist | 2.5: 1, 2, 2, 5 |
+| Pinball | 4.3: 2, 4, 5, 6 | Phoenix | 2.3: 2, 2, 2, 3 |
+| Frostbite | 4.3: 4, 4, 4, 5 | Tycoon | 2.3: 1, 2, 3, 3 |
+| Lone Gun | 4.0: 4, 4, 4, 4 | Bank Shot | 2.3: 2, 2, 2, 3 |
+| Wrecker | 4.0: 3, 4, 4, 5 | Bullseye | 2.3: 1, 1, 2, 5 |
+| Porcupine | 4.0: 4, 4, 4, 4 | Bloodletter | 2.3: 2, 2, 2, 3 |
+| Bargain Bin | 3.5: 2, 4, 4, 4 | Field Surgeon | 1.8: 1, 2, 2, 2 |
+
+- The average is wave 3.7, and one run of 112 saw wave 8. It dies most often on waves 2 and 4, where
+  the first and then fifty Archbacks come: 30 and 28 times. It dodges far worse than a person.
+- Up stand those who hit many at once from the start: Tesla, Foreman, Pyromaniac, Trapper and
+  Demolitionist. Down stand those with 10 or 15 health, Field Surgeon, Phoenix, Tycoon and
+  Bloodletter, and those with one bullet for one bug, Bank Shot and Bullseye.
 
 ## What the waves cost
 
@@ -413,6 +480,69 @@ seeds; "all" is three Coin Slots and one of each other item:
 - Hoarder with six Carom Pistols clears 45 bugs in 20.1 s with an empty purse, 16.3 with 120 scrap
   and 13.9 with 240. Standard Unit takes 16.0.
 
+**Everything that gives pace at once.** Flywheel, Sprint Spikes, Slipstream, Investor's Ledger with 240
+scrap, Pyrojoy, Stim Pump with its regeneration, Belt Feeds and Overclock Chips, 17 items, six
+weapons of tier I. Attack Speed averages 160 to 200%, 236% at most. 2 seeds on the benches, 4 on wave 8:
+
+| who | weapon | 45 bugs | boss | wave 8: bars, kills |
+|---|---|---|---|---|
+| Marathoner | Sawn Pipe | 11.3 | 5.6 | 49, 180 |
+| Hoarder | Sawn Pipe | 15.3 | 5.2 | 40, 180 |
+| Hoarder with the items of fire | Dragon Breath | 4.2 | 4.5 | 1.9, 245 |
+| Foreman with every item of machines | Pocket Turret | 6.5 | 5.5 | 0.5, 249 |
+| Standard Unit | Hand Cannon | 6.8 | 6.4 | |
+
+Pace alone is no danger, as a rack of Sawn Pipes shows. It is one on top of a full build that hits
+many: Foreman with 26 items loses half a bar on wave 8, the best of anything measured.
+
+**Other mixes**, six weapons of tier I:
+
+| mix | 45 bugs | boss | wave 8: bars, kills |
+|---|---|---|---|
+| Pinball, Ricochet Kit, Fresh Point, Clean Exit and the set of bouncing, Carom Pistol | 21.6 | not in 30 s | 37, 139 |
+| the same with the set of poison, Needle Pistol | 11.4 | 18.4 | 30, 179 |
+| Alchemist, the same three items and the set of bouncing, Tri Core Cannon | 6.6 | 19.6 | 28, 191 |
+| Demolitionist, the set of explosions, Singularity Core and Magnum Load, Magnum | 6.1 | 21.0 | 31, 218 |
+| the same, Rocket Pod | 3.7 | 13.0 | |
+
+None of these runs away. Bounces cost Pinball so much damage that a shot through 4.5 bugs kills no
+more. Bloodletter with six Combat Shotguns, Feeding Frenzy, two Leech Wires and the set of bleed
+lives 29 s of wave 8 instead of 19, and 18 s of wave 12 instead of 17.
+
+**Standing still can be made safe, with 23 items.** Porcupine with six Shield Bashes of tier I, the
+whole tank set, two Titan Plates, Ice Pack, Iron Gauntlet, the whole regeneration set, Living
+Battery, two Leech Wires, First Aid Kit and Pressure Cooker stands still and survives waves 8 and
+12, every seed. So do Defibrillators, once dead after 56 s, and Lightning Rod with Cattle Prods. It costs 1210 scrap at
+the prices of wave 1 and 3300 at those of wave 6, and a run has earned 2500 by the end of wave 11, so nobody
+has it by wave 12.
+
+| Porcupine stands still on wave 12 | lives of 65 s |
+|---|---|
+| tank and regeneration with Immovable | 33 |
+| the same with one Titan Plate, with two | 41, 47 |
+| everything but the two legendaries, Immovable and Living Battery | 46 |
+| everything but the Titan Plates | 53 |
+| everything but Immovable | 54 |
+| everything but Living Battery, but the Leech Wires, or but Pressure Cooker | 65 |
+
+So Armor on top of healing does it, and Titan Plate is the piece to cut if it turns up in play. The
+user decides.
+
+## Open: waves 6 to 9
+
+The user decides after playing. Bars lost and scrap, seven builds as above, 4 seeds each:
+
+| | Shinglehides on 7 and 8, Shieldbrows on 8 | wave 6 | wave 7 | wave 8 |
+|---|---|---|---|---|
+| now | 19 and 28, 7 | 3.4, 212 | 7.8, 219 | 14.7, 255 |
+| B | 14 and 22, 5 | 3.4, 212 | 5.1, 213 | 10.8, 245 |
+| A | 10 and 18, 4 | 3.3, 212 | 4.4, 211 | 9.0, 235 |
+
+Waves 6 and 9 are no problem of their own: 6 is where 5 left off, and 9 is easier than 8. Wave 7
+costs twice what 6 does, and 8 twice that. **Recommended: play first; if wave 7 or 8 feels like a
+wall, take B**: five Shinglehides fewer on 7, and six fewer with two Shieldbrows fewer on 8. It
+costs 6 and 10 scrap. Make neither guns nor items stronger for it.
+
 ## Open: a little more health for the crowd
 
 The user decides after playing. Everything else about enemies stays.
@@ -444,7 +574,7 @@ is B, at up to 15% of the early scrap. Recommended: play first, then A if the cr
 | Shock from three builds | six weapons would hold a boss for ever | 2 s without shock after each |
 | Living Battery, Pressure Cooker, Lifesteal, Stim Pump | damage heals and healing deals damage | nothing answers itself (`busy`) |
 | Golden Heart, Siege Gun, Juggernaut Frame | one stat pays three times | 10 HP at most, 40%, one copy |
-| Attack Speed from Pyrojoy, Flywheel, Stim Pump, Sprint Spikes, Slipstream, Investor's Ledger, Marathoner, Hoarder, Belt Feed | all of it adds up, and pace multiplies every chance on hit | 10 to 16% from one item with its copies, one or two copies |
+| Attack Speed from Pyrojoy, Flywheel, Stim Pump, Sprint Spikes, Slipstream, Investor's Ledger, Marathoner, Hoarder, Belt Feed | all of it adds up, and pace multiplies every chance on hit | 10 to 24% from one item with its copies, one or two copies; what all of it does together is measured above |
 | Slots from Extra Arm and Arsenal Harness | nine weapons are half as many again | one copy each; Lone Gun gets nothing of them |
 
 ## What was found
@@ -467,7 +597,6 @@ is B, at up to 15% of the early scrap. Recommended: play first, then A if the cr
   the game harder.
 - **Mixing all strong species or featuring two or three a wave plays equally hard.** It is a
   question of taste.
-- **Whoever gets past wave 12 usually wins**: a build grows faster than the waves do.
 - **A slow weapon needs to hit many, not to hit hard.** Slowing guns down hurt those that hit
   one bug at a time; a point or two of piercing brought them back.
 - **In a horde nearly everything is unhurt.** A bonus against unhurt enemies is a plain damage
@@ -478,10 +607,8 @@ is B, at up to 15% of the early scrap. Recommended: play first, then A if the cr
   second whatever it is made of, 600 to 700 on wave 8, so 1% is about 6 of 20 HP a wave. Keep any
   one source at 1% or below. A weapon of many bites lands far more: six Serrated Drills about 50 hits
   a second in the crowd of wave 8, so Bloodletter with Feeding Frenzy, 1.5% together, heals 37 HP a
-  wave with them, 17 with a mixed rack of bleed and 11 with Throwing Knives. How items that heal play has not been measured.
+  wave with them, 17 with a mixed rack of bleed and 11 with Throwing Knives.
 - **Melee is held back by its swing and not by its damage.** A swing reaches 4 to 8 bugs, so no
   damage number changes how fast a crowd dies on a bench; a lone boss takes blades as long as
   guns.
 - **Standing still**, with a Scuttleback taking a twentieth of a bar, 7 of 61 characters survive waves 1 and 2.
-- The two fire characters and Arsenal did worst of all characters, Filament and Bloodletter
-  best. The bot does not play to a character's strengths, so this only says where to look.

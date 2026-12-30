@@ -73,11 +73,14 @@ build and is not a good general piece is removed at the very end, not before.
 
 ## Balance
 
-Shooting and waves 1 to 9 are in the best shape. Open:
+Waves 1 to 5 are in the best shape. Open:
 
+- waves 7 and 8, the first real wall for every build: whether they get easier is the user's
+  decision, after playing. The choices are in [balance.md](balance.md#open-waves-6-to-9);
 - waves 10 to 20 after the last increase of 3 to 14% bodies;
-- melee, still tuned against the older, bigger waves;
-- items and characters, not gone through since guns were slowed down;
+- what waits in `content/old/`, sold beside the settled content and with bigger numbers: 51
+  weapon families, 76 items and 41 characters;
+- a tank that stands still with every item that heals, see balance.md;
 - co-op, scaled by a formula and never tested on a couch; it comes last.
 
 Method and findings are in [balance.md](balance.md).
