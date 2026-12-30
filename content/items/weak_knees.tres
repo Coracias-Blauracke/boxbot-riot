@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_armor_versus_status.gd" id="effect_armor_versus_status"]
+[ext_resource type="Resource" path="res://content/item_looks/weak_knees_leg_links.tres" id="weak_knees_leg_links"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_armor_versus_status")
+status_id = &"poison"
+from_stacks = 1
+armor = 5.0
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+tags = Array[StringName]([&"chemical"])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_WEAK_KNEES"
+tier = 2
+base_price = 30
+worn = Array[ExtResource("appearance_layer")]([ExtResource("weak_knees_leg_links")])

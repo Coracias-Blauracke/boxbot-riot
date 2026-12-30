@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_apply_status_on_hit.gd" id="effect_apply_status_on_hit"]
+[ext_resource type="Resource" path="res://content/statuses/poison.tres" id="poison"]
+[ext_resource type="Resource" path="res://content/item_looks/leaky_canister_side_panel_torso.tres" id="leaky_canister_side_panel_torso"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_apply_status_on_hit")
+status = ExtResource("poison")
+base_chance = 0.03
+
+[resource]
+script = ExtResource("item_data")
+tags = Array[StringName]([&"chemical"])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_LEAKY_CANISTER"
+tier = 1
+base_price = 18
+worn = Array[ExtResource("appearance_layer")]([ExtResource("leaky_canister_side_panel_torso")])

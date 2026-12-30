@@ -386,6 +386,9 @@ msgstr "Bloody"
 msgid "CLASS_BOUNCY"
 msgstr "Bouncy"
 
+msgid "CLASS_CHEMICAL"
+msgstr "Chemical"
+
 msgid "CLASS_COLD"
 msgstr "Cold"
 
@@ -1078,6 +1081,15 @@ msgstr "Black Ice"
 
 msgid "ITEM_ABSOLUTE_ZERO"
 msgstr "Absolute Zero"
+
+msgid "ITEM_WEAK_KNEES"
+msgstr "Weak Knees"
+
+msgid "ITEM_TERMINAL_DOSE"
+msgstr "Terminal Dose"
+
+msgid "ITEM_CONCENTRATE"
+msgstr "Concentrate"
 
 msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
@@ -2078,6 +2090,75 @@ msgstr "Ice Pick II"
 msgid "WEAPON_ICE_PICK_I"
 msgstr "Ice Pick I"
 
+msgid "PROJ_TOXIC_DART_SHOT"
+msgstr "Toxic Dart Shot"
+
+msgid "WEAPON_TOXIC_DART_IV"
+msgstr "Toxic Dart IV"
+
+msgid "WEAPON_TOXIC_DART_III"
+msgstr "Toxic Dart III"
+
+msgid "WEAPON_TOXIC_DART_II"
+msgstr "Toxic Dart II"
+
+msgid "WEAPON_TOXIC_DART_I"
+msgstr "Toxic Dart I"
+
+msgid "PROJ_PEST_SPRAYER_SHOT"
+msgstr "Pest Sprayer Shot"
+
+msgid "WEAPON_PEST_SPRAYER_IV"
+msgstr "Pest Sprayer IV"
+
+msgid "WEAPON_PEST_SPRAYER_III"
+msgstr "Pest Sprayer III"
+
+msgid "WEAPON_PEST_SPRAYER_II"
+msgstr "Pest Sprayer II"
+
+msgid "WEAPON_PEST_SPRAYER_I"
+msgstr "Pest Sprayer I"
+
+msgid "PROJ_GAS_GRENADE_SHOT"
+msgstr "Gas Grenade Shot"
+
+msgid "WEAPON_GAS_GRENADE_IV"
+msgstr "Gas Grenade IV"
+
+msgid "WEAPON_GAS_GRENADE_III"
+msgstr "Gas Grenade III"
+
+msgid "WEAPON_GAS_GRENADE_II"
+msgstr "Gas Grenade II"
+
+msgid "WEAPON_GAS_GRENADE_I"
+msgstr "Gas Grenade I"
+
+msgid "WEAPON_POISON_DAGGER_IV"
+msgstr "Poison Dagger IV"
+
+msgid "WEAPON_POISON_DAGGER_III"
+msgstr "Poison Dagger III"
+
+msgid "WEAPON_POISON_DAGGER_II"
+msgstr "Poison Dagger II"
+
+msgid "WEAPON_POISON_DAGGER_I"
+msgstr "Poison Dagger I"
+
+msgid "WEAPON_CATALYST_RIFLE_IV"
+msgstr "Catalyst Rifle IV"
+
+msgid "WEAPON_CATALYST_RIFLE_III"
+msgstr "Catalyst Rifle III"
+
+msgid "WEAPON_CATALYST_RIFLE_II"
+msgstr "Catalyst Rifle II"
+
+msgid "WEAPON_CATALYST_RIFLE_I"
+msgstr "Catalyst Rifle I"
+
 msgid "PROJ_SLAG_CHARGE"
 msgstr "Slag Charge"
 
@@ -2354,51 +2435,6 @@ msgstr "Angle Grinder II"
 msgid "WEAPON_ANGLE_GRINDER_I"
 msgstr "Angle Grinder I"
 
-msgid "PROJ_PEST_SPRAYER_SHOT"
-msgstr "Pest Sprayer Shot"
-
-msgid "WEAPON_PEST_SPRAYER_IV"
-msgstr "Pest Sprayer IV"
-
-msgid "WEAPON_PEST_SPRAYER_III"
-msgstr "Pest Sprayer III"
-
-msgid "WEAPON_PEST_SPRAYER_II"
-msgstr "Pest Sprayer II"
-
-msgid "WEAPON_PEST_SPRAYER_I"
-msgstr "Pest Sprayer I"
-
-msgid "PROJ_TOXIC_DART_SHOT"
-msgstr "Toxic Dart Shot"
-
-msgid "WEAPON_TOXIC_DART_IV"
-msgstr "Toxic Dart IV"
-
-msgid "WEAPON_TOXIC_DART_III"
-msgstr "Toxic Dart III"
-
-msgid "WEAPON_TOXIC_DART_II"
-msgstr "Toxic Dart II"
-
-msgid "WEAPON_TOXIC_DART_I"
-msgstr "Toxic Dart I"
-
-msgid "PROJ_GAS_GRENADE_SHOT"
-msgstr "Gas Grenade Shot"
-
-msgid "WEAPON_GAS_GRENADE_IV"
-msgstr "Gas Grenade IV"
-
-msgid "WEAPON_GAS_GRENADE_III"
-msgstr "Gas Grenade III"
-
-msgid "WEAPON_GAS_GRENADE_II"
-msgstr "Gas Grenade II"
-
-msgid "WEAPON_GAS_GRENADE_I"
-msgstr "Gas Grenade I"
-
 msgid "PROJ_ACID_SQUIRTER_SHOT"
 msgstr "Acid Squirter Shot"
 
@@ -2413,18 +2449,6 @@ msgstr "Acid Squirter II"
 
 msgid "WEAPON_ACID_SQUIRTER_I"
 msgstr "Acid Squirter I"
-
-msgid "WEAPON_POISON_DAGGER_IV"
-msgstr "Poison Dagger IV"
-
-msgid "WEAPON_POISON_DAGGER_III"
-msgstr "Poison Dagger III"
-
-msgid "WEAPON_POISON_DAGGER_II"
-msgstr "Poison Dagger II"
-
-msgid "WEAPON_POISON_DAGGER_I"
-msgstr "Poison Dagger I"
 
 msgid "WEAPON_SERRATED_DRILL_IV"
 msgstr "Serrated Drill IV"

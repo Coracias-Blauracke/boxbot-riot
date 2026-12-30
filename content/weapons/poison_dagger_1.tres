@@ -13,11 +13,12 @@
 [ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_11"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_12"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_13"]
+[ext_resource type="Resource" path="res://content/weapons/poison_dagger_2.tres" id="ext_14"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 5
-value = 30.0
+value = 8.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -30,42 +31,49 @@ stat = 9
 value = 0.05
 
 [sub_resource type="Resource" id="sub_4"]
+script = ExtResource("ext_3")
+stat = 5
+coefficient = 0.4
+
+[sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_4")
 base_interval = 0.25
 
-[sub_resource type="Resource" id="sub_5"]
+[sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_6")
 status = ExtResource("ext_8")
 stacks = 2
-base_chance = 0.7
+base_chance = 0.25
 
-[sub_resource type="Resource" id="sub_6"]
+[sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_7")
 motion = 1
-reach = 160.0
-hitbox_radius = 38.0
+reach = 150.0
+hitbox_radius = 34.0
 windup_time = 0.16
 strike_time = 0.36
 return_time = 0.38
 
-[sub_resource type="Resource" id="sub_7"]
+[sub_resource type="Resource" id="sub_8"]
 script = ExtResource("ext_11")
 
-[sub_resource type="Resource" id="sub_8"]
+[sub_resource type="Resource" id="sub_9"]
 script = ExtResource("ext_13")
 
 [resource]
 script = ExtResource("ext_10")
-firing = SubResource("sub_4")
-spread = SubResource("sub_7")
-targeting = SubResource("sub_8")
+firing = SubResource("sub_5")
+spread = SubResource("sub_8")
+targeting = SubResource("sub_9")
 delivery = 1
-melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_6")])
+melee_combo = Array[ExtResource("ext_7")]([SubResource("sub_7")])
+upgrades_into = ExtResource("ext_14")
+tags = Array[StringName]([&"chemical"])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_4")])
 look = ExtResource("ext_9")
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3")])
-innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_5")])
-display_key = "WEAPON_POISON_DAGGER_IV"
+innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_6")])
+display_key = "WEAPON_POISON_DAGGER_I"
 icon = ExtResource("ext_1")
-tier = 4
-base_price = 192
+base_price = 18

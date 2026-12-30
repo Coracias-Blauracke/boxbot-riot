@@ -1,8 +1,8 @@
 # Weapon list
 
-123 families of four tiers. The tables are written by `tools/build_weapons.gd` from
+124 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire and cold ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold and poison ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -46,6 +46,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `fist` | ARMOR, DODGE |
 | `fire` | BURN_SPREAD_RADIUS, BURN_DAMAGE |
 | `cold` | SLOW_CHANCE, SLOW_POWER |
+| `chemical` | POISON_CHANCE, POISON_RATE |
 | `elemental` | ELEMENTAL_DAMAGE, STATUS_CHANCE; on every weapon whose damage is elemental |
 
 A class bonus lands on the holder and reaches every weapon they carry, so prefer stats that
@@ -172,6 +173,16 @@ a small `share`. One activation rolls one crit.
 | Icicle Rifle | 9 / 14 / 22 / 34 | 1.15 s | 18 | Shatters on what is already slow: half as much again. |
 | Ice Pick | 9 / 14 / 22 / 34 | 1.2 s | 16 | Stabs, and half as hard again at what is already slow. |
 
+### Poison (5)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
+| Toxic Dart | 6 / 9 / 14 / 22 | 1.1 s | 18 | One dart, and a third of them leave a dose for good. Goes through the first bug. |
+| Pest Sprayer | 2 / 3 / 5 / 7 | 1 s | 24 | Read the label: harmful to insects. One puff a second. |
+| Gas Grenade | 3 / 5 / 7 / 11 | 2.6 s | 24 | Leaves a cloud nobody should breathe. |
+| Poison Dagger | 8 / 12 / 19 / 30 | 1.15 s | 18 | A stab that may leave two doses at once. |
+| Catalyst Rifle | 10 / 16 / 24 / 37 | 1.5 s | 20 | Brings no poison and hits harder for every dose that is there. |
+
 ### Explosive (13)
 
 | family | damage, tiers I-IV | every | price I | what it is |
@@ -207,15 +218,11 @@ a small `share`. One activation rolls one crit.
 | Plasma Cutter | 3 / 5 / 7 / 11 | 0.17 s | 24 | Short, white-hot, and shells do not matter. |
 | Angle Grinder | 2 / 3 / 5 / 7 | 1.45 s | 20 | Every shower of sparks may set the bug on fire. |
 
-### Chemical (5)
+### Chemical (1)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Pest Sprayer | 1 / 2 / 3 / 4 | 0.16 s | 24 | Read the label: harmful to insects. |
-| Toxic Dart | 6 / 9 / 14 / 22 | 0.85 s | 18 | One dart, one dose, no cure. |
-| Gas Grenade | 3 / 5 / 7 / 11 | 2.4 s | 24 | Leaves a cloud nobody should breathe. |
 | Acid Squirter | 7 / 11 / 17 / 26 | 0.8 s | 18 | Eats armor: five less for every splash. |
-| Poison Dagger | 8 / 12 / 19 / 30 | 1.15 s | 18 | Two doses with every stab. |
 
 ### Blood (6)
 

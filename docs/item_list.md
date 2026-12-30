@@ -1,6 +1,6 @@
 # Item list
 
-The 168 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 171 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -30,16 +30,17 @@ Clean Exit, Dead End and Return Stroke, `precision` for Glass Eye, Spotting Scop
 Hollow Points and Overkill, `heavy` for Whetstone, Hydraulic Arm, Domino, Follow-Through and Dead
 Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Belt,
 `fire` for Hot Coil, Dry Grass, Flash Point, Pyrojoy and Firestorm,
-`cold` for Damp Rag, Frost Vent, Black Ice, Frost Core and Absolute Zero. The shop offers it more often to whoever holds weapons of
+`cold` for Damp Rag, Frost Vent, Black Ice, Frost Core and Absolute Zero,
+`chemical` for Leaky Canister, Weak Knees, Plague Vector, Terminal Dose and Concentrate. The shop offers it more often to whoever holds weapons of
 that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
 | 1 common | 42 | 100 | -3 |
-| 2 uncommon | 44 | 24 | +1 |
+| 2 uncommon | 45 | 24 | +1 |
 | 3 rare | 44 | 4 | +1.2 |
-| 4 epic | 22 | 0 | +0.9 |
-| 5 legendary | 16 | -3 | +0.35 |
+| 4 epic | 23 | 0 | +0.9 |
+| 5 legendary | 17 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
 have four tiers and never roll the fifth.
@@ -55,7 +56,7 @@ have four tiers and never roll the fifth.
 | Sharp Blade | 16 | +10% Bleed Chance; Hits have a 20% base chance to cause 1 bleed |
 | Serrated Rounds | 18 | +10% Bleed Chance; Hits have a 25% base chance to cause 1 bleed |
 | Incendiary Rounds | 18 | +10% Burn Chance; Hits have a 15% base chance to cause 1 burn |
-| Leaky Canister | 18 | +2% Poison Chance; Hits have a 3% base chance to cause 1 poison |
+| **Leaky Canister** | 18 | Hits have a 3% base chance to cause 1 poison |
 | **Damp Rag** | 14 | Hits have a 10% base chance to cause 1 slow |
 | Blood Container | 18 | +1 Bleed Damage; -1 Melee Damage; -1 Ranged Damage |
 | **Hot Coil** | 18 | +1 Burn Damage; -1 Max HP |
@@ -139,6 +140,7 @@ have four tiers and never roll the fifth.
 | **Tracking Chip** | 30 | +25% Bounce Homing |
 | **Railgun Coil** | 32 | +1 Piercing; -8% damage |
 | **Dry Grass** | 30 | +1 Burn Spread Targets |
+| **Weak Knees** | 30 | +5 Armor against enemies with poison |
 
 ## Tier 3 - rare
 
@@ -170,7 +172,7 @@ have four tiers and never roll the fifth.
 | Arc Lamp | 62 | Every 3s: deal 6 damage + 100% Elemental Damage to the 3 nearest enemies |
 | Emergency Shield | 66 | Blocks one hit every 12s |
 | Specialist Badge | 56 | +3% Attack Speed for every different weapon |
-| Plague Vector | 58 | Each kill, 10% chance: put 1 poison on enemies within 300 |
+| **Plague Vector** | 58 | An enemy you kill hands 50% of its poison, up to 5, to the nearest within 200 |
 | Thorn Matrix | 58 | +1 Armor; Each hit you take: deal 5 damage + 100% Armor to the enemy |
 | Growth Serum | 72 | Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +1 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance |
 | Silver Tongue | 62 | Items cost 10% less |
@@ -215,6 +217,7 @@ have four tiers and never roll the fifth.
 | Overtime Clause | 106 | +6% Attack Speed for every 10s of the wave |
 | **Frost Core** | 106 | +15% damage to targets with slow |
 | Stim Pump | 104 | +4 HP Regen; Each heal: +15% Attack Speed for 5s |
+| **Terminal Dose** | 106 | +30% Poison Rate |
 
 ## Tier 5 - legendary
 
@@ -236,6 +239,7 @@ have four tiers and never roll the fifth.
 | **Overkill** | 200 | Damage a kill did not need goes to the nearest enemy within 250, up to 3 times |
 | **Firestorm** | 200 | +4 Burn Spread Targets; +30% Burn Spread Radius; -25% damage |
 | **Absolute Zero** | 200 | +50% Slow Power; -10% Movement Speed; Every 0.5s: put 1 slow on enemies within 250 |
+| **Concentrate** | 200 | +1 Poison Damage; -25% damage |
 
 ## What an item cannot do yet
 

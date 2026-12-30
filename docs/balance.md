@@ -148,6 +148,11 @@ bodies; blades by the `hunt` bot:
 | Ice Pick | 38 | 220 |
 | the same with Absolute Zero | 27 | 223 |
 | Cryo Grenade | 30 | 197 |
+| Toxic Dart | 49 | 149 |
+| Catalyst Rifle | 46 | 102 |
+| Poison Dagger | 34 | 221 |
+| Pest Sprayer | 26 | 192 |
+| Gas Grenade | 23 | 205 |
 | three Frost Sprayers and three Icicle Rifles | 25 | 158 |
 
 Slowing alone saves little health, because a player outruns everybody anyway. Six Carom Pistols on

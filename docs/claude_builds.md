@@ -41,40 +41,12 @@ fire is skipped for now. Every number is a starting value.
 | Condition NOT_BLAST (needs `DamageEvent.from_blast`) | Explosions | |
 | `share` and `also` reach blasts (builder) | in the game | Poison, Cold, Explosions, Lightning, Runner, Machines, Regeneration |
 | `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | bridges |
-| `EffectPassStatusOnKill` {status, share, most, radius} | Poison | Bleed |
+| `EffectPassStatusOnKill` {status, share, most, radius}; `EffectArmorVersusStatus`; points for every stack in `EffectDamageVersusStatus` | in the game | Bleed, bridges |
 | Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | Lightning, Regeneration |
 | ON_DAMAGE_TAKEN and ON_HEAL reach the effects of weapons held; flat `buff` in the builder | Tank | Regeneration |
 | `EffectDampenStats` may also amplify (`share_gained`) | in the game | Regeneration |
 
 ---
-
-## 3. Poison
-
-**How it plays.** A dose is 1 damage a second for ever. Looks for many hits, then stays alive while the debt is paid.
-
-**Class `chemical`** (new): 2: +1% Poison Chance; 3: +5% Poison Rate; 4: +1% Poison Chance; 5: +5% Poison Rate; 6: +1% and +5%.
-
-| weapon | from | dmg I | every | range | grows with | piercing, blast | its one effect | bench |
-|---|---|---|---|---|---|---|---|---|
-| Toxic Dart | changed | 6 | 1.1 s | 600 | Ranged 30% | 0 | 50% to leave one dose | 23.9 / 15.9 with 5 damage |
-| Pest Sprayer | changed | 2 x 3 | **1.0 s** | 280 | Ranged 10% | 3 | one puff a second, 15% for a dose | 7.3 / 14.5 |
-| Gas Grenade | changed | 3 | 2.6 s | 480 | Ranged 20% | cloud 150, 100% every 0.75 s for 3 s | 25% for a dose, each time it bites | 5.3 / 16.1 |
-| Poison Dagger | changed | 8 | 1.15 s (delay 0.25) | thrust 150, 34 | Melee 40% | - | 40% to leave two doses | 3.4 / 12.0 |
-| Catalyst Rifle | new | 8 | 1.5 s | 640 | Ranged 50% | 0 | no poison; +1 damage for every dose on the target, up to +10 **(code)** | est. |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Leaky Canister | 1 | | Hits have a 3% base chance to cause 1 poison | side_panel_torso | a green jerrycan that drips |
-| Weak Knees | 2 | 1 | You have +5 Armor against enemies with 3 or more doses **(code)** | leg_links | a pair of knee braces |
-| Plague Vector | 3 | 1 | A poisoned enemy that dies hands half its doses, at most 5, to the nearest within 200 **(code)** | lower_face | a gas mask with a big round filter |
-| Terminal Dose | 4 | 1 | +30% Poison Rate | visor | large chemist's goggles |
-| Concentrate | 5 | 1 | +1 Poison Damage, so a dose is worth two; hits deal 40% less | back | a dented chemical drum with a tap |
-
-**Toxicologist**: hits have a 20% base chance to leave a dose; hits deal 30% less. Starts with Toxic Dart I.
-
-**Combination**: Plague Vector beside a boss. **Weak side**: a crowd dies before poison matters. **Repaired by**: Plague Vector, which keeps those doses.
-
-**Needs code**: `EffectPassStatusOnKill` (it must also answer kills made by the poison itself); a per-stack `flat` and a ceiling on `EffectDamageVersusStatus`; Weak Knees, a TAKE_DAMAGE effect that looks at the attacker's status and raises `DamageEvent.armor`.
 
 ## 4. Bleed
 
@@ -94,7 +66,7 @@ fire is skipped for now. Every number is a starting value.
 |---|---|---|---|---|---|
 | Sharp Blade | 1 | 3 | Hits have a 10% base chance to cause 1 bleed | temple | a circular saw blade on a hub |
 | Pacemaker | 2 | 3 | +15% Bleed Rate | chest_plate | a heart monitor with a running line (animated) |
-| Arterial Spray | 3 | 1 | A bleeding enemy that dies hands half its stacks, at most 5, to the nearest within 200 **(code, from Poison)** | behind_head | a red shower head on a bent pipe |
+| Arterial Spray | 3 | 1 | A bleeding enemy that dies hands half its stacks, at most 5, to the nearest within 200  | behind_head | a red shower head on a bent pipe |
 | Feeding Frenzy | 4 | 1 | 2% chance to heal 1 when hitting an enemy with bleed | lower_face | a steel trap for a jaw, snaps (animated) |
 | Open Veins | 5 | 1 | +10 Bleed Max Stacks, so up to 20; hits deal 25% less | back | two blood bags on a frame |
 
@@ -335,7 +307,7 @@ piece for either side, stronger for whoever has both.
 | Iron Gauntlet | new | 2 | 30 | 1 | fist, guard | +1 Melee Damage for every 3 Armor, up to +4 | nothing | front_corner | a knight's plate gauntlet, clenched and standing on its cuff |
 | Battering Ram | new | 2 | 30 | 1 | heavy, swift | +1 Melee Damage for every 2 s on the move, up to +3 | nothing | forehead | an iron ram's head with curled horns, as on the end of a siege ram |
 | Ice Pack | new | 2 | 30 | 1 | cold, guard | Each hit you take: put 1 slow on enemies within 150 | nothing | temple | a blue rubber ice bag with a screw cap, on a strap |
-| Butcher's Apron | new, was Red Harvest | 2 | 30 | 1 | bloody, guard | You have +5 Armor against enemies with bleed | the effect of Weak Knees, with bleed and from 1 stack | core | a leather apron with a pocket and stains |
+| Butcher's Apron | new, was Red Harvest | 2 | 30 | 1 | bloody, guard | You have +5 Armor against enemies with bleed | the effect of Weak Knees, with bleed | core | a leather apron with a pocket and stains |
 | Diverse Effect | changed | 2 | 28 | 2 | fire, cold, chemical, bloody, elemental | +20% damage to targets with 2+ statuses | nothing | forehead | a headband holding four glass vials: red, blue, green, yellow |
 | Fresh Point | new | 3 | 60 | 1 | bouncy, piercing | Every bounce gives the shot 1 piercing | **code**, 1 | back_of_head | a big brass pencil sharpener with a pencil in it |
 | Straight Razor | new, was Whetted Edge | 3 | 58 | 1 | precision, bloody | Critical hits cause 2 bleed | **code**, 2 | waist | a barber's belt pouch with an open razor |
@@ -591,10 +563,9 @@ New: b = bridge, g = general. `ground` stays empty.
 
 ## Order
 
-1. **Poison**: brings the passing on of stacks.
-2. **Bleed**: then needs no code of its own.
-3. **Explosions**: blasts are right by now.
-4. **Lightning**: arcs that a stat can multiply.
-5. **Tank**, 6. **Runner**, 7. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
-8. **Regeneration**: needs `also` in blasts.
-9. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Bleed**: then needs no code of its own.
+2. **Explosions**: blasts are right by now.
+3. **Lightning**: arcs that a stat can multiply.
+4. **Tank**, 5. **Runner**, 6. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
+7. **Regeneration**: needs `also` in blasts.
+8. **Machines**: two stats and most new behaviour. Then the bridges.

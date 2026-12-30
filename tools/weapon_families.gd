@@ -147,6 +147,14 @@ const COLD: Array[Dictionary] = [
 	{"id": "ice_pick", "build": "cold", "note": "Stabs, and half as hard again at what is already slow.", "dmg": 9, "delay": 0.3, "price": 16, "el": true, "share": 0.5, "swing": [{"m": "thrust", "reach": 140, "size": 33}], "fx": [["vs", "slow", 0.5]], "tags": ["cold", "elemental"]},
 ]
 
+const POISON: Array[Dictionary] = [
+	{"id": "toxic_dart", "build": "poison", "note": "One dart, and a third of them leave a dose for good. Goes through the first bug.", "dmg": 6, "every": 1.1, "price": 18, "share": 0.3, "range": 600, "pierce": 1, "kick": 6, "shot": {"shape": "SPINE", "size": 4, "length": 32, "speed": 2000, "tint": "a4e05a"}, "fx": [["status", "poison", 0.3]], "tags": ["chemical"]},
+	{"id": "pest_sprayer", "build": "poison", "note": "Read the label: harmful to insects. One puff a second.", "dmg": 2, "every": 1.0, "price": 24, "range": 280, "share": 0.1, "cone": 3, "spread": 12, "pierce": 3, "shot": {"shape": "PUFF", "size": 22, "speed": 560, "keep_pierce": 1.0, "tint": "9fd64a"}, "fx": [["status", "poison", 0.1]], "tags": ["chemical"]},
+	{"id": "gas_grenade", "build": "poison", "note": "Leaves a cloud nobody should breathe.", "dmg": 3, "every": 2.6, "price": 24, "share": 0.2, "range": 480, "target": "crowd", "shot": {"size": 12, "speed": 850, "end": true, "tint": "c4e85a", "blast": {"r": 120, "share": 1.0, "edge": 1.0, "linger": [3.0, 0.75], "tint": "a8d850"}}, "fx": [["status", "poison", 0.15]], "tags": ["chemical"]},
+	{"id": "poison_dagger", "build": "poison", "note": "A stab that may leave two doses at once.", "dmg": 8, "delay": 0.25, "price": 18, "share": 0.4, "swing": [{"m": "thrust", "reach": 150, "size": 34}], "fx": [["status", "poison", 0.25, 2]], "tags": ["chemical"]},
+	{"id": "catalyst_rifle", "build": "poison", "note": "Brings no poison and hits harder for every dose that is there.", "dmg": 10, "every": 1.5, "price": 20, "share": 0.5, "range": 640, "kick": 16, "fx": [["per_stack", "poison", 1.0, 10.0]], "tags": ["chemical"]},
+]
+
 const EXPLOSIVE: Array[Dictionary] = [
 	{"id": "slag_mortar", "note": "A lobbed charge that bursts on the first thing it meets.", "dmg": 17, "every": 1.7, "price": 30, "share": 1.1, "range": 500, "spread": 4, "kick": 20, "shot_id": "slag_charge", "shot": {"size": 12, "speed": 1200, "blast": {"r": 160, "share": 0.6, "edge": 0.4, "tint": "ffa840"}}, "tags": ["gun"]},
 	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 18, "every": 1.9, "price": 30, "share": 1.1, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
@@ -177,11 +185,7 @@ const HEAT: Array[Dictionary] = [
 ]
 
 const CHEMICAL: Array[Dictionary] = [
-	{"id": "pest_sprayer", "note": "Read the label: harmful to insects.", "dmg": 1, "every": 0.16, "price": 24, "range": 300, "share": 0.25, "spread": 12, "pierce": 4, "shot": {"shape": "PUFF", "size": 22, "speed": 560, "keep_pierce": 1.0, "tint": "9fd64a"}, "fx": [["status", "poison", 0.12]], "tags": ["rapid"]},
-	{"id": "toxic_dart", "note": "One dart, one dose, no cure.", "dmg": 6, "every": 0.85, "price": 18, "share": 1.25, "range": 600, "pierce": 1, "crit": 0.05, "kick": 6, "shot": {"shape": "SPINE", "size": 4, "length": 32, "speed": 2000, "tint": "a4e05a"}, "fx": [["status", "poison", 1]], "tags": ["gun"]},
-	{"id": "gas_grenade", "note": "Leaves a cloud nobody should breathe.", "dmg": 3, "every": 2.4, "price": 24, "share": 1.1, "range": 480, "target": "crowd", "shot": {"size": 12, "speed": 850, "end": true, "tint": "c4e85a", "blast": {"r": 150, "share": 1.0, "edge": 1.0, "linger": [3.0, 0.75], "tint": "a8d850"}}, "fx": [["status", "poison", 0.41]]},
 	{"id": "acid_squirter", "note": "Eats armor: five less for every splash.", "dmg": 7, "every": 0.8, "price": 18, "share": 1.2, "range": 460, "pierce": 1, "spread": 5, "shot": {"size": 8, "speed": 1200, "tint": "d8f04a"}, "fx": [["status", "corrode", 0.88]], "tags": ["gun"]},
-	{"id": "poison_dagger", "note": "Two doses with every stab.", "dmg": 8, "delay": 0.25, "price": 18, "swing": [{"m": "thrust", "reach": 160, "size": 38}], "fx": [["status", "poison", 0.7, 2]]},
 ]
 
 const BLOOD: Array[Dictionary] = [
@@ -248,6 +252,7 @@ const THEMES: Array[Array] = [
 	["Fists", FISTS],
 	["Fire", FIRE],
 	["Cold", COLD],
+	["Poison", POISON],
 	["Explosive", EXPLOSIVE],
 	["Lightning", ARC],
 	["Heat", HEAT],

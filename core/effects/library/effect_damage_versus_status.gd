@@ -19,6 +19,9 @@ extends DynamicEffect
 @export_group("Reward")
 ## Fraction added to the damage. 0.1 is +10%.
 @export var bonus: float = 0.1
+## Points for every stack of `status_id`, and the most that adds up to.
+@export var flat_per_stack: float = 0.0
+@export var most_flat: float = 0.0
 
 func get_hooks() -> Array:
 	return [Hooks.Hook.ON_OUTGOING_DAMAGE]
@@ -38,8 +41,13 @@ func execute(_host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 		return
 
 	damage.amount *= 1.0 + bonus * float(inst.stacks)
+	damage.amount += minf(most_flat, flat_per_stack * damage.target.statuses.get_stacks(status_id)) * inst.stacks
 
 func describe(inst: EffectInstance) -> String:
+	if not is_zero_approx(flat_per_stack):
+		return "%+d damage for every %s on the target, up to %+d" % [
+			roundi(flat_per_stack * inst.stacks), status_id, roundi(most_flat * inst.stacks)
+		]
 	var subject := (
 		"targets with %d+ statuses" % minimum_status_count
 		if status_id.is_empty()

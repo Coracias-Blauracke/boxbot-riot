@@ -10,16 +10,16 @@
 [ext_resource type="Resource" path="res://content/statuses/poison.tres" id="ext_8"]
 [ext_resource type="Resource" path="res://content/weapon_looks/toxic_dart.tres" id="ext_9"]
 [ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_10"]
-[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_11"]
-[ext_resource type="Resource" path="res://content/projectiles/toxic_dart_shot.tres" id="ext_12"]
+[ext_resource type="Resource" path="res://content/projectiles/toxic_dart_shot.tres" id="ext_11"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_12"]
 [ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_13"]
 [ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_14"]
-[ext_resource type="Resource" path="res://content/old/weapons/toxic_dart_3.tres" id="ext_15"]
+[ext_resource type="Resource" path="res://content/weapons/toxic_dart_2.tres" id="ext_15"]
 
 [sub_resource type="Resource" id="sub_1"]
 script = ExtResource("ext_2")
 stat = 6
-value = 9.0
+value = 6.0
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_2")
@@ -38,19 +38,19 @@ value = 1.0
 
 [sub_resource type="Resource" id="sub_5"]
 script = ExtResource("ext_3")
-coefficient = 1.25
+coefficient = 0.3
 
 [sub_resource type="Resource" id="sub_6"]
 script = ExtResource("ext_4")
-base_interval = 0.79
+base_interval = 1.1
 
 [sub_resource type="Resource" id="sub_7"]
 script = ExtResource("ext_6")
 status = ExtResource("ext_8")
-base_chance = 1.0
+base_chance = 0.3
 
 [sub_resource type="Resource" id="sub_8"]
-script = ExtResource("ext_11")
+script = ExtResource("ext_12")
 
 [sub_resource type="Resource" id="sub_9"]
 script = ExtResource("ext_14")
@@ -60,16 +60,15 @@ script = ExtResource("ext_10")
 firing = SubResource("sub_6")
 spread = SubResource("sub_8")
 targeting = SubResource("sub_9")
-projectile = ExtResource("ext_12")
+projectile = ExtResource("ext_11")
 upgrades_into = ExtResource("ext_15")
-tags = Array[StringName]([&"gun"])
+tags = Array[StringName]([&"chemical"])
 damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_5")])
 look = ExtResource("ext_9")
 kick = 6.0
 collider_radius = 13.0
 base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4")])
 innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_7")])
-display_key = "WEAPON_TOXIC_DART_II"
+display_key = "WEAPON_TOXIC_DART_I"
 icon = ExtResource("ext_1")
-tier = 2
-base_price = 40
+base_price = 18

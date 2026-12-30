@@ -387,6 +387,13 @@ func _effect(row: Array, own: StatTypes.Stat, also: Dictionary) -> DynamicEffect
 			versus.status_id = row[1]
 			versus.bonus = row[2]
 			return versus
+		"per_stack":
+			var stacked := EffectDamageVersusStatus.new()
+			stacked.status_id = row[1]
+			stacked.bonus = 0.0
+			stacked.flat_per_stack = row[2]
+			stacked.most_flat = row[3]
+			return stacked
 		"drink":
 			var drink := EffectHealWhenHittingStatus.new()
 			drink.status_id = row[1]

@@ -471,12 +471,57 @@ Core), a fan with three turning blades on the back (Absolute Zero).
 |---|---|---|
 | Frostbite | 40% of hits slow; hits deal 25% less, and 60% more to the slowed | in game |
 
-## 8. Statuses
+## 8. Poison
 
-Not started. Noted while working on bouncing.
+Leaves many small debts and stays alive until they are paid. Weak in the first seconds, better
+the longer something lives.
 
-### Poison
+### How it should work
 
 | point | state |
 |---|---|
-| Very small damage, a small chance, no end and no limit of stacks. Many small hits make it, so it suits bouncing. | in game |
+| A dose is 1 damage a second for ever. It has no end and no limit. | in game |
+| A small chance and never a certain one: 10 to 30% a hit for weapons, 3% for a common item. | in game |
+| It comes from many hits, so it suits pellets, piercing and bouncing. | in game |
+| A crowd that dies at once is the weak side. Plague Vector repairs it: the dose outlives its bug. | in game |
+
+### Weapons
+
+All five carry the class `chemical` and nothing else.
+
+| weapon | pace | grows with | chance of a dose | its own effect | state |
+|---|---|---|---|---|---|
+| Toxic Dart | one in 1.1 s | Ranged 30% | 30% | 1 piercing | in game |
+| Pest Sprayer | one puff a second | Ranged 10% | 10% | three puffs through four enemies each | in game |
+| Gas Grenade | very slow, one in 2.6 s | Ranged 20% | 15%, each time it bites | a cloud of radius 120 for 3 s | in game |
+| Poison Dagger | one in 1.15 s | Melee 40% | 25%, for two doses | a melee weapon, a short stab | in game |
+| Catalyst Rifle | one in 1.5 s | Ranged 50% | none | +1 damage for every dose on the target, up to +10 | in game |
+
+### Class
+
+| point | state |
+|---|---|
+| +1% Poison Chance at 2 and 4 weapons, +5% Poison Rate at 3 and 5, both at 6. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Leaky Canister | 1 | any | 3% of hits leave a dose; each copy makes it one dose more | in game |
+| Weak Knees | 2 | 1 | +5 Armor against whoever carries a dose | in game |
+| Plague Vector | 3 | 1 | whoever you kill hands half their doses, rounded up and at most 5, to the nearest enemy within 200 | in game |
+| Terminal Dose | 4 | 1 | +30% Poison Rate | in game |
+| Concentrate | 5 | 1 | +1 Poison Damage, so a dose is worth two; hits deal 25% less, melee too | in game |
+
+- Plague Vector answers a kill by poison as well.
+- **The combination**: Plague Vector beside a boss. The crowd round it pays into one account.
+
+What each looks like on the robot: a dripping green jerrycan (Leaky Canister), knee braces (Weak
+Knees), a gas mask with a big filter (Plague Vector), a chemist's goggles (Terminal Dose), a
+dented drum with a tap on the back (Concentrate).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Toxicologist | 20% of hits leave a dose, whatever the weapon; hits deal 30% less | in game |

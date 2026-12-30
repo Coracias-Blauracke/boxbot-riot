@@ -85,6 +85,8 @@ func _initialize() -> void:
 	_test_the_fists_build()
 	_test_the_fire_build()
 	_test_the_cold_build()
+	_test_the_poison_build()
+	_test_a_status_is_handed_on()
 	_test_fire_is_not_lost_on_the_dead()
 	_test_a_blast_takes_the_weapons_share()
 	_test_a_killing_blow_shortens_the_pause_once()
@@ -1225,6 +1227,109 @@ func _test_the_cold_build() -> void:
 	frostbite.faction = WorldTypes.Faction.PLAYERS
 	_check("Frostbite: a quarter less", _hit_slowed(frostbite, false), 15.0)
 	_check("60% more to the slowed", _hit_slowed(frostbite, true), 24.0)
+
+# --- poison ------------------------------------------------------------------
+
+## Family: [damage, pace, share of the stat, piercing].
+const POISON_WEAPONS := {
+	"toxic_dart": [6, 1.1, 0.3, 1], "pest_sprayer": [2, 1.0, 0.1, 3], "gas_grenade": [3, 2.6, 0.2, 0],
+	"poison_dagger": [8, 0.25, 0.4, 0], "catalyst_rifle": [10, 1.5, 0.5, 0],
+}
+
+func _dosed(doses: int, at: Vector2 = Vector2.ZERO, hp: float = 100.0) -> EntityModel:
+	var bug := _body(WorldTypes.Faction.ENEMIES, at, hp)
+	if doses > 0:
+		bug.apply_status(load("res://content/statuses/poison.tres"), null, doses)
+	return bug
+
+## The items, class, weapons and character of the poison build, as authored.
+func _test_the_poison_build() -> void:
+	const S := StatTypes.Stat
+	_check_families(POISON_WEAPONS, [&"chemical"])
+	var chances := {"toxic_dart": 0.3, "pest_sprayer": 0.1, "gas_grenade": 0.15, "poison_dagger": 0.25}
+	for id: String in chances:
+		var dose := _family(id, 1).innate_effects[0] as EffectApplyStatusOnHit
+		_check("%s: chance of a dose" % id, dose.base_chance, chances[id])
+		_check_int("%s: doses" % id, dose.stacks, 2 if id == "poison_dagger" else 1)
+
+	var shooter := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	var rifle := _weapon_from(_family("catalyst_rifle", 1))
+	for row: Array in [[0, 10.0], [1, 11.0], [7, 17.0], [10, 20.0], [40, 20.0]]:
+		var event := DamageEvent.new()
+		event.source = shooter
+		event.weapon = rifle
+		event.amount = 10.0
+		event.damage_type = StatTypes.DamageType.RANGED
+		_check("Catalyst Rifle on %d doses" % row[0], _dosed(row[0]).apply_damage(event), row[1])
+	var says := rifle._weapon_data.innate_effects[0]
+	_check_bool("and its card", says.describe(EffectInstance.new(says, null, 1)) == "+1 damage for every poison on the target, up to +10", true)
+
+	# What a bug hits a player for, out of 100 so that armor shows.
+	var knees := _body_with("weak_knees")
+	for doses in [0, 1, 4]:
+		var bite := DamageEvent.new()
+		bite.source = _dosed(doses)
+		bite.amount = 100.0
+		_check("Weak Knees: a bite of a bug with %d doses" % doses, knees.apply_damage(bite), 100.0 if doses == 0 else 75.0)
+		knees.revive(1.0)
+		knees.set_hp(100.0)
+	_check_bool("the card of Weak Knees", _says("weak_knees") == "+5 Armor against enemies with poison", true)
+	_check("Terminal Dose: poison rate", _holding("terminal_dose").stats.get_stat(S.POISON_RATE), 0.3)
+
+	var thick := _body_with("concentrate")
+	_check("Concentrate: a quarter less for a hit", _hit_by(thick, StatTypes.DamageType.MELEE, -1), 15.0)
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+	bug.apply_status(load("res://content/statuses/poison.tres"), thick, 3)
+	bug.tick_statuses(1.0)
+	_check("three doses are six points", bug.current_hp, 94.0)
+
+	var chance := [0.0, 0.01, 0.01, 0.02, 0.02, 0.03]
+	var rate := [0.0, 0.0, 0.05, 0.05, 0.1, 0.15]
+	for i in 6:
+		var rack := _rack_of("toxic_dart", i + 1)
+		_check("%d chemical weapons: poison chance" % (i + 1), rack.stats.get_stat(S.POISON_CHANCE), chance[i])
+		_check("%d chemical weapons: poison rate" % (i + 1), rack.stats.get_stat(S.POISON_RATE), rate[i])
+
+	var doctor := EntityModel.new(load("res://content/characters/toxicologist.tres") as CharacterData)
+	doctor.faction = WorldTypes.Faction.PLAYERS
+	doctor.rng = RunRandom.new(5)
+	_check("Toxicologist: 30% less for a hit", _hit_by(doctor, StatTypes.DamageType.MELEE, -1), 14.0)
+	var target := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO, 5000.0)
+	for i in 200:
+		var event := DamageEvent.new()
+		event.source = doctor
+		event.amount = 5.0
+		target.apply_damage(event)
+	var dosed := target.statuses.get_stacks(&"poison")
+	_check_bool("about a fifth of the hits leave a dose (%d of 200)" % dosed, dosed > 25 and dosed < 55, true)
+
+## Plague Vector: half, rounded up, five at most, one step a kill.
+func _test_a_status_is_handed_on() -> void:
+	var left := func(doses: int, away: float, by_poison: bool, item: String = "plague_vector") -> int:
+		var holder := _body_with(item)
+		var near := _dosed(0, Vector2(away, 0.0))
+		var further := _dosed(0, Vector2(away + 50.0, 0.0))
+		var victim := _dosed(0, Vector2.ZERO, 5.0)
+		victim.apply_status(load("res://content/statuses/poison.tres"), holder, doses)
+		var census := _field([holder, victim, near, further])
+		if by_poison:
+			victim.tick_statuses(1.0)
+		else:
+			var event := DamageEvent.new()
+			event.source = holder
+			event.amount = 50.0
+			victim.apply_damage(event)
+		_check_bool("it is dead", victim.is_alive, false)
+		_check_int("only the nearest gets any", further.statuses.get_stacks(&"poison"), 0)
+		census.invalidate()
+		return near.statuses.get_stacks(&"poison")
+	_check_int("half of six", left.call(6, 100.0, false), 3)
+	_check_int("of one, one", left.call(1, 100.0, false), 1)
+	_check_int("five at most", left.call(40, 100.0, false), 5)
+	_check_int("when poison itself killed as well", left.call(8, 100.0, true), 4)
+	_check_int("nobody within 200", left.call(6, 201.0, false), 0)
+	_check_bool("the card of Plague Vector", _says("plague_vector") ==
+		"An enemy you kill hands 50% of its poison, up to 5, to the nearest within 200", true)
 
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:

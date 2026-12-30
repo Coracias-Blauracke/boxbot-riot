@@ -12,7 +12,7 @@ script = ExtResource("ext_2")
 
 [sub_resource type="Resource" id="sub_2"]
 script = ExtResource("ext_6")
-radius = 150.0
+radius = 120.0
 edge_damage_share = 1.0
 damage_scaling = Array[ExtResource("ext_2")]([SubResource("sub_1")])
 linger_time = 3.0
