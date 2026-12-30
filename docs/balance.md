@@ -153,11 +153,33 @@ bodies; blades by the `hunt` bot:
 | Poison Dagger | 34 | 221 |
 | Pest Sprayer | 26 | 192 |
 | Gas Grenade | 23 | 205 |
+| Serrated Drill | 44 | 210 |
+| Throwing Knives | 36 | 144 |
+| Kukri | 33 | 219 |
+| Bone Saw | 30 | 221 |
+| Glaive | 29 | 228 |
 | three Frost Sprayers and three Icicle Rifles | 25 | 158 |
 
 Slowing alone saves little health, because a player outruns everybody anyway. Six Carom Pistols on
 wave 5, 10 seeds: 11.1 bars, with Frost Vent 9.1, with Absolute Zero 9.8. It pays through the
 weapons that hit the slowed harder.
+
+The four builds of statuses on the benches, six weapons of tier I, no class bonus, 3 seeds.
+Seconds to 80% of 45 bugs and to the end of a boss of 900 HP:
+
+| build | weapon | 45 bugs | boss | what the status did to the boss |
+|---|---|---|---|---|
+| fire | Flare Gun | 11.8 | 18.9 | |
+| fire | Nest Torch | 6.2 | 14.7 | |
+| cold | Icicle Rifle, nobody slowed | 18.7 | 17.5 | |
+| cold | the same with three Damp Rags | 18.3 | 12.0 | |
+| poison | Toxic Dart | 15.2 | 17.1 | about a third |
+| bleed | Throwing Knives | 13.2 | 15.6 | 30%; as Bloodletter with every item of the build 45% without Open Veins and 61% with it |
+| bleed | Serrated Drill | 3.3 | 12.6 | 26% |
+
+Ten wounds deal their 20 a second from the start. Poison of six Toxic Darts needs about twelve
+seconds to get there and goes on growing. So on what lives shorter the two play alike, and the
+difference shows on a boss.
 
 ## Open: a little more health for the crowd
 
@@ -197,7 +219,9 @@ is B, at up to 15% of the early scrap. Recommended: play first, then A if the cr
   Elemental Damage because of it.
 - **Lifesteal is the easiest way to break the small numbers.** A rack of six lands 9 to 11 hits a
   second whatever it is made of, 600 to 700 on wave 8, so 1% is about 6 of 20 HP a wave. Keep any
-  one source at 1% or below. How items that heal play has not been measured.
+  one source at 1% or below. A weapon of many bites lands far more: six Serrated Drills about 50 hits
+  a second in the crowd of wave 8, so Bloodletter with Feeding Frenzy, 1.5% together, heals 37 HP a
+  wave with them, 17 with a mixed rack of bleed and 11 with Throwing Knives. How items that heal play has not been measured.
 - **Melee is held back by its swing and not by its damage.** A swing reaches 4 to 8 bugs, so no
   damage number changes how fast a crowd dies on a bench; a lone boss takes blades as long as
   guns.

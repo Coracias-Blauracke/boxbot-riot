@@ -54,7 +54,7 @@ msgid "CHAR_BLOODLETTER"
 msgstr "Bloodletter"
 
 msgid "CHAR_BLOODLETTER_DESC"
-msgstr "Bleeds whatever it touches and drinks what runs out. The drill hits often enough to make a chance of one and a half percent worth having."
+msgstr "Everything it hits may bleed, and now and then it drinks from the wound. It has little blood of its own."
 
 msgid "CHAR_BLOOD_BANK"
 msgstr "Blood Bank"
@@ -1090,6 +1090,15 @@ msgstr "Terminal Dose"
 
 msgid "ITEM_CONCENTRATE"
 msgstr "Concentrate"
+
+msgid "ITEM_ARTERIAL_SPRAY"
+msgstr "Arterial Spray"
+
+msgid "ITEM_FEEDING_FRENZY"
+msgstr "Feeding Frenzy"
+
+msgid "ITEM_OPEN_VEINS"
+msgstr "Open Veins"
 
 msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
@@ -2159,6 +2168,69 @@ msgstr "Catalyst Rifle II"
 msgid "WEAPON_CATALYST_RIFLE_I"
 msgstr "Catalyst Rifle I"
 
+msgid "WEAPON_SERRATED_DRILL_IV"
+msgstr "Serrated Drill IV"
+
+msgid "WEAPON_SERRATED_DRILL_III"
+msgstr "Serrated Drill III"
+
+msgid "WEAPON_SERRATED_DRILL_II"
+msgstr "Serrated Drill II"
+
+msgid "WEAPON_SERRATED_DRILL_I"
+msgstr "Serrated Drill I"
+
+msgid "WEAPON_KUKRI_IV"
+msgstr "Kukri IV"
+
+msgid "WEAPON_KUKRI_III"
+msgstr "Kukri III"
+
+msgid "WEAPON_KUKRI_II"
+msgstr "Kukri II"
+
+msgid "WEAPON_KUKRI_I"
+msgstr "Kukri I"
+
+msgid "WEAPON_GLAIVE_IV"
+msgstr "Glaive IV"
+
+msgid "WEAPON_GLAIVE_III"
+msgstr "Glaive III"
+
+msgid "WEAPON_GLAIVE_II"
+msgstr "Glaive II"
+
+msgid "WEAPON_GLAIVE_I"
+msgstr "Glaive I"
+
+msgid "WEAPON_BONE_SAW_IV"
+msgstr "Bone Saw IV"
+
+msgid "WEAPON_BONE_SAW_III"
+msgstr "Bone Saw III"
+
+msgid "WEAPON_BONE_SAW_II"
+msgstr "Bone Saw II"
+
+msgid "WEAPON_BONE_SAW_I"
+msgstr "Bone Saw I"
+
+msgid "PROJ_THROWING_KNIVES_SHOT"
+msgstr "Throwing Knives Shot"
+
+msgid "WEAPON_THROWING_KNIVES_IV"
+msgstr "Throwing Knives IV"
+
+msgid "WEAPON_THROWING_KNIVES_III"
+msgstr "Throwing Knives III"
+
+msgid "WEAPON_THROWING_KNIVES_II"
+msgstr "Throwing Knives II"
+
+msgid "WEAPON_THROWING_KNIVES_I"
+msgstr "Throwing Knives I"
+
 msgid "PROJ_SLAG_CHARGE"
 msgstr "Slag Charge"
 
@@ -2450,18 +2522,6 @@ msgstr "Acid Squirter II"
 msgid "WEAPON_ACID_SQUIRTER_I"
 msgstr "Acid Squirter I"
 
-msgid "WEAPON_SERRATED_DRILL_IV"
-msgstr "Serrated Drill IV"
-
-msgid "WEAPON_SERRATED_DRILL_III"
-msgstr "Serrated Drill III"
-
-msgid "WEAPON_SERRATED_DRILL_II"
-msgstr "Serrated Drill II"
-
-msgid "WEAPON_SERRATED_DRILL_I"
-msgstr "Serrated Drill I"
-
 msgid "WEAPON_COMBAT_SHOTGUN_IV"
 msgstr "Combat Shotgun IV"
 
@@ -2473,42 +2533,6 @@ msgstr "Combat Shotgun II"
 
 msgid "WEAPON_COMBAT_SHOTGUN_I"
 msgstr "Combat Shotgun I"
-
-msgid "WEAPON_BONE_SAW_IV"
-msgstr "Bone Saw IV"
-
-msgid "WEAPON_BONE_SAW_III"
-msgstr "Bone Saw III"
-
-msgid "WEAPON_BONE_SAW_II"
-msgstr "Bone Saw II"
-
-msgid "WEAPON_BONE_SAW_I"
-msgstr "Bone Saw I"
-
-msgid "WEAPON_GLAIVE_IV"
-msgstr "Glaive IV"
-
-msgid "WEAPON_GLAIVE_III"
-msgstr "Glaive III"
-
-msgid "WEAPON_GLAIVE_II"
-msgstr "Glaive II"
-
-msgid "WEAPON_GLAIVE_I"
-msgstr "Glaive I"
-
-msgid "WEAPON_KUKRI_IV"
-msgstr "Kukri IV"
-
-msgid "WEAPON_KUKRI_III"
-msgstr "Kukri III"
-
-msgid "WEAPON_KUKRI_II"
-msgstr "Kukri II"
-
-msgid "WEAPON_KUKRI_I"
-msgstr "Kukri I"
 
 msgid "WEAPON_CARGO_HOOK_IV"
 msgstr "Cargo Hook IV"
@@ -2725,21 +2749,6 @@ msgstr "Tire Iron II"
 
 msgid "WEAPON_TIRE_IRON_I"
 msgstr "Tire Iron I"
-
-msgid "PROJ_THROWING_KNIVES_SHOT"
-msgstr "Throwing Knives Shot"
-
-msgid "WEAPON_THROWING_KNIVES_IV"
-msgstr "Throwing Knives IV"
-
-msgid "WEAPON_THROWING_KNIVES_III"
-msgstr "Throwing Knives III"
-
-msgid "WEAPON_THROWING_KNIVES_II"
-msgstr "Throwing Knives II"
-
-msgid "WEAPON_THROWING_KNIVES_I"
-msgstr "Throwing Knives I"
 
 msgid "WEAPON_POCKET_TURRET_IV"
 msgstr "Pocket Turret IV"

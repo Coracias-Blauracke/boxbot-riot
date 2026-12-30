@@ -525,3 +525,58 @@ dented drum with a tap on the back (Concentrate).
 | character | what it does | state |
 |---|---|---|
 | Toxicologist | 20% of hits leave a dose, whatever the weapon; hits deal 30% less | in game |
+
+## 9. Bleed
+
+Stay on one strong enemy and keep the wounds open. Its damage is there at once and stops at a
+ceiling, where poison starts from nothing and has none.
+
+### How it should work
+
+| point | state |
+|---|---|
+| A wound is 2 damage a second. An enemy carries ten at most, so 20 a second. | in game |
+| All of them close 2.5 s after the last hit that left one. | in game |
+| Changing the target loses everything, which is the weak side. Arterial Spray repairs it. | in game |
+| One wound source is enough for one enemy: six drills fill the ten in about two seconds. Only then Open Veins pays, and more chance does not. | in game |
+
+### Weapons
+
+All five carry the class `bloody` and nothing else.
+
+| weapon | pace | grows with | its own effect | state |
+|---|---|---|---|---|
+| Serrated Drill | one in 1.5 s | Melee 25% | four bites, each 25% to wound | in game |
+| Kukri | one in 1.8 s | Melee 50% | two crossed cuts, each 35% to wound | in game |
+| Glaive | one in 1.6 s | Melee 50% | a wide sweep, 50% to wound everybody it catches | in game |
+| Bone Saw | one in 1.4 s | Melee 50% | +40% damage to the bleeding; leaves no wound | in game |
+| Throwing Knives | one a second | Ranged 40% | the gun of the build: 1 piercing, 30% to wound | in game |
+
+### Class
+
+| point | state |
+|---|---|
+| +3% Bleed Chance at 2, 3 and 5 weapons, +10% Bleed Rate at 4 and 6. | in game |
+
+### Items
+
+| item | tier | copies | what it does | state |
+|---|---|---|---|---|
+| Sharp Blade | 1 | 3 | 10% of hits leave a wound; each copy makes it one wound more | in game |
+| Pacemaker | 2 | 3 | +15% Bleed Rate | in game |
+| Arterial Spray | 3 | 1 | whoever you kill hands half their wounds, rounded up and at most 5, to the nearest enemy within 200 | in game |
+| Feeding Frenzy | 4 | 1 | 1% of hits on the bleeding heal 1 HP | in game |
+| Open Veins | 5 | 1 | an enemy can carry ten wounds more; -3 Max HP | in game |
+
+- Only hits heal, never a wound that ticks.
+- **The combination**: Serrated Drill and Open Veins on a boss.
+
+What each looks like on the robot: a circular saw blade on a hub (Sharp Blade), a heart monitor
+with a running line (Pacemaker), a red shower head on a bent pipe (Arterial Spray), a steel trap
+for a jaw that snaps (Feeding Frenzy), two blood bags on a frame (Open Veins).
+
+### Characters
+
+| character | what it does | state |
+|---|---|---|
+| Bloodletter | 30% of hits leave a wound, whatever the weapon; 0.5% of hits on the bleeding heal 1 HP; 15 Max HP | in game |

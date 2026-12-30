@@ -87,6 +87,7 @@ func _initialize() -> void:
 	_test_the_cold_build()
 	_test_the_poison_build()
 	_test_a_status_is_handed_on()
+	_test_the_bleed_build()
 	_test_fire_is_not_lost_on_the_dead()
 	_test_a_blast_takes_the_weapons_share()
 	_test_a_killing_blow_shortens_the_pause_once()
@@ -198,7 +199,7 @@ func _test_a_weapons_own_effects_fire() -> void:
 	_check_bool("and only for that weapon's hits", other.statuses.has(&"bleed"), false)
 
 	# The authored file, not only the rule.
-	var authored := load("res://content/old/weapons/serrated_drill_1.tres") as WeaponData
+	var authored := load("res://content/weapons/serrated_drill_1.tres") as WeaponData
 	var real := WeaponModel.new(authored)
 	real.set_wielder(holder)
 	real.rng = holder.rng
@@ -1330,6 +1331,69 @@ func _test_a_status_is_handed_on() -> void:
 	_check_int("nobody within 200", left.call(6, 201.0, false), 0)
 	_check_bool("the card of Plague Vector", _says("plague_vector") ==
 		"An enemy you kill hands 50% of its poison, up to 5, to the nearest within 200", true)
+
+# --- bleed -------------------------------------------------------------------
+
+## Family: [damage, pace, share of the stat, piercing].
+const BLEED_WEAPONS := {
+	"serrated_drill": [3, 0.3, 0.25, 0], "kukri": [6, 0.3, 0.5, 0], "glaive": [11, 0.6, 0.5, 0],
+	"bone_saw": [10, 0.4, 0.5, 0], "throwing_knives": [6, 1.0, 0.4, 1],
+}
+
+## The items, class, weapons and character of the bleed build, as authored.
+func _test_the_bleed_build() -> void:
+	const S := StatTypes.Stat
+	var bleed := load("res://content/statuses/bleed.tres") as StatusEffect
+	_check_families(BLEED_WEAPONS, [&"bloody"])
+	var chances := {"serrated_drill": 0.25, "kukri": 0.35, "glaive": 0.5, "throwing_knives": 0.3}
+	for id: String in chances:
+		_check("%s: chance of a wound" % id, (_family(id, 1).innate_effects[0] as EffectApplyStatusOnHit).base_chance, chances[id])
+	_check_int("the drill bites four times", _family("serrated_drill", 1).melee_combo[0].grind_pulses, 4)
+
+	var saw := _weapon_from(_family("bone_saw", 1))
+	for wounded in [false, true]:
+		var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+		if wounded:
+			bug.apply_status(bleed)
+		var event := DamageEvent.new()
+		event.source = _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+		event.weapon = saw
+		event.amount = 10.0
+		_check("Bone Saw on %s" % ("the wounded" if wounded else "the rest"), bug.apply_damage(event), 14.0 if wounded else 10.0)
+
+	# Points a second out of a bug with all the wounds it can carry.
+	var bleeding := func(holder: EntityModel) -> float:
+		var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
+		bug.apply_status(bleed, holder, 50)
+		bug.tick_statuses(1.0)
+		return 100.0 - bug.current_hp
+	_check("ten wounds are 20 a second", bleeding.call(EntityModel.new()), 20.0)
+	_check("Open Veins: twenty are 40", bleeding.call(_holding("open_veins")), 40.0)
+	_check("for three points of health", _body_with("open_veins").get_max_hp(), 97.0)
+	_check("Pacemaker: bleed rate", _holding("pacemaker").stats.get_stat(S.BLEED_RATE), 0.15)
+	_check_bool("the card of Sharp Blade", _says("sharp_blade") == "Hits have a 10% base chance to cause 1 bleed", true)
+	_check_bool("the card of Arterial Spray", _says("arterial_spray") ==
+		"An enemy you kill hands 50% of its bleed, up to 5, to the nearest within 200", true)
+	_check_bool("the card of Feeding Frenzy", _says("feeding_frenzy") == "1% chance to heal 1 when hitting an enemy with bleed", true)
+
+	var chance := [0.0, 0.03, 0.06, 0.06, 0.09, 0.09]
+	var rate := [0.0, 0.0, 0.0, 0.1, 0.1, 0.2]
+	for i in 6:
+		var rack := _rack_of("kukri", i + 1)
+		_check("%d bloody weapons: bleed chance" % (i + 1), rack.stats.get_stat(S.BLEED_CHANCE), chance[i])
+		_check("%d bloody weapons: bleed rate" % (i + 1), rack.stats.get_stat(S.BLEED_RATE), rate[i])
+		_check("%d bloody weapons: no bleed damage" % (i + 1), rack.stats.get_stat(S.BLEED_DAMAGE), 0.0)
+
+	var letter := EntityModel.new(load("res://content/characters/bloodletter.tres") as CharacterData)
+	_check("Bloodletter: 15 HP", letter.get_max_hp(), 15.0)
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO, 5000.0)
+	letter.faction = WorldTypes.Faction.PLAYERS
+	for i in 100:
+		var event := DamageEvent.new()
+		event.source = letter
+		event.amount = 5.0
+		bug.apply_damage(event)
+	_check_int("whoever he keeps hitting carries all ten wounds", bug.statuses.get_stacks(&"bleed"), 10)
 
 ## The census lists whoever lived when the frame began.
 func _test_fire_is_not_lost_on_the_dead() -> void:

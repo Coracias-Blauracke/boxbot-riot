@@ -1,6 +1,6 @@
 # Item list
 
-The 171 passive items, worded as the shop words them. **Bold** ones are settled for a build
+The 174 passive items, worded as the shop words them. **Bold** ones are settled for a build
 and live in `content/items/`; the rest wait in `content/old/items/`. When an item
 changes, change its row in the same commit.
 
@@ -31,16 +31,17 @@ Hollow Points and Overkill, `heavy` for Whetstone, Hydraulic Arm, Domino, Follow
 Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Belt,
 `fire` for Hot Coil, Dry Grass, Flash Point, Pyrojoy and Firestorm,
 `cold` for Damp Rag, Frost Vent, Black Ice, Frost Core and Absolute Zero,
-`chemical` for Leaky Canister, Weak Knees, Plague Vector, Terminal Dose and Concentrate. The shop offers it more often to whoever holds weapons of
+`chemical` for Leaky Canister, Weak Knees, Plague Vector, Terminal Dose and Concentrate,
+`bloody` for Sharp Blade, Pacemaker, Arterial Spray, Feeding Frenzy and Open Veins. The shop offers it more often to whoever holds weapons of
 that class, and its card names the class. Items for anybody, and all that wait in `old/`, have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
 | 1 common | 42 | 100 | -3 |
 | 2 uncommon | 45 | 24 | +1 |
-| 3 rare | 44 | 4 | +1.2 |
-| 4 epic | 23 | 0 | +0.9 |
-| 5 legendary | 17 | -3 | +0.35 |
+| 3 rare | 45 | 4 | +1.2 |
+| 4 epic | 24 | 0 | +0.9 |
+| 5 legendary | 18 | -3 | +0.35 |
 
 A weight at or below zero means "not yet": legendaries start to appear on wave 10. Weapons
 have four tiers and never roll the fifth.
@@ -53,7 +54,7 @@ have four tiers and never roll the fifth.
 | **Whetstone** | 14 | +1 Melee Damage |
 | Machined Sights | 15 | +1 Ranged Damage; -20% Spread Angle |
 | Soldering Iron | 14 | +1 Elemental Damage |
-| Sharp Blade | 16 | +10% Bleed Chance; Hits have a 20% base chance to cause 1 bleed |
+| **Sharp Blade** | 16 | Hits have a 10% base chance to cause 1 bleed |
 | Serrated Rounds | 18 | +10% Bleed Chance; Hits have a 25% base chance to cause 1 bleed |
 | Incendiary Rounds | 18 | +10% Burn Chance; Hits have a 15% base chance to cause 1 burn |
 | **Leaky Canister** | 18 | Hits have a 3% base chance to cause 1 poison |
@@ -103,7 +104,7 @@ have four tiers and never roll the fifth.
 | Cold Fire | 28 | +40% Burn Rate; +30% Burn Spread Radius; +1 Burn Spread Targets |
 | Internal Furnace | 32 | +2 Burn Damage; +25% Burn Spread Radius |
 | Green Sandwich | 28 | +2% Poison Chance; 2% chance to heal 1 when hitting an enemy with poison |
-| Pacemaker | 26 | +25% Bleed Rate |
+| **Pacemaker** | 26 | +15% Bleed Rate |
 | Shaped Charge | 32 | +20% Area Size; +2 Elemental Damage |
 | Long Barrel | 30 | +1 Ranged Damage; +70 Range |
 | **Hydraulic Arm** | 30 | +3 Melee Damage; -4% Attack Speed |
@@ -190,6 +191,7 @@ have four tiers and never roll the fifth.
 | **Exit Wound** | 60 | A critical shot goes through one more enemy |
 | **Flash Point** | 60 | +1 Burn Max Stacks |
 | **Black Ice** | 60 | Hits on enemies with slow have a 5% base chance to cause 1 shock |
+| **Arterial Spray** | 58 | An enemy you kill hands 50% of its bleed, up to 5, to the nearest within 200 |
 
 ## Tier 4 - epic
 
@@ -218,6 +220,7 @@ have four tiers and never roll the fifth.
 | **Frost Core** | 106 | +15% damage to targets with slow |
 | Stim Pump | 104 | +4 HP Regen; Each heal: +15% Attack Speed for 5s |
 | **Terminal Dose** | 106 | +30% Poison Rate |
+| **Feeding Frenzy** | 106 | 1% chance to heal 1 when hitting an enemy with bleed |
 
 ## Tier 5 - legendary
 
@@ -240,6 +243,7 @@ have four tiers and never roll the fifth.
 | **Firestorm** | 200 | +4 Burn Spread Targets; +30% Burn Spread Radius; -25% damage |
 | **Absolute Zero** | 200 | +50% Slow Power; -10% Movement Speed; Every 0.5s: put 1 slow on enemies within 250 |
 | **Concentrate** | 200 | +1 Poison Damage; -25% damage |
+| **Open Veins** | 200 | +10 Bleed Max Stacks; -3 Max HP |
 
 ## What an item cannot do yet
 

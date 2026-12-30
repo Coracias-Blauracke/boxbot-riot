@@ -2,7 +2,7 @@
 
 124 families of four tiers. The tables are written by `tools/build_weapons.gd` from
 `tools/weapon_families.gd`: edit that table, never this list and never the `.tres` files. A family with a `build` there is settled and lives in
-`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold and poison ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
+`content/weapons/`, so far those of bouncing, piercing, precision, heavy blows, fists, fire, cold, poison and bleed ([builds.md](builds.md)); the rest wait in `content/old/weapons/`.
 
 ## Rules
 
@@ -42,7 +42,7 @@ the ones before. Bonuses are authored in `content/weapons/classes/`.
 | `piercing` | damage to enemies behind the first, RANGE |
 | `precision` | CRIT_CHANCE, RANGE |
 | `heavy` | MELEE_DAMAGE, armor ignored |
-| `bloody` | BLEED_CHANCE, BLEED_DAMAGE |
+| `bloody` | BLEED_CHANCE, BLEED_RATE |
 | `fist` | ARMOR, DODGE |
 | `fire` | BURN_SPREAD_RADIUS, BURN_DAMAGE |
 | `cold` | SLOW_CHANCE, SLOW_POWER |
@@ -183,6 +183,16 @@ a small `share`. One activation rolls one crit.
 | Poison Dagger | 8 / 12 / 19 / 30 | 1.15 s | 18 | A stab that may leave two doses at once. |
 | Catalyst Rifle | 10 / 16 / 24 / 37 | 1.5 s | 20 | Brings no poison and hits harder for every dose that is there. |
 
+### Bleed (5)
+
+| family | damage, tiers I-IV | every | price I | what it is |
+|---|---|---|---|---|
+| Serrated Drill | 3 / 5 / 7 / 11 | 1.5 s | 14 | Bores in: four bites, and any of them may leave a wound. |
+| Kukri | 6 / 9 / 14 / 22 | 1.8 s | 18 | Two crossed cuts, and two chances of a wound. |
+| Glaive | 11 / 17 / 26 / 41 | 1.6 s | 20 | A long blade on a longer pole. Half of those it catches bleed. |
+| Bone Saw | 10 / 16 / 24 / 37 | 1.4 s | 18 | Leaves no wound itself and cuts the wounded 40% deeper. |
+| Throwing Knives | 6 / 9 / 14 / 22 | 1 s | 14 | Pocketfuls of them, through two bugs each. |
+
 ### Explosive (13)
 
 | family | damage, tiers I-IV | every | price I | what it is |
@@ -224,15 +234,11 @@ a small `share`. One activation rolls one crit.
 |---|---|---|---|---|
 | Acid Squirter | 7 / 11 / 17 / 26 | 0.8 s | 18 | Eats armor: five less for every splash. |
 
-### Blood (6)
+### Blood (2)
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Serrated Drill | 2 / 3 / 5 / 7 | 1.5 s | 14 | Bores in: seven bites, and any of them may leave a wound. |
 | Combat Shotgun | 5 / 8 / 12 / 19 | 1.3 s | 32 | Opens them up and heals you off the bleeding. |
-| Bone Saw | 10 / 16 / 24 / 37 | 1.4 s | 18 | Half its cuts leave a wound, and the wounded take +50%. |
-| Glaive | 11 / 17 / 26 / 41 | 1.5 s | 20 | A long blade on a longer pole, and everybody it catches bleeds. |
-| Kukri | 6 / 9 / 14 / 22 | 1.7 s | 18 | Two crossed cuts, and two chances of a wound. |
 | Cargo Hook | 9 / 14 / 22 / 34 | 1.3 s | 18 | Goes in low and comes out high. It leaves a wound. |
 
 ### Melee (17)
@@ -256,12 +262,6 @@ a small `share`. One activation rolls one crit.
 | Shield Bash | 9 / 14 / 22 / 34 | 1.4 s | 16 | Your armor is the weapon. |
 | Hedge Trimmer | 4 / 6 / 10 / 15 | 1.2 s | 18 | Snips on the way out and on the way back. |
 | Tire Iron | 10 / 16 / 24 / 37 | 1.35 s | 12 | Cheap, and angrier the worse you are doing. |
-
-### Thrown and returning (1)
-
-| family | damage, tiers I-IV | every | price I | what it is |
-|---|---|---|---|---|
-| Throwing Knives | 7 / 11 / 17 / 26 | 0.85 s | 14 | Pocketfuls of them. |
 
 ### Machines (6)
 

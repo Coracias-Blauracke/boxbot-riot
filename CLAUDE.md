@@ -184,7 +184,7 @@ own properties (`scale`, `visible`, `name`) must not be shadowed.
 
 | status | how it lands | how it grows | how it ends |
 |---|---|---|---|
-| bleed | easily, 25-50% | 10 stacks | 5 ticks, refreshed |
+| bleed | easily, 25-50% from a weapon, 10% from an item | 10 stacks | 5 ticks, refreshed |
 | burn | always from a fire weapon | one stack, stronger with Elemental and Burn Damage | 5 ticks; jumps from a corpse to another |
 | poison | rarely, 3-30% | no limit | never |
 | slow | by item | - | on a timer |

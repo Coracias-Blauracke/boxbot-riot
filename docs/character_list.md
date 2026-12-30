@@ -26,7 +26,7 @@ commit.
 | Riveter | 18 Max HP; 440 Movement Speed; +25% Attack Speed; -15% Ranged Damage | Rivet Repeater I |
 | Bulwark | 33 Max HP; 360 Movement Speed; +6 Armor | Servo Fists I |
 | Skirmisher | 14 Max HP; 520 Movement Speed; +20% Dodge; +1 Melee Damage | Circular Saw I |
-| Bloodletter | 19 Max HP; 460 Movement Speed; +1.5% Lifesteal; +15% Bleed Chance; +1 Bleed Damage | Serrated Drill I |
+| **Bloodletter** | 15 Max HP; 440 Movement Speed; Hits have a 30% base chance to cause 1 bleed; 0.5% chance to heal 1 when hitting an enemy with bleed | Serrated Drill I |
 | Furnace | 23 Max HP; 390 Movement Speed; +20% Burn Chance; -10% Attack Speed; +1 Burn Damage; Hits have a 30% base chance to cause 1 burn; +20% damage to targets with burn | Scatter Vent I |
 | Prospector | 19 Max HP; 440 Movement Speed; +30% Currency Gain; -20% Ranged Damage | Bolt Driver I |
 | Blood Bank | 44 Max HP; 410 Movement Speed; +2 HP Regen; -5% Crit Chance; Everything is paid for with Max HP | Bayonet I |

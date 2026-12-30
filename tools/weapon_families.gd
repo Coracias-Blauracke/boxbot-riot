@@ -155,6 +155,14 @@ const POISON: Array[Dictionary] = [
 	{"id": "catalyst_rifle", "build": "poison", "note": "Brings no poison and hits harder for every dose that is there.", "dmg": 10, "every": 1.5, "price": 20, "share": 0.5, "range": 640, "kick": 16, "fx": [["per_stack", "poison", 1.0, 10.0]], "tags": ["chemical"]},
 ]
 
+const BLEED: Array[Dictionary] = [
+	{"id": "serrated_drill", "build": "bleed", "note": "Bores in: four bites, and any of them may leave a wound.", "dmg": 3, "delay": 0.3, "price": 14, "share": 0.25, "swing": [{"m": "grind", "reach": 165, "size": 38, "pulses": 4}], "fx": [["status", "bleed", 0.25]], "tags": ["bloody"]},
+	{"id": "kukri", "build": "bleed", "note": "Two crossed cuts, and two chances of a wound.", "dmg": 6, "delay": 0.3, "price": 18, "share": 0.5, "swing": [{"m": "cross_cut", "reach": 200, "size": 38}], "fx": [["status", "bleed", 0.35]], "tags": ["bloody"]},
+	{"id": "glaive", "build": "bleed", "note": "A long blade on a longer pole. Half of those it catches bleed.", "dmg": 11, "delay": 0.6, "price": 20, "share": 0.5, "swing": [{"m": "sweep", "reach": 235, "size": 62}], "fx": [["status", "bleed", 0.5]], "tags": ["bloody"]},
+	{"id": "bone_saw", "build": "bleed", "note": "Leaves no wound itself and cuts the wounded 40% deeper.", "dmg": 10, "delay": 0.4, "price": 18, "share": 0.5, "swing": [{"m": "sweep", "reach": 195, "size": 70}], "fx": [["vs", "bleed", 0.4]], "tags": ["bloody"]},
+	{"id": "throwing_knives", "build": "bleed", "note": "Pocketfuls of them, through two bugs each.", "dmg": 6, "every": 1.0, "price": 14, "share": 0.4, "range": 460, "pierce": 1, "spread": 6, "shot": {"shape": "SPINE", "length": 34, "size": 8, "speed": 1300, "tint": "d5dde6"}, "fx": [["status", "bleed", 0.3]], "tags": ["bloody"]},
+]
+
 const EXPLOSIVE: Array[Dictionary] = [
 	{"id": "slag_mortar", "note": "A lobbed charge that bursts on the first thing it meets.", "dmg": 17, "every": 1.7, "price": 30, "share": 1.1, "range": 500, "spread": 4, "kick": 20, "shot_id": "slag_charge", "shot": {"size": 12, "speed": 1200, "blast": {"r": 160, "share": 0.6, "edge": 0.4, "tint": "ffa840"}}, "tags": ["gun"]},
 	{"id": "bug_bazooka", "note": "The big one. Looks for the thickest crowd.", "dmg": 18, "every": 1.9, "price": 30, "share": 1.1, "range": 720, "target": "crowd", "kick": 30, "look": [1.3, 260], "shot": {"shape": "TRACER", "size": 9, "speed": 1050, "blast": {"r": 190, "share": 0.65, "edge": 0.5}}, "tags": ["gun"]},
@@ -189,11 +197,7 @@ const CHEMICAL: Array[Dictionary] = [
 ]
 
 const BLOOD: Array[Dictionary] = [
-	{"id": "serrated_drill", "note": "Bores in: seven bites, and any of them may leave a wound.", "dmg": 2, "delay": 0.3, "price": 14, "crit": 0.1, "swing": [{"m": "grind", "reach": 165, "size": 38, "pulses": 7}], "fx": [["status", "bleed", 0.25]], "tags": ["blade", "bloody"]},
 	{"id": "combat_shotgun", "note": "Opens them up and heals you off the bleeding.", "dmg": 5, "every": 1.3, "price": 32, "share": 1.15, "range": 420, "cone": 5, "spread": 14, "kick": 14, "fx": [["status", "bleed", 0.47], ["drink", "bleed", 0.01, 1.0]], "tags": ["bloody"]},
-	{"id": "bone_saw", "note": "Half its cuts leave a wound, and the wounded take +50%.", "dmg": 10, "delay": 0.4, "price": 18, "crit": 0.1, "swing": [{"m": "sweep", "reach": 195, "size": 70}], "fx": [["status", "bleed", 0.5], ["vs", "bleed", 0.5]], "tags": ["blade", "bloody"]},
-	{"id": "glaive", "note": "A long blade on a longer pole, and everybody it catches bleeds.", "dmg": 11, "delay": 0.5, "price": 20, "swing": [{"m": "sweep", "reach": 235, "size": 62}], "fx": [["status", "bleed", 0.6]], "tags": ["blade", "bloody"]},
-	{"id": "kukri", "note": "Two crossed cuts, and two chances of a wound.", "dmg": 6, "delay": 0.2, "price": 18, "crit": 0.1, "swing": [{"m": "cross_cut", "reach": 200, "size": 38}], "fx": [["status", "bleed", 0.4]], "tags": ["blade", "bloody"]},
 	{"id": "cargo_hook", "note": "Goes in low and comes out high. It leaves a wound.", "dmg": 9, "delay": 0.3, "price": 18, "swing": [{"m": "uppercut", "reach": 175, "size": 50}], "fx": [["status", "bleed", 0.7]], "tags": ["blade", "bloody"]},
 ]
 
@@ -215,10 +219,6 @@ const MELEE: Array[Dictionary] = [
 	{"id": "shield_bash", "note": "Your armor is the weapon.", "dmg": 9, "delay": 0.5, "price": 16, "also": {"ARMOR": 1.0}, "swing": [{"m": "thrust", "reach": 140, "size": 52, "knock": 800}], "tags": ["blade"]},
 	{"id": "hedge_trimmer", "note": "Snips on the way out and on the way back.", "dmg": 4, "delay": 0.3, "price": 18, "swing": [{"m": "thrust", "reach": 210, "size": 36, "back": true, "cleave": 0.9}], "tags": ["blade"]},
 	{"id": "tire_iron", "note": "Cheap, and angrier the worse you are doing.", "dmg": 10, "delay": 0.35, "price": 12, "swing": [{"m": "sweep", "reach": 175, "size": 60}], "fx": [["if", "SELF_BELOW", 0.5, 0.8]], "tags": ["blade"]},
-]
-
-const THROWN: Array[Dictionary] = [
-	{"id": "throwing_knives", "note": "Pocketfuls of them.", "dmg": 7, "every": 0.85, "price": 14, "share": 1.2, "range": 460, "pierce": 1, "spread": 6, "shot": {"shape": "SPINE", "length": 34, "size": 8, "speed": 1300, "tint": "d5dde6"}, "tags": ["blade"]},
 ]
 
 const MACHINES: Array[Dictionary] = [
@@ -253,13 +253,13 @@ const THEMES: Array[Array] = [
 	["Fire", FIRE],
 	["Cold", COLD],
 	["Poison", POISON],
+	["Bleed", BLEED],
 	["Explosive", EXPLOSIVE],
 	["Lightning", ARC],
 	["Heat", HEAT],
 	["Chemical", CHEMICAL],
 	["Blood", BLOOD],
 	["Melee", MELEE],
-	["Thrown and returning", THROWN],
 	["Machines", MACHINES],
 	["Oddities", ODDITIES],
 ]

@@ -15,7 +15,8 @@ func get_hooks() -> Array:
 
 func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 	var damage := event as DamageEvent
-	if damage == null or damage.target == null:
+	# Hits only: a bleed ticks twice a second and would drink by itself.
+	if damage == null or damage.target == null or not damage.is_hit():
 		return
 	if not damage.target.statuses.has(status_id):
 		return

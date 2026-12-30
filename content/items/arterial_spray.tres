@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://core/data/item_data.gd" id="item_data"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="stat_modifier"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="dynamic_effect"]
+[ext_resource type="Script" path="res://core/data/appearance_layer.gd" id="appearance_layer"]
+[ext_resource type="Script" path="res://core/effects/library/effect_pass_status_on_kill.gd" id="effect_pass_status_on_kill"]
+[ext_resource type="Resource" path="res://content/statuses/bleed.tres" id="bleed"]
+[ext_resource type="Resource" path="res://content/item_looks/arterial_spray_behind_head.tres" id="arterial_spray_behind_head"]
+
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_pass_status_on_kill")
+status = ExtResource("bleed")
+
+[resource]
+script = ExtResource("item_data")
+max_copies = 1
+tags = Array[StringName]([&"bloody"])
+dynamic_effects = Array[ExtResource("dynamic_effect")]([SubResource("effect_1")])
+display_key = "ITEM_ARTERIAL_SPRAY"
+tier = 3
+base_price = 58
+worn = Array[ExtResource("appearance_layer")]([ExtResource("arterial_spray_behind_head")])

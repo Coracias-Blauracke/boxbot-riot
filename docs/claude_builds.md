@@ -41,40 +41,12 @@ fire is skipped for now. Every number is a starting value.
 | Condition NOT_BLAST (needs `DamageEvent.from_blast`) | Explosions | |
 | `share` and `also` reach blasts (builder) | in the game | Poison, Cold, Explosions, Lightning, Runner, Machines, Regeneration |
 | `TargetWithoutStatus` selector; a ceiling on `EffectStatPerWorldCount` | in the game | bridges |
-| `EffectPassStatusOnKill` {status, share, most, radius}; `EffectArmorVersusStatus`; points for every stack in `EffectDamageVersusStatus` | in the game | Bleed, bridges |
+| `EffectPassStatusOnKill` {status, share, most, radius}; `EffectArmorVersusStatus`; points for every stack in `EffectDamageVersusStatus` | in the game | bridges |
 | Shock cannot land again on the same enemy for 2 s after it ends (`StatusEffect.rest_time`); `EffectApplyStatusOnHit.required_status` | in the game | Lightning, Regeneration |
 | ON_DAMAGE_TAKEN and ON_HEAL reach the effects of weapons held; flat `buff` in the builder | Tank | Regeneration |
 | `EffectDampenStats` may also amplify (`share_gained`) | in the game | Regeneration |
 
 ---
-
-## 4. Bleed
-
-**How it plays.** Up to ten stacks, gone 2.5 s after the last. Ten are 20 damage a second, so stay on one strong enemy.
-
-**Class `bloody`** (exists, new steps): 2: +3% Bleed Chance; 3: +3%; 4: +10% Bleed Rate; 5: +3%; 6: +10% Bleed Rate.
-
-| weapon | from | dmg I | every | reach, size | grows with | its one effect | bench |
-|---|---|---|---|---|---|---|---|
-| Serrated Drill | changed | 3 x 4 bites | 1.5 s (delay 0.3) | grind 165, 38 | Melee 25% | each bite 25% to wound | 3.2 / 12.2 |
-| Kukri | changed | 6 x 2 | 1.8 s (delay 0.3) | cross cut 200, 38 | Melee 50% | each cut 35% to wound | 2.3 / 12.8 |
-| Glaive | changed | 11 | 1.6 s (delay 0.6) | sweep 235, 62 | Melee 50% | 50% to wound everyone it catches | 1.9 / 14.4 |
-| Bone Saw | changed | 10 | 1.4 s (delay 0.4) | sweep 195, 70 | Melee 50% | +40% to bleeding enemies; does not wound | 1.8 / 15.5 |
-| Throwing Knives | changed | 6 | 1.0 s | range 460 | Ranged 40% | 30% to wound; piercing 1 | 12.4 / 15.6 |
-
-| item | tier | copies | exact effect | slot | looks like |
-|---|---|---|---|---|---|
-| Sharp Blade | 1 | 3 | Hits have a 10% base chance to cause 1 bleed | temple | a circular saw blade on a hub |
-| Pacemaker | 2 | 3 | +15% Bleed Rate | chest_plate | a heart monitor with a running line (animated) |
-| Arterial Spray | 3 | 1 | A bleeding enemy that dies hands half its stacks, at most 5, to the nearest within 200  | behind_head | a red shower head on a bent pipe |
-| Feeding Frenzy | 4 | 1 | 2% chance to heal 1 when hitting an enemy with bleed | lower_face | a steel trap for a jaw, snaps (animated) |
-| Open Veins | 5 | 1 | +10 Bleed Max Stacks, so up to 20; hits deal 25% less | back | two blood bags on a frame |
-
-**Bloodletter**: hits have a 30% base chance to cause 1 bleed; 1% chance to heal 1 when hitting an enemy with bleed; 15 Max HP. Starts with Serrated Drill I.
-
-**Combination**: Serrated Drill and Open Veins on a boss, sustained by Feeding Frenzy. **Weak side**: changing the target loses everything. **Repaired by**: Arterial Spray.
-
-**Needs code**: only what Poison already brought.
 
 ## 9. Explosions
 
@@ -398,7 +370,7 @@ In brackets: only a second class on what is there already.
 | Fresh Point x Ricochet Kit x Clean Exit | each bounce is two hits instead of one, and kills are free | every shot hits an enemy once; the bounce off the player gives nothing; chance to keep a bounce stops at 80% |
 | Fresh Point x a lone boss | after a bounce the shot goes through the boss and out of the arena, and the bounces it had left are lost | none. It is the weak side of the item: it is for crowds |
 | Needle Pistol and Combat Shotgun x a chance on hit | two hits a shot, four pellets a shot | one bounce, four pellets, once in 1.25 and 1.4 s |
-| Combat Shotgun x Feeding Frenzy x Bloodletter | 1 + 2 + 1% on enemies with bleed; six shotguns land about 8 such hits a second, so 14 HP a wave | the most any bridge gives, and it takes three pieces. Look at it first when Bleed and Regeneration are played |
+| Combat Shotgun x Feeding Frenzy x Bloodletter | 1 + 1 + 0.5% on enemies with bleed; six shotguns land about 8 such hits a second, so 9 HP a wave | the most any bridge gives, and it takes three pieces. Look at it first when Bleed and Regeneration are played |
 | Pressure Cooker x Lifesteal x Living Battery | a blast heals, a heal feeds the blast | every 3rd heal only, and 20 victims at 1% are 0.2 heals: it dies out |
 | Overflowing Toxins x the medical items | +4 of the 12 points the build should end near | the ceiling, one copy |
 | Spark Plug x a critical build | six weapons at 25% are about one crit a second: 6 damage a second | it answers attacks and blasts, never its own arcs; one copy |
@@ -563,9 +535,8 @@ New: b = bridge, g = general. `ground` stays empty.
 
 ## Order
 
-1. **Bleed**: then needs no code of its own.
-2. **Explosions**: blasts are right by now.
-3. **Lightning**: arcs that a stat can multiply.
-4. **Tank**, 5. **Runner**, 6. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
-7. **Regeneration**: needs `also` in blasts.
-8. **Machines**: two stats and most new behaviour. Then the bridges.
+1. **Explosions**: blasts are right by now.
+2. **Lightning**: arcs that a stat can multiply.
+3. **Tank**, 4. **Runner**, 5. **Scrap**: data only, but for the Grudge Hammer. Good to fill in whenever code is stuck.
+6. **Regeneration**: needs `also` in blasts.
+7. **Machines**: two stats and most new behaviour. Then the bridges.

@@ -1726,7 +1726,7 @@ func _burning_after_a_death(burn: StatusEffect, applier: EntityModel) -> int:
 	return burning
 
 ## Every item's own chance, its stat line included: poison stays a rare find
-## unless a character is built on it, and bleed lands easily.
+## unless a character is built on it, and bleed lands more easily.
 func _test_poison_is_rare_and_bleed_is_not() -> void:
 	var shop := load("res://content/shop/default_shop.tres") as ShopData
 	var worst := 0.0
@@ -1745,7 +1745,7 @@ func _test_poison_is_rare_and_bleed_is_not() -> void:
 			elif on_hit.status.status_id == &"bleed":
 				weakest = minf(weakest, chance)
 	_check_bool("no item poisons more than one hit in twenty", worst > 0.0 and worst <= 0.0501, true)
-	_check_bool("every bleed item bleeds at least one in four", weakest < 1.0 and weakest >= 0.25, true)
+	_check_bool("every bleed item bleeds at least one in ten", weakest < 1.0 and weakest >= 0.1, true)
 
 # --- the effect archetypes the authored items needed ------------------------
 
@@ -1913,6 +1913,12 @@ func _test_healing_off_a_statused_target() -> void:
 	poisoned.apply_status(poison, attacker)
 	_hit(poisoned, 5.0, attacker)
 	_check("hitting a poisoned one heals", attacker.current_hp, 53.0)
+	var drip := DamageEvent.new()
+	drip.source = attacker
+	drip.amount = 5.0
+	drip.damage_type = StatTypes.DamageType.POISON
+	poisoned.apply_damage(drip)
+	_check("a tick of the poison is no hit", attacker.current_hp, 53.0)
 
 func _test_doubling_stacks_only_on_the_applier_side() -> void:
 	var bleed := _make_bleed()
@@ -4472,7 +4478,7 @@ func _test_robot_base_layers() -> void:
 
 func _test_characters_with_a_look_of_their_own() -> void:
 	var base := load("res://content/appearances/robot_base.tres") as AppearanceData
-	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac", "frostbite", "toxicologist"]:
+	for id: String in ["bank_shot", "pinball", "skewer", "bullseye", "wrecker", "brawler", "pyromaniac", "frostbite", "toxicologist", "bloodletter"]:
 		var character := load("res://content/characters/%s.tres" % id) as CharacterData
 		var look := character.appearance
 		_check_bool("%s has a head and a torso of its own" % id,
@@ -4547,6 +4553,7 @@ func _test_the_items_of_finished_builds_have_a_look() -> void:
 		"hot_coil", "dry_grass", "flash_point", "pyrojoy", "firestorm",
 		"damp_rag", "frost_vent", "black_ice", "frost_core", "absolute_zero",
 		"leaky_canister", "weak_knees", "plague_vector", "terminal_dose", "concentrate",
+		"sharp_blade", "pacemaker", "arterial_spray", "feeding_frenzy", "open_veins",
 	]:
 		var item := load("res://content/items/%s.tres" % id) as ItemData
 		_check_bool("%s shows on the robot" % id, item.worn.is_empty(), false)
