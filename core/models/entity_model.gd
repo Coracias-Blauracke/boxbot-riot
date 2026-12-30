@@ -208,6 +208,15 @@ func hold(weapon: EntityModel) -> void:
 			_held.erase(known)
 	_held.append(weakref(weapon))
 
+## A weapon has left these hands for good, sold or merged, and what its own effects had
+## given its holder goes with it: a dropped weapon has no clock left to end a buff.
+func let_go(weapon: EntityModel) -> void:
+	for known: WeakRef in _held.duplicate():
+		if known.get_ref() == null or known.get_ref() == weapon:
+			_held.erase(known)
+	for instance in weapon.effects.get_instances():
+		stats.remove_all_from_source(instance)
+
 ## A hit on the holder or a heal of theirs, told to the weapons they hold first and
 ## then to them: a weapon can answer what is done to whoever carries it.
 func _notify_with_weapons(hook: Hooks.Hook, event: EventPayload) -> void:

@@ -444,6 +444,10 @@ func _exit_tree() -> void:
 		if is_instance_valid(summon):
 			(summon as Summon).queue_free()
 	_summons.clear()
+	# However it leaves: sold, merged, or with the machine that carried it.
+	var holder := model.get_wielder() if model != null else null
+	if holder != null:
+		holder.let_go(model)
 
 ## The clock a weapon's own effects run on - a warm-up that wears off, say.
 func _tick_own_effects(delta: float) -> void:

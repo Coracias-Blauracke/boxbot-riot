@@ -98,6 +98,7 @@ func _initialize() -> void:
 	_test_the_regeneration_build()
 	_test_the_machine_build()
 	_test_machines_are_set_down()
+	_test_a_weapon_that_leaves_takes_its_buff()
 	_test_the_bridges()
 	_test_a_critical_hit_wounds()
 	_test_the_general_pieces()
@@ -2134,8 +2135,55 @@ func _test_machines_are_set_down() -> void:
 		blow.target = bug
 		player.model.notify_through(wrench, Hooks.Hook.ON_DAMAGE_DEALT, blow)
 	_check("Monkey Wrench: 15% more, once", player.model.stats.get_stat(S.MACHINE_SPEED), 1.65)
+	player.model.let_go(wrench)
+	_check("and nothing once it is out of the hand", player.model.stats.get_stat(S.MACHINE_SPEED), 1.5)
 	for machine: Summon in out.call():
 		machine.free()
+	player.free()
+
+## On the real rack: a weapon sold or merged while a buff of its own lasts takes the
+## buff along, and one that stays keeps its own.
+func _test_a_weapon_that_leaves_takes_its_buff() -> void:
+	const S := StatTypes.Stat
+	var chassis := load("res://content/characters/standard_unit.tres") as CharacterData
+	var player := (load("res://scenes/actors/character.tscn") as PackedScene).instantiate() as Character
+	player.bind(EntityModel.new(chassis), chassis, WorldModel.new())
+	root.add_child(player)
+	var holder := player.model
+	holder.rng = RunRandom.new(4)
+	# There is no tree yet in here, so what _ready and leaving it do is called by hand.
+	holder.weapons_changed.connect(player._on_weapons_changed)
+	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2(60.0, 0.0))
+	var hit := func(held: Weapon) -> void:
+		var blow := held.model.build_shot(held.data).to_damage_event()
+		blow.target = bug
+		holder.notify_through(held.model, Hooks.Hook.ON_DAMAGE_DEALT, blow)
+	var drop := func() -> void:
+		for node in player.get_node("WeaponMount").get_children():
+			if node.is_queued_for_deletion():
+				node._exit_tree()
+				node.free()
+
+	var wrench := _family("monkey_wrench", 1)
+	holder.add_weapon(wrench)
+	holder.add_weapon(wrench)
+	for held in player.get_weapons():
+		hit.call(held)
+	_check("two wrenches, two buffs", holder.stats.get_stat(S.MACHINE_SPEED), 1.3)
+	holder.remove_weapon(wrench)
+	drop.call()
+	_check("one sold: the other keeps its own", holder.stats.get_stat(S.MACHINE_SPEED), 1.15)
+	holder.add_weapon(wrench)
+	hit.call(player.get_weapons()[1])
+	holder.merge_weapon(wrench)
+	drop.call()
+	_check_int("two merged into one", player.get_weapons().size(), 1)
+	_check("and both buffs are gone", holder.stats.get_stat(S.MACHINE_SPEED), 1.0)
+
+	hit.call(player.get_weapons()[0])
+	_check("the new one gives its own", holder.stats.get_stat(S.MACHINE_SPEED), 1.15)
+	player.get_weapons()[0]._tick_own_effects(2.1)
+	_check("which ends by its clock, wave or no wave", holder.stats.get_stat(S.MACHINE_SPEED), 1.0)
 	player.free()
 
 # --- bridges -------------------------------------------------------------------

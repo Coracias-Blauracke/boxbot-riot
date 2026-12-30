@@ -1257,6 +1257,17 @@ func _test_status_max_stacks_scales_and_caps() -> void:
 		wider.apply_status(bleed, attacker)
 	_check_int("and at the raised cap with the item", wider.statuses.get_stacks(&"bleed"), 3)
 
+	# Two players on one enemy.
+	var partner := _living()
+	wider.apply_status(bleed, partner)
+	_check_int("a partner without the item takes nothing off the pile", wider.statuses.get_stacks(&"bleed"), 3)
+	wider.apply_status(bleed, attacker)
+	_check_int("and it is still full for whoever has it", wider.statuses.get_stacks(&"bleed"), 3)
+	wider.statuses.clear_all(wider)
+	for attempt in 6:
+		wider.apply_status(bleed, partner)
+	_check_int("the partner alone stops at their own cap", wider.statuses.get_stacks(&"bleed"), 2)
+
 func _test_status_duration_scales() -> void:
 	var bleed := _make_bleed(
 		[_make_scaling(StatusScaling.Axis.DURATION, StatTypes.Stat.BLEED_RATE)]

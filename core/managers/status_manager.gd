@@ -154,7 +154,9 @@ func _land(host: EntityModel, event: StatusEvent) -> ActiveStatus:
 		# stats may have moved since, and the newest application is the one that
 		# should decide how the status behaves from here.
 		event.definition.resolve_onto(existing, event.applier)
-		existing.stacks = mini(existing.stacks + event.stacks, existing.max_stacks)
+		# The cap is the newest applier's, and it only stops the pile from growing:
+		# what a partner with a higher cap has built up stays.
+		existing.stacks = maxi(existing.stacks, mini(existing.stacks + event.stacks, existing.max_stacks))
 		# The three modes mean the same thing in either unit: a ticking status
 		# refreshes its TICK count, a timed one its seconds.
 		match event.definition.refresh_mode:
