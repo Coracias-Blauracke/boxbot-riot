@@ -30,6 +30,7 @@ Run every script from the project root:
 |---|---|---|
 | an enemy | `node output/enemies/<species>/draw.cjs` | its sheets, drawing and GIFs |
 | the Lyrehorn | `node output/enemies/lyrehorn/layers.cjs` | its three sheets and `layers.json` |
+| what statuses look like on them | `node output/enemies/status_marks/draw.cjs` | `marks.png`, `marks.json` and a preview with every sheet |
 | all enemies side by side | `node output/enemies/lineup.cjs` | `lineup.png`, `lineup.gif` |
 | the enemy palette | `node output/enemies/palettes/loess.cjs` | the palette sheet |
 | a weapon | `node output/weapons/<family>/draw.cjs` | its picture and `layout.json` |
@@ -98,8 +99,31 @@ end.
 | Burstback embers | 14 | starts with the blast |
 | Spawn mound | 30 | 0-19 stretch over the warning, the creature is out on 20 |
 
-**Before handing over**: watch the loop turn over, look at a group on a real floor beside the
+**Before handing over**: run the status marks again, watch the loop turn over, look at a group on a real floor beside the
 player, and rebuild the lineup.
+
+## Statuses on enemies
+
+The user picked every one of these from previews.
+
+| status | what shows |
+|---|---|
+| slow | the whole body is blue |
+| burn | three flames seated on the back |
+| poison | green bubbles rising off the back |
+| shock | three jagged discharges circling the body, half behind it and half in front |
+| bleed | a dark-edged red smear on the floor behind it, a small puddle under one that stands |
+| corrode | nothing yet: it was not discussed, the user decides |
+
+- `output/enemies/status_marks/draw.cjs` draws the flame, the bubble and the discharges, and measures
+  where they sit: the top of the body above a few places along the back. A back that bends or bobs
+  gets seats for every frame. **Run it again after changing or adding an enemy sheet**, and look
+  at its `preview.png`: nothing may float. A test fails for a sheet it has not seen.
+- Where the back is not the middle of the picture, or wings pass over it, say so in `OWN` there.
+- Smears are drawn by a shader (`scenes/effects/blood_marks.gdshader`), under pickups and enemies.
+  Longer behind a big enemy; past 80 bleeding at once all get shorter. They are narrow, end in
+  a point and have a dark edge, so that they do not look like a red attack mark.
+- A corpse keeps its blue and its flames while it tips over.
 
 ## Weapons
 

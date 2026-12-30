@@ -331,6 +331,10 @@ selector (at whom). A new one is usually a new combination and one line in
 - `ArenaWallsData.arrange()` lays the wall from the run's seed. Bottom and side props may
   hide a player, the user's wish. The camera shows 64 units of it.
 - Damage numbers: colour says what dealt it, size says crit.
+- **Statuses show on the enemy** (`StatusMarks`): blue all over is slow, flames on the back burn,
+  bubbles poison, lightning round the body shock. Bleeding is on the floor (`BloodMarks`): a smear
+  behind who walks, a puddle under who stands, one draw for the whole arena. Corrode shows nowhere;
+  the user decides about a mark.
 - No health bars over enemies.
 
 ## Temporary things

@@ -199,6 +199,8 @@ var _circle_rate: float = 1.6
 ## Under Actors in the tree: a mound is part of the ground, below whatever stands
 ## or lies on it.
 @onready var _mounds: Node2D = $Mounds
+## Between the two: blood lies on the ground, and under whatever lies there too.
+@onready var _blood: BloodMarks = $Blood
 var _numbers := DamageNumbers.new()
 @onready var _camera: ArenaCamera = $Camera2D
 @onready var _hud: Hud = $Hud
@@ -615,6 +617,7 @@ func _spawn_enemy(enemy_data: EnemyData, at: Vector2) -> Enemy:
 	for weapon_data in enemy_data.carried_weapons():
 		model.add_weapon(weapon_data)
 	node.position = at
+	node.blood = _blood
 	node.hatched.connect(func() -> void: _hatches += 1)
 	_actors.add_child(node)
 	return node
@@ -1269,7 +1272,7 @@ func _describe_state() -> String:
 
 	return (
 		"w%d %s t-%.0fs alive=%d/%d enemies=%d/%d gun=%.0f drift=%.0f blasts=%d/%d fuses=%d/%d zones=%d/%d arcs=%d summons=%d numbers=%d"
-		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s clips=%s hatched=%d/%d idles=%s shy=%s drift=%s burrows=%d/%d/%d/%d tossed=%d/%d/%d"
+		+ " gap=%.0f spawns=%d/%d scrap=%d/%d bleed=%d burn=%d blood=%d/%d shots=%d/%d/%d turns=%.2f/%d misdrawn=%d defl=%d deep=%d charge=%s wander=%s clips=%s hatched=%d/%d idles=%s shy=%s drift=%s burrows=%d/%d/%d/%d tossed=%d/%d/%d"
 		+ " zoom=%.2f%s"
 	) % [
 		run.wave_number,
@@ -1301,6 +1304,10 @@ func _describe_state() -> String:
 		# the numbers rather than only in a screenshot.
 		run.census.count_with_status(&"bleed"),
 		run.census.count_with_status(&"burn"),
+		# Steps of smears laid and puddles, in all. Bleeding with neither is a floor
+		# that nobody told.
+		_blood.steps,
+		_blood.puddles,
 		_count_projectiles(),
 		_count_incoming_projectiles(),
 		_count_charging_projectiles(),

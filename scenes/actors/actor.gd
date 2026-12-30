@@ -480,14 +480,25 @@ static func draw_layers(canvas: CanvasItem, book: LayeredFlipbookData, placed: T
 ## body covers the end of the neck.
 func _draw_layered(book: LayeredFlipbookData) -> void:
 	draw_shadow(self, book, mirror_for(book))
-	var colour := book.tint
-	if _drawn_as_corpse():
-		colour = book.tint.darkened(0.6)
+	_draw_behind(book)
+	var colour := _colour_of(book)
 	draw_layers(self, book, layered_transform(book, mirror_for(book)),
 		book.frame_at(_gait_phase), _head_attack_frame(), colour)
+	_draw_on(book, book.frame_at(_gait_phase))
 
 	if model != null and model.is_alive:
 		_draw_health_bar(data.drawn_radius(), book.top() - 14.0)
+
+## What every pixel of the picture is multiplied by.
+func _colour_of(book: FlipbookData) -> Color:
+	return book.tint.darkened(0.6) if _drawn_as_corpse() else book.tint
+
+## Between the shadow and the body, and on top of the body. Enemy draws its statuses.
+func _draw_behind(_book: FlipbookData) -> void:
+	pass
+
+func _draw_on(_book: FlipbookData, _frame: int) -> void:
+	pass
 
 ## How the picture is stretched this frame, about its feet. ONE for anything
 ## that does not react to its own attacks - Enemy overrides it.
@@ -506,10 +517,9 @@ func _draw_flipbook() -> void:
 		# the shadow does not jump when an attack or a hatch starts.
 		draw_shadow(self, look if look != null else book, 1.0)
 
+	_draw_behind(book)
 	var mirror := -_facing if book.art_faces_left else _facing
-	var colour := book.tint
-	if _drawn_as_corpse():
-		colour = book.tint.darkened(0.6)
+	var colour := _colour_of(book)
 	# Scaled about the FEET, so a body reacting to its own attack crouches and
 	# rises off the floor it stands on rather than about its middle.
 	var squash := _body_scale()
@@ -519,6 +529,7 @@ func _draw_flipbook() -> void:
 		book.sheet, Rect2(Vector2(-size.x * 0.5, book.offset.y - size.y * 0.5 - floor_y), size),
 		book.frame_region(shown[1]), colour)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_on(book, shown[1])
 
 	if model != null and model.is_alive:
 		_draw_health_bar(data.drawn_radius(), book.top() - 14.0)

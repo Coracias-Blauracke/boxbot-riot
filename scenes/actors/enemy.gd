@@ -79,6 +79,25 @@ var _hatch_at: float = 0.0
 var _last_shown: Array = []
 var _last_head: int = -1
 
+## What its statuses look like now, as bits of StatusMarks, and the clock they move
+## by. Each creature starts it somewhere else, or a crowd would flicker as one.
+var _marks: int = 0
+var _marks_clock: float = 0.0
+## The arena's blood and this one's smear in it. Given by whoever builds the node.
+var blood: BloodMarks = null
+var _trail := BloodMarks.Trail.new()
+const MARKS_SUB_STREAM := 2
+## Its feet, as it faces right, how big its marks are and half its width: read off the
+## look once. A look nobody measured has no marks.
+var _marked: bool = false
+var _feet := Vector2.ZERO
+var _marks_size: float = 1.0
+var _half_width: float = 0.0
+## StatusMarks.place() of the picture shown last, and what it was worked out for.
+var _placed := Transform2D.IDENTITY
+var _placed_book: FlipbookData = null
+var _placed_facing: float = 0.0
+
 ## The armament riding a layered head (Armament.follows_head), by index, or -1.
 ## Its weapon is re-stood on the head every frame, because the head moves.
 var _head_armament: int = -1
@@ -108,7 +127,10 @@ func _ready() -> void:
 	var radius: float = data.collider_radius if data != null else 16.0
 	var enemy_data := data as EnemyData
 	if enemy_data != null:
+		if model != null and model.rng != null:
+			_marks_clock = model.rng.randf_in(RunRandom.Stream.VISUALS, 0.0, 10.0, MARKS_SUB_STREAM)
 		look = enemy_data.pick_flipbook(model.rng if model != null else null)
+		_measure_marks()
 		_hatch_at = enemy_data.roll_hatch_time(model.rng if model != null else null)
 		behavior = enemy_data.movement
 		_contact_interval = enemy_data.contact_damage_interval
@@ -435,6 +457,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_age += delta
+	_marks_clock += delta
+	_marks = StatusMarks.of(model.statuses)
+	_bleed()
 	var enemy_data := data as EnemyData
 	if enemy_data != null and enemy_data.is_hatched(_age, _hatch_at):
 		_hatch(enemy_data)
@@ -492,6 +517,50 @@ func _drawn_as_corpse() -> bool:
 func _casts_shadow() -> bool:
 	return not _hatched
 
+func _exit_tree() -> void:
+	if blood != null:
+		blood.forget(_trail)
+
+## The floor under it, where a bleeding creature leaves its blood.
+func _bleed() -> void:
+	var bleeds := _marks & StatusMarks.BLEED != 0
+	if blood == null or not _marked or not (bleeds or _trail.bleeding):
+		return
+	blood.follow(_trail, bleeds, global_position + Vector2(_feet.x * _facing, _feet.y), _marks_size, _half_width)
+
+func _measure_marks() -> void:
+	var back := StatusMarks.back_of(look) if look != null else null
+	_marked = back != null
+	if not _marked:
+		return
+	var placed := StatusMarks.place(look, -1.0 if look.art_faces_left else 1.0)
+	_feet = placed * Vector2(back.middle.x, back.feet)
+	_marks_size = StatusMarks.scale_of(back, placed)
+	_half_width = back.half_width * placed.y.length()
+
+func _colour_of(book: FlipbookData) -> Color:
+	return StatusMarks.tinted(super(book), 0 if _hatched else _marks)
+
+func _draw_behind(book: FlipbookData) -> void:
+	if _marks & StatusMarks.SHOCK and not _hatched:
+		StatusMarks.draw_behind(self, book, _marks_place(book), _marks, _marks_clock)
+
+func _draw_on(book: FlipbookData, frame: int) -> void:
+	if _marks & StatusMarks.ON_BODY and not _hatched:
+		StatusMarks.draw_on(self, book, _marks_place(book), frame, _marks, _marks_clock)
+
+## Stretched about the feet with the body.
+func _marks_place(book: FlipbookData) -> Transform2D:
+	if book != _placed_book or _facing != _placed_facing:
+		_placed_book = book
+		_placed_facing = _facing
+		_placed = StatusMarks.place(book, mirror_for(book))
+	var squash := _body_scale()
+	if squash == Vector2.ONE:
+		return _placed
+	var feet := Vector2(book.offset.x, book.offset.y + book.frame_size().y * 0.42)
+	return Transform2D(0.0, squash, 0.0, feet) * Transform2D(0.0, -feet) * _placed
+
 ## Standing in an attack clip, the creature faces what it is attacking - it is
 ## not moving, so nothing else would turn it - and once the clip ends the walk
 ## starts again from its first frame, where the clip left the legs.
@@ -545,7 +614,7 @@ func _on_model_died() -> void:
 	var enemy_data := data as EnemyData
 	if enemy_data != null and enemy_data.tips_over() and look != null and look.sheet != null:
 		var mark := DeathMark.new()
-		mark.setup(look, _shown_frame(), _head_attack_frame(), _facing)
+		mark.setup(look, _shown_frame(), _head_attack_frame(), _facing, _marks, _marks_clock)
 		mark.position = position
 		get_parent().add_child(mark)
 	super()

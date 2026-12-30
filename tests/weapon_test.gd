@@ -7,6 +7,8 @@ var _passed: int = 0
 var _failed: int = 0
 
 func _initialize() -> void:
+	_test_every_enemy_has_seats_for_its_statuses()
+	_test_blood_on_the_floor()
 	_test_shot_observation()
 	_test_eighth_wave_damage_breakpoints()
 	print("=== WEAPON TESTS ===\n")
@@ -374,6 +376,80 @@ func _test_a_bounce_picks_its_target() -> void:
 	_check_bool("a bounce lives long enough to cross the arena",
 		Ricochet.lifetime(0.8, 850.0, arena) * 850.0 > arena.length(), true)
 	_check("no lifetime stays none", Ricochet.lifetime(0.0, 850.0, arena), 0.0)
+
+## Flames and bubbles sit where output/enemies/status_marks/draw.cjs measured the back.
+## A sheet added or cut otherwise since then would have none, or somebody else's.
+func _test_every_enemy_has_seats_for_its_statuses() -> void:
+	var missing := PackedStringArray()
+	var outside := PackedStringArray()
+	for file in DirAccess.get_files_at("res://content/enemies"):
+		var bug := load("res://content/enemies/" + file.trim_suffix(".remap")) as EnemyData
+		var books: Array[FlipbookData] = [bug.flipbook]
+		books.append_array(bug.flipbook_variants)
+		if bug.hatch_clip != null:
+			books.append(bug.hatch_clip)
+		for armament in bug.armaments:
+			if armament != null and armament.clip != null:
+				books.append(armament.clip)
+		for book in books:
+			var back := StatusMarks.back_of(book)
+			if back == null or not [1, book.frames].has(back.flames.size()) or back.bubbles.size() != back.flames.size():
+				missing.append(file)
+				continue
+			var picture := book.picture().grow(1.0)
+			for facing: float in [1.0, -1.0]:
+				var placed := StatusMarks.place(book, facing)
+				for seats: PackedVector2Array in back.flames:
+					for seat in seats:
+						var at := placed * seat
+						if not picture.has_point(Vector2(at.x * facing, at.y)):
+							outside.append(file)
+	_check_bool("every enemy sheet has seats for its marks %s" % [missing], missing.is_empty(), true)
+	_check_bool("all of them on the picture, mirrored too %s" % [outside], outside.is_empty(), true)
+	var crawl := load("res://content/appearances/archback.tres") as FlipbookData
+	_check_int("the archback's follow every frame", StatusMarks.back_of(crawl).flames.size(), crawl.frames)
+
+	var bug := EntityModel.new(load("res://content/enemies/scuttleback.tres"))
+	bug.rng = RunRandom.new(1)
+	_check_int("nothing on it, nothing shown", StatusMarks.of(bug.statuses), 0)
+	bug.statuses.apply(bug, load("res://content/statuses/slow.tres"))
+	bug.statuses.apply(bug, load("res://content/statuses/bleed.tres"))
+	_check_int("what sits on it is shown", StatusMarks.of(bug.statuses), StatusMarks.SLOW | StatusMarks.BLEED)
+	bug.statuses.clear_all(bug)
+	_check_int("and nothing once it is gone", StatusMarks.of(bug.statuses), 0)
+
+func _test_blood_on_the_floor() -> void:
+	var blood := BloodMarks.new()
+	blood._ready()
+	var trail := BloodMarks.Trail.new()
+	var at := Vector2.ZERO
+	var walk := func(bleeds: bool, seconds: float, speed: float) -> void:
+		for i in int(seconds * 60.0):
+			blood._now += 1.0 / 60.0
+			at.x += speed / 60.0
+			blood.follow(trail, bleeds, Vector2(at.x, 0.0), 1.0, 30.0)
+	walk.call(false, 0.5, 280.0)
+	_check_int("nobody bleeds, no blood", blood.steps + blood.puddles, 0)
+	walk.call(true, 1.0, 280.0)
+	_check_bool("a smear behind whoever walks", blood.steps >= 17 and blood.steps <= 20, true)
+	_check_int("and no puddle", blood.puddles, 0)
+	var steps := blood.steps
+	walk.call(true, 6.0, 0.0)
+	_check_int("one puddle under whoever stands, however long", blood.puddles, 1)
+	_check_int("and no smear", blood.steps, steps)
+	_check_int("one creature bleeds", blood._bleeding, 1)
+	blood.forget(trail)
+	blood.forget(trail)
+	_check_int("a dead one is counted out once", blood._bleeding, 0)
+
+	_check_bool("a small one leaves a shorter smear",
+		BloodMarks.smear_time(0.85, 250.0, 1) < BloodMarks.smear_time(1.4, 250.0, 1), true)
+	_check("half as long with twice as many as fit",
+		BloodMarks.smear_time(1.0, 250.0, BloodMarks.FULL * 2), BloodMarks.smear_time(1.0, 250.0, 1) * 0.5)
+	for i in BloodMarks.CAPACITY * 2:
+		blood._next()
+	_check_int("the floor holds so much and no more", blood.multimesh.visible_instance_count, BloodMarks.CAPACITY)
+	blood.free()
 
 ## Hits `bug` with a shot that has `bounces` left and returns it, still flying.
 func _bouncing_shot(player: Actor, bounces: int, seek: float, keep: float) -> Projectile:

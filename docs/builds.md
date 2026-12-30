@@ -429,7 +429,7 @@ alone.
 | Two weapons slow, two hit the slowed harder and do not slow, so a rack needs both. | in game |
 | What is not slowed yet is the weak side. Frost Vent repairs it. | in game |
 | A shock stops somebody for 0.6 s and cannot land on them again for 2 s, whoever sends it. | in game |
-| An enemy shows nowhere that it is slowed. The user decides about a mark. | idea |
+| A slowed enemy is blue all over, a shocked one has three discharges running round it. | in game |
 
 ### Weapons
 
@@ -732,7 +732,7 @@ All four carry the class `guard` and nothing else.
 
 - "1 less" does nothing to a hit for 1. What gets a 1 down is Armor.
 - With Immovable and Juggernaut Frame a player still outruns Scuttlebacks, Archbacks and a
-  Reaperclaw, and no longer a Silkfang.
+  Reaperclaw, and a Silkfang only just: about 350 against its 330.
 - **The combination**: Thorn Matrix, Porcupine and Immovable.
 
 What each looks like on the robot: a bucket upside down on the head (Tin Bucket), shin guards of

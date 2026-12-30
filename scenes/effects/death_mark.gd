@@ -12,14 +12,20 @@ var _look: FlipbookData
 var _shown: Array = []
 var _head_frame: int = -1
 var _facing: float = 1.0
+## The statuses it died with: it falls as blue and as much on fire as it stood.
+var _marks: int = 0
+var _marks_clock: float = 0.0
 var _elapsed: float = 0.0
 
-func setup(look: FlipbookData, shown: Array, head_frame: int, facing: float) -> void:
+func setup(look: FlipbookData, shown: Array, head_frame: int, facing: float, marks: int = 0,
+		marks_clock: float = 0.0) -> void:
 	z_index = 1
 	_look = look
 	_shown = shown
 	_head_frame = head_frame
 	_facing = facing
+	_marks = marks & (StatusMarks.SLOW | StatusMarks.BURN)
+	_marks_clock = marks_clock
 
 func _process(delta: float) -> void:
 	_elapsed += delta
@@ -39,12 +45,16 @@ func _draw() -> void:
 		centre.x *= mirror
 	var pose := Transform2D(EnemyData.death_turn(_elapsed) * _facing, Vector2.ONE * size, 0.0, centre) \
 		* Transform2D(0.0, -centre)
+	var colour := StatusMarks.tinted(book.tint, _marks)
 	if book is LayeredFlipbookData:
 		var layered := book as LayeredFlipbookData
 		Actor.draw_layers(self, layered, pose * Actor.layered_transform(layered, mirror),
-			_shown[1], _head_frame, book.tint)
+			_shown[1], _head_frame, colour)
 	else:
 		var frame := book.frame_size()
 		draw_set_transform_matrix(pose * Transform2D(0.0, Vector2(mirror, 1.0), 0.0, book.offset))
-		draw_texture_rect_region(book.sheet, Rect2(-frame * 0.5, frame), book.frame_region(_shown[1]), book.tint)
+		draw_texture_rect_region(book.sheet, Rect2(-frame * 0.5, frame), book.frame_region(_shown[1]), colour)
+	if _marks != 0:
+		draw_set_transform_matrix(pose)
+		StatusMarks.draw_on(self, book, StatusMarks.place(book, mirror), _shown[1], _marks, _marks_clock + _elapsed)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

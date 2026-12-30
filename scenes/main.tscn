@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://ypmpa6ofxxh2"]
+[gd_scene load_steps=14 format=3 uid="uid://ypmpa6ofxxh2"]
 
 [ext_resource type="Script" uid="uid://vbwt0rxmam2r" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scenes/levels/arena.gd" id="2_arena"]
@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://content/weapons/classes/default_classes.tres" id="16_classes"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shop_screen.tscn" id="14_shopui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_screen.tscn" id="15_pause"]
+[ext_resource type="Script" path="res://scenes/effects/blood_marks.gd" id="17_blood"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -28,6 +29,9 @@ script = ExtResource("2_arena")
 
 [node name="Mounds" type="Node2D" parent="."]
 y_sort_enabled = true
+
+[node name="Blood" type="MultiMeshInstance2D" parent="."]
+script = ExtResource("17_blood")
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true

@@ -79,6 +79,10 @@ func apply(
 	status_applied.emit(event.status_id, status.stacks)
 	return status
 
+## Whether nothing sits on it, which is what most of a crowd answers.
+func is_empty() -> bool:
+	return _active.is_empty()
+
 func has(status_id: StringName) -> bool:
 	return _active.has(status_id)
 
