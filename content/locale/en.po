@@ -234,7 +234,7 @@ msgid "CHAR_LONE_GUN"
 msgstr "Lone Gun"
 
 msgid "CHAR_LONE_GUN_DESC"
-msgstr "One weapon, and no room for another, whatever it buys. That one hits twice as hard and goes through three more."
+msgstr "One weapon, and no room for another, whatever it buys. That one hits up to twice as hard, by how much of a damage stat it takes, and goes through three more."
 
 msgid "CHAR_MARATHONER"
 msgstr "Marathoner"
@@ -381,7 +381,7 @@ msgid "CHAR_TOXICOLOGIST"
 msgstr "Toxicologist"
 
 msgid "CHAR_TOXICOLOGIST_DESC"
-msgstr "Its weapons only deliver the dose. Poison piles up without a limit and does the killing on its own time."
+msgstr "Its weapons only deliver the dose. Poison piles up, never wears off and does the killing on its own time."
 
 msgid "CHAR_TURRET"
 msgstr "Turret"
@@ -1290,10 +1290,10 @@ msgid "STAT_MACHINE_COUNT_DESC"
 msgstr "How many more machines every weapon that sets them down keeps out."
 
 msgid "STAT_MACHINE_TOW"
-msgstr "Machine Tow Speed"
+msgstr "Machine Follow Speed"
 
 msgid "STAT_MACHINE_TOW_DESC"
-msgstr "How fast machines that stand roll after you once you are far from them."
+msgstr "How fast turrets follow you once you are far from them. At 0 they stay where you set them down."
 
 msgid "STAT_HARVESTING"
 msgstr "Harvesting"
@@ -1449,7 +1449,7 @@ msgid "STAT_STATUS_CHANCE"
 msgstr "Status Chance"
 
 msgid "STAT_STATUS_CHANCE_DESC"
-msgstr "Chance to apply any status at all, on top of the chance for that particular one."
+msgstr "Added to the chance of your hits to cause bleed, shock or corrode. It does nothing for burn, slow and poison."
 
 msgid "STAT_WEAPON_SLOTS"
 msgstr "Weapon Slots"

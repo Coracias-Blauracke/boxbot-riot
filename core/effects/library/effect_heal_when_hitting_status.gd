@@ -31,6 +31,6 @@ func execute(host: Variant, inst: EffectInstance, event: EventPayload) -> void:
 	attacker.heal(heal_amount, attacker)
 
 func describe(inst: EffectInstance) -> String:
-	return "%s%% chance to heal %s when hitting an enemy with %s" % [
+	return "%s%% chance to heal %s HP when hitting an enemy with %s" % [
 		number_text(chance * 100.0 * inst.stacks), number_text(heal_amount), status_id
 	]

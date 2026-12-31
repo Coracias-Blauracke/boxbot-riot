@@ -11,7 +11,8 @@ a fast weapon is a lot.
 
 A player has 20 Max HP and is hit for 1 to 3, so:
 
-- +1 Max HP is 5% of a bar. Tier 1 gives +2 or +3, no item more than +9.
+- +1 Max HP is 5% of a bar. Tier 1 gives +2 or +3, no item more than +9,
+  but for Golden Heart with up to +10 while 300 scrap is held.
 - One point of HP Regen heals 1 HP every 20 seconds.
 - A rack of six lands about ten hits a second, so 1% Lifesteal is about 6 HP a wave. No item
   gives more.
@@ -113,7 +114,7 @@ have four tiers and never roll the fifth.
 | Turbo Springs | 30 | +6% Movement Speed; +4 scrap at the end of a wave |
 | Cold Fire | 28 | +40% Burn Rate; +30% Burn Spread Radius; +1 Burn Spread Targets |
 | Internal Furnace | 32 | +2 Burn Damage; +25% Burn Spread Radius |
-| Green Sandwich | 28 | +2% Poison Chance; 2% chance to heal 1 when hitting an enemy with poison |
+| Green Sandwich | 28 | +2% Poison Chance; 2% chance to heal 1 HP when hitting an enemy with poison |
 | **Pacemaker** | 26 | +15% Bleed Rate |
 | Shaped Charge | 32 | +20% Area Size; +2 Elemental Damage |
 | **Long Barrel** | 30 | +1 Ranged Damage; +70 Range |
@@ -130,7 +131,7 @@ have four tiers and never roll the fifth.
 | Bull Bar | 30 | +2 Melee Damage after moving for 1.5s |
 | Sniper Nest | 32 | +25% Ranged Damage after standing still for 1s |
 | Last Stand | 28 | +5 Armor while below 50% HP |
-| Piggy Bank | 36 | Each wave survived: 10% interest on scrap held (max 10) |
+| Piggy Bank | 36 | Each wave survived: 10% interest on scrap held (max 10 before Currency Gain) |
 | Tip Jar | 28 | Each scrap you collect, 6% chance: +2 scrap |
 | Finishing Move | 30 | +35% damage to enemies below 40% HP |
 | **Close Quarters** | 30 | +15% damage to enemies within 200 |
@@ -160,17 +161,17 @@ have four tiers and never roll the fifth.
 | **Battering Ram** | 30 | +1 Melee Damage for every 2s on the move, up to +3 Melee Damage |
 | **Ice Pack** | 30 | Each hit you take: put 1 slow on enemies within 150 |
 | **Butcher's Apron** | 30 | +5 Armor against enemies with bleed |
-| **Diverse Effect** | 28 | +20% damage to targets with 2+ statuses |
+| **Diverse Effect** | 28 | +20% damage to enemies with 2+ statuses |
 
 ## Tier 3 - rare
 
 | item | price | what it does |
 |---|---|---|
 | Bloodstone | 58 | +1% Lifesteal; -10% Max HP |
-| Fuel | 55 | +5% Burn Chance; +25% damage to targets with burn |
+| Fuel | 55 | +5% Burn Chance; +25% damage to enemies with burn |
 | Lucky Charm | 58 | +10% Crit Chance; +5% Currency Gain |
 | Molten Core | 60 | +2 Burn Damage; +1 Max HP for every 2000 burn damage dealt |
-| **Overflowing Toxins** | 62 | +2% Poison Chance; +1 HP Regen for every 200 poisonings, up to +4 HP Regen |
+| **Overflowing Toxins** | 62 | +2% Poison Chance; +1 HP Regen for every 200 enemies poisoned for the first time, up to +4 HP Regen |
 | **Pyrojoy** | 60 | +1% Attack Speed for every enemy with burn, up to +15% Attack Speed |
 | **Chain Detonator** | 62 | Each kill, 25% chance: explode on the target for 3 damage in a 110 radius |
 | Heavy Press | 58 | +4 Melee Damage; -6% Attack Speed |
@@ -212,7 +213,7 @@ have four tiers and never roll the fifth.
 | **Arterial Spray** | 58 | An enemy you kill hands 50% of its bleed, up to 5, to the nearest within 200 |
 | **Grounding Rod** | 58 | Ignores 100% of armor with arcs of lightning |
 | **Overflow Valve** | 54 | Healing at full health still counts as a heal |
-| **Tow Cable** | 54 | +90 Machine Tow Speed |
+| **Tow Cable** | 54 | +90 Machine Follow Speed |
 | **Fresh Point** | 60 | Every bounce gives the shot 1 piercing |
 | **Straight Razor** | 58 | Critical hits cause 2 bleed |
 | **Spark Plug** | 60 | Each critical hit: deal 3 damage + 40% Elemental Damage to the 2 nearest enemies |
@@ -234,7 +235,7 @@ have four tiers and never roll the fifth.
 | **Juggernaut Frame** | 112 | +6 Max HP; +3 Armor; -6% Movement Speed |
 | Perpetual Motion | 112 | Every 120 steps: +1% Attack Speed for good, up to 40 times |
 | Storm Coil | 115 | Every 10 attacks: deal 8 damage + 100% Elemental Damage to the 4 nearest enemies |
-| **Compound Interest** | 100 | Each wave survived: 10% interest on scrap held (max 20) |
+| **Compound Interest** | 100 | Each wave survived: 10% interest on scrap held (max 20 before Currency Gain) |
 | Trophy Hunter | 108 | Every 250 kills: +1 Max HP for good |
 | **Mirror Plating** | 108 | +5% Dodge; Each dodge: explode around you for 10 damage in a 150 radius |
 | **Big Game License** | 110 | +20% damage to enemies with 25+ max HP |
@@ -244,10 +245,10 @@ have four tiers and never roll the fifth.
 | **Hollow Points** | 100 | +0.25 Crit Multiplier |
 | **Black Market Pass** | 100 | +50% odds of tier 4 and above in the shop |
 | Overtime Clause | 106 | +6% Attack Speed for every 10s of the wave |
-| **Frost Core** | 106 | +15% damage to targets with slow |
+| **Frost Core** | 106 | +15% damage to enemies with slow |
 | **Stim Pump** | 104 | +2 HP Regen; Each heal: +10% Attack Speed for 5s |
 | **Terminal Dose** | 106 | +30% Poison Rate |
-| **Feeding Frenzy** | 106 | 1% chance to heal 1 when hitting an enemy with bleed |
+| **Feeding Frenzy** | 106 | 1% chance to heal 1 HP when hitting an enemy with bleed |
 | **Aftershock** | 108 | Explosions of your weapons go off again after 0.5s for 50% of the damage |
 | **Conductor** | 108 | +1 Arc Targets |
 | **Blueprint** | 110 | +1 Machine Count |

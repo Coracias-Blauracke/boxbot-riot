@@ -525,8 +525,13 @@ has it by wave 12.
 | everything but Immovable | 54 |
 | everything but Living Battery, but the Leech Wires, or but Pressure Cooker | 65 |
 
-So Armor on top of healing does it, and Titan Plate is the piece to cut if it turns up in play. The
-user decides.
+So Armor on top of healing does it, and no single piece. Ten Tin Buckets, also 10 Armor, do exactly
+what the two Titan Plates do, so cutting Titan Plate would change nothing:
+
+| Porcupine stands still, 4 seeds, a wave of 65 s | with the plates | ten Tin Buckets instead | neither |
+|---|---|---|---|
+| wave 12, the whole set with Immovable and three Tin Buckets | 1.8 bars, lives | 1.8 bars, lives | 2.9 bars, dies once |
+| wave 8, the tank set and three Tin Buckets, no healing | 3.3 bars | 3.4 bars, without the three | 5.7 bars |
 
 ## Open: waves 6 to 9
 
@@ -601,8 +606,8 @@ is B, at up to 15% of the early scrap. Recommended: play first, then A if the cr
   one bug at a time; a point or two of piercing brought them back.
 - **In a horde nearly everything is unhurt.** A bonus against unhurt enemies is a plain damage
   bonus, so it has to be small.
-- **Bouncing on every weapon is very strong.** Ricochet Kit is a legendary with -35% Ranged and
-  Elemental Damage because of it.
+- **Bouncing on every weapon is very strong.** Ricochet Kit is a legendary with -35% to all
+  damage because of it.
 - **Lifesteal is the easiest way to break the small numbers.** A rack of six lands 9 to 11 hits a
   second whatever it is made of, 600 to 700 on wave 8, so 1% is about 6 of 20 HP a wave. Keep any
   one source at 1% or below. A weapon of many bites lands far more: six Serrated Drills about 50 hits

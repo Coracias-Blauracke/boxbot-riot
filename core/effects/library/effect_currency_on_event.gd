@@ -24,6 +24,7 @@ func describe(inst: EffectInstance) -> String:
 	if share_of_balance > 0.0:
 		var text := "%s%% interest on scrap held" % number_text(share_of_balance * 100.0 * inst.stacks)
 		if interest_cap > 0:
-			text += " (max %d)" % (interest_cap * inst.stacks)
+			# The purse adds its bonus to whatever is paid in, so more than this may come.
+			text += " (max %d before %s)" % [interest_cap * inst.stacks, tr("STAT_CURRENCY_GAIN")]
 		parts.append(text)
 	return _when(inst) + " and ".join(parts)

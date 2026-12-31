@@ -480,7 +480,7 @@ the longer something lives.
 
 | point | state |
 |---|---|
-| A dose is 1 damage a second for ever. It has no end and no limit. | in game |
+| A dose is 1 damage a second for ever. It has no end, and an enemy carries 99 at most. | in game |
 | A small chance and never a certain one: 10 to 30% a hit for weapons, 3% for a common item. | in game |
 | It comes from many hits, so it suits pellets, piercing and bouncing. | in game |
 | A crowd that dies at once is the weak side. Plague Vector repairs it: the dose outlives its bug. | in game |
@@ -807,7 +807,7 @@ Spend it, or keep it because it makes you stronger. It has no weapons and no cla
 |---|---|
 | What counts is the scrap in the purse right now. Buying something takes the bonus away at once. | in game |
 | Everything has a ceiling, reached at 180, 240 and 300 scrap. A bot earns 110 on wave 4, 170 on wave 8 and 250 on wave 12. | in game |
-| Income does not feed itself: gains are shares of what a wave pays, and interest stops at 20 a wave. | in game |
+| Income does not feed itself: gains are shares of what a wave pays, and interest stops at 20 a wave before Currency Gain. | in game |
 | A piece kept is not spent, which is the weak side. Compound Interest and Golden Heart repair it. | in game |
 
 ### Items
@@ -820,7 +820,7 @@ They have no class, so the shop offers them equally often to everybody. Golden H
 | Coin Slot | 1 | 3 | +5% Currency Gain | in game |
 | Bounty Board | 2 | 1 | 2 scrap for every 30 kills | in game |
 | Investor's Ledger | 3 | 1 | +1% Attack Speed for every 15 scrap held, up to 12% | in game |
-| Compound Interest | 4 | 1 | after a wave 10% interest on the scrap held, 20 at most | in game |
+| Compound Interest | 4 | 1 | after a wave 10% interest on the scrap held, 20 at most before Currency Gain | in game |
 | Golden Heart | 5 | 1 | +10% Currency Gain; +1 Max HP for every 30 scrap held, up to 10 | in game |
 
 - **The combination**: one full purse feeds the Ledger, the Heart and the character, and one
@@ -984,7 +984,7 @@ reach the arcs of a Tesla Post.
 | Straight Razor | 3 | 1 | precision, bloody | a critical hit leaves two wounds | in game |
 | Spark Plug | 3 | 1 | precision, elemental | each critical hit strikes the 2 nearest for 3 and 40% of Elemental Damage | in game |
 | Road Flares | 3 | 1 | swift, fire | every 12 steps, so every 4 s, sets fire to everybody within 250 | in game |
-| Overflowing Toxins | 3 | 1 | chemical, medical | +2% Poison Chance; +1 HP Regen for every 200 poisonings of the run, up to 4 | in game |
+| Overflowing Toxins | 3 | 1 | chemical, medical | +2% Poison Chance; +1 HP Regen for every 200 enemies poisoned for the first time, up to 4 | in game |
 | Pressure Cooker | 3 | 1 | medical, explosive | every third heal explodes round the player for 12 damage, radius 180 | in game |
 | Parking Meter | 3 | 1 | machine | +1 Engineering for every 40 scrap held, up to 4 | in game |
 | Universal Doubler | 4 | 1 | chemical, bloody | 25% of all statuses land twice | in game |

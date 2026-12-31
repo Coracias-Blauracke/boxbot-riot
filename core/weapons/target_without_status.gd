@@ -6,6 +6,9 @@ extends TargetNearest
 
 @export var status_id: StringName = &"burn"
 
+func describe() -> String:
+	return "Aims at enemies without %s first" % status_id
+
 func select(origin: Vector2, positions: PackedVector2Array, models: Array, max_range: float) -> int:
 	var clean := PackedVector2Array()
 	var indices: Array[int] = []

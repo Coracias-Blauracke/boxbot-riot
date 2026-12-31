@@ -49,6 +49,7 @@ func _initialize() -> void:
 	_test_half_scaling_halves_the_bonus_not_the_weapon()
 	_test_a_half_scaling_weapon_needs_two_points_for_one()
 	_test_a_card_says_what_a_weapon_scales_with()
+	_test_a_card_leaves_nothing_out()
 	_test_every_authored_card_reads()
 	_test_a_seat_says_only_what_a_chassis_trades()
 	_test_every_chassis_fits_its_seat()
@@ -1479,7 +1480,7 @@ func _test_the_bleed_build() -> void:
 	_check_bool("the card of Sharp Blade", _says("sharp_blade") == "Hits have a 10% base chance to cause 1 bleed", true)
 	_check_bool("the card of Arterial Spray", _says("arterial_spray") ==
 		"An enemy you kill hands 50% of its bleed, up to 5, to the nearest within 200", true)
-	_check_bool("the card of Feeding Frenzy", _says("feeding_frenzy") == "1% chance to heal 1 when hitting an enemy with bleed", true)
+	_check_bool("the card of Feeding Frenzy", _says("feeding_frenzy") == "1% chance to heal 1 HP when hitting an enemy with bleed", true)
 
 	var chance := [0.0, 0.03, 0.06, 0.06, 0.09, 0.09]
 	var rate := [0.0, 0.0, 0.0, 0.1, 0.1, 0.2]
@@ -3469,6 +3470,73 @@ func _test_a_card_says_what_a_weapon_scales_with() -> void:
 	_check_int("of the stat it names", shares[0].stat, StatTypes.Stat.MELEE_DAMAGE)
 	_check_int("a share that costs damage is red", shares[1].tone, EntryLines.Tone.BAD)
 	_check_int("what it withholds is a line of its own", lines[1].parts[1].stat, StatTypes.Stat.ATTACK_SPEED)
+
+## The card of WEAPON as text, a line each.
+func _card(entry: ShopEntryData) -> PackedStringArray:
+	var said := PackedStringArray()
+	for line in EntryLines.build(entry, load("res://content/stats/stat_sheet.tres") as StatSheet):
+		said.append(line.prose if not line.prose.is_empty() else " ".join(line.parts.map(
+			func(part: EntryLines.Part) -> String: return part.text)))
+	return said
+
+## What a card once left out or said wrong: how often a blow lands, how far a machine
+## reaches, at whom a weapon aims, what distance does to it and whom it throws back.
+func _test_a_card_leaves_nothing_out() -> void:
+	for row: Array in [
+		["steel_pipe", "8x2"], ["kukri", "6x2"], ["machete", "7x2"], ["serrated_drill", "3x4"], ["rocket_pod", "4x4"],
+		["scatter_vent", "4x5"], ["flame_turret", "3x3"], ["combo_gloves", "7"], ["bolt_driver", "9"],
+	]:
+		_check_bool("%s: hits %s" % row, _card(_family(row[0], 1))[0].begins_with("Damage %s " % row[1]), true)
+	var both := WeaponData.new()
+	both.spread = SpreadCone.new()
+	(both.spread as SpreadCone).count = 7
+	both.firing = FiringBurst.new()
+	(both.firing as FiringBurst).shots_per_burst = 2
+	_check_int("pellets of every shot of a burst", both.hits_per_attack(), 14)
+	_check_bool("Kinetic Rifle takes 1.8%, not 2%", _card(_family("kinetic_rifle", 1))[0].ends_with(" 1.8%"), true)
+	_check_bool("Hollow Points give 0.25", _card(_item("hollow_points"))[0].begins_with("+0.25 "), true)
+
+	for row: Array in [["flame_turret", 270], ["tesla_post", 380], ["pocket_turret", 520], ["wasp_drone", 520], ["mortar_nest", 700]]:
+		var ranges := Array(_card(_family(row[0], 1))).filter(func(said: String) -> bool: return said.begins_with("Range"))
+		_check_bool("%s: the range of the machine, %d" % row, ranges == ["Range %d" % row[1]], true)
+	_check_bool("and its piercing", _card(_family("flame_turret", 1)).has("Piercing 2"), true)
+
+	for row: Array in [
+		["overwatch_rifle", "Aims at the farthest enemy"], ["marksman_rifle", "Aims at the enemy with the most HP"],
+		["flare_gun", "Aims at enemies without burn first"], ["molotov", "Aims at the thickest crowd"],
+		["cluster_bomb", "Aims at the thickest crowd"], ["mortar_nest", "Aims at the thickest crowd"],
+		["scatter_vent", "Full damage within 240, 50% beyond 480"],
+		["baseball_bat", "Knocks enemies back"], ["shield_bash", "Knocks enemies back"],
+	]:
+		_check_int("%s: %s" % row, _card(_family(row[0], 1)).count(row[1]), 1)
+	var plain := "\n".join(_card(_family("fire_axe", 1)) + _card(_family("bolt_driver", 1)))
+	_check_bool("the nearest is not worth a line, nor is a stagger", plain.contains("Aims") or plain.contains("Knocks"), false)
+
+	for row: Array in [
+		["compound_interest", "Each wave survived: 10% interest on scrap held (max 20 before Currency Gain)"],
+		["frost_core", "+15% damage to enemies with slow"], ["diverse_effect", "+20% damage to enemies with 2+ statuses"],
+		["tow_cable", "+90 Machine Follow Speed"],
+	]:
+		_check_bool("the card of %s" % row[0], _card(_item(row[0])).has(row[1]), true)
+	_check_bool("the card of overflowing_toxins",
+		_says("overflowing_toxins") == "+1 HP Regen for every 200 enemies poisoned for the first time, up to +4 HP Regen", true)
+
+	# Prototype printed the same long line twice.
+	var prototype := load("res://content/characters/prototype.tres") as CharacterData
+	var grows := Array(_card(prototype)).filter(func(said: String) -> bool: return said.contains("at random"))
+	_check_int("Prototype says it once", grows.size(), 1)
+	_check_bool("that it gains two", grows[0].begins_with("Each wave survived: gain 2 at random: "), true)
+	var holder := EntityModel.new(prototype)
+	var sum := func() -> float:
+		var total := 0.0
+		for option: StatModifier in (prototype.innate_effects[0] as EffectRandomStatOnEvent).options:
+			total += roundf(holder.stats.get_pool_breakdown(option.stat)[option.modifier_type] / option.value * 100.0) / 100.0
+		return total
+	var before: float = sum.call()
+	var survived := WaveEvent.new()
+	survived.ended = true
+	holder.notify(Hooks.Hook.ON_WAVE_ENDED, survived)
+	_check("and gains two", sum.call() - before, 2.0)
 
 ## A miss must not cross the arena and kill something nobody aimed at, while a
 ## ricochet is let off - and every gun a player can buy obeys it.

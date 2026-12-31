@@ -49,8 +49,8 @@ func describe(inst: EffectInstance) -> String:
 			roundi(flat_per_stack * inst.stacks), status_id, roundi(most_flat * inst.stacks)
 		]
 	var subject := (
-		"targets with %d+ statuses" % minimum_status_count
+		"enemies with %d+ statuses" % minimum_status_count
 		if status_id.is_empty()
-		else "targets with %s" % status_id
+		else "enemies with %s" % status_id
 	)
 	return "%+d%% damage to %s" % [roundi(bonus * 100.0 * inst.stacks), subject]

@@ -15,6 +15,9 @@ enum Mode { FARTHEST, CROWDED }
 ## every frame, for every such weapon.
 const CANDIDATES := 14
 
+func describe() -> String:
+	return "Aims at the farthest enemy" if mode == Mode.FARTHEST else "Aims at the thickest crowd"
+
 func select(origin: Vector2, positions: PackedVector2Array, _models: Array, max_range: float) -> int:
 	var best := -1
 	var best_score := -INF

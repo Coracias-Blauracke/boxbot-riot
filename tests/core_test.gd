@@ -1055,6 +1055,9 @@ func _test_modifier_text_reads_as_a_change_not_a_value() -> void:
 	_check_bool("half a percent is said", chance.format_value(0.005) == "0.5%", true)
 	_check_bool("as a change too", chance.format_modifier(StatTypes.Modifier.FLAT, -0.015) == "-1.5%", true)
 	_check_bool("a whole percent has no decimal", chance.format_value(0.07) == "7%", true)
+	_check_bool("a quarter is not rounded to 0.3", flat.format_modifier(StatTypes.Modifier.FLAT, 0.25) == "+0.25", true)
+	_check_bool("nor half a percent to a whole one", flat.format_modifier(StatTypes.Modifier.PERCENT, -0.125) == "-12.5%", true)
+	_check_bool("nothing is 0", flat.format_value(0.0) == "0", true)
 
 	# Good and bad is not the same as positive and negative: less spread is an
 	# improvement, which is what higher_is_better is for.

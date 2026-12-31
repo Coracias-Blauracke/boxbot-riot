@@ -11,6 +11,9 @@ enum Mode { LOWEST, HIGHEST }
 
 @export var mode: Mode = Mode.LOWEST
 
+func describe() -> String:
+	return "Aims at the enemy with the %s HP" % ("least" if mode == Mode.LOWEST else "most")
+
 ## Ties are broken by proximity so the choice never flickers between two
 ## equally wounded enemies.
 func select(origin: Vector2, positions: PackedVector2Array, models: Array, max_range: float) -> int:

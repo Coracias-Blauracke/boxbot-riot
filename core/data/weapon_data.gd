@@ -221,6 +221,17 @@ func attack_interval() -> float:
 			motion += blow.windup_time + blow.strike_time + blow.return_time
 	return firing.base_interval + motion / melee_combo.size()
 
+## How many times one attack deals the written damage: pellets, the shots of a burst,
+## and the cuts or pulses of a blow. Blows of a combo are attacks of their own.
+func hits_per_attack() -> int:
+	var hits := spread.projectile_count() if spread != null else 1
+	var burst := firing as FiringBurst
+	if burst != null:
+		hits *= maxi(1, burst.shots_per_burst)
+	if delivery == DeliveryKind.MELEE_SWEEP and not melee_combo.is_empty() and melee_combo[0] != null:
+		hits *= maxi(1, melee_combo[0].contact_count())
+	return hits
+
 ## The damage stat this weapon is about when damage_scaling says nothing else.
 func own_damage_stat() -> StatTypes.Stat:
 	if elemental:

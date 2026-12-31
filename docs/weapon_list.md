@@ -9,7 +9,8 @@
 - **An ordinary arsenal, no joke weapons.** A family looks like something that exists and
   plays unlike every other one.
 - **A family is one weapon at four power levels.** A tier multiplies damage by 1.55 and the
-  price by 2.2; guns that are not a stream also shoot 7% faster. Nothing else changes.
+  price by 2.2; guns that are not a stream also shoot 7% faster. Nothing else changes, but for what a row
+  names in `stats_per_tier`: only Lucky Break, whose Free Bounce grows by 5% a tier.
 - **Copies are carried side by side** until the player merges two of one tier into one of
   the next. Only a purchase onto a full rack merges by itself.
 - **Pace is Brotato's**: a pistol every 1.15 s, a sniper every 2.2, a launcher every 1.7 to
@@ -76,7 +77,7 @@ the pause and half of it off the motion.
 | `cross_cut` | 0.25, 0.85, 0.40 | twice, once in each cut |
 | `grind` | 0.14, 0.86, 0.20 | several pulses while it pushes in |
 
-The written damage is that of ONE hit; every pass deals it in full. A grind therefore takes
+The written damage is that of ONE hit, and the card adds how many an attack deals: 8x2. A grind therefore takes
 a small `share`. One activation rolls one crit.
 
 ## The families

@@ -141,7 +141,8 @@ class _Pools:
 static func _add_weapon(lines: Array[Line], weapon: WeaponData, sheet: StatSheet) -> void:
 	# What a machine hits with is its own weapon's.
 	var machine := weapon.summon.weapon if weapon.summon != null else null
-	lines.append(_damage_line(machine if machine != null else weapon))
+	var hitting := machine if machine != null else weapon
+	lines.append(_damage_line(hitting))
 	if weapon.firing != null:
 		lines.append(_row("Attack every", "%ss" % number(snappedf(weapon.attack_interval(), 0.01))))
 	if weapon.heat_per_shot > 0.0:
@@ -153,10 +154,10 @@ static func _add_weapon(lines: Array[Line], weapon: WeaponData, sheet: StatSheet
 			weapon.melee_combo[0].reach * _own_base(weapon, StatTypes.Stat.RANGE) / Weapon.MELEE_RANGE_NEUTRAL
 		))))
 
-	for modifier in weapon.modifiers():
-		if modifier == null or modifier.stat == weapon.own_damage_stat():
+	for modifier in hitting.modifiers():
+		if modifier == null or modifier.stat == hitting.own_damage_stat():
 			continue
-		if modifier.stat == StatTypes.Stat.RANGE and weapon.delivery in NO_DISTANCE:
+		if modifier.stat == StatTypes.Stat.RANGE and hitting.delivery in NO_DISTANCE:
 			continue
 		var meta := sheet.metadata_for(modifier.stat) if sheet != null else null
 		# Heat and spread are kept off every stat list, and a card is one.
@@ -193,10 +194,24 @@ const NO_DISTANCE: Array = [
 	WeaponData.DeliveryKind.MELEE_SWEEP, WeaponData.DeliveryKind.ORBIT,
 ]
 
-## What the weapon does that no stat and no effect says: how its shot flies, or
-## what it is when it is not a shot.
+## From this much a blow throws an enemy away. Less only makes it stagger, as every
+## heavy weapon does, and is not worth a line.
+const KNOCKS_BACK := 600.0
+
+## What the weapon does that no stat and no effect says: at whom it aims, how
+## its shot flies, or what it is when it is not a shot.
 static func _delivery_text(weapon: WeaponData) -> Array[String]:
 	var texts: Array[String] = []
+	var aim := weapon.targeting.describe() if weapon.targeting != null else ""
+	if not aim.is_empty():
+		texts.append(aim)
+	if weapon.falloff_end > weapon.falloff_start:
+		texts.append("Full damage within %s, %s%% beyond %s" % [
+			number(weapon.falloff_start), number(weapon.falloff_multiplier * 100.0), number(weapon.falloff_end)
+		])
+	if weapon.delivery == WeaponData.DeliveryKind.MELEE_SWEEP and not weapon.melee_combo.is_empty() \
+			and weapon.melee_combo.all(func(blow: SwingPattern) -> bool: return blow != null and blow.knockback >= KNOCKS_BACK):
+		texts.append("Knocks enemies back")
 	match weapon.delivery:
 		WeaponData.DeliveryKind.PROJECTILE:
 			if weapon.projectile != null:
@@ -254,11 +269,11 @@ static func _flight_text(shot: ProjectileData) -> Array[String]:
 	return texts
 
 ## "Damage 5x4 [50% (icon)] [10% (icon)]": what the weapon hits for on its own,
-## how many of them it throws, and which of the holder's stats feed it.
+## how many times in one attack, and which of the holder's stats feed it.
 static func _damage_line(weapon: WeaponData) -> Line:
 	var own := weapon.own_damage_stat()
 	var amount := _own_base(weapon, own)
-	var count := weapon.spread.projectile_count() if weapon.spread != null else 1
+	var count := weapon.hits_per_attack()
 	var line := _row("Damage", number(amount) + ("x%d" % count if count > 1 else ""))
 
 	# An empty table means "all of my own damage type" - see damage_scaling.
@@ -281,7 +296,7 @@ static func _own_base(weapon: WeaponData, stat: StatTypes.Stat) -> float:
 
 static func _share(scaling: StatScaling) -> Part:
 	return Part.new(
-		"%d%%" % roundi(scaling.coefficient * 100.0),
+		number(scaling.coefficient * 100.0) + "%",
 		Tone.GOOD if scaling.coefficient > 0.0 else Tone.BAD, scaling.stat, true
 	)
 

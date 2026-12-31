@@ -36,14 +36,16 @@ enum Format {
 func format_value(value: float) -> String:
 	match format:
 		Format.PERCENT:
-			return ("%.1f" % (value * 100.0)).trim_suffix(".0") + "%"
+			return _digits(value * 100.0) + "%"
 		Format.INTEGER:
 			return str(roundi(value))
 		_:
-			# One decimal, but never a bare ".0" - "100" reads better than
-			# "100.0" in a list of thirty stats, while a regen of 1.5 still
-			# needs its decimal.
-			return ("%.1f" % value).trim_suffix(".0")
+			return _digits(value)
+
+## The digits a number has, two decimals at most: 0.25 rounded to 0.3 is a wrong
+## number on a card, and "100.0" is noise in a list of thirty stats.
+static func _digits(value: float) -> String:
+	return ("%.2f" % value).rstrip("0").trim_suffix(".")
 
 ## Renders a MODIFIER, which is not the same thing as rendering a value.
 ##
@@ -55,7 +57,7 @@ func format_value(value: float) -> String:
 func format_modifier(modifier_type: StatTypes.Modifier, value: float) -> String:
 	match modifier_type:
 		StatTypes.Modifier.PERCENT:
-			return "%+d%%" % roundi(value * 100.0)
+			return ("+" if value >= 0.0 else "-") + _digits(absf(value) * 100.0) + "%"
 		StatTypes.Modifier.MULT:
 			return "x%.2f" % value
 		_:

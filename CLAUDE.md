@@ -177,6 +177,7 @@ own properties (`scale`, `visible`, `name`) must not be shadowed.
   happens. "On X, do Y" is a `.tres`; a new X is one line in the base.
 - **A weapon's own effects** go through `EntityModel.notify_through(weapon, hook, event)`. They
   hear of a hit on whoever holds the weapon and of a heal too, and `EffectInstance.weapon` says which it is.
+  What they gave the holder ends with the weapon (`EntityModel.let_go`, called as its node leaves).
 - `ON_TICK` fires every frame, so an effect on it must give the same result when run twice.
 - An effect that reads a stat needs `max_steps`, or two of them feed each other for ever.
 - **Text shown to the player is derived** from the numbers by `EntryLines` and `describe()`.
@@ -186,7 +187,7 @@ own properties (`scale`, `visible`, `name`) must not be shadowed.
 |---|---|---|---|
 | bleed | easily, 25-50% from a weapon, 10% from an item | 10 stacks | 5 ticks, refreshed |
 | burn | always from a fire weapon | one stack, stronger with Elemental and Burn Damage | 5 ticks; jumps from a corpse to another |
-| poison | rarely, 3-30% | no limit | never |
+| poison | rarely, 3-30% | 99 doses | never |
 | slow | by item | - | on a timer |
 | shock | by weapon | - | 0.6 s of almost no movement, then 2 s without another (`rest_time`) |
 | corrode | by weapon | 5 stacks of -5 armour | on a timer |

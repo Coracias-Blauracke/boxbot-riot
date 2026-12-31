@@ -73,7 +73,7 @@ func counter_text(counter: CounterTypes.Counter) -> String:
 		CounterTypes.Counter.CURRENCY: "scrap held",
 		CounterTypes.Counter.CURRENCY_EARNED: "scrap earned",
 		CounterTypes.Counter.BURN_DAMAGE_DEALT: "burn damage dealt",
-		CounterTypes.Counter.ENEMIES_POISONED: "poisonings",
+		CounterTypes.Counter.ENEMIES_POISONED: "enemies poisoned for the first time",
 		CounterTypes.Counter.WEAPONS_BOUGHT: "weapons bought",
 		CounterTypes.Counter.KILLS_THIS_WAVE: "kills this wave",
 	}
