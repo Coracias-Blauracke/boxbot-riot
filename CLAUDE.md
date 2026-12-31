@@ -182,6 +182,7 @@ own properties (`scale`, `visible`, `name`) must not be shadowed.
 - An effect that reads a stat needs `max_steps`, or two of them feed each other for ever.
 - **Text shown to the player is derived** from the numbers by `EntryLines` and `describe()`.
   Only names, stat descriptions and character descriptions are written by hand, in `en.po`.
+  A character description speaks to the player as "you", never of the character as "it".
 
 | status | how it lands | how it grows | how it ends |
 |---|---|---|---|

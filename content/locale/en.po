@@ -12,7 +12,7 @@ msgid "CHAR_ALCHEMIST"
 msgstr "Alchemist"
 
 msgid "CHAR_ALCHEMIST_DESC"
-msgstr "Fire, cold, wounds or poison, whichever comes up. Two on the same bug and it hits far harder."
+msgstr "Fire, cold, wounds or poison, whichever comes up. Two on the same bug and you hit far harder."
 
 msgid "CHAR_AMBUSHER"
 msgstr "Ambusher"
@@ -42,7 +42,7 @@ msgid "CHAR_BARGAIN_BIN"
 msgstr "Bargain Bin"
 
 msgid "CHAR_BARGAIN_BIN_DESC"
-msgstr "Everything costs it a quarter less, and the best things never reach its stall."
+msgstr "Everything costs you a quarter less, and the best things never reach your stall."
 
 msgid "CHAR_BERSERKER"
 msgstr "Berserker"
@@ -54,7 +54,7 @@ msgid "CHAR_BLOODLETTER"
 msgstr "Bloodletter"
 
 msgid "CHAR_BLOODLETTER_DESC"
-msgstr "Everything it hits may bleed, and now and then it drinks from the wound. It has little blood of its own."
+msgstr "Everything you hit may bleed, and now and then you drink from the wound. You have little blood of your own."
 
 msgid "CHAR_BLOOD_BANK"
 msgstr "Blood Bank"
@@ -66,13 +66,13 @@ msgid "CHAR_BRAWLER"
 msgstr "Brawler"
 
 msgid "CHAR_BRAWLER_DESC"
-msgstr "Every punch that lands makes the next one harder. Guns do not agree with it."
+msgstr "Every punch that lands makes the next one harder. Guns do not agree with you."
 
 msgid "CHAR_BULLSEYE"
 msgstr "Bullseye"
 
 msgid "CHAR_BULLSEYE_DESC"
-msgstr "An ordinary hit disappoints it. A critical one makes up for the last three."
+msgstr "An ordinary hit disappoints you. A critical one makes up for the last three."
 
 msgid "CHAR_BULWARK"
 msgstr "Bulwark"
@@ -96,7 +96,7 @@ msgid "CHAR_COLLECTOR"
 msgstr "Collector"
 
 msgid "CHAR_COLLECTOR_DESC"
-msgstr "Wants one of each. Six different weapons sing together, and six of the same embarrass it."
+msgstr "You want one of each. Six different weapons sing together, and six of the same embarrass you."
 
 msgid "CHAR_COLOSSUS"
 msgstr "Colossus"
@@ -120,7 +120,7 @@ msgid "CHAR_DEMOLITIONIST"
 msgstr "Demolitionist"
 
 msgid "CHAR_DEMOLITIONIST_DESC"
-msgstr "Its explosions reach further than anybody else's. Whatever does not explode, it does badly."
+msgstr "Your explosions reach further than anybody else's. Whatever does not explode, you do badly."
 
 msgid "CHAR_DRIFTER"
 msgstr "Drifter"
@@ -138,25 +138,25 @@ msgid "CHAR_FIELD_SURGEON"
 msgstr "Field Surgeon"
 
 msgid "CHAR_FIELD_SURGEON_DESC"
-msgstr "Mends itself without stopping and makes more of every remedy. Health stolen from an enemy does it no good."
+msgstr "You mend without stopping and make more of every remedy. Health stolen from an enemy does you no good."
 
 msgid "CHAR_FOREMAN"
 msgstr "Foreman"
 
 msgid "CHAR_FOREMAN_DESC"
-msgstr "Has one more machine out of everything that sets them down, and is not much use with a gun or a blade."
+msgstr "You have one more machine out of everything that sets them down, and are not much use with a gun or a blade."
 
 msgid "CHAR_TRAPPER"
 msgstr "Trapper"
 
 msgid "CHAR_TRAPPER_DESC"
-msgstr "Sets things down and lets the cold hold whoever walks in. Not much use with a gun or a blade."
+msgstr "You set things down and let the cold hold whoever walks in. Not much use with a gun or a blade."
 
 msgid "CHAR_SAPPER"
 msgstr "Sapper"
 
 msgid "CHAR_SAPPER_DESC"
-msgstr "Leaves a charge behind every few steps. Whoever follows walks over it."
+msgstr "You leave a charge behind every few steps. Whoever follows walks over it."
 
 msgid "CHAR_LIGHTNING_ROD"
 msgstr "Lightning Rod"
@@ -174,7 +174,7 @@ msgid "CHAR_FROSTBITE"
 msgstr "Frostbite"
 
 msgid "CHAR_FROSTBITE_DESC"
-msgstr "Slows whatever it touches and hits the slowed much harder. Whoever is not slow yet hardly feels it."
+msgstr "You slow whatever you touch and hit the slowed much harder. Whoever is not slow yet hardly feels it."
 
 msgid "CHAR_FURNACE"
 msgstr "Furnace"
@@ -216,7 +216,7 @@ msgid "CHAR_HOARDER"
 msgstr "Hoarder"
 
 msgid "CHAR_HOARDER_DESC"
-msgstr "Fights better the richer it is. Every purchase makes it weaker for a while, and it feels every one."
+msgstr "You fight better the richer you are. Every purchase makes you weaker for a while, and you feel every one."
 
 msgid "CHAR_LATE_SHIFT"
 msgstr "Late Shift"
@@ -234,13 +234,13 @@ msgid "CHAR_LONE_GUN"
 msgstr "Lone Gun"
 
 msgid "CHAR_LONE_GUN_DESC"
-msgstr "One weapon, and no room for another, whatever it buys. That one hits up to twice as hard, by how much of a damage stat it takes, and goes through three more."
+msgstr "One weapon, and no room for another, whatever you buy. That one hits up to twice as hard, by how much of a damage stat it takes, and goes through three more."
 
 msgid "CHAR_MARATHONER"
 msgstr "Marathoner"
 
 msgid "CHAR_MARATHONER_DESC"
-msgstr "Never stops, because stopping costs it everything it has built up. Eight seconds of running and it is at its best."
+msgstr "You never stop, because stopping costs you everything you have built up. Eight seconds of running and you are at your best."
 
 msgid "CHAR_MARKSMAN"
 msgstr "Marksman"
@@ -288,13 +288,13 @@ msgid "CHAR_PHOENIX"
 msgstr "Phoenix"
 
 msgid "CHAR_PHOENIX_DESC"
-msgstr "Dies once a wave and gets up with full health. It has very little health, so it will need to."
+msgstr "You die once a wave and get up with full health. You have very little health, so you will need to."
 
 msgid "CHAR_PORCUPINE"
 msgstr "Porcupine"
 
 msgid "CHAR_PORCUPINE_DESC"
-msgstr "Being bitten is its main weapon. Armor makes it tougher and makes the bite worse for whoever bit it."
+msgstr "Being bitten is your main weapon. Armor makes you tougher and makes the bite worse for whoever bit you."
 
 msgid "CHAR_POWDER_KEG"
 msgstr "Powder Keg"
@@ -312,13 +312,13 @@ msgid "CHAR_PROTOTYPE"
 msgstr "Prototype"
 
 msgid "CHAR_PROTOTYPE_DESC"
-msgstr "Unfinished. Two parts of it improve after every wave, and nobody can say which two."
+msgstr "Unfinished. Two parts of you improve after every wave, and nobody can say which two."
 
 msgid "CHAR_PYROMANIAC"
 msgstr "Pyromaniac"
 
 msgid "CHAR_PYROMANIAC_DESC"
-msgstr "Everything it hits catches fire, whatever it hits with. The hits themselves barely matter."
+msgstr "Everything you hit catches fire, whatever you hit with. The hits themselves barely matter."
 
 msgid "CHAR_RIVETER"
 msgstr "Riveter"
@@ -366,7 +366,7 @@ msgid "CHAR_TESLA"
 msgstr "Tesla"
 
 msgid "CHAR_TESLA_DESC"
-msgstr "Lightning leaves it once a second, whatever it is holding. Blades and bullets it handles badly."
+msgstr "Lightning leaves you once a second, whatever you are holding. Blades and bullets you handle badly."
 
 msgid "CHAR_TEST"
 msgstr "Test Rig"
@@ -381,7 +381,7 @@ msgid "CHAR_TOXICOLOGIST"
 msgstr "Toxicologist"
 
 msgid "CHAR_TOXICOLOGIST_DESC"
-msgstr "Its weapons only deliver the dose. Poison piles up, never wears off and does the killing on its own time."
+msgstr "Your weapons only deliver the dose. Poison piles up, never wears off and does the killing on its own time."
 
 msgid "CHAR_TURRET"
 msgstr "Turret"
@@ -1221,25 +1221,25 @@ msgid "CHAR_BANK_SHOT"
 msgstr "Bank Shot"
 
 msgid "CHAR_BANK_SHOT_DESC"
-msgstr "Never aims at what it wants to hit. The first bug is only the wall."
+msgstr "You never aim at what you want to hit. The first bug is only the wall."
 
 msgid "CHAR_PINBALL"
 msgstr "Pinball"
 
 msgid "CHAR_PINBALL_DESC"
-msgstr "Everything it fires comes back off something. Nothing it fires hits very hard."
+msgstr "Everything you fire comes back off something. Nothing you fire hits very hard."
 
 msgid "CHAR_WRECKER"
 msgstr "Wrecker"
 
 msgid "CHAR_WRECKER_DESC"
-msgstr "Swings once and takes its time about the next one. What it hits rarely minds the wait."
+msgstr "You swing once and take your time about the next one. What you hit rarely minds the wait."
 
 msgid "CHAR_SKEWER"
 msgstr "Skewer"
 
 msgid "CHAR_SKEWER_DESC"
-msgstr "Waits until they stand in a row. The first one in line is only in the way."
+msgstr "You wait until they stand in a row. The first one in line is only in the way."
 
 msgid "STAT_CRIT_CHANCE"
 msgstr "Crit Chance"
