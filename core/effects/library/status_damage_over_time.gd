@@ -15,11 +15,16 @@ extends StatusEffect
 ## Snapshots the applier's DAMAGE scaling alongside the parameters the base
 ## class resolves. The stat that feeds it is named in `scaling`, so bleed and
 ## burn differ by authoring rather than by a field here.
-func on_applied(_host: Variant, status: EffectInstance) -> void:
-	var active := status as ActiveStatus
-	active.tick_damage = damage_per_stack + bonus_for(
-		StatusScaling.Axis.DAMAGE, active.get_applier()
-	)
+func resolve_onto(status: EffectInstance, applier: EntityModel) -> void:
+	super(status, applier)
+	(status as ActiveStatus).tick_damage = _tick_damage_from(applier)
+
+## Damage a second, up to a constant: a small tick that comes often can beat a big one.
+func strength_from(applier: EntityModel) -> float:
+	return _tick_damage_from(applier) * pace_from(applier)
+
+func _tick_damage_from(applier: EntityModel) -> float:
+	return damage_per_stack + bonus_for(StatusScaling.Axis.DAMAGE, applier)
 
 func on_tick(host: Variant, status: EffectInstance) -> void:
 	var active := status as ActiveStatus

@@ -150,35 +150,39 @@ func _land(host: EntityModel, event: StatusEvent) -> ActiveStatus:
 	var existing: ActiveStatus = _active.get(event.status_id)
 
 	if existing != null:
-		# Re-resolved on every application, not only the first. The applier's
-		# stats may have moved since, and the newest application is the one that
-		# should decide how the status behaves from here.
-		event.definition.resolve_onto(existing, event.applier)
+		# Of two players the stronger owns it: their damage, pace and credit stay when
+		# the weaker one adds to it. Whoever owns it already is resolved again on every
+		# application, because their stats may have moved since.
+		if event.applier == existing.get_applier() \
+				or event.definition.strength_from(event.applier) >= existing.strength:
+			event.definition.resolve_onto(existing, event.applier)
+			existing.set_applier(event.applier)
 		# The cap is the newest applier's, and it only stops the pile from growing:
 		# what a partner with a higher cap has built up stays.
-		existing.stacks = maxi(existing.stacks, mini(existing.stacks + event.stacks, existing.max_stacks))
+		existing.stacks = maxi(existing.stacks,
+			mini(existing.stacks + event.stacks, event.definition.stack_cap(event.applier)))
 		# The three modes mean the same thing in either unit: a ticking status
 		# refreshes its TICK count, a timed one its seconds.
 		match event.definition.refresh_mode:
 			StatusEffect.RefreshMode.REFRESH:
-				existing.remaining = event.duration
+				# Never cut short by a partner whose own lasts less.
+				existing.remaining = maxf(existing.remaining, event.duration)
 				existing.ticks_left = existing.max_ticks
 			StatusEffect.RefreshMode.EXTEND:
 				existing.remaining += event.duration
 				existing.ticks_left += existing.max_ticks
 			StatusEffect.RefreshMode.KEEP:
 				pass
-		existing.set_applier(event.applier)
 		# on_applied must be idempotent - it reruns so stack-scaled modifiers
 		# can recompute themselves.
 		event.definition.on_applied(host, existing)
 		return existing
 
 	var status := ActiveStatus.new(event.definition, event.definition, 1)
-	# Resolve first: the cap the stacks are clamped to is the RESOLVED one, so
-	# "+1 additional bleed stack" works on the very application that grants it.
 	event.definition.resolve_onto(status, event.applier)
-	status.stacks = mini(event.stacks, status.max_stacks)
+	# The applier's own cap, so "+1 additional bleed stack" works on the very
+	# application that grants it.
+	status.stacks = mini(event.stacks, event.definition.stack_cap(event.applier))
 	status.remaining = event.duration
 	status.ticks_left = status.max_ticks
 	status.set_applier(event.applier)

@@ -192,7 +192,9 @@ own properties (`scale`, `visible`, `name`) must not be shadowed.
 | shock | by weapon | - | 0.6 s of almost no movement, then 2 s without another (`rest_time`) |
 | corrode | by weapon | 5 stacks of -5 armour | on a timer |
 
-A status takes its numbers from whoever applied it, at that moment. Its cap stops a pile from
+A status takes its numbers from whoever applied it, at that moment. When two players put the same
+one on an enemy, the stronger owns it (`StatusEffect.strength_from`): their damage, pace and
+credit stay, and the weaker one still adds stacks and refreshes it. A cap stops a pile from
 growing and never cuts down what a partner built up. The chance to apply one
 belongs to the hit: an item without a base chance grants none.
 

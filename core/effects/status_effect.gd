@@ -80,19 +80,27 @@ func resolve_onto(status: EffectInstance, applier: EntityModel) -> void:
 	if active == null:
 		return
 
-	active.max_stacks = maxi(
-		1, max_stacks + roundi(bonus_for(StatusScaling.Axis.MAX_STACKS, applier))
-	)
-
+	active.strength = strength_from(applier)
 	active.max_ticks = 0 if tick_count <= 0 else maxi(
 		1, tick_count + roundi(bonus_for(StatusScaling.Axis.TICKS, applier))
 	)
 
-	# RATE is additive "how much faster", so 0.1 divides the interval by 1.1.
-	# Additive because a stat starts at 0 and a multiplier neutral at 1.0 cannot
-	# be expressed by an empty pool.
-	var rate := bonus_for(StatusScaling.Axis.RATE, applier)
-	active.tick_interval = tick_interval / maxf(0.05, 1.0 + rate)
+	active.tick_interval = tick_interval / pace_from(applier)
+
+## How many of its stacks this applier can pile up on one target.
+func stack_cap(applier: EntityModel) -> int:
+	return maxi(1, max_stacks + roundi(bonus_for(StatusScaling.Axis.MAX_STACKS, applier)))
+
+## RATE is additive "how much faster", so 0.1 divides the interval by 1.1.
+## Additive because a stat starts at 0 and a multiplier neutral at 1.0 cannot
+## be expressed by an empty pool.
+func pace_from(applier: EntityModel) -> float:
+	return maxf(0.05, 1.0 + bonus_for(StatusScaling.Axis.RATE, applier))
+
+## What one stack of it is worth in this applier's hands. Compared only between
+## appliers of the same status, so the unit is each subclass' own.
+func strength_from(_applier: EntityModel) -> float:
+	return 1.0
 
 ## By default a status takes part in no hooks - it is driven by StatusManager.
 func get_hooks() -> Array:

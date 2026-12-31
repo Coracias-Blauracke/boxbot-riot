@@ -9,12 +9,18 @@ extends StatusEffect
 @export var modifier_type: StatTypes.Modifier = StatTypes.Modifier.PERCENT
 @export var value_per_stack: float = -0.3
 
+func resolve_onto(status: EffectInstance, applier: EntityModel) -> void:
+	super(status, applier)
+	(status as ActiveStatus).power = bonus_for(StatusScaling.Axis.POWER, applier)
+
+func strength_from(applier: EntityModel) -> float:
+	return 1.0 + bonus_for(StatusScaling.Axis.POWER, applier)
+
 ## Reruns on every stack change, so it must be idempotent: strip our own
 ## contribution, then reapply it at the current stack count. The ActiveStatus
 ## itself is the source, which is what makes expiry surgical.
 func on_applied(host: Variant, status: EffectInstance) -> void:
-	var active := status as ActiveStatus
-	var power := bonus_for(StatusScaling.Axis.POWER, active.get_applier()) if active != null else 0.0
+	var power := (status as ActiveStatus).power
 
 	host.stats.remove_all_from_source(status)
 	host.stats.add_modifier(stat, modifier_type, _scaled(status.stacks) * (1.0 + power), status)

@@ -101,6 +101,7 @@ func _initialize() -> void:
 	_test_status_damage_is_snapshotted_not_read_live()
 	_test_status_rate_makes_it_tick_faster()
 	_test_status_max_stacks_scales_and_caps()
+	_test_the_stronger_of_two_players_owns_a_status()
 	_test_status_duration_scales()
 	_test_status_tick_count_falls_out_of_duration()
 	_test_status_damage_is_tallied_per_status()
@@ -1270,6 +1271,57 @@ func _test_status_max_stacks_scales_and_caps() -> void:
 	for attempt in 6:
 		wider.apply_status(bleed, partner)
 	_check_int("the partner alone stops at their own cap", wider.statuses.get_stacks(&"bleed"), 2)
+
+func _test_the_stronger_of_two_players_owns_a_status() -> void:
+	var bleed := _make_bleed([
+		_make_scaling(StatusScaling.Axis.DAMAGE, StatTypes.Stat.BLEED_DAMAGE),
+		_make_scaling(StatusScaling.Axis.RATE, StatTypes.Stat.BLEED_RATE),
+	])
+	var weak := _living()
+	var strong := _living()
+	strong.stats.add_modifier(StatTypes.Stat.BLEED_DAMAGE, StatTypes.Modifier.FLAT, 2.0, &"item")
+
+	var victim := _living(500.0)
+	var status := victim.apply_status(bleed, strong)
+	victim.tick_statuses(1.0)
+	victim.apply_status(bleed, weak)
+	_check("the weaker partner leaves the damage", status.tick_damage, 3.0)
+	_check_bool("and the credit", status.get_applier() == strong, true)
+	_check_int("but adds a stack", status.stacks, 2)
+	_check_int("and refreshes it", status.ticks_left, 5)
+
+	var other := _living(500.0)
+	status = other.apply_status(bleed, weak)
+	other.apply_status(bleed, strong)
+	_check("the stronger one takes over", status.tick_damage, 3.0)
+	_check_bool("with the credit", status.get_applier() == strong, true)
+
+	# 1 damage at four times the pace is more than 3.
+	var fast := _living()
+	fast.stats.add_modifier(StatTypes.Stat.BLEED_RATE, StatTypes.Modifier.FLAT, 3.0, &"item")
+	other.apply_status(bleed, fast)
+	_check("pace counts as strength", status.tick_interval, 0.25)
+
+	# Their own numbers follow their stats, down as well as up.
+	strong.stats.remove_all_from_source(&"item")
+	victim.apply_status(bleed, strong)
+	_check("the owner's own next hit counts as it is now", victim.statuses.get_active(&"bleed").tick_damage, 1.0)
+
+	var slow := _make_slow(&"slow", -0.3, 3.0)
+	slow.max_stacks = 1
+	slow.scaling = [
+		_make_scaling(StatusScaling.Axis.POWER, StatTypes.Stat.SLOW_POWER),
+		_make_scaling(StatusScaling.Axis.DURATION, StatTypes.Stat.SLOW_DURATION),
+	]
+	var cold := _living()
+	cold.stats.add_modifier(StatTypes.Stat.SLOW_POWER, StatTypes.Modifier.FLAT, 0.2, &"item")
+	cold.stats.add_modifier(StatTypes.Stat.SLOW_DURATION, StatTypes.Modifier.FLAT, 2.0, &"item")
+	var walker := _living()
+	walker.stats.add_modifier(StatTypes.Stat.MOVEMENT_SPEED, StatTypes.Modifier.BASE, 100.0, &"body")
+	var chill := walker.apply_status(slow, cold)
+	walker.apply_status(slow, weak)
+	_check("a weaker slow does not speed them up", walker.stats.get_stat(StatTypes.Stat.MOVEMENT_SPEED), 64.0)
+	_check("nor end it sooner", chill.remaining, 5.0)
 
 func _test_status_duration_scales() -> void:
 	var bleed := _make_bleed(
