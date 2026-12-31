@@ -354,7 +354,7 @@ msgid "CHAR_STANDARD_UNIT"
 msgstr "Standard Unit"
 
 msgid "CHAR_STANDARD_UNIT_DESC"
-msgstr "The frame every other chassis is measured against. Nothing given, nothing taken away - a Bolt Driver and whatever you make of it."
+msgstr "The one all the others are measured against. Nothing given, nothing taken away - a Bolt Driver and whatever you make of it."
 
 msgid "CHAR_SWARM_CALLER"
 msgstr "Swarm Caller"
@@ -566,6 +566,9 @@ msgstr "Capacitor"
 msgid "ITEM_CHAIN_DETONATOR"
 msgstr "Chain Detonator"
 
+msgid "ITEM_CHROME_BREASTPLATE"
+msgstr "Chrome Breastplate"
+
 msgid "ITEM_CLOSE_QUARTERS"
 msgstr "Close Quarters"
 
@@ -583,6 +586,9 @@ msgstr "Cold Fire"
 
 msgid "ITEM_COMPOUND_INTEREST"
 msgstr "Compound Interest"
+
+msgid "ITEM_COMPUTER_FAN"
+msgstr "Computer Fan"
 
 msgid "ITEM_COUPON_BOOK"
 msgstr "Coupon Book"
@@ -602,6 +608,9 @@ msgstr "Crowd Control"
 msgid "ITEM_DAMP_RAG"
 msgstr "Damp Rag"
 
+msgid "ITEM_DENTED_HUBCAP"
+msgstr "Dented Hubcap"
+
 msgid "ITEM_DISPLAY_CASE"
 msgstr "Display Case"
 
@@ -613,6 +622,9 @@ msgstr "Drip Feed"
 
 msgid "ITEM_DUCT_TAPE"
 msgstr "Duct Tape"
+
+msgid "ITEM_DUMBBELL"
+msgstr "Dumbbell"
 
 msgid "ITEM_EMERGENCY_SHIELD"
 msgstr "Emergency Shield"
@@ -644,11 +656,11 @@ msgstr "Fresh Paint"
 msgid "ITEM_FRIDGE_MAGNET"
 msgstr "Fridge Magnet"
 
-msgid "ITEM_FROST_CORE"
-msgstr "Frost Core"
-
 msgid "ITEM_FROST_VENT"
 msgstr "Frost Vent"
+
+msgid "ITEM_FROZEN_GEM"
+msgstr "Frozen Gem"
 
 msgid "ITEM_FUEL"
 msgstr "Fuel"
@@ -683,6 +695,9 @@ msgstr "Gunner Manual"
 msgid "ITEM_GYROSCOPE"
 msgstr "Gyroscope"
 
+msgid "ITEM_HEALING_OINTMENT"
+msgstr "Healing Ointment"
+
 msgid "ITEM_HEAVY_PRESS"
 msgstr "Heavy Press"
 
@@ -691,9 +706,6 @@ msgstr "Hollow Points"
 
 msgid "ITEM_HOT_COIL"
 msgstr "Hot Coil"
-
-msgid "ITEM_HYDRAULIC_ARM"
-msgstr "Hydraulic Arm"
 
 msgid "ITEM_INCENDIARY_ROUNDS"
 msgstr "Incendiary Rounds"
@@ -707,8 +719,11 @@ msgstr "Internal Furnace"
 msgid "ITEM_INVESTORS_LEDGER"
 msgstr "Investor's Ledger"
 
-msgid "ITEM_JUGGERNAUT_FRAME"
-msgstr "Juggernaut Frame"
+msgid "ITEM_JACK_STANDS"
+msgstr "Jack Stands"
+
+msgid "ITEM_KNIGHTS_VISOR"
+msgstr "Knight's Visor"
 
 msgid "ITEM_LAST_STAND"
 msgstr "Last Stand"
@@ -746,23 +761,14 @@ msgstr "Machined Sights"
 msgid "ITEM_MAGNUM_LOAD"
 msgstr "Magnum Load"
 
-msgid "ITEM_MIRROR_PLATING"
-msgstr "Mirror Plating"
-
 msgid "ITEM_MOLTEN_CORE"
 msgstr "Molten Core"
-
-msgid "ITEM_NANO_PASTE"
-msgstr "Nano Paste"
 
 msgid "ITEM_OPENING_STATEMENT"
 msgstr "Opening Statement"
 
 msgid "ITEM_OPEN_SEASON"
 msgstr "Open Season"
-
-msgid "ITEM_OVERCLOCK_CHIP"
-msgstr "Overclock Chip"
 
 msgid "ITEM_OVERFLOWING_TOXINS"
 msgstr "Overflowing Toxins"
@@ -785,8 +791,8 @@ msgstr "Perpetual Motion"
 msgid "ITEM_PHASE_SHIFTER"
 msgstr "Phase Shifter"
 
-msgid "ITEM_PHOENIX_DRIVE"
-msgstr "Phoenix Drive"
+msgid "ITEM_PHOENIX_FEATHERS"
+msgstr "Phoenix Feathers"
 
 msgid "ITEM_PIGGY_BANK"
 msgstr "Piggy Bank"
@@ -812,23 +818,20 @@ msgstr "Reactor Core"
 msgid "ITEM_RECYCLING_BIN"
 msgstr "Recycling Bin"
 
-msgid "ITEM_REINFORCED_CHASSIS"
-msgstr "Reinforced Chassis"
-
 msgid "ITEM_RICOCHET_KIT"
 msgstr "Ricochet Kit"
 
 msgid "ITEM_RIOT_SHIELD"
 msgstr "Riot Shield"
 
-msgid "ITEM_RUBBER_TREADS"
-msgstr "Rubber Treads"
+msgid "ITEM_ROLLER_SKATES"
+msgstr "Roller Skates"
+
+msgid "ITEM_ROLL_CAGE"
+msgstr "Roll Cage"
 
 msgid "ITEM_SCAR_TISSUE"
 msgstr "Scar Tissue"
-
-msgid "ITEM_SCRAP_PLATING"
-msgstr "Scrap Plating"
 
 msgid "ITEM_SCRAP_SHRAPNEL"
 msgstr "Scrap Shrapnel"
@@ -848,17 +851,14 @@ msgstr "Short Fuse"
 msgid "ITEM_SILVER_TONGUE"
 msgstr "Silver Tongue"
 
-msgid "ITEM_SINGULARITY_CORE"
-msgstr "Singularity Core"
+msgid "ITEM_SINGULARITY"
+msgstr "Singularity"
 
 msgid "ITEM_SNIPER_NEST"
 msgstr "Sniper Nest"
 
 msgid "ITEM_SOLDERING_IRON"
 msgstr "Soldering Iron"
-
-msgid "ITEM_SPARE_CORE"
-msgstr "Spare Core"
 
 msgid "ITEM_SPECIALIST_BADGE"
 msgstr "Specialist Badge"
@@ -874,6 +874,9 @@ msgstr "Static Soles"
 
 msgid "ITEM_STEADY_BASE"
 msgstr "Steady Base"
+
+msgid "ITEM_STEEL_THORNS"
+msgstr "Steel Thorns"
 
 msgid "ITEM_STIM_PUMP"
 msgstr "Stim Pump"
@@ -896,9 +899,6 @@ msgstr "Tally Marks"
 msgid "ITEM_TARGETING_MODULE"
 msgstr "Targeting Module"
 
-msgid "ITEM_THORN_MATRIX"
-msgstr "Thorn Matrix"
-
 msgid "ITEM_THRIFT_MANUAL"
 msgstr "Thrift Manual"
 
@@ -910,9 +910,6 @@ msgstr "Tin Bucket"
 
 msgid "ITEM_TIP_JAR"
 msgstr "Tip Jar"
-
-msgid "ITEM_TITAN_PLATE"
-msgstr "Titan Plate"
 
 msgid "ITEM_TRAINING_DUMMY"
 msgstr "Training Dummy"
@@ -940,6 +937,9 @@ msgstr "War Drum"
 
 msgid "ITEM_WHETSTONE"
 msgstr "Whetstone"
+
+msgid "ITEM_WIND_UP_KEY"
+msgstr "Wind-Up Key"
 
 msgid "PICKUP_SCRAP_LARGE"
 msgstr "Salvage Core"
@@ -1061,14 +1061,14 @@ msgstr "Arc Targets"
 msgid "STAT_ARC_TARGETS_DESC"
 msgstr "How many more enemies an arc of lightning hits."
 
-msgid "ITEM_MIRROR_HULL"
-msgstr "Mirror Hull"
+msgid "ITEM_SIDE_MIRRORS"
+msgstr "Side Mirrors"
 
-msgid "ITEM_TRACKING_CHIP"
-msgstr "Tracking Chip"
+msgid "ITEM_RADAR_DISH"
+msgstr "Radar Dish"
 
-msgid "ITEM_HOMING_CORE"
-msgstr "Homing Core"
+msgid "ITEM_NIGHT_VISION"
+msgstr "Night Vision"
 
 msgid "ITEM_SPARE_SPRING"
 msgstr "Spare Spring"
@@ -1511,17 +1511,17 @@ msgstr "Battle Rifle II"
 msgid "WEAPON_BATTLE_RIFLE_I"
 msgstr "Battle Rifle I"
 
-msgid "WEAPON_SCATTER_VENT_IV"
-msgstr "Scatter Vent IV"
+msgid "WEAPON_BLUNDERBUSS_IV"
+msgstr "Blunderbuss IV"
 
-msgid "WEAPON_SCATTER_VENT_III"
-msgstr "Scatter Vent III"
+msgid "WEAPON_BLUNDERBUSS_III"
+msgstr "Blunderbuss III"
 
-msgid "WEAPON_SCATTER_VENT_II"
-msgstr "Scatter Vent II"
+msgid "WEAPON_BLUNDERBUSS_II"
+msgstr "Blunderbuss II"
 
-msgid "WEAPON_SCATTER_VENT_I"
-msgstr "Scatter Vent I"
+msgid "WEAPON_BLUNDERBUSS_I"
+msgstr "Blunderbuss I"
 
 msgid "WEAPON_SAWN_PIPE_IV"
 msgstr "Sawn Pipe IV"
@@ -1898,20 +1898,20 @@ msgstr "Lucky Break II"
 msgid "WEAPON_LUCKY_BREAK_I"
 msgstr "Lucky Break I"
 
-msgid "PROJ_TRI_CORE_CANNON_SHOT"
-msgstr "Tri Core Cannon Shot"
+msgid "PROJ_ROULETTE_CANNON_SHOT"
+msgstr "Roulette Cannon Shot"
 
-msgid "WEAPON_TRI_CORE_CANNON_IV"
-msgstr "Tri Core Cannon IV"
+msgid "WEAPON_ROULETTE_CANNON_IV"
+msgstr "Roulette Cannon IV"
 
-msgid "WEAPON_TRI_CORE_CANNON_III"
-msgstr "Tri Core Cannon III"
+msgid "WEAPON_ROULETTE_CANNON_III"
+msgstr "Roulette Cannon III"
 
-msgid "WEAPON_TRI_CORE_CANNON_II"
-msgstr "Tri Core Cannon II"
+msgid "WEAPON_ROULETTE_CANNON_II"
+msgstr "Roulette Cannon II"
 
-msgid "WEAPON_TRI_CORE_CANNON_I"
-msgstr "Tri Core Cannon I"
+msgid "WEAPON_ROULETTE_CANNON_I"
+msgstr "Roulette Cannon I"
 
 msgid "PROJ_SPIKE_KNUCKLES_SHOT"
 msgstr "Spike Knuckles Shot"
@@ -2093,17 +2093,17 @@ msgstr "Slug Gun II"
 msgid "WEAPON_SLUG_GUN_I"
 msgstr "Slug Gun I"
 
-msgid "WEAPON_SERVO_FISTS_IV"
-msgstr "Servo Fists IV"
+msgid "WEAPON_WORK_GLOVES_IV"
+msgstr "Work Gloves IV"
 
-msgid "WEAPON_SERVO_FISTS_III"
-msgstr "Servo Fists III"
+msgid "WEAPON_WORK_GLOVES_III"
+msgstr "Work Gloves III"
 
-msgid "WEAPON_SERVO_FISTS_II"
-msgstr "Servo Fists II"
+msgid "WEAPON_WORK_GLOVES_II"
+msgstr "Work Gloves II"
 
-msgid "WEAPON_SERVO_FISTS_I"
-msgstr "Servo Fists I"
+msgid "WEAPON_WORK_GLOVES_I"
+msgstr "Work Gloves I"
 
 msgid "WEAPON_BRASS_KNUCKLES_IV"
 msgstr "Brass Knuckles IV"
@@ -2606,17 +2606,17 @@ msgstr "Mine Layer II"
 msgid "WEAPON_MINE_LAYER_I"
 msgstr "Mine Layer I"
 
-msgid "WEAPON_SCYTHE_ARM_IV"
-msgstr "Scythe Arm IV"
+msgid "WEAPON_CLAW_SCYTHE_IV"
+msgstr "Claw Scythe IV"
 
-msgid "WEAPON_SCYTHE_ARM_III"
-msgstr "Scythe Arm III"
+msgid "WEAPON_CLAW_SCYTHE_III"
+msgstr "Claw Scythe III"
 
-msgid "WEAPON_SCYTHE_ARM_II"
-msgstr "Scythe Arm II"
+msgid "WEAPON_CLAW_SCYTHE_II"
+msgstr "Claw Scythe II"
 
-msgid "WEAPON_SCYTHE_ARM_I"
-msgstr "Scythe Arm I"
+msgid "WEAPON_CLAW_SCYTHE_I"
+msgstr "Claw Scythe I"
 
 msgid "PROJ_SUTURE_GUN_SHOT"
 msgstr "Suture Gun Shot"

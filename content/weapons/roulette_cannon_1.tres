@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/weapons/roulette_cannon/weapon.png" id="ext_1"]
+[ext_resource type="Script" path="res://core/data/stat_modifier.gd" id="ext_2"]
+[ext_resource type="Script" path="res://core/data/stat_scaling.gd" id="ext_3"]
+[ext_resource type="Script" path="res://core/weapons/firing_instant.gd" id="ext_4"]
+[ext_resource type="Script" path="res://core/effects/dynamic_effect.gd" id="ext_5"]
+[ext_resource type="Script" path="res://core/effects/library/effect_random_status_on_hit.gd" id="ext_6"]
+[ext_resource type="Script" path="res://core/weapons/swing_pattern.gd" id="ext_7"]
+[ext_resource type="Script" path="res://core/effects/status_effect.gd" id="ext_8"]
+[ext_resource type="Resource" path="res://content/statuses/burn.tres" id="ext_9"]
+[ext_resource type="Resource" path="res://content/statuses/slow.tres" id="ext_10"]
+[ext_resource type="Script" path="res://core/data/weapon_data.gd" id="ext_11"]
+[ext_resource type="Script" path="res://core/weapons/spread_single.gd" id="ext_12"]
+[ext_resource type="Resource" path="res://content/statuses/shock.tres" id="ext_13"]
+[ext_resource type="Resource" path="res://content/weapon_looks/roulette_cannon.tres" id="ext_14"]
+[ext_resource type="Script" path="res://core/data/blast_data.gd" id="ext_15"]
+[ext_resource type="Script" path="res://core/weapons/target_nearest.gd" id="ext_16"]
+[ext_resource type="Resource" path="res://content/projectiles/roulette_cannon_shot.tres" id="ext_17"]
+[ext_resource type="Resource" path="res://content/weapons/roulette_cannon_2.tres" id="ext_18"]
+
+[sub_resource type="Resource" id="sub_1"]
+script = ExtResource("ext_2")
+stat = 7
+value = 8.0
+
+[sub_resource type="Resource" id="sub_2"]
+script = ExtResource("ext_2")
+stat = 11
+value = 540.0
+
+[sub_resource type="Resource" id="sub_3"]
+script = ExtResource("ext_2")
+stat = 9
+value = 0.05
+
+[sub_resource type="Resource" id="sub_4"]
+script = ExtResource("ext_2")
+stat = 26
+value = 3.0
+
+[sub_resource type="Resource" id="sub_5"]
+script = ExtResource("ext_2")
+stat = 13
+value = 1.0
+
+[sub_resource type="Resource" id="sub_6"]
+script = ExtResource("ext_3")
+stat = 7
+coefficient = 0.6
+
+[sub_resource type="Resource" id="sub_7"]
+script = ExtResource("ext_4")
+base_interval = 1.5
+
+[sub_resource type="Resource" id="sub_8"]
+script = ExtResource("ext_6")
+statuses = Array[ExtResource("ext_8")]([ExtResource("ext_9"), ExtResource("ext_10"), ExtResource("ext_13")])
+base_chance = 0.33
+
+[sub_resource type="Resource" id="sub_9"]
+script = ExtResource("ext_12")
+
+[sub_resource type="Resource" id="sub_10"]
+script = ExtResource("ext_16")
+
+[resource]
+script = ExtResource("ext_11")
+firing = SubResource("sub_7")
+spread = SubResource("sub_9")
+targeting = SubResource("sub_10")
+projectile = ExtResource("ext_17")
+upgrades_into = ExtResource("ext_18")
+tags = Array[StringName]([&"bouncy", &"elemental"])
+damage_scaling = Array[ExtResource("ext_3")]([SubResource("sub_6")])
+elemental = true
+look = ExtResource("ext_14")
+kick = 16.0
+collider_radius = 13.0
+base_stats = Array[ExtResource("ext_2")]([SubResource("sub_1"), SubResource("sub_2"), SubResource("sub_3"), SubResource("sub_4"), SubResource("sub_5")])
+innate_effects = Array[ExtResource("ext_5")]([SubResource("sub_8")])
+display_key = "WEAPON_ROULETTE_CANNON_I"
+icon = ExtResource("ext_1")
+base_price = 20

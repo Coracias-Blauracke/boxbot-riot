@@ -8,5 +8,5 @@ script = ExtResource("1_layer")
 picture = ExtResource("2_picture")
 slot = &"side_panel_torso"
 place = 1
-offset = Vector2(-26, 2)
-height = 50.0
+offset = Vector2(-25.5, 4.5)
+height = 45.0

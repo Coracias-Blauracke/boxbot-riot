@@ -29,7 +29,7 @@ const TICKS := 30
 const WAVES := "res://content/waves/default_waves.tres"
 const SHOP := "res://content/shop/default_shop.tres"
 ## What a player who stops shopping after the first visit is holding.
-const IDLE_WEAPONS: Array[String] = ["scatter_vent", "circular_saw"]
+const IDLE_WEAPONS: Array[String] = ["blunderbuss", "circular_saw"]
 
 ## A body steering with a human's reaction delay: it scores seventeen moves by
 ## what they would bring it close to and acts on what it saw a moment ago.

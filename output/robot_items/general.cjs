@@ -5,7 +5,7 @@ const { red, yellow, steel, gun, leather, brass, rod, off, tube, block, seated, 
 
 const lid = point(0, HEAD[3], 0);
 
-// --- Scrap Plating: a dented hubcap -----------------------------------------------------------
+// --- Dented Hubcap: a dented hubcap -----------------------------------------------------------
 
 function hubcap(ctx) {
     const [x, y, metal] = [5.6, 9, '#b9c5d8'];
@@ -123,7 +123,7 @@ function paperHat(ctx) {
     });
 }
 
-// --- Overclock Chip: a processor on its board under a cooler; the fan turns -------------------
+// --- Computer Fan: a processor on its board under a cooler; the fan turns -------------------
 
 const FAN_FRAMES = 6;
 
@@ -200,7 +200,7 @@ function beltFeed(ctx) {
     });
 }
 
-// --- Reinforced Chassis: an axle stand over each foot -----------------------------------------
+// --- Jack Stands: an axle stand over each foot -----------------------------------------
 
 function axleStand(ctx) {
     const paint = '#e0483e';
@@ -309,7 +309,7 @@ function fencingMask(ctx) {
     off(ctx, 'front', HEAD, 4.6, () => shape(ctx, 'M-19.4 23Q0 27 19.4 23', null, 1.6, red));
 }
 
-// --- Titan Plate: the visor of a knight -------------------------------------------------------
+// --- Knight's Visor: the visor of a knight -------------------------------------------------------
 
 function knightVisor(ctx) {
     const metal = '#b4c1d6';
@@ -446,34 +446,49 @@ function megaphone(ctx) {
     });
 }
 
-// --- Extra Arm: a third hand on a jointed arm -------------------------------------------------
+// --- Extra Arm: an arm in a striped sleeve and a glove, its fist up ----------------------------
 
-function thirdArm(ctx) {
-    const [paint, glove] = ['#ff9a2e', '#eef3fa'];
+function sleevedArm(ctx) {
+    const [wool, stripe, glove] = ['#2f9e8f', '#fff0cf', '#ffc83a'];
     const [x, y] = [12.6, 11.6];
-    block(ctx, 'side', TORSO, rounded(x - 8, y - 8, 16, 16, 2.4), 0, 2.6, gun, dark(gun, 0.3));
-    off(ctx, 'side', TORSO, 2.6, () => {
-        for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) shape(ctx, circle(x + a * 5.6, y + b * 5.6, 0.9), steel, 0);
+    // the harness it is sewn to
+    off(ctx, 'side', TORSO, 0.8, () => {
+        ctx.lineCap = 'butt';
+        rod(ctx, `M0 ${y}H24`, light(leather, 0.12), 4, 1.2);
+        ctx.lineCap = 'round';
     });
-    const root = point(-TORSO[0] - 7, TORSO[3] + y, -TORSO[1] + x);
-    const [elbow, wrist] = [[-40, 47], [-42, 22]];
-    tube(ctx, 'side', TORSO, [x, y], 4.4, 2.6, 7, '#8290b0');
-    rod(ctx, `M${root.join(' ')}L${elbow.join(' ')}`, dark(paint, 0.14), 4.4, 1.5);
-    rod(ctx, `M${elbow.join(' ')}L${wrist.join(' ')}`, paint, 4, 1.5);
-    for (const [at, size] of [[root, 4.8], [elbow, 4.8]]) {
-        shape(ctx, circle(...at, size), steel, 1.5);
-        shape(ctx, circle(...at, size * 0.36), ink, 0);
-    }
-    seated(ctx, wrist, -0.1, () => {
-        // open, with the palm forward
-        const finger = (at, lean, long) => seated(ctx, [at, -9], lean, () => shape(ctx, rounded(-2.1, -long, 4.2, long + 3, 2), glove, 1.4));
-        seated(ctx, [6, -4], 1, () => shape(ctx, rounded(-2.1, -8, 4.2, 10, 2), dark(glove, 0.12), 1.4));
-        finger(-5, -0.24, 7.4);
-        finger(-0.4, 0, 9);
-        finger(4.2, 0.22, 7.8);
-        const palm = rounded(-7.4, -11, 14.8, 12.4, 4);
-        solid(ctx, palm, glove, () => shape(ctx, 'M-9 -12H-3.6V3H-9Z', '#96a6be', 0));
-        shape(ctx, rounded(-6, -0.6, 12, 4.6, 1.4), '#6b7796', 1.4);
+    block(ctx, 'side', TORSO, rounded(x - 8, y - 8.4, 16, 16.8, 3), 0, 3, leather, dark(leather, 0.35));
+    off(ctx, 'side', TORSO, 3, () => {
+        ctx.save();
+        ctx.setLineDash([1.5, 1.6]);
+        shape(ctx, rounded(x - 6.2, y - 6.6, 12.4, 13.2, 2), null, 0.9, '#e8b98a');
+        ctx.restore();
+    });
+    const root = point(-TORSO[0] - 4, TORSO[3] + y, -TORSO[1] + x);
+    const [elbow, wrist] = [[-40, 47.4], [-42, 27]];
+    const limb = (from, to, color, band) => {
+        rod(ctx, `M${from.join(' ')}L${to.join(' ')}`, color, 8.6, 1.5);
+        const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+        ctx.save();
+        ctx.lineCap = 'butt';
+        ctx.setLineDash([2.6, 3.4]);
+        ctx.lineDashOffset = -3;
+        const share = (long - 0.5) / long;
+        shape(ctx, `M${from.join(' ')}L${from[0] + (to[0] - from[0]) * share} ${from[1] + (to[1] - from[1]) * share}`, null, 8.6, band);
+        ctx.restore();
+    };
+    limb(root, elbow, dark(wool, 0.26), dark(stripe, 0.26));
+    limb(elbow, wrist, wool, stripe);
+    seated(ctx, wrist, -0.06, () => {
+        const hand = 'M-5 1V-3Q-8.4 -6 -8 -12Q-7.6 -16 -4 -16.4H4Q8 -16 8 -11Q8 -5.4 5 -3V1Z';
+        solid(ctx, hand, glove, () => shape(ctx, 'M-10 -18H-5V2H-10Z', dark(glove, 0.24), 0));
+        // four fingers folded down, the thumb across them
+        for (let i = 0; i < 4; i++) {
+            const color = i ? glove : dark(glove, 0.12);
+            shape(ctx, rounded(-8.4 + i * 4.2, -17.4 + [1, 0, 0.2, 1.4][i], 4.2, 10, 2), color, 1.2);
+        }
+        shape(ctx, 'M8 -8.6Q9 -4.4 5.4 -3.2L-2 -3.4Q-4.4 -4 -4 -6Q-3.6 -7.8 -1.4 -7.6L3.4 -7.4Z', light(glove, 0.16), 1.2);
+        shape(ctx, rounded(-6.4, -1, 12.8, 5.2, 1.8), stripe, 1.4);
     });
 }
 
@@ -505,7 +520,7 @@ function glassCannon(ctx) {
     shape(ctx, circle(wx, wy, 2.6), red, 1.2);
 }
 
-// --- Spare Core: a brass wind-up key in the back of the head, it turns ------------------------
+// --- Wind-Up Key: a brass wind-up key in the back of the head, it turns ------------------------
 
 const KEY_FRAMES = 12;
 
@@ -565,7 +580,7 @@ function eyePatch(ctx) {
     });
 }
 
-// --- Phoenix Drive: a wide fan of tail feathers -----------------------------------------------
+// --- Phoenix Feathers: a wide fan of tail feathers -----------------------------------------------
 
 function featherFan(ctx) {
     const [x, y] = [-2, 20];
@@ -617,32 +632,32 @@ function shoulderHarness(ctx) {
 }
 
 module.exports = {
-    scrap_plating: [{ slot: 'chest_plate', place: 'on_torso', paint: hubcap }],
+    dented_hubcap: [{ slot: 'chest_plate', place: 'on_torso', paint: hubcap }],
     machined_sights: [{ slot: 'near_eye', place: 'on_head', paint: ringSight }],
     bent_antenna: [{ slot: 'crown', place: 'on_head', paint: rabbitEars }],
     fridge_magnet: [{ slot: 'feet', place: 'on_foot', paint: toeMagnet }],
     first_aid_kit: [{ slot: 'side_panel_torso', place: 'on_torso', paint: firstAid }],
     lunch_money: [{ slot: 'waist', place: 'on_torso', paint: lunchBox }],
     coupon_book: [{ slot: 'crown', place: 'on_head', paint: paperHat }],
-    overclock_chip: [{ slot: 'top_cover', place: 'on_head', paint: cooler, frames: FAN_FRAMES, frames_per_second: 18 }],
+    computer_fan: [{ slot: 'top_cover', place: 'on_head', paint: cooler, frames: FAN_FRAMES, frames_per_second: 18 }],
     long_barrel: [{ slot: 'behind_head', place: 'behind_head', paint: slungBarrel }],
     belt_feed: [{ slot: 'shoulder_top', place: 'in_front', paint: beltFeed }],
-    reinforced_chassis: [{ slot: 'leg_links', place: 'on_foot', paint: axleStand }],
+    jack_stands: [{ slot: 'leg_links', place: 'on_foot', paint: axleStand }],
     gyroscope: [{ slot: 'above_head', place: 'on_head', paint: toyGyroscope, frames: GYRO_FRAMES, frames_per_second: 14 }],
     leech_wire: [{ slot: 'neck', place: 'on_torso', paint: jumpLeads }],
     crash_pad: [{ slot: 'back_of_head', place: 'on_head', paint: pillow }],
     training_dummy: [{ slot: 'visor', place: 'on_head', paint: fencingMask }],
-    titan_plate: [{ slot: 'visor', place: 'on_head', paint: knightVisor }],
+    knights_visor: [{ slot: 'visor', place: 'on_head', paint: knightVisor }],
     magnum_load: [{ slot: 'lower_face', place: 'on_head', paint: cartridge }],
     emergency_shield: [{ slot: 'above_head', place: 'on_head', paint: umbrella }],
     growth_serum: [{ slot: 'crown', place: 'on_head', paint: seedling }],
     display_case: [{ slot: 'top_cover', place: 'on_head', paint: displayCase }],
     silver_tongue: [{ slot: 'lower_face', place: 'on_head', paint: megaphone }],
-    extra_arm: [{ slot: 'side_panel_torso', place: 'on_torso', paint: thirdArm }],
+    extra_arm: [{ slot: 'side_panel_torso', place: 'on_torso', paint: sleevedArm }],
     glass_cannon: [{ slot: 'shoulder_top', place: 'in_front', paint: glassCannon }],
-    spare_core: [{ slot: 'back_of_head', place: 'on_head', paint: windUpKey, frames: KEY_FRAMES, frames_per_second: 10 }],
+    wind_up_key: [{ slot: 'back_of_head', place: 'on_head', paint: windUpKey, frames: KEY_FRAMES, frames_per_second: 10 }],
     big_game_license: [{ slot: 'neck', place: 'on_torso', paint: toothPendant }],
     black_market_pass: [{ slot: 'far_eye', place: 'on_head', paint: eyePatch }],
-    phoenix_drive: [{ slot: 'behind_head', place: 'behind_head', paint: featherFan }],
+    phoenix_feathers: [{ slot: 'behind_head', place: 'behind_head', paint: featherFan }],
     arsenal_harness: [{ slot: 'chest_plate', place: 'on_torso', paint: shoulderHarness }],
 };

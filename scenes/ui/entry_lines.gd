@@ -94,7 +94,7 @@ static func build_trades(character: CharacterData, baseline: CharacterData, shee
 		# The baseline itself, and every future chassis that trades nothing. An
 		# empty block reads as a screen that failed to load.
 		var line := Line.new()
-		line.parts.append(Part.new("No trades - the standard frame", Tone.DIM))
+		line.parts.append(Part.new("No strengths, no weaknesses", Tone.DIM))
 		lines.append(line)
 	return lines
 

@@ -104,7 +104,7 @@ function siren(ctx, frame) {
     ctx.restore();
 }
 
-// --- Singularity Core: a black steel ball in turning rings ----------------------------------------------
+// --- Singularity: a black steel ball in turning rings ----------------------------------------------
 
 const GYRO_FRAMES = 12;
 
@@ -155,5 +155,5 @@ module.exports = {
         frames: PLUNGE_FRAMES, frames_per_second: PLUNGE_FRAMES * 2, plays: 'attacking',
     }],
     aftershock: [{ slot: 'above_head', place: 'on_head', paint: siren, frames: SIREN_FRAMES, frames_per_second: 10 }],
-    singularity_core: [{ slot: 'behind_head', place: 'behind_head', paint: gyroscope, frames: GYRO_FRAMES, frames_per_second: 12 }],
+    singularity: [{ slot: 'behind_head', place: 'behind_head', paint: gyroscope, frames: GYRO_FRAMES, frames_per_second: 12 }],
 };

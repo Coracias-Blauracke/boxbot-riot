@@ -25,26 +25,24 @@ A player has 20 Max HP and is hit for 1 to 3, so:
 `max_copies` limits how many one player may hold; at the limit the item leaves their shop until
 they sell one. 0, the default, is no limit.
 
-`tags` names the classes of the build an item belongs to: `bouncy` for Spare Spring, Tracking
-Chip, Mirror Hull, Homing Core and Ricochet Kit, `piercing` for Waxed Rounds, Railgun Coil,
-Clean Exit, Dead End and Return Stroke, `precision` for Glass Eye, Spotting Scope, Exit Wound,
-Hollow Points and Overkill, `heavy` for Whetstone, Hydraulic Arm, Domino, Follow-Through and Dead
-Weight, `fist` for Hand Wraps, Close Quarters, Second Skin, One-Two and Title Belt,
-`fire` for Hot Coil, Dry Grass, Flash Point, Pyrojoy and Firestorm,
-`cold` for Damp Rag, Frost Vent, Black Ice, Frost Core and Absolute Zero,
-`chemical` for Leaky Canister, Weak Knees, Plague Vector, Terminal Dose and Concentrate,
-`bloody` for Sharp Blade, Pacemaker, Arterial Spray, Feeding Frenzy and Open Veins,
-`explosive` for Short Fuse, Direct Hit, Chain Detonator, Aftershock and Singularity Core,
-`elemental` for Soldering Iron, Static Soles, Grounding Rod, Conductor and Storm Crown,
-`guard` for Tin Bucket, Scrap Shrapnel, Thorn Matrix, Juggernaut Frame and Immovable,
-`swift` for Rubber Treads, Sprint Spikes, Flywheel, Mirror Plating and Slipstream,
-`medical` for Drip Feed, Nano Paste, Overflow Valve, Stim Pump and Living Battery,
-`machine` for Spare Parts, Oil Can, Tow Cable, Blueprint and Assembly Line. A bridge carries the
-classes of both its builds, and some items of a build carry the class of another one that has use
-for them: see [builds.md](builds.md#17-bridges).
-The shop offers it more often to whoever holds weapons of that class, the best held one when there
-are several, and its card names the classes. Items for anybody ([builds.md](builds.md#18-for-anybody)), most of the scrap build, which has
-no weapons, and all that wait in `old/` have none.
+`tags` names the classes of the build an item belongs to: `bouncy` for Spare Spring, Radar Dish,
+Side Mirrors, Night Vision and Ricochet Kit, `piercing` for Waxed Rounds, Railgun Coil, Clean Exit,
+Dead End and Return Stroke, `precision` for Glass Eye, Spotting Scope, Exit Wound, Hollow Points and
+Overkill, `heavy` for Whetstone, Dumbbell, Domino, Follow-Through and Dead Weight, `fist` for Hand
+Wraps, Close Quarters, Second Skin, One-Two and Title Belt, `fire` for Hot Coil, Dry Grass, Flash
+Point, Pyrojoy and Firestorm, `cold` for Damp Rag, Frost Vent, Black Ice, Frozen Gem and Absolute
+Zero, `chemical` for Leaky Canister, Weak Knees, Plague Vector, Terminal Dose and Concentrate,
+`bloody` for Sharp Blade, Pacemaker, Arterial Spray, Feeding Frenzy and Open Veins, `explosive` for
+Short Fuse, Direct Hit, Chain Detonator, Aftershock and Singularity, `elemental` for Soldering Iron,
+Static Soles, Grounding Rod, Conductor and Storm Crown, `guard` for Tin Bucket, Scrap Shrapnel,
+Steel Thorns, Roll Cage and Immovable, `swift` for Roller Skates, Sprint Spikes, Flywheel, Chrome
+Breastplate and Slipstream, `medical` for Drip Feed, Healing Ointment, Overflow Valve, Stim Pump and
+Living Battery, `machine` for Spare Parts, Oil Can, Tow Cable, Blueprint and Assembly Line. A bridge
+carries the classes of both its builds, and some items of a build carry the class of another one
+that has use for them: see [builds.md](builds.md#17-bridges). The shop offers it more often to
+whoever holds weapons of that class, the best held one when there are several, and its card names
+the classes. Items for anybody ([builds.md](builds.md#18-for-anybody)), most of the scrap build,
+which has no weapons, and all that wait in `old/` have none.
 
 | tier | items | weight on wave 1 | change per wave |
 |---|---|---|---|
@@ -61,7 +59,7 @@ have four tiers and never roll the fifth.
 
 | item | price | what it does |
 |---|---|---|
-| **Scrap Plating** | 12 | +2 Max HP |
+| **Dented Hubcap** | 12 | +2 Max HP |
 | **Whetstone** | 14 | +1 Melee Damage |
 | **Machined Sights** | 15 | +1 Ranged Damage; -20% Spread Angle |
 | **Soldering Iron** | 14 | +1 Elemental Damage |
@@ -73,8 +71,8 @@ have four tiers and never roll the fifth.
 | Blood Container | 18 | +1 Bleed Damage; -1 Melee Damage; -1 Ranged Damage |
 | **Hot Coil** | 18 | +1 Burn Damage; -1 Max HP |
 | Loose Bolts | 15 | +5% Attack Speed |
-| **Overclock Chip** | 16 | +6% Attack Speed; -1 Max HP |
-| **Rubber Treads** | 12 | +3% Movement Speed |
+| **Computer Fan** | 16 | +6% Attack Speed; -1 Max HP |
+| **Roller Skates** | 12 | +3% Movement Speed |
 | Light Frame | 13 | +6% Movement Speed; -1 Max HP |
 | Ballast | 14 | +3 Max HP; -3% Movement Speed |
 | **Bent Antenna** | 12 | +40 Range |
@@ -118,13 +116,13 @@ have four tiers and never roll the fifth.
 | **Pacemaker** | 26 | +15% Bleed Rate |
 | Shaped Charge | 32 | +20% Area Size; +2 Elemental Damage |
 | **Long Barrel** | 30 | +1 Ranged Damage; +70 Range |
-| **Hydraulic Arm** | 30 | +3 Melee Damage; -4% Attack Speed |
+| **Dumbbell** | 30 | +3 Melee Damage; -4% Attack Speed |
 | **Belt Feed** | 30 | +8% Attack Speed |
-| **Reinforced Chassis** | 28 | +4 Max HP |
+| **Jack Stands** | 28 | +4 Max HP |
 | **Gyroscope** | 28 | +5% Dodge |
 | Targeting Module | 30 | +8% Crit Chance |
 | Capacitor | 28 | +2 Elemental Damage |
-| **Nano Paste** | 30 | +2 HP Regen |
+| **Healing Ointment** | 30 | +2 HP Regen |
 | **Leech Wire** | 32 | +0.5% Lifesteal |
 | Golden Gear | 36 | +10% Currency Gain |
 | Adrenal Injector | 34 | Each kill: +3% Attack Speed for 3s, up to 5 times |
@@ -149,7 +147,7 @@ have four tiers and never roll the fifth.
 | Loyalty Card | 28 | Each purchase: +2 scrap |
 | **Training Dummy** | 36 | Each wave survived: +1 Max HP for good, up to 6 times |
 | **Static Soles** | 30 | Every 10 steps: deal 3 damage + 50% Elemental Damage to the 2 nearest enemies |
-| **Tracking Chip** | 30 | +25% Bounce Homing |
+| **Radar Dish** | 30 | +25% Bounce Homing |
 | **Railgun Coil** | 32 | +1 Piercing; -8% damage |
 | **Dry Grass** | 30 | +1 Burn Spread Targets |
 | **Weak Knees** | 30 | +5 Armor against enemies with poison |
@@ -176,7 +174,7 @@ have four tiers and never roll the fifth.
 | **Chain Detonator** | 62 | Each kill, 25% chance: explode on the target for 3 damage in a 110 radius |
 | Heavy Press | 58 | +4 Melee Damage; -6% Attack Speed |
 | Gatling Motor | 62 | +18% Attack Speed; +20% Spread Angle |
-| **Titan Plate** | 60 | +5 Armor; -5% Movement Speed |
+| **Knight's Visor** | 60 | +5 Armor; -5% Movement Speed |
 | Plasma Cell | 58 | +4 Elemental Damage |
 | Phase Shifter | 62 | +10% Dodge; -2 Max HP |
 | Surgeon Kit | 58 | +4 HP Regen |
@@ -193,7 +191,7 @@ have four tiers and never roll the fifth.
 | **Emergency Shield** | 66 | Blocks one hit every 12s |
 | Specialist Badge | 56 | +3% Attack Speed for every different weapon |
 | **Plague Vector** | 58 | An enemy you kill hands 50% of its poison, up to 5, to the nearest within 200 |
-| **Thorn Matrix** | 58 | +1 Armor; Each hit you take: deal 4 damage + 50% Armor to the enemy |
+| **Steel Thorns** | 58 | +1 Armor; Each hit you take: deal 4 damage + 50% Armor to the enemy |
 | **Growth Serum** | 72 | Each wave survived: gain 1 at random: +1 Ranged Damage, +1 Melee Damage, +1 Elemental Damage, +1 Max HP, +1 Armor, +3% Attack Speed, +2% Crit Chance |
 | **Silver Tongue** | 62 | Items cost 10% less |
 | **Display Case** | 64 | +1 Shop Slots |
@@ -201,8 +199,8 @@ have four tiers and never roll the fifth.
 | Quiet Night | 58 | -12% enemies |
 | Acid Rounds | 60 | Ignores 40% of armor |
 | Scar Tissue | 60 | +2 Max HP; +2 Armor |
-| **Mirror Hull** | 64 | Your bouncing shots can also bounce off you, at no cost in bounces |
-| **Homing Core** | 62 | +100% Bounce Homing; -1% Lifesteal; -3 Armor |
+| **Side Mirrors** | 64 | Your bouncing shots can also bounce off you, at no cost in bounces |
+| **Night Vision** | 62 | +100% Bounce Homing; -1% Lifesteal; -3 Armor |
 | **Clean Exit** | 62 | An enemy your projectile kills does not use up its piercing |
 | **Dead End** | 60 | +10% damage to the first enemy a shot hits for every piercing it has, up to +50% |
 | **Second Skin** | 60 | +1 Armor for every enemy within 200, up to +5 Armor |
@@ -229,15 +227,15 @@ have four tiers and never roll the fifth.
 | **Universal Doubler** | 105 | 25% chance to apply x2 status stacks |
 | **Extra Arm** | 130 | +1 Weapon Slots; -2 Max HP |
 | Vampire Engine | 108 | +1% Lifesteal; Every 40 kills: heal 1 HP |
-| **Spare Core** | 120 | Survives a killing blow with 40% HP, once a run |
+| **Wind-Up Key** | 120 | Survives a killing blow with 40% HP, once a run |
 | War Drum | 110 | Each kill: +1% Attack Speed for the wave, up to 35 times |
 | **Glass Cannon** | 105 | +30% Melee Damage; +30% Ranged Damage; +30% Elemental Damage; -25% Max HP |
-| **Juggernaut Frame** | 112 | +6 Max HP; +3 Armor; -6% Movement Speed |
+| **Roll Cage** | 112 | +6 Max HP; +3 Armor; -6% Movement Speed |
 | Perpetual Motion | 112 | Every 120 steps: +1% Attack Speed for good, up to 40 times |
 | Storm Coil | 115 | Every 10 attacks: deal 8 damage + 100% Elemental Damage to the 4 nearest enemies |
 | **Compound Interest** | 100 | Each wave survived: 10% interest on scrap held (max 20 before Currency Gain) |
 | Trophy Hunter | 108 | Every 250 kills: +1 Max HP for good |
-| **Mirror Plating** | 108 | +5% Dodge; Each dodge: explode around you for 10 damage in a 150 radius |
+| **Chrome Breastplate** | 108 | +5% Dodge; Each dodge: explode around you for 10 damage in a 150 radius |
 | **Big Game License** | 110 | +20% damage to enemies with 25+ max HP |
 | Cluster Charge | 112 | +10% Area Size; Each kill, 20% chance: explode on the target for 8 damage in a 170 radius |
 | **One-Two** | 106 | One attack in 4 deals x2 damage |
@@ -245,7 +243,7 @@ have four tiers and never roll the fifth.
 | **Hollow Points** | 100 | +0.25 Crit Multiplier |
 | **Black Market Pass** | 100 | +50% odds of tier 4 and above in the shop |
 | Overtime Clause | 106 | +6% Attack Speed for every 10s of the wave |
-| **Frost Core** | 106 | +15% damage to enemies with slow |
+| **Frozen Gem** | 106 | +15% damage to enemies with slow |
 | **Stim Pump** | 104 | +2 HP Regen; Each heal: +10% Attack Speed for 5s |
 | **Terminal Dose** | 106 | +30% Poison Rate |
 | **Feeding Frenzy** | 106 | 1% chance to heal 1 HP when hitting an enemy with bleed |
@@ -258,9 +256,9 @@ have four tiers and never roll the fifth.
 | item | price | what it does |
 |---|---|---|
 | **Ricochet Kit** | 200 | +1 Bouncing; -35% damage |
-| **Singularity Core** | 200 | +15% Area Size; Every 15 kills: explode on the target for 20 damage in a 220 radius |
+| **Singularity** | 200 | +15% Area Size; Every 15 kills: explode on the target for 20 damage in a 220 radius |
 | Infinite Magazine | 210 | +1 Piercing; One attack in 4 deals x3 damage |
-| **Phoenix Drive** | 220 | Survives a killing blow with 50% HP, once a wave |
+| **Phoenix Feathers** | 220 | Survives a killing blow with 50% HP, once a wave |
 | Swarm Engine | 200 | +1% Attack Speed for every living enemy, up to +80% Attack Speed |
 | **Golden Heart** | 190 | +10% Currency Gain; +1 Max HP for every 30 scrap held, up to +10 Max HP |
 | Living Metal | 220 | Each wave survived: +1 Ranged Damage for good; Each wave survived: +1 Melee Damage for good; Each wave survived: +1 Elemental Damage for good |

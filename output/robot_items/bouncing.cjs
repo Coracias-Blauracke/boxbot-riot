@@ -20,7 +20,7 @@ function belt(ctx) {
     }
 }
 
-// --- Mirror Hull: a car's wing mirrors -------------------------------------------
+// --- Side Mirrors: a car's wing mirrors -------------------------------------------
 
 function nearMirror(ctx) {
     onPlane(ctx, 'side', HEAD, () => rod(ctx, 'M4 15L-7 17', gun, 2.2, 1.3));
@@ -42,7 +42,7 @@ function farMirror(ctx) {
     ctx.restore();
 }
 
-// --- Tracking Chip: a radar dish on a corner of the head, a copy each ---------------
+// --- Radar Dish: a radar dish on a corner of the head, a copy each ---------------
 
 const dish = (at, facing) => ctx => {
     ctx.save();
@@ -60,18 +60,28 @@ const dish = (at, facing) => ctx => {
     ctx.restore();
 };
 
-// --- Homing Core: a sight screwed into the far eye ------------------------------------
+// --- Night Vision: a green eyepiece on a strap round the head --------------------------
 
-function sight(ctx) {
-    const [x, y] = [9, 12.5];
-    tube(ctx, 'front', HEAD, [x, y], 6.6, 0, 5, gun);
-    tube(ctx, 'front', HEAD, [x, y], 8, 5, 10, '#6b7796');
+function strapRound(ctx, y, color) {
+    off(ctx, 'side', HEAD, 0.6, () => rod(ctx, `M.6 ${y}H28.6`, dark(color, 0.3), 2.6, 1));
+    off(ctx, 'front', HEAD, 0.6, () => rod(ctx, `M-24.4 ${y}H22.8`, color, 2.6, 1));
+}
+
+function greenLens(ctx, x, y, radius) {
+    shape(ctx, circle(x, y, radius), '#2f9e5a', 1.2);
+    shape(ctx, circle(x + 0.6, y + 0.6, radius * 0.6), '#7dff6a', 0);
+    shape(ctx, circle(x - radius * 0.4, y - radius * 0.45, radius * 0.23), '#ffffff', 0);
+}
+
+function eyepiece(ctx) {
+    const [x, y, black, olive] = [9, 12.5, '#2c3048', '#8aa84f'];
+    strapRound(ctx, 4.6, '#4a5470');
+    tube(ctx, 'front', HEAD, [x, y], 7.4, 0, 2.4, black);
+    tube(ctx, 'front', HEAD, [x, y], 6.6, 2, 7, gun);
+    tube(ctx, 'front', HEAD, [x, y], 8, 6, 10, dark(olive, 0.3));
     off(ctx, 'front', HEAD, 10, () => {
-        shape(ctx, circle(x, y, 8), yellow);
-        shape(ctx, circle(x, y, 5.9), '#a3121f', 1.1);
-        shape(ctx, circle(x, y, 3.4), '#ff4a3d', 0);
-        shape(ctx, circle(x, y, 1.5), '#ffe0c8', 0);
-        shape(ctx, circle(x - 2.6, y - 2.7, 1.2), '#ffffff', 0);
+        shape(ctx, circle(x, y, 8), olive);
+        greenLens(ctx, x, y, 5.8);
     });
 }
 
@@ -98,14 +108,14 @@ function neckSpring(ctx) {
 
 module.exports = {
     ricochet_kit: [{ slot: 'waist', place: 'on_torso', paint: belt }],
-    mirror_hull: [
+    side_mirrors: [
         { slot: 'behind_head', place: 'behind_head', paint: farMirror },
         { slot: 'temple', place: 'on_head', paint: nearMirror },
     ],
-    tracking_chip: [
+    radar_dish: [
         { slot: 'rear_corner', place: 'on_head', paint: dish(point(-21, -1.5, -9), -1) },
         { slot: 'front_corner', place: 'on_head', paint: dish(point(23, -1.5, 11), 1), from_copy: 2 },
     ],
-    homing_core: [{ slot: 'far_eye', place: 'on_head', paint: sight }],
+    night_vision: [{ slot: 'far_eye', place: 'on_head', paint: eyepiece }],
     spare_spring: [{ slot: 'neck', place: 'on_torso', paint: neckSpring, head_lift: HEAD_LIFT }],
 };

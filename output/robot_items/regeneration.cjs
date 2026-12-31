@@ -29,7 +29,7 @@ function infusion(ctx) {
     ctx.restore();
 }
 
-// --- Nano Paste: a tube in a clip on the back edge of the head --------------------------------------
+// --- Healing Ointment: a tube in a clip on the back edge of the head --------------------------------------
 
 function pasteTube(ctx) {
     const metal = '#3fb8d8';
@@ -143,7 +143,7 @@ function battery(ctx) {
 
 module.exports = {
     drip_feed: [{ slot: 'rear_corner', place: 'on_head', paint: infusion }],
-    nano_paste: [{ slot: 'back_of_head', place: 'on_head', paint: pasteTube }],
+    healing_ointment: [{ slot: 'back_of_head', place: 'on_head', paint: pasteTube }],
     overflow_valve: [{ slot: 'temple', place: 'on_head', paint: tapWheel, frames: VALVE_FRAMES, frames_per_second: 6 }],
     stim_pump: [{ slot: 'core', place: 'on_torso', paint: pump, frames: PUMP_FRAMES, frames_per_second: 10 }],
     living_battery: [{ slot: 'back', place: 'behind', paint: battery }],

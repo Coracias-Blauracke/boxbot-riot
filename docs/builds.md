@@ -68,11 +68,11 @@ the order of size, never a target.**
 |---|---|---|---|---|---|---|
 | Carom Pistol | 1 | a bit slower than one a second | Ranged, medium | none, the plain one | bouncy | in game |
 | Lucky Break | 1 | one a second, a bit faster than the Carom Pistol | Ranged, low: 30% | a 20% chance that a bounce is not used up, +5% a tier, so 35% at tier IV | bouncy | in game |
-| Tri Core Cannon | 1 | slow, one in 1.5 s | Elemental, medium: 60% | a 33% chance on every hit to put ONE random status on the enemy: burn, slow or shock | bouncy, elemental | in game |
+| Roulette Cannon | 1 | slow, one in 1.5 s | Elemental, medium: 60% | a 33% chance on every hit to put ONE random status on the enemy: burn, slow or shock | bouncy, elemental | in game |
 | Spike Knuckles | 1 | a bit slower than one a second | Melee, medium: 70%; the spike deals half of the blow | a melee weapon: every blow that lands, however many it hits, throws ONE spike at a random other enemy, and the spike bounces on to one more | bouncy, fist | in game |
 
-The chance not to use up a bounce stops at 80%: with Mirror Hull and
-Homing Core a shot at 100% would never end.
+The chance not to use up a bounce stops at 80%: with Side Mirrors and
+Night Vision a shot at 100% would never end.
 
 ### Classes
 
@@ -83,7 +83,7 @@ Homing Core a shot at 100% would never end.
 | Instead it gives more damage after a bounce: 2, 4, 6, 8, 10% at 2 to 6 weapons. | in game |
 | From 3 weapons a hit has a 0.5% chance to heal 1 HP, no more at 6. No limit a second. It is about 3 HP a wave. | in game |
 | That bonus works on hits after a bounce only and multiplies the finished hit. Classes are meant to be subtle. | in game |
-| New class `fist`: a little armour and a little dodge. Servo Fists, Brass Knuckles, Combo Gloves and the Spike Knuckles carry it. | in game |
+| New class `fist`: a little armour and a little dodge. Work Gloves, Brass Knuckles, Combo Gloves and the Spike Knuckles carry it. | in game |
 | Its steps: +2 Armor at 2, +3% Dodge at 3, +1 Armor at 4, +3% Dodge at 5, +2 Armor and +3% Dodge at 6. | in game |
 | New class `elemental`, for the weapons that grow with Elemental Damage. | in game |
 | Its steps: +1 Elemental Damage at 2, 4 and 6, +3% Status Chance at 3 and 5. | in game |
@@ -93,21 +93,21 @@ Homing Core a shot at 100% would never end.
 | item | tier | copies | what it does | state |
 |---|---|---|---|---|
 | Ricochet Kit | 5 | any | +1 Bouncing for the player, so for every weapon; -35% to ALL damage, melee too | in game |
-| Mirror Hull | 3 | 1 | the player's bouncing shots may pick the player as the next target and bounce off them, at no cost in bounces | in game |
-| Tracking Chip | 2 | 2 | a bounce has a 25% chance to go to the nearest target instead of a random one | in game |
-| Homing Core | 3 | 1 | every bounce goes to the nearest target; -1% Lifesteal, -3 Armor | in game |
+| Side Mirrors | 3 | 1 | the player's bouncing shots may pick the player as the next target and bounce off them, at no cost in bounces | in game |
+| Radar Dish | 2 | 2 | a bounce has a 25% chance to go to the nearest target instead of a random one | in game |
+| Night Vision | 3 | 1 | every bounce goes to the nearest target; -1% Lifesteal, -3 Armor | in game |
 | Spare Spring | 1 | any | +1 Max HP, and a 3% chance that a bounce is not used up | in game |
 
 - "Nearest" is measured from where the shot has just hit, not from the player.
-- With Mirror Hull the player is one more name in the draw: hardly ever picked in a crowd,
+- With Side Mirrors the player is one more name in the draw: hardly ever picked in a crowd,
   always against a lone boss. Bouncing off them does no harm and lets the shot hit everybody
   again.
-- **The combination**: Mirror Hull and Homing Core while standing next to a boss send a shot
+- **The combination**: Side Mirrors and Night Vision while standing next to a boss send a shot
   boss, player, boss. Taking both is what repairs the weak side of the build.
 
 What each looks like on the robot: a belt of rubber balls (Ricochet Kit), a car's wing
-mirrors (Mirror Hull), a radar dish on a corner of the head for each copy (Tracking Chip), a
-sight in the far eye (Homing Core), the head on a spring (Spare Spring).
+mirrors (Side Mirrors), a radar dish on a corner of the head for each copy (Radar Dish), a
+green eyepiece on a strap (Night Vision), the head on a spring (Spare Spring).
 
 ### Characters
 
@@ -284,7 +284,7 @@ All five carry the class `heavy` and nothing else.
 | item | tier | copies | what it does | state |
 |---|---|---|---|---|
 | Whetstone | 1 | any | +1 Melee Damage | in game |
-| Hydraulic Arm | 2 | any | +3 Melee Damage; -4% Attack Speed | in game |
+| Dumbbell | 2 | any | +3 Melee Damage; -4% Attack Speed | in game |
 | Domino | 3 | 1 | whoever a melee blow hits falls on the nearest enemy behind them, within 160, for half of the blow | in game |
 | Follow-Through | 4 | 1 | a melee blow that kills makes the pause before the next one a third shorter, once a blow | in game |
 | Dead Weight | 5 | 1 | melee blows deal 50% more; -15% Attack Speed | in game |
@@ -296,8 +296,8 @@ All five carry the class `heavy` and nothing else.
   alone changes nothing and two do.
 - **The combination**: Fire Axe, Domino and Dead Weight.
 
-What each looks like on the robot: a grindstone with a crank (Whetstone), an excavator's piston
-that pumps when attacking (Hydraulic Arm), a domino tile for an ear (Domino), a bicycle crank
+What each looks like on the robot: a grindstone with a crank (Whetstone), a dumbbell strapped to the
+shoulder that rocks when attacking (Dumbbell), a domino tile for an ear (Domino), a bicycle crank
 that turns when walking (Follow-Through), an anvil in a harness (Dead Weight).
 
 ### Characters
@@ -324,7 +324,7 @@ They carry the class `fist` and nothing else. Spike Knuckles of the bouncing bui
 
 | weapon | pace | grows with | its own effect | state |
 |---|---|---|---|---|
-| Servo Fists | one in 1.1 s | Melee 70% | none, the plain one | in game |
+| Work Gloves | one in 1.1 s | Melee 70% | none, the plain one | in game |
 | Brass Knuckles | one in 1.2 s | Melee 70% | 20% crit | in game |
 | Combo Gloves | one in 1.1 s | Melee 50% | every third blow deals double and knocks back | in game |
 
@@ -455,15 +455,15 @@ All four carry the classes `cold` and `elemental`.
 | Damp Rag | 1 | 3 | 10% of hits slow, and 10% more for each copy | in game |
 | Frost Vent | 2 | 1 | every 4 s everybody within 220 is slowed | in game |
 | Black Ice | 3 | 1 | 5% of hits on the slowed shock them. Status Chance of the elemental class counts | in game |
-| Frost Core | 4 | 1 | +15% damage to the slowed | in game |
+| Frozen Gem | 4 | 1 | +15% damage to the slowed | in game |
 | Absolute Zero | 5 | 1 | every 0.5 s everybody within 250 is slowed, by 45% instead of 30%; -10% Movement Speed | in game |
 
 - "+% damage to the slowed" is for hits. The ticks of a fire or a poison do not get it.
 - **The combination**: Absolute Zero and Ice Picks, a cold build that fights with a blade.
 
 What each looks like on the robot: a wet towel round the neck (Damp Rag), a car's air vent with
-moving slats (Frost Vent), mirrored ski goggles (Black Ice), a block of ice on the lid (Frost
-Core), a fan with three turning blades on the back (Absolute Zero).
+moving slats (Frost Vent), mirrored ski goggles (Black Ice), a block of ice on the lid (Frozen
+Gem), a fan with three turning blades on the back (Absolute Zero).
 
 ### Characters
 
@@ -620,7 +620,7 @@ All five carry the class `explosive`, Sledgehammer `heavy` as well.
 | Direct Hit | 2 | 1 | an explosion deals 25% more to the enemy nearest its centre | in game |
 | Chain Detonator | 3 | 1 | a quarter of kills explode for 3 damage, radius 110 | in game |
 | Aftershock | 4 | 1 | an explosion of a weapon goes off again half a second later for half the damage | in game |
-| Singularity Core | 5 | 1 | +15% Area Size; every 15th kill explodes for 20 damage, radius 220 | in game |
+| Singularity | 5 | 1 | +15% Area Size; every 15th kill explodes for 20 damage, radius 220 | in game |
 
 - Aftershock leaves alone puddles, what items set off and its own echoes.
 - The floor that the Sledgehammer brings up is an explosion and no melee blow: Dead Weight and
@@ -629,7 +629,7 @@ All five carry the class `explosive`, Sledgehammer `heavy` as well.
 
 What each looks like on the robot: a lit fuse (Short Fuse), an archery target (Direct Hit), a
 plunger box whose handle goes down when attacking (Chain Detonator), a siren lamp on a mast
-(Aftershock), a black steel ball in turning gyroscope rings (Singularity Core).
+(Aftershock), a black steel ball in turning gyroscope rings (Singularity).
 
 ### Characters
 
@@ -701,7 +701,7 @@ Wants to be hit. Armor and health feed the weapons, attackers hurt themselves.
 | What answers a hit also answers one that armor takes whole. | in game |
 | Small bugs die on the player. A big one bites seldom, so it hardly hurts itself. | in game |
 | Standing still kills nobody at once and saves nobody either: with everything the build has it costs 2.9 bars on wave 8 and 4.4 on wave 12, by a bot that never moves. | in game |
-| Its guns hit one bug at a time and have no piercing, which is the weak side. Scrap Shrapnel and Thorn Matrix repair it. | in game |
+| Its guns hit one bug at a time and have no piercing, which is the weak side. Scrap Shrapnel and Steel Thorns repair it. | in game |
 
 ### Weapons
 
@@ -726,18 +726,18 @@ All four carry the class `guard`, Grudge Hammer `heavy` as well.
 |---|---|---|---|---|
 | Tin Bucket | 1 | any | +1 Armor | in game |
 | Scrap Shrapnel | 2 | 1 | each hit taken explodes round the player for 5 damage, radius 140 | in game |
-| Thorn Matrix | 3 | 1 | +1 Armor; each hit taken deals 4 damage and half of Armor to whoever hit | in game |
-| Juggernaut Frame | 4 | 1 | +6 Max HP; +3 Armor; -6% Movement Speed | in game |
+| Steel Thorns | 3 | 1 | +1 Armor; each hit taken deals 4 damage and half of Armor to whoever hit | in game |
+| Roll Cage | 4 | 1 | +6 Max HP; +3 Armor; -6% Movement Speed | in game |
 | Immovable | 5 | 1 | +4 Armor; hits deal 1 less; -15% Movement Speed | in game |
 
 - "1 less" does nothing to a hit for 1. What gets a 1 down is Armor.
-- With Immovable and Juggernaut Frame a player still outruns Scuttlebacks, Archbacks and a
+- With Immovable and Roll Cage a player still outruns Scuttlebacks, Archbacks and a
   Reaperclaw, and a Silkfang only just: about 350 against its 330.
-- **The combination**: Thorn Matrix, Porcupine and Immovable.
+- **The combination**: Steel Thorns, Porcupine and Immovable.
 
 What each looks like on the robot: a bucket upside down on the head (Tin Bucket), shin guards of
-bolted sheet metal (Scrap Shrapnel), a plate with long spikes (Thorn Matrix), a roll cage on the
-back (Juggernaut Frame), concrete blocks for shoes (Immovable).
+bolted sheet metal (Scrap Shrapnel), a plate with long spikes (Steel Thorns), a roll cage on the
+back (Roll Cage), concrete blocks for shoes (Immovable).
 
 ### Characters
 
@@ -755,7 +755,7 @@ Never stands. Shoots behind itself and leaves things on the floor.
 |---|---|
 | "On the move" is any walking. Standing for a moment starts the count again. | in game |
 | A dodged hit is answered at once, by whatever says "each dodge". | in game |
-| Speed alone does not win a wave: three Rubber Treads save a bot that keeps its distance 7% of the health it loses on wave 8. | in game |
+| Speed alone does not win a wave: three pairs of Roller Skates save a bot that keeps its distance 7% of the health it loses on wave 8. | in game |
 | Corners and stopping are the weak side. Dodge repairs them. | in game |
 
 ### Weapons
@@ -767,7 +767,7 @@ All four carry the class `swift`, Mine Layer `explosive` as well.
 | Kinetic Rifle | one in 1.2 s | 1.8% of Movement Speed, Ranged 40% | none: 12 damage at the ordinary speed of 440, 14 with 15% more | in game |
 | Rear Guard | one in 1.1 s | Ranged 60% | one shot forwards, one backwards | in game |
 | Mine Layer | slow, one in 2.2 s | Ranged 40% | a mine that waits 12 s and explodes, radius 120 | in game |
-| Scythe Arm | one in 1.8 s | 1% of Movement Speed, Melee 40% | a melee weapon: one wide cut | in game |
+| Claw Scythe | one in 1.8 s | 1% of Movement Speed, Melee 40% | a melee weapon: one wide cut | in game |
 
 ### Class
 
@@ -779,17 +779,17 @@ All four carry the class `swift`, Mine Layer `explosive` as well.
 
 | item | tier | copies | what it does | state |
 |---|---|---|---|---|
-| Rubber Treads | 1 | 3 | +3% Movement Speed | in game |
+| Roller Skates | 1 | 3 | +3% Movement Speed | in game |
 | Sprint Spikes | 2 | 2 | +2% Dodge; each dodge gives 12% Attack Speed for 3 s | in game |
 | Flywheel | 3 | 1 | +2% Attack Speed for every second on the move, up to 12% | in game |
-| Mirror Plating | 4 | 1 | +5% Dodge; each dodge explodes round the player for 10 damage, radius 150 | in game |
+| Chrome Breastplate | 4 | 1 | +5% Dodge; each dodge explodes round the player for 10 damage, radius 150 | in game |
 | Slipstream | 5 | 1 | after a second on the move +12% Dodge and +15% Attack Speed; -5 Armor | in game |
 
-- **The combination**: Mirror Plating and Slipstream, running through a pack is an attack.
+- **The combination**: Chrome Breastplate and Slipstream, running through a pack is an attack.
 
-What each looks like on the robot: small caterpillar tracks that run (Rubber Treads), running
+What each looks like on the robot: skates whose wheels turn when walking (Roller Skates), running
 blades on the legs (Sprint Spikes), a spoked flywheel that spins when walking (Flywheel), a chrome
-breastplate (Mirror Plating), mechanical wings that beat when walking (Slipstream).
+breastplate (Chrome Breastplate), mechanical wings that beat when walking (Slipstream).
 
 ### Characters
 
@@ -845,7 +845,7 @@ Loses health and gets it back, and every heal does something.
 | point | state |
 |---|---|
 | One point of HP Regen is 1 HP every 20 s, about 3 in the whole of wave 8. | in game |
-| Drip Feed and Nano Paste together give 7 points, 22 HP on wave 8. More of either is not for sale. | in game |
+| Drip Feed and Healing Ointment together give 7 points, 22 HP on wave 8. More of either is not for sale. | in game |
 | Field Surgeon with every item and six weapons has 17 or 18 points, a heal every 1.1 s. | in game |
 | It heals through mistakes and not through a crowd: with the whole set of the tank as well, standing still kills on wave 8 after 49 s instead of 35. | in game |
 | At full health nothing is healed, so nothing happens. That is the weak side, and Overflow Valve repairs it. | in game |
@@ -872,7 +872,7 @@ All four carry the class `medical` and nothing else.
 | item | tier | copies | what it does | state |
 |---|---|---|---|---|
 | Drip Feed | 1 | 3 | +1 HP Regen | in game |
-| Nano Paste | 2 | 2 | +2 HP Regen | in game |
+| Healing Ointment | 2 | 2 | +2 HP Regen | in game |
 | Overflow Valve | 3 | 1 | a heal at full health still counts as a heal | in game |
 | Stim Pump | 4 | 1 | +2 HP Regen; each heal gives +10% Attack Speed for 5 s | in game |
 | Living Battery | 5 | 1 | each heal deals 12 damage and all of HP Regen to the 2 nearest enemies | in game |
@@ -881,9 +881,9 @@ All four carry the class `medical` and nothing else.
   takes armor away from it.
 - **The combination**: Overflow Valve, Stim Pump and Living Battery, a heartbeat that hits.
 
-What each looks like on the robot: an infusion bottle on a stand (Drip Feed), a tube of paste in a
-clip (Nano Paste), a red tap wheel that turns (Overflow Valve), a glass pump with a moving piston
-(Stim Pump), a car battery with thick cables (Living Battery).
+What each looks like on the robot: an infusion bottle on a stand (Drip Feed), a tube of ointment in
+a clip (Healing Ointment), a red tap wheel that turns (Overflow Valve), a glass pump with a moving
+piston (Stim Pump), a car battery with thick cables (Living Battery).
 
 ### Characters
 
@@ -934,7 +934,7 @@ All four carry the class `machine` and nothing else.
 | Assembly Line | 5 | 1 | +20% Machine Attack Speed; -25% Melee and Ranged Damage | in game |
 
 - **What to watch**: items of other builds that answer a hit, because so many barrels hit so often.
-  Worst measured is Ricochet Kit with Tracking Chip, see [balance.md](balance.md).
+  Worst measured is Ricochet Kit with Radar Dish, see [balance.md](balance.md).
 - **The combination**: Tow Cable and Mortar Nest, a fort that walks.
 
 What each looks like on the robot: an open toolbox (Spare Parts), an oil can with a long spout
@@ -1016,7 +1016,7 @@ Meter), a jeweller's double loupe (Universal Doubler).
 | Scrap Shrapnel | tank | explosive |
 | Second Skin | fists | guard |
 | Exit Wound | precision | piercing |
-| Mirror Plating | runner | explosive |
+| Chrome Breastplate | runner | explosive |
 | Static Soles | lightning | swift |
 | Feeding Frenzy | bleed | medical |
 | Golden Heart | scrap | guard |
@@ -1025,7 +1025,7 @@ Meter), a jeweller's double loupe (Universal Doubler).
 
 | character | joins | what it does | state |
 |---|---|---|---|
-| Alchemist | fire, cold, poison, bleed | every hit has a 20% chance of one of burn, slow, bleed and poison; +40% damage to enemies with two statuses or more; -30% to all damage. Starts with a Tri Core Cannon | in game |
+| Alchemist | fire, cold, poison, bleed | every hit has a 20% chance of one of burn, slow, bleed and poison; +40% damage to enemies with two statuses or more; -30% to all damage. Starts with a Roulette Cannon | in game |
 | Trapper | cold, machines | every hit has a 25% chance to slow; +1 Engineering; -40% to Melee, Ranged and Elemental Damage, which machines do not feel. Starts with a Mortar Nest | in game |
 | Sapper | explosions, runner | every 12 steps leaves a charge that goes off a second later for 10 damage and half of Ranged Damage, radius 130; -30% to all damage stats. Starts with a Mine Layer | in game |
 | Lightning Rod | tank, lightning | +3 Armor; each hit taken strikes the 3 nearest for 5 and all of Elemental Damage; -25% Melee and Ranged Damage. Starts with a Cattle Prod | in game |
@@ -1042,7 +1042,7 @@ What suits every build, so that nobody's shop is empty. None of it carries a cla
 | Bolt Driver | one in 1.15 s | Ranged 70% | goes through one enemy, 10% crit | in game |
 | Patrol Carbine | one a second | Ranged 70% | none, and reaches 620 | in game |
 | Battle Rifle | one in 1.4 s | Ranged 80% | goes through one enemy, 10% crit, reaches 700 | in game |
-| Scatter Vent | one in 1.5 s | Ranged 25% | five pellets that fade with distance to a half | in game |
+| Blunderbuss | one in 1.5 s | Ranged 25% | five pellets that fade with distance to a half | in game |
 | Sawn Pipe | one in 1.5 s | Ranged 20% | seven pellets, reaches 300 | in game |
 | Laser Sight | one a second | Ranged 60% | a beam, so it never misses; goes through one enemy | in game |
 | Claw Hammer | one in 1.2 s | Melee 60% | a melee weapon: every fourth blow is twice as hard | in game |
@@ -1056,18 +1056,18 @@ is worth knowing:
 
 | item | tier | copies | what it does | state |
 |---|---|---|---|---|
-| Scrap Plating, Machined Sights, Bent Antenna | 1 | any | +2 Max HP; +1 Ranged Damage and a fifth less spread; +40 Range | in game |
+| Dented Hubcap, Machined Sights, Bent Antenna | 1 | any | +2 Max HP; +1 Ranged Damage and a fifth less spread; +40 Range | in game |
 | Fridge Magnet | 1 | 3 | +50 Pickup Range | in game |
 | First Aid Kit | 1 | 1 | every sixth hit taken heals 1 HP, one that armor takes whole counts too | in game |
 | Lunch Money | 1 | 3 | 4 scrap after every wave | in game |
 | Coupon Book | 1 | 2 | the first reroll of a visit is free | in game |
-| Overclock Chip | 1 | 2 | +6% Attack Speed, -1 Max HP | in game |
-| Long Barrel, Reinforced Chassis, Gyroscope | 2 | any | +1 Ranged Damage and +70 Range; +4 Max HP; +5% Dodge | in game |
+| Computer Fan | 1 | 2 | +6% Attack Speed, -1 Max HP | in game |
+| Long Barrel, Jack Stands, Gyroscope | 2 | any | +1 Ranged Damage and +70 Range; +4 Max HP; +5% Dodge | in game |
 | Belt Feed | 2 | 2 | +8% Attack Speed | in game |
 | Leech Wire | 2 | 2 | +0.5% Lifesteal | in game |
 | Crash Pad | 2 | 2 | blocks the first 3 hits of a wave | in game |
 | Training Dummy | 2 | 1 | +1 Max HP for good after every wave, six times | in game |
-| Titan Plate | 3 | 2 | +5 Armor, -5% Movement Speed | in game |
+| Knight's Visor | 3 | 2 | +5 Armor, -5% Movement Speed | in game |
 | Magnum Load | 3 | 2 | +3 Ranged Damage, -5% Attack Speed | in game |
 | Emergency Shield | 3 | 1 | blocks one hit every 12 s | in game |
 | Growth Serum | 3 | 1 | one random stat after every wave | in game |
@@ -1075,10 +1075,10 @@ is worth knowing:
 | Silver Tongue | 3 | 2 | items cost 10% less | in game |
 | Extra Arm | 4 | 1 | one more weapon, -2 Max HP | in game |
 | Glass Cannon | 4 | 1 | +30% Melee, Ranged and Elemental Damage, -25% Max HP | in game |
-| Spare Core | 4 | 1 | survives a killing blow with 40% health, once a run | in game |
+| Wind-Up Key | 4 | 1 | survives a killing blow with 40% health, once a run | in game |
 | Big Game License | 4 | 1 | +20% damage to enemies of 25 Max HP and more | in game |
 | Black Market Pass | 4 | 1 | +50% odds of tiers 4 and 5 in the shop | in game |
-| Phoenix Drive | 5 | 1 | survives a killing blow with 50% health, once a wave | in game |
+| Phoenix Feathers | 5 | 1 | survives a killing blow with 50% health, once a wave | in game |
 | Arsenal Harness | 5 | 1 | two more weapons | in game |
 
 - Whatever gives plain damage or pace has a limit or a price, because it adds up with every build.
@@ -1086,18 +1086,18 @@ is worth knowing:
 - Finishing Move, +damage to enemies below 40% health, waits in `old/`: it is the kind of condition
   the user does not want.
 
-What each looks like on the robot: a dented hubcap (Scrap Plating), a ring sight on a hinged arm
+What each looks like on the robot: a dented hubcap (Dented Hubcap), a ring sight on a hinged arm
 (Machined Sights), a TV's rabbit ears (Bent Antenna), horseshoe magnets on the shoes (Fridge
 Magnet), a green box with a white cross (First Aid Kit), a tin lunch box (Lunch Money), a hat folded
-from coupons (Coupon Book), a processor's cooler whose fan turns (Overclock Chip), a gun barrel
-behind the head (Long Barrel), an ammunition box (Belt Feed), axle stands over the feet (Reinforced
-Chassis), a toy gyroscope that spins (Gyroscope), jump leads (Leech Wire), a strapped pillow (Crash
-Pad), a fencing mask (Training Dummy), a knight's visor (Titan Plate), a cartridge held like a cigar
-(Magnum Load), an open umbrella (Emergency Shield), a seedling in a pot (Growth Serum), a glass dome
-over a gold gear (Display Case), a silver megaphone (Silver Tongue), a third hand (Extra Arm), a
-cannon of blue glass (Glass Cannon), a wind-up key that turns (Spare Core), a great tooth on a cord
-(Big Game License), a black eye patch (Black Market Pass), a fan of tail feathers (Phoenix Drive), a
-shoulder harness with holsters (Arsenal Harness).
+from coupons (Coupon Book), a cooler whose fan turns (Computer Fan), a gun barrel behind the head
+(Long Barrel), an ammunition box (Belt Feed), axle stands over the feet (Jack Stands), a toy
+gyroscope that spins (Gyroscope), jump leads (Leech Wire), a strapped pillow (Crash Pad), a fencing
+mask (Training Dummy), a knight's visor (Knight's Visor), a cartridge held like a cigar (Magnum
+Load), an open umbrella (Emergency Shield), a seedling in a pot (Growth Serum), a glass dome over a
+gold gear (Display Case), a silver megaphone (Silver Tongue), a third arm in a striped sleeve (Extra
+Arm), a cannon of blue glass (Glass Cannon), a wind-up key that turns (Wind-Up Key), a great tooth
+on a cord (Big Game License), a black eye patch (Black Market Pass), a fan of tail feathers (Phoenix
+Feathers), a shoulder harness with holsters (Arsenal Harness).
 
 ### Characters
 

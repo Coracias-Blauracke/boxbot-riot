@@ -1,46 +1,44 @@
 // The items of the runner build.
 const { Path2D } = require('@napi-rs/canvas');
-const { ink, K, SLOPE, TORSO } = require('../robot_base/shell.cjs');
+const { K, SLOPE, TORSO } = require('../robot_base/shell.cjs');
 const { dark, light, shape, corners, circle, rounded } = require('../robot_looks/paint.cjs');
-const { red, yellow, steel, gun, brass, rod, off, tube, block } = require('./parts.cjs');
+const { red, yellow, steel, gun, brass, rod, off, tube, block, solid } = require('./parts.cjs');
 
-// --- Rubber Treads: a small caterpillar track on each foot, it runs --------------------------------
+// --- Roller Skates: the wheels turn while walking --------------------------------------------------
 
-const TREAD_FRAMES = 6;
+const SKATE_FRAMES = 6;
 
-function tread(ctx, frame) {
-    const [half, radius, lugs] = [3.6, 5.6, 11];
-    const around = 4 * half + 2 * Math.PI * radius;
-    ctx.save();
-    ctx.translate(0.4, 3);
-    // a point and its outward direction, a way along the belt
-    const spot = way => {
-        const at = ((way % around) + around) % around;
-        if (at < 2 * half) return [-half + at, -radius, 0, -1];
-        if (at < 2 * half + Math.PI * radius) {
-            const angle = -Math.PI / 2 + (at - 2 * half) / radius;
-            return [half + Math.cos(angle) * radius, Math.sin(angle) * radius, Math.cos(angle), Math.sin(angle)];
+// The plate, the axles and the wheels. It hides the shoe down to its sole.
+function wheels(ctx, frame, { at, radius, tyre, hub, spokes }) {
+    const y = 9.8 - radius;
+    // the far pair stands in the shade between them
+    shape(ctx, 'M-9.4 3.6H10.4L9 7.6H-8Z', '#232840', 0.8);
+    for (const x of at) shape(ctx, circle(x + 3.4, y - 0.5, radius - 0.4), dark(tyre, 0.62), 1.1);
+    for (const x of at) {
+        shape(ctx, corners([[x - 2.4, 3.6], [x + 2.4, 3.6], [x + 1.4, y], [x - 1.4, y]]), '#6b7796', 1);
+        shape(ctx, circle(x, y, radius), tyre, 1.3);
+        const turn = Math.PI * 2 / spokes * frame / SKATE_FRAMES;
+        for (let i = 0; i < spokes; i++) {
+            const angle = turn + i * 2 * Math.PI / spokes;
+            shape(ctx, `M${x} ${y}L${x + Math.cos(angle) * (radius - 1.4)} ${y + Math.sin(angle) * (radius - 1.4)}`, null, 1.1);
         }
-        const rest = at - 2 * half - Math.PI * radius;
-        if (rest < 2 * half) return [half - rest, radius, 0, 1];
-        const angle = Math.PI / 2 + (rest - 2 * half) / radius;
-        return [-half + Math.cos(angle) * radius, Math.sin(angle) * radius, Math.cos(angle), Math.sin(angle)];
-    };
-    for (const [width, color] of [[4, ink], [1.7, '#7c87a6']]) {
-        for (let i = 0; i < lugs; i++) {
-            const [x, y, dx, dy] = spot((i + frame / TREAD_FRAMES) * around / lugs);
-            shape(ctx, `M${x} ${y}L${x + dx * 1.5} ${y + dy * 1.5}`, null, width, color);
-        }
+        shape(ctx, circle(x, y, 1.25), hub, 0.8);
     }
-    const belt = rounded(-half - radius, -radius, 2 * (half + radius), 2 * radius, radius);
-    shape(ctx, belt, '#343b55', 1.4);
-    shape(ctx, rounded(-half - radius + 2.2, -radius + 2.2, 2 * (half + radius) - 4.4, 2 * radius - 4.4, radius - 2.2), '#ff8a3c', 1.1);
-    for (const x of [-half, half]) {
-        const turn = -2 * Math.PI / 5 * frame / TREAD_FRAMES;
-        shape(ctx, circle(x, 0, 2.7), steel, 1.1);
-        for (let i = 0; i < 5; i++) shape(ctx, `M${x} 0L${x + Math.cos(turn + i * 2 * Math.PI / 5) * 2} ${Math.sin(turn + i * 2 * Math.PI / 5) * 2}`, null, 0.7);
-    }
-    ctx.restore();
+    shape(ctx, rounded(-10.6, 2.6, 22.6, 2.4, 0.9), gun, 1.1);
+}
+
+function highSkate(ctx, frame) {
+    const [blue, cream] = ['#3fa0e8', '#fff0cf'];
+    wheels(ctx, frame, { at: [-6, 5], radius: 3.4, tyre: yellow, hub: steel, spokes: 2 });
+    // the stopper under the toe
+    shape(ctx, 'M9.2 4.6H12.8L12.4 7.4Q11 8.4 9.6 7.4Z', red, 1.1);
+    const boot = 'M-8 -9H3.4V-5.6Q4.4 -3.6 7.4 -3.2Q11.8 -2.4 11.8 1.4V3H-10.4V0Q-8.4 -3 -8 -9Z';
+    solid(ctx, boot, blue, () => {
+        shape(ctx, 'M-12 -10H-4.8Q-4.8 -2 -6.6 4H-12Z', dark(blue, 0.32), 0);
+        shape(ctx, 'M13 -5H7.6Q5.8 -1 7 4H13Z', cream, 1.1);
+    }, 1.5);
+    for (const [x, y] of [[-0.6, -5.4], [0.8, -2]]) shape(ctx, `M${x} ${y}L${x + 4} ${y - 0.6}`, null, 1.5, cream);
+    shape(ctx, rounded(-9, -11.2, 13.4, 3.8, 1.5), cream, 1.3);
 }
 
 // --- Sprint Spikes: a runner's blade strapped to each leg ---------------------------------------------
@@ -87,7 +85,7 @@ function flywheel(ctx, frame) {
     off(ctx, 'side', TORSO, 9.4, () => shape(ctx, circle(x, y, 3), brass, 1.3));
 }
 
-// --- Mirror Plating: a breastplate of polished chrome ----------------------------------------------------------
+// --- Chrome Breastplate: a breastplate of polished chrome ----------------------------------------------------------
 
 function chromePlate(ctx) {
     const plate = 'M-14.6 1.4Q-9 3.6 -6.4 -.6H7.6Q10.4 3.6 16 1.4V11Q15.6 18.6 .6 22.4Q-14.2 18.6 -14.6 11Z';
@@ -165,14 +163,14 @@ function wings(ctx, frame) {
 }
 
 module.exports = {
-    rubber_treads: [{
-        slot: 'feet', place: 'on_foot', paint: tread, frames: TREAD_FRAMES, frames_per_second: 24, plays: 'walking',
+    roller_skates: [{
+        slot: 'feet', place: 'on_foot', paint: highSkate, frames: SKATE_FRAMES, frames_per_second: 18, plays: 'walking',
     }],
     sprint_spikes: [{ slot: 'leg_links', place: 'on_foot', paint: runningBlade }],
     flywheel: [{
         slot: 'side_panel_torso', place: 'on_torso', paint: flywheel, frames: WHEEL_FRAMES, frames_per_second: 20, plays: 'walking',
     }],
-    mirror_plating: [{ slot: 'chest_plate', place: 'on_torso', paint: chromePlate }],
+    chrome_breastplate: [{ slot: 'chest_plate', place: 'on_torso', paint: chromePlate }],
     slipstream: [{
         slot: 'back', place: 'behind', paint: wings, frames: WING_FRAMES, frames_per_second: 18, plays: 'walking',
     }],

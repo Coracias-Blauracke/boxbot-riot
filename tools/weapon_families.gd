@@ -68,7 +68,7 @@ const GENERAL: Array[Dictionary] = [
 	{"id": "bolt_driver", "build": "general", "note": "The plain pistol. Straight through the first bug.", "dmg": 9, "every": 1.15, "price": 12, "share": 0.7, "range": 560, "pierce": 1, "crit": 0.1, "spread": 3, "kick": 12},
 	{"id": "patrol_carbine", "build": "general", "note": "The middle road: one round a second, a long way.", "dmg": 8, "every": 1.0, "price": 14, "share": 0.7, "range": 620, "spread": 3, "kick": 9},
 	{"id": "battle_rifle", "build": "general", "note": "Slower, heavier, further, and through the first bug.", "dmg": 11, "every": 1.4, "price": 18, "share": 0.8, "range": 700, "pierce": 1, "crit": 0.1, "spread": 1, "kick": 17},
-	{"id": "scatter_vent", "build": "general", "note": "Five pellets that fade with distance.", "dmg": 4, "every": 1.5, "price": 20, "share": 0.25, "range": 500, "cone": 5, "spread": 10, "falloff": [240, 480, 0.5], "kick": 20},
+	{"id": "blunderbuss", "build": "general", "note": "Five pellets that fade with distance.", "dmg": 4, "every": 1.5, "price": 20, "share": 0.25, "range": 500, "cone": 5, "spread": 10, "falloff": [240, 480, 0.5], "kick": 20},
 	{"id": "sawn_pipe", "build": "general", "note": "Seven pellets at arm's length.", "dmg": 3, "every": 1.5, "price": 16, "share": 0.2, "range": 300, "cone": 7, "spread": 22, "kick": 28, "look": [0.8, 64]},
 	{"id": "laser_sight", "build": "general", "note": "A thin red line that never misses.", "dmg": 7, "every": 1.0, "price": 18, "share": 0.6, "range": 640, "pierce": 1, "beam": {"width": 5, "tint": "ff5a4a"}},
 	{"id": "claw_hammer", "build": "general", "note": "Light and quick. Every fourth swing drives the nail home.", "dmg": 8, "delay": 0.1, "price": 14, "share": 0.6, "crit": 0.12, "swing": [{"m": "overhead", "reach": 175, "size": 60, "knock": 250}], "fx": [["nth", 4, 2.0]]},
@@ -109,7 +109,7 @@ const PRECISION: Array[Dictionary] = [
 const RICOCHET: Array[Dictionary] = [
 	{"id": "carom_pistol", "build": "bouncing", "note": "Every round finds one more.", "dmg": 5, "every": 1.25, "price": 16, "share": 0.7, "range": 540, "crit": 0.08, "spread": 4, "bounce": 1, "kick": 12, "tags": ["bouncy"]},
 	{"id": "lucky_break", "build": "bouncing", "note": "Two dice in its side: a bounce may not be used up.", "dmg": 5, "every": 1.1, "price": 18, "share": 0.3, "range": 540, "crit": 0.08, "spread": 4, "bounce": 1, "stats": {"BOUNCE_KEEP": 0.2}, "stats_per_tier": {"BOUNCE_KEEP": 0.05}, "kick": 11, "tags": ["bouncy"]},
-	{"id": "tri_core_cannon", "build": "bouncing", "note": "Fire, ice or lightning, whichever comes up.", "dmg": 8, "every": 1.5, "price": 20, "el": true, "share": 0.6, "range": 540, "spread": 3, "bounce": 1, "kick": 16, "shot": {"size": 11, "speed": 1100, "tint": "c9a6ff"}, "fx": [["any_status", ["burn", "slow", "shock"], 0.33]], "tags": ["bouncy", "elemental"]},
+	{"id": "roulette_cannon", "build": "bouncing", "note": "Fire, ice or lightning, whichever comes up.", "dmg": 8, "every": 1.5, "price": 20, "el": true, "share": 0.6, "range": 540, "spread": 3, "bounce": 1, "kick": 16, "shot": {"size": 11, "speed": 1100, "tint": "c9a6ff"}, "fx": [["any_status", ["burn", "slow", "shock"], 0.33]], "tags": ["bouncy", "elemental"]},
 	{"id": "spike_knuckles", "build": "bouncing", "note": "Every blow that lands sends a spike off to somebody else.", "dmg": 9, "delay": 0.25, "price": 18, "share": 0.7, "swing": [{"m": "thrust", "reach": 125, "size": 38}], "bounce": 1, "throw": 0.5, "shot": {"shape": "SPINE", "size": 6, "length": 32, "speed": 1500, "life": 3.0, "tint": "e3e9f2"}, "tags": ["bouncy", "fist"]},
 	{"id": "trick_pistol", "note": "Weak on the first bug, three times as strong after a bounce.", "dmg": 5, "every": 1.1, "price": 16, "share": 1.15, "range": 520, "bounce": 1, "spread": 3, "kick": 10, "fx": [["if", "BOUNCED", 0, 2.0]], "tags": ["bouncy", "gun"]},
 	{"id": "echo_rifle", "note": "Heavy round, one bounce, no strength lost.", "dmg": 13, "every": 1.5, "price": 20, "share": 1.1, "range": 640, "crit": 0.1, "bounce": 1, "kick": 20, "shot": {"shape": "TRACER", "size": 7, "speed": 2600, "keep_bounce": 1.0}, "tags": ["bouncy", "gun"]},
@@ -132,7 +132,7 @@ const HEAVY: Array[Dictionary] = [
 ]
 
 const FISTS: Array[Dictionary] = [
-	{"id": "servo_fists", "build": "fists", "note": "Left, right, left, right.", "dmg": 9, "delay": 0.2, "price": 10, "share": 0.7, "swing": [{"m": "thrust", "reach": 120, "size": 36}], "tags": ["fist"]},
+	{"id": "work_gloves", "build": "fists", "note": "Left, right, left, right.", "dmg": 9, "delay": 0.2, "price": 10, "share": 0.7, "swing": [{"m": "thrust", "reach": 120, "size": 36}], "tags": ["fist"]},
 	{"id": "brass_knuckles", "build": "fists", "note": "Uppercuts. A fifth of them crit.", "dmg": 8, "delay": 0.2, "price": 14, "crit": 0.2, "share": 0.7, "swing": [{"m": "uppercut", "reach": 130, "size": 43}], "tags": ["fist"]},
 	{"id": "combo_gloves", "build": "fists", "note": "Jab, jab, and then one twice as hard that throws them back.", "dmg": 7, "delay": 0.2, "price": 16, "share": 0.5, "swing": [{"m": "thrust", "reach": 125, "size": 46}, {"m": "thrust", "reach": 125, "size": 46}, {"m": "uppercut", "reach": 160, "size": 66, "knock": 600}], "fx": [["nth", 3, 2.0]], "tags": ["fist"]},
 ]
@@ -187,7 +187,7 @@ const RUNNER: Array[Dictionary] = [
 	{"id": "kinetic_rifle", "build": "runner", "note": "The faster your legs, the harder it hits.", "dmg": 5, "every": 1.2, "price": 18, "share": 0.4, "also": {"MOVEMENT_SPEED": 0.018}, "range": 600, "kick": 16, "tags": ["swift"]},
 	{"id": "rear_guard", "build": "runner", "note": "One forwards, one backwards.", "dmg": 8, "every": 1.1, "price": 14, "share": 0.6, "range": 520, "ring": 2, "spread": 3, "kick": 11, "tags": ["swift"]},
 	{"id": "mine_layer", "build": "runner", "note": "Rolls out mines that wait for a foot.", "dmg": 10, "every": 2.2, "price": 20, "share": 0.4, "range": 220, "spread": 50, "kick": 6, "shot": {"size": 16, "speed": 600, "life": 14.0, "rest": 12.0, "tint": "5c6b57", "blast": {"r": 120, "share": 1.0, "edge": 0.6}}, "tags": ["swift", "explosive"]},
-	{"id": "scythe_arm", "build": "runner", "note": "Stolen from a Reaperclaw. One wide cut in passing, harder the faster you are.", "dmg": 9, "delay": 0.8, "price": 20, "share": 0.4, "also": {"MOVEMENT_SPEED": 0.01}, "swing": [{"m": "sweep", "reach": 230, "size": 55}], "tags": ["swift"]},
+	{"id": "claw_scythe", "build": "runner", "note": "Stolen from a Reaperclaw. One wide cut in passing, harder the faster you are.", "dmg": 9, "delay": 0.8, "price": 20, "share": 0.4, "also": {"MOVEMENT_SPEED": 0.01}, "swing": [{"m": "sweep", "reach": 230, "size": 55}], "tags": ["swift"]},
 ]
 
 const REGENERATION: Array[Dictionary] = [

@@ -492,8 +492,8 @@ func _test_a_shot_bounces_off_its_shooter() -> void:
 	_check_bool("it does not vanish on the spot", plain.is_queued_for_deletion(), false)
 	_check_bool("it does not turn to the player", plain._homeward == null, true)
 
-	# With Mirror Hull the player is the one target left.
-	player.model.add_item(load("res://content/items/mirror_hull.tres"))
+	# With Side Mirrors the player is the one target left.
+	player.model.add_item(load("res://content/items/side_mirrors.tres"))
 	var shot := _bouncing_shot(player, 1, 0.0, 0.0)
 	shot._already_hit.append(boss.model)
 	shot._hit(boss.model, Vector2(330.0, 0.0))
@@ -548,7 +548,7 @@ func _test_the_bouncing_build() -> void:
 	kit.add_item(load("res://content/items/ricochet_kit.tres"))
 	_check("Ricochet Kit: 35% off every hit", hit.call(kit, 40.0, 0), 26.0)
 	var seeker := EntityModel.new()
-	var chip := load("res://content/items/tracking_chip.tres") as ItemData
+	var chip := load("res://content/items/radar_dish.tres") as ItemData
 	seeker.add_item(chip, 2)
 	_check("two chips are an even chance", seeker.stats.get_stat(StatTypes.Stat.BOUNCE_SEEK), 0.5)
 	_check_bool("and a third is not for sale", chip.can_be_acquired_by(seeker), false)
@@ -577,10 +577,10 @@ func _test_the_new_bouncing_weapons() -> void:
 	for tier in range(1, 5):
 		var dice := WeaponModel.new(_family("lucky_break", tier))
 		_check("Lucky Break %d keeps a bounce" % tier, dice.stats.get_stat(StatTypes.Stat.BOUNCE_KEEP), 0.15 + 0.05 * tier)
-		for id: String in ["carom_pistol", "lucky_break", "tri_core_cannon", "spike_knuckles"]:
+		for id: String in ["carom_pistol", "lucky_break", "roulette_cannon", "spike_knuckles"]:
 			_check("%s %d starts with one bounce" % [id, tier],
 				WeaponModel.new(_family(id, tier)).stats.get_stat(StatTypes.Stat.BOUNCING), 1.0)
-	_check_int("the cannon deals elemental damage", _family("tri_core_cannon", 1).own_damage_type(), StatTypes.DamageType.ELEMENTAL)
+	_check_int("the cannon deals elemental damage", _family("roulette_cannon", 1).own_damage_type(), StatTypes.DamageType.ELEMENTAL)
 
 func _bug_at(world: WorldModel, at: Vector2) -> Enemy:
 	var data := load("res://content/enemies/stiltfang.tres") as EnemyData
@@ -637,10 +637,10 @@ func _test_a_blow_throws_one_spike() -> void:
 	for node: Node in _spikes() + [fist, near, beside, far, player]:
 		node.free()
 
-## The Tri Core Cannon's: one of three, never two at once, a third of the time.
+## The Roulette Cannon's: one of three, never two at once, a third of the time.
 func _test_one_status_of_several() -> void:
 	var holder := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
-	var effect: DynamicEffect = _family("tri_core_cannon", 1).innate_effects[0]
+	var effect: DynamicEffect = _family("roulette_cannon", 1).innate_effects[0]
 	var cannon := _in_hands_of(holder, [effect], true)
 	var seen := {}
 	var landed := 0
@@ -676,8 +676,8 @@ func _test_the_fist_and_elemental_classes() -> void:
 	for i in 6:
 		_check("%d fists: armor" % (i + 1), bonus.call("spike_knuckles", i + 1, StatTypes.Stat.ARMOR), armor[i])
 		_check("%d fists: dodge" % (i + 1), bonus.call("spike_knuckles", i + 1, StatTypes.Stat.DODGE), dodge[i])
-		_check("%d elemental: damage" % (i + 1), bonus.call("tri_core_cannon", i + 1, StatTypes.Stat.ELEMENTAL_DAMAGE), elemental[i])
-		_check("%d elemental: status chance" % (i + 1), bonus.call("tri_core_cannon", i + 1, StatTypes.Stat.STATUS_CHANCE), chance[i])
+		_check("%d elemental: damage" % (i + 1), bonus.call("roulette_cannon", i + 1, StatTypes.Stat.ELEMENTAL_DAMAGE), elemental[i])
+		_check("%d elemental: status chance" % (i + 1), bonus.call("roulette_cannon", i + 1, StatTypes.Stat.STATUS_CHANCE), chance[i])
 
 # --- piercing ----------------------------------------------------------------
 
@@ -981,9 +981,9 @@ func _test_the_heavy_build() -> void:
 		_check("%d heavy weapons: what is left of 10 armor" % (i + 1), hit.armor, armor[i])
 
 	_check("Whetstone", _holding("whetstone").stats.get_stat(S.MELEE_DAMAGE), 1.0)
-	var arm := _holding("hydraulic_arm")
-	_check("Hydraulic Arm: Melee Damage", arm.stats.get_stat(S.MELEE_DAMAGE), 3.0)
-	_check("and its price", arm.stats.get_stat(S.ATTACK_SPEED), 0.96)
+	var dumbbell := _holding("dumbbell")
+	_check("Dumbbell: Melee Damage", dumbbell.stats.get_stat(S.MELEE_DAMAGE), 3.0)
+	_check("and its price", dumbbell.stats.get_stat(S.ATTACK_SPEED), 0.96)
 
 	var anvil := _holding("dead_weight")
 	_check("Dead Weight: slower", anvil.stats.get_stat(S.ATTACK_SPEED), 0.85)
@@ -1071,7 +1071,7 @@ func _test_a_killing_blow_shortens_the_pause_once() -> void:
 # --- fists -------------------------------------------------------------------
 
 ## Family: [damage, share of Melee Damage, crit].
-const FIST_WEAPONS := {"servo_fists": [9, 0.7, 0.05], "brass_knuckles": [8, 0.7, 0.2], "combo_gloves": [7, 0.5, 0.05]}
+const FIST_WEAPONS := {"work_gloves": [9, 0.7, 0.05], "brass_knuckles": [8, 0.7, 0.2], "combo_gloves": [7, 0.5, 0.05]}
 
 ## The items, weapons and character of the fists build, as authored.
 func _test_the_fists_build() -> void:
@@ -1293,8 +1293,8 @@ func _test_the_cold_build() -> void:
 		var status := weapon._weapon_data.innate_effects[0] as EffectApplyStatusOnHit
 		_check("%s: chance to slow" % id, status.base_chance if status != null else 0.0, {"frost_sprayer": 0.6, "cryo_grenade": 1.0}.get(id, 0.0))
 
-	var core := _body_with("frost_core")
-	_check("Frost Core: 15% more to the slowed", _hit_slowed(core, true), 23.0)
+	var core := _body_with("frozen_gem")
+	_check("Frozen Gem: 15% more to the slowed", _hit_slowed(core, true), 23.0)
 	_check("nothing to the rest", _hit_slowed(core, false), 20.0)
 	_check_bool("the card of Damp Rag", _says("damp_rag") == "Hits have a 10% base chance to cause 1 slow", true)
 	_check_bool("the card of Black Ice", _says("black_ice") == "Hits on enemies with slow have a 5% base chance to cause 1 shock", true)
@@ -1547,7 +1547,7 @@ func _test_the_explosions_build() -> void:
 	_check("and reaches further", bomber.stats.get_stat(S.AREA_SIZE), 1.2)
 
 	# Two kinds of a blast on a kill, neither fed by a stat.
-	var charged := _body_with("singularity_core")
+	var charged := _body_with("singularity")
 	charged.stats.add_modifier(S.ELEMENTAL_DAMAGE, StatTypes.Modifier.FLAT, 50.0, &"test")
 	var field: Array = [charged]
 	var tough := _body(WorldTypes.Faction.ENEMIES, Vector2(500.0, 0.0))
@@ -1713,13 +1713,13 @@ func _test_the_tank_build() -> void:
 
 	_check("Tin Bucket", _holding("tin_bucket").stats.get_stat(S.ARMOR), 1.0)
 	_check("Scrap Shrapnel: 5 at the centre, so 4 to whoever stands at 40", _bitten(_body_with("scrap_shrapnel")), 4.0)
-	_check("Thorn Matrix, with its own point of armor", _bitten(_body_with("thorn_matrix")), 4.0)
-	var thorny := _body_with("thorn_matrix")
+	_check("Steel Thorns, with its own point of armor", _bitten(_body_with("steel_thorns")), 4.0)
+	var thorny := _body_with("steel_thorns")
 	thorny.stats.add_modifier(S.ARMOR, StatTypes.Modifier.FLAT, 9.0, &"test")
 	_check("and with ten", _bitten(thorny), 9.0)
-	var frame := _body_with("juggernaut_frame")
-	_check("Juggernaut Frame: health", frame.get_max_hp(), 106.0)
-	_check("armor", frame.stats.get_stat(S.ARMOR), 3.0)
+	var cage := _body_with("roll_cage")
+	_check("Roll Cage: health", cage.get_max_hp(), 106.0)
+	_check("armor", cage.stats.get_stat(S.ARMOR), 3.0)
 	var rock := _body_with("immovable")
 	rock.stats.add_modifier(S.ARMOR, StatTypes.Modifier.FLAT, -4.0, &"test")
 	var taken: Array = [1.0, 2.0, 3.0].map(func(amount: float) -> int:
@@ -1727,7 +1727,7 @@ func _test_the_tank_build() -> void:
 		event.amount = amount
 		return roundi(rock.apply_damage(event)))
 	_check_bool("Immovable: one less of what hits for more than one", taken == [1, 1, 2], true)
-	for id: String in ["scrap_shrapnel", "thorn_matrix", "juggernaut_frame", "immovable"]:
+	for id: String in ["scrap_shrapnel", "steel_thorns", "roll_cage", "immovable"]:
 		_check_int("one %s and no more" % id, _item(id).max_copies, 1)
 
 	var armor := [0.0, 1.0, 1.0, 2.0, 2.0, 3.0]
@@ -1783,7 +1783,7 @@ func _test_a_weapon_answers_a_hit_on_its_holder() -> void:
 ## Family: [damage, pace, share of its own stat, piercing].
 const RUNNER_WEAPONS := {
 	"kinetic_rifle": [5, 1.2, 0.4, 0], "rear_guard": [8, 1.1, 0.6, 0],
-	"mine_layer": [10, 2.2, 0.4, 0], "scythe_arm": [9, 0.8, 0.4, 0],
+	"mine_layer": [10, 2.2, 0.4, 0], "claw_scythe": [9, 0.8, 0.4, 0],
 }
 
 ## Seconds of combat in which `holder` moves at 100 a second, or stands.
@@ -1808,14 +1808,14 @@ func _test_the_runner_build() -> void:
 		return weapon._base_damage(holder, _family(id, 1).own_damage_type(), _family(id, 1))
 	_check("Kinetic Rifle at 440", damage_at.call("kinetic_rifle", 440.0), 12.92)
 	_check("and at 500", damage_at.call("kinetic_rifle", 500.0), 14.0)
-	_check("Scythe Arm at 440", damage_at.call("scythe_arm", 440.0), 13.4)
-	_check("Scythe Arm: as hard on the last one it cuts as on the first", _family("scythe_arm", 1).melee_combo[0].cleave_retained, 1.0)
+	_check("Claw Scythe at 440", damage_at.call("claw_scythe", 440.0), 13.4)
+	_check("Claw Scythe: as hard on the last one it cuts as on the first", _family("claw_scythe", 1).melee_combo[0].cleave_retained, 1.0)
 	_check("a mine waits", _family("mine_layer", 1).projectile.rest_time, 12.0)
 
-	var treads := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
-	treads.stats.add_modifier(S.MOVEMENT_SPEED, StatTypes.Modifier.BASE, 440.0, &"legs")
-	treads.add_item(_item("rubber_treads"))
-	_check("Rubber Treads", treads.stats.get_stat(S.MOVEMENT_SPEED), 453.2)
+	var skater := _body(WorldTypes.Faction.PLAYERS, Vector2.ZERO)
+	skater.stats.add_modifier(S.MOVEMENT_SPEED, StatTypes.Modifier.BASE, 440.0, &"legs")
+	skater.add_item(_item("roller_skates"))
+	_check("Roller Skates", skater.stats.get_stat(S.MOVEMENT_SPEED), 453.2)
 
 	var wheel := _body_with("flywheel")
 	_run_for(wheel, 3.2)
@@ -1852,7 +1852,7 @@ func _test_the_runner_build() -> void:
 func _test_a_dodge_is_answered() -> void:
 	const S := StatTypes.Stat
 	var holder := _body_with("sprint_spikes")
-	holder.add_item(_item("mirror_plating"))
+	holder.add_item(_item("chrome_breastplate"))
 	holder.stats.add_modifier(S.DODGE, StatTypes.Modifier.FLAT, -1.0, &"never")
 	holder.stats.add_modifier(S.ELEMENTAL_DAMAGE, StatTypes.Modifier.FLAT, 50.0, &"test")
 	var bug := _body(WorldTypes.Faction.ENEMIES, Vector2.ZERO)
@@ -1870,7 +1870,7 @@ func _test_a_dodge_is_answered() -> void:
 	for i in 50:
 		if bite.call():
 			break
-	_check("Mirror Plating: 10 damage and no share of a stat", bug.current_hp, 90.0)
+	_check("Chrome Breastplate: 10 damage and no share of a stat", bug.current_hp, 90.0)
 	_check("Sprint Spikes: faster for a while", holder.stats.get_stat(S.ATTACK_SPEED), 1.12)
 	_run_for(holder, 3.2)
 	_check("and then no more", holder.stats.get_stat(S.ATTACK_SPEED), 1.0)
@@ -1950,9 +1950,9 @@ func _test_the_regeneration_build() -> void:
 	_check_int("both live", census.count_alive(), 2)
 
 	_check("Drip Feed", _holding("drip_feed").stats.get_stat(S.HP_REGEN), 1.0)
-	_check("Nano Paste", _holding("nano_paste").stats.get_stat(S.HP_REGEN), 2.0)
+	_check("Healing Ointment", _holding("healing_ointment").stats.get_stat(S.HP_REGEN), 2.0)
 	_check("Stim Pump", _holding("stim_pump").stats.get_stat(S.HP_REGEN), 2.0)
-	for row: Array in [["drip_feed", 3], ["nano_paste", 2], ["overflow_valve", 1], ["stim_pump", 1], ["living_battery", 1]]:
+	for row: Array in [["drip_feed", 3], ["healing_ointment", 2], ["overflow_valve", 1], ["stim_pump", 1], ["living_battery", 1]]:
 		_check_int("%s: this many and no more" % row[0], _item(row[0]).max_copies, row[1])
 
 	var regen := [0.0, 1.0, 1.0, 2.0, 2.0, 3.0]
@@ -2218,7 +2218,7 @@ func _test_the_bridges() -> void:
 		# Of one build, and useful to another.
 		["black_ice", [&"cold", &"elemental"]], ["scrap_shrapnel", [&"guard", &"explosive"]],
 		["second_skin", [&"fist", &"guard"]], ["exit_wound", [&"precision", &"piercing"]],
-		["mirror_plating", [&"swift", &"explosive"]], ["static_soles", [&"elemental", &"swift"]],
+		["chrome_breastplate", [&"swift", &"explosive"]], ["static_soles", [&"elemental", &"swift"]],
 		["feeding_frenzy", [&"bloody", &"medical"]],
 	]:
 		_check_bool("%s carries its classes" % row[0], Array(_item(row[0]).tags) == row[1], true)
@@ -2344,19 +2344,19 @@ func _test_a_bounce_sharpens_the_shot() -> void:
 ## Family: [damage, pause, share of the stat, piercing].
 const GENERAL_WEAPONS := {
 	"bolt_driver": [9, 1.15, 0.7, 1], "patrol_carbine": [8, 1.0, 0.7, 0], "battle_rifle": [11, 1.4, 0.8, 1],
-	"scatter_vent": [4, 1.5, 0.25, 0], "sawn_pipe": [3, 1.5, 0.2, 0], "laser_sight": [7, 1.0, 0.6, 1],
+	"blunderbuss": [4, 1.5, 0.25, 0], "sawn_pipe": [3, 1.5, 0.2, 0], "laser_sight": [7, 1.0, 0.6, 1],
 	"claw_hammer": [8, 0.1, 0.6, 0], "machete": [7, 0.35, 0.5, 0], "garden_fork": [10, 0.55, 0.6, 0],
 }
 
 ## Item: [copies, {stat: what a holder with nothing else gets of it}].
 const GENERAL_ITEMS := {
-	"scrap_plating": [0, {StatTypes.Stat.MAX_HP: 102.0}], "reinforced_chassis": [0, {StatTypes.Stat.MAX_HP: 104.0}],
+	"dented_hubcap": [0, {StatTypes.Stat.MAX_HP: 102.0}], "jack_stands": [0, {StatTypes.Stat.MAX_HP: 104.0}],
 	"bent_antenna": [0, {StatTypes.Stat.RANGE: 40.0}], "fridge_magnet": [3, {StatTypes.Stat.PICKUP_RANGE: 50.0}],
 	"machined_sights": [0, {StatTypes.Stat.RANGED_DAMAGE: 1.0}],
 	"long_barrel": [0, {StatTypes.Stat.RANGED_DAMAGE: 1.0, StatTypes.Stat.RANGE: 70.0}],
-	"overclock_chip": [2, {StatTypes.Stat.ATTACK_SPEED: 1.06, StatTypes.Stat.MAX_HP: 99.0}],
+	"computer_fan": [2, {StatTypes.Stat.ATTACK_SPEED: 1.06, StatTypes.Stat.MAX_HP: 99.0}],
 	"belt_feed": [2, {StatTypes.Stat.ATTACK_SPEED: 1.08}], "gyroscope": [0, {StatTypes.Stat.DODGE: 0.05}],
-	"leech_wire": [2, {StatTypes.Stat.LIFESTEAL: 0.005}], "titan_plate": [2, {StatTypes.Stat.ARMOR: 5.0}],
+	"leech_wire": [2, {StatTypes.Stat.LIFESTEAL: 0.005}], "knights_visor": [2, {StatTypes.Stat.ARMOR: 5.0}],
 	"magnum_load": [2, {StatTypes.Stat.RANGED_DAMAGE: 3.0, StatTypes.Stat.ATTACK_SPEED: 0.95}],
 	"display_case": [2, {StatTypes.Stat.SHOP_SLOTS: 1.0}],
 	"extra_arm": [1, {StatTypes.Stat.WEAPON_SLOTS: 1.0, StatTypes.Stat.MAX_HP: 98.0}],
@@ -2364,14 +2364,14 @@ const GENERAL_ITEMS := {
 	"glass_cannon": [1, {StatTypes.Stat.MAX_HP: 75.0}],
 	"first_aid_kit": [1, {}], "lunch_money": [3, {}], "coupon_book": [2, {}], "crash_pad": [2, {}],
 	"training_dummy": [1, {}], "emergency_shield": [1, {}], "growth_serum": [1, {}], "silver_tongue": [2, {}],
-	"spare_core": [1, {}], "big_game_license": [1, {}], "black_market_pass": [1, {}], "phoenix_drive": [1, {}],
+	"wind_up_key": [1, {}], "big_game_license": [1, {}], "black_market_pass": [1, {}], "phoenix_feathers": [1, {}],
 }
 
 ## The weapons, items and characters that belong to no build, as authored.
 func _test_the_general_pieces() -> void:
 	const S := StatTypes.Stat
 	_check_families(GENERAL_WEAPONS, [])
-	_check_int("Scatter Vent: five pellets", (_family("scatter_vent", 1).spread as SpreadCone).count, 5)
+	_check_int("Blunderbuss: five pellets", (_family("blunderbuss", 1).spread as SpreadCone).count, 5)
 	_check_int("Sawn Pipe: seven", (_family("sawn_pipe", 1).spread as SpreadCone).count, 7)
 	_check_bool("Machete has no trick left", _family("machete", 1).innate_effects.is_empty(), true)
 	_check("the fourth blow of a Claw Hammer is twice as hard",
@@ -2487,7 +2487,7 @@ func _test_which_shots_can_turn_back() -> void:
 	for id: String in ["crossbow", "harpoon_gun", "anti_tank_rifle", "coil_lance"]:
 		_check_bool("%s can" % id, _family(id, 1).projectile.can_turn_back(), true)
 	_check_bool("the bar of the Rebar Spear can", _family("rebar_spear", 1).thrown.can_turn_back(), true)
-	for id: String in ["bug_bazooka", "flak_cannon", "scatter_vent"]:
+	for id: String in ["bug_bazooka", "flak_cannon", "blunderbuss"]:
 		_check_bool("%s can" % id, (load(ShopEntryData.path_of("weapons", id + "_1")) as WeaponData).projectile.can_turn_back(), true)
 	for id: String in ["grenade_tosser", "mine_layer", "seeker_missile"]:
 		_check_bool("%s cannot" % id, (load(ShopEntryData.path_of("weapons", id + "_1")) as WeaponData).projectile.can_turn_back(), false)
@@ -2563,7 +2563,7 @@ func _test_a_shot_turns_back_once() -> void:
 	_check_bool("a wall turns it too (%d, %d)" % [flight[1], flight[2]], flight[1] > 900.0 and flight[2] < 100.0, true)
 
 	# Everything together, and nobody can be killed: it still ends.
-	for id: String in ["clean_exit", "mirror_hull", "railgun_coil", "ricochet_kit"]:
+	for id: String in ["clean_exit", "side_mirrors", "railgun_coil", "ricochet_kit"]:
 		player.model.add_item(_item(id))
 	flight = await _fly(_let_go(player, _family("coil_lance", 1).projectile, 30, 0, 900.0))
 	_check_bool("with every item of the build it ends (%.1f s)" % flight[0], flight[0] < 2.0, true)
@@ -3484,7 +3484,7 @@ func _card(entry: ShopEntryData) -> PackedStringArray:
 func _test_a_card_leaves_nothing_out() -> void:
 	for row: Array in [
 		["steel_pipe", "8x2"], ["kukri", "6x2"], ["machete", "7x2"], ["serrated_drill", "3x4"], ["rocket_pod", "4x4"],
-		["scatter_vent", "4x5"], ["flame_turret", "3x3"], ["combo_gloves", "7"], ["bolt_driver", "9"],
+		["blunderbuss", "4x5"], ["flame_turret", "3x3"], ["combo_gloves", "7"], ["bolt_driver", "9"],
 	]:
 		_check_bool("%s: hits %s" % row, _card(_family(row[0], 1))[0].begins_with("Damage %s " % row[1]), true)
 	var both := WeaponData.new()
@@ -3505,7 +3505,7 @@ func _test_a_card_leaves_nothing_out() -> void:
 		["overwatch_rifle", "Aims at the farthest enemy"], ["marksman_rifle", "Aims at the enemy with the most HP"],
 		["flare_gun", "Aims at enemies without burn first"], ["molotov", "Aims at the thickest crowd"],
 		["cluster_bomb", "Aims at the thickest crowd"], ["mortar_nest", "Aims at the thickest crowd"],
-		["scatter_vent", "Full damage within 240, 50% beyond 480"],
+		["blunderbuss", "Full damage within 240, 50% beyond 480"],
 		["baseball_bat", "Knocks enemies back"], ["shield_bash", "Knocks enemies back"],
 	]:
 		_check_int("%s: %s" % row, _card(_family(row[0], 1)).count(row[1]), 1)
@@ -3514,7 +3514,7 @@ func _test_a_card_leaves_nothing_out() -> void:
 
 	for row: Array in [
 		["compound_interest", "Each wave survived: 10% interest on scrap held (max 20 before Currency Gain)"],
-		["frost_core", "+15% damage to enemies with slow"], ["diverse_effect", "+20% damage to enemies with 2+ statuses"],
+		["frozen_gem", "+15% damage to enemies with slow"], ["diverse_effect", "+20% damage to enemies with 2+ statuses"],
 		["tow_cable", "+90 Machine Follow Speed"],
 	]:
 		_check_bool("the card of %s" % row[0], _card(_item(row[0])).has(row[1]), true)
@@ -3604,7 +3604,7 @@ func _test_a_seat_says_only_what_a_chassis_trades() -> void:
 	var roster := load("res://content/characters/default_characters.tres") as CharacterSet
 	var baseline := roster.baseline_or_first()
 	var plain := EntryLines.build_trades(baseline, baseline, sheet)
-	_check_bool("the baseline trades nothing", plain[-1].parts[0].text.begins_with("No trades"), true)
+	_check_bool("the baseline trades nothing", plain[-1].parts[0].text.begins_with("No strengths"), true)
 
 	var riveter := load("res://content/old/characters/riveter.tres") as CharacterData
 	var said := ""

@@ -28,7 +28,7 @@
 - **What feeds the damage**: `share` is how much of the holder's own damage bonus counts, in
   the weapon's blast, puddle or strike as well,
   `also` adds other stats. Seven families use `also` today: Shield Bash and Port Gun (ARMOR), Kinetic
-  Rifle and Scythe Arm (MOVEMENT_SPEED), Siege Gun (MAX_HP), and with nothing else Slug Gun
+  Rifle and Claw Scythe (MOVEMENT_SPEED), Siege Gun (MAX_HP), and with nothing else Slug Gun
   (MELEE_DAMAGE) and Pulse Emitter (HP_REGEN). What a machine
   fires has `share` 0 and `also` ENGINEERING, so nothing else feeds it. The old Zap Drone is the
   exception: Elemental Damage feeds it.
@@ -91,7 +91,7 @@ a small `share`. One activation rolls one crit.
 | Bolt Driver | 9 / 14 / 22 / 34 | 1.15 s | 12 | The plain pistol. Straight through the first bug. |
 | Patrol Carbine | 8 / 12 / 19 / 30 | 1 s | 14 | The middle road: one round a second, a long way. |
 | Battle Rifle | 11 / 17 / 26 / 41 | 1.4 s | 18 | Slower, heavier, further, and through the first bug. |
-| Scatter Vent | 4 / 6 / 10 / 15 | 1.5 s | 20 | Five pellets that fade with distance. |
+| Blunderbuss | 4 / 6 / 10 / 15 | 1.5 s | 20 | Five pellets that fade with distance. |
 | Sawn Pipe | 3 / 5 / 7 / 11 | 1.5 s | 16 | Seven pellets at arm's length. |
 | Laser Sight | 7 / 11 / 17 / 26 | 1 s | 18 | A thin red line that never misses. |
 | Claw Hammer | 8 / 12 / 19 / 30 | 1.18 s | 14 | Light and quick. Every fourth swing drives the nail home. |
@@ -138,7 +138,7 @@ a small `share`. One activation rolls one crit.
 |---|---|---|---|---|
 | Carom Pistol | 5 / 8 / 12 / 19 | 1.25 s | 16 | Every round finds one more. |
 | Lucky Break | 5 / 8 / 12 / 19 | 1.1 s | 18 | Two dice in its side: a bounce may not be used up. |
-| Tri Core Cannon | 8 / 12 / 19 / 30 | 1.5 s | 20 | Fire, ice or lightning, whichever comes up. |
+| Roulette Cannon | 8 / 12 / 19 / 30 | 1.5 s | 20 | Fire, ice or lightning, whichever comes up. |
 | Spike Knuckles | 9 / 14 / 22 / 34 | 1.15 s | 18 | Every blow that lands sends a spike off to somebody else. |
 | Trick Pistol | 5 / 8 / 12 / 19 | 1.1 s | 16 | Weak on the first bug, three times as strong after a bounce. |
 | Echo Rifle | 13 / 20 / 31 / 48 | 1.5 s | 20 | Heavy round, one bounce, no strength lost. |
@@ -167,7 +167,7 @@ a small `share`. One activation rolls one crit.
 
 | family | damage, tiers I-IV | every | price I | what it is |
 |---|---|---|---|---|
-| Servo Fists | 9 / 14 / 22 / 34 | 1.1 s | 10 | Left, right, left, right. |
+| Work Gloves | 9 / 14 / 22 / 34 | 1.1 s | 10 | Left, right, left, right. |
 | Brass Knuckles | 8 / 12 / 19 / 30 | 1.2 s | 14 | Uppercuts. A fifth of them crit. |
 | Combo Gloves | 7 / 11 / 17 / 26 | 1.13 s | 16 | Jab, jab, and then one twice as hard that throws them back. |
 
@@ -245,7 +245,7 @@ a small `share`. One activation rolls one crit.
 | Kinetic Rifle | 5 / 8 / 12 / 19 | 1.2 s | 18 | The faster your legs, the harder it hits. |
 | Rear Guard | 8 / 12 / 19 / 30 | 1.1 s | 14 | One forwards, one backwards. |
 | Mine Layer | 10 / 16 / 24 / 37 | 2.2 s | 20 | Rolls out mines that wait for a foot. |
-| Scythe Arm | 9 / 14 / 22 / 34 | 1.8 s | 20 | Stolen from a Reaperclaw. One wide cut in passing, harder the faster you are. |
+| Claw Scythe | 9 / 14 / 22 / 34 | 1.8 s | 20 | Stolen from a Reaperclaw. One wide cut in passing, harder the faster you are. |
 
 ### Regeneration (4)
 

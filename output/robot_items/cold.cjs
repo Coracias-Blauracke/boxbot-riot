@@ -82,7 +82,7 @@ function skiGoggles(ctx) {
     });
 }
 
-// --- Frost Core: a block of ice over the whole lid ----------------------------------------------------
+// --- Frozen Gem: a block of ice over the whole lid ----------------------------------------------------
 
 function iceBlock(ctx) {
     const [front, side] = [ice, '#62b6ea'];
@@ -191,6 +191,6 @@ module.exports = {
     damp_rag: [{ slot: 'neck', place: 'on_torso', paint: towel }],
     frost_vent: [{ slot: 'side_panel_head', place: 'on_head', paint: airVent, frames: VENT_FRAMES, frames_per_second: 8 }],
     black_ice: [{ slot: 'visor', place: 'on_head', paint: skiGoggles }],
-    frost_core: [{ slot: 'top_cover', place: 'on_head', paint: iceBlock }],
+    frozen_gem: [{ slot: 'top_cover', place: 'on_head', paint: iceBlock }],
     absolute_zero: [{ slot: 'back', place: 'behind', paint: fan, frames: FAN_FRAMES, frames_per_second: 20 }],
 };

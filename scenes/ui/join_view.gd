@@ -111,7 +111,7 @@ func _draw_slot(rect: Rect2, index: int) -> void:
 		# No catalogue: the run will use whatever it authored, and saying so
 		# beats an empty panel that reads as a missing character.
 		_text(
-			Vector2(rect.position.x, rect.position.y + STAGE_HEIGHT + 44.0), "Default chassis",
+			Vector2(rect.position.x, rect.position.y + STAGE_HEIGHT + 44.0), "Default character",
 			22, DIM, rect.size.x, HORIZONTAL_ALIGNMENT_CENTER
 		)
 		return

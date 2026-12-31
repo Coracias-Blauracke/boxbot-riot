@@ -171,10 +171,10 @@ walks into things, so the numbers only compare one version with another.
 | wave | rack | bars |
 |---|---|---|
 | 1 | Bolt Driver I | 0.51 |
-| 3 | + Scatter Vent I, Patrol Carbine I | 1.10 |
+| 3 | + Blunderbuss I, Patrol Carbine I | 1.10 |
 | 5 | + Battle Rifle I and a second Bolt Driver, one of them II | 5.33 |
-| 8 | Bolt Driver II and I, Scatter Vent II and I, Patrol Carbine II, Battle Rifle I | 35.62 |
-| 12 | Bolt Driver III, Scatter Vent III, Patrol Carbine II, Battle Rifle III and II, Hand Cannon II | 53.86 |
+| 8 | Bolt Driver II and I, Blunderbuss II and I, Patrol Carbine II, Battle Rifle I | 35.62 |
+| 12 | Bolt Driver III, Blunderbuss III, Patrol Carbine II, Battle Rifle III and II, Hand Cannon II | 53.86 |
 | 3 | Brass Knuckles I, Glaive I, Baseball Bat I, by the `hunt` bot, 6 seeds | 1.24 |
 | 8 | Brass Knuckles II and I, Glaive II, Baseball Bat II, Bone Saw I, Fire Axe I, the same | 11.90 |
 
@@ -227,7 +227,7 @@ bodies; blades by the `hunt` bot:
 | Glaive | 29 | 228 |
 | Slag Mortar, 8 seeds | 27 | 180 |
 | the same with Aftershock | 31 | 191 |
-| the same with Singularity Core | 25 | 196 |
+| the same with Singularity | 25 | 196 |
 | Sticky Charge | 20 | 208 |
 | the same with Aftershock | 10 | 220 |
 | Cluster Bomb | 32 | 187 |
@@ -244,7 +244,7 @@ bodies; blades by the `hunt` bot:
 | Siege Gun | 28 | 132 |
 | Port Gun | 33 | 110 |
 | Mine Layer | 21 | 179 |
-| Scythe Arm | 30 | 219 |
+| Claw Scythe | 30 | 219 |
 | Rear Guard | 40 | 155 |
 | Kinetic Rifle | 46 | 126 |
 | Suture Gun | 39 | 151 |
@@ -263,7 +263,7 @@ bodies; blades by the `hunt` bot:
 | Bolt Driver | 46 | 155 |
 | Patrol Carbine | 39 | 135 |
 | Battle Rifle | 34 | 146 |
-| Scatter Vent | 44 | 152 |
+| Blunderbuss | 44 | 152 |
 | Sawn Pipe | 45 | 158 |
 | Laser Sight | 38 | 166 |
 | Claw Hammer | 37 | 210 |
@@ -288,7 +288,7 @@ Characters of the settled builds on wave 1 with the weapon they start with, 8 se
 | Trapper | Mortar Nest | 0.14 | 50 |
 | Sapper | Mine Layer | 0.21 | 46 |
 | Lightning Rod | Cattle Prod | 0.36 | 50 |
-| Alchemist | Tri Core Cannon | 0.66 | 38 |
+| Alchemist | Roulette Cannon | 0.66 | 38 |
 | Tycoon | Shield Bash, with 15 health | 0.78 | 50 |
 | Tycoon | Port Gun, one bug at a time | 2.96 | 20 |
 | Skewer | Crossbow | 0.24 | 50 |
@@ -346,7 +346,7 @@ the build at its limit and the class, without the legendary:
 | tank | Grudge Hammer | 2.7 | 13.5 | 2.4 | 11.5 |
 | tank | Siege Gun | 14.6 | 14.4 | 8.7 | 8.9 |
 | tank | Port Gun | 25.2 | not in 30 s | 11.0 | 9.3 |
-| runner | Scythe Arm | 2.0 | 19.2 | 2.2 | 14.8 |
+| runner | Claw Scythe | 2.0 | 19.2 | 2.2 | 14.8 |
 | runner | Mine Layer | 11.5 | 19.1 | 10.7 | 17.1 |
 | runner | Rear Guard | 14.4 | 12.8 | 10.1 | 12.5 |
 | runner | Kinetic Rifle | 16.9 | 13.9 | 9.1 | 10.4 |
@@ -361,7 +361,7 @@ the build at its limit and the class, without the legendary:
 | for anybody | Bolt Driver | 11.7 | 16.7 | | |
 | for anybody | Patrol Carbine | 16.9 | 17.6 | | |
 | for anybody | Battle Rifle | 11.7 | 15.8 | | |
-| for anybody | Scatter Vent | 13.0 | 11.5 | | |
+| for anybody | Blunderbuss | 13.0 | 11.5 | | |
 | for anybody | Sawn Pipe | 13.6 | 10.0 | | |
 | for anybody | Laser Sight | 8.6 | 20.4 | | |
 | for anybody | Claw Hammer | 2.6 | 15.0 | | |
@@ -383,7 +383,7 @@ with the bridges between them and without a legendary, and the class:
 | Combat Shotgun | 14.6 | 12.0 | Bloodletter, bleed alone | 9.1 | 11.2 |
 | Flame Turret | 8.2 | 17.2 | Foreman, machines and fire | 5.0 | 7.9 |
 | Tesla Post | 20.1 | 25.3 | Foreman, machines and lightning | 7.5 | 14.1 |
-| Tri Core Cannon | | | Alchemist, bouncing | 6.9 | 13.4 |
+| Roulette Cannon | | | Alchemist, bouncing | 6.9 | 13.4 |
 | Dragon Breath | | | Alchemist, fire and bleed | 4.6 | 5.8 |
 | Mortar Nest | | | Trapper, machines and cold | 7.4 | 12.1 |
 | Mine Layer | | | Sapper, explosions and runner | 4.8 | 14.1 |
@@ -410,7 +410,7 @@ bugs and do not kill the boss in 30 s. 3 seeds:
 
 | items | 45 bugs | boss |
 |---|---|---|
-| two Overclock Chips | 14.4 | not in 30 s |
+| two Computer Fans | 14.4 | not in 30 s |
 | two Belt Feeds | 13.3 | not in 30 s |
 | Magnum Load | 12.1 | 25.7 |
 | Glass Cannon | 14.8 | 27.9, once not in 30 s |
@@ -431,12 +431,13 @@ Immovable 2.9 and 4.4. Moving into the bugs costs 5.8 on wave 8. In those runs w
 back kills more than the weapons: the same set with one Bolt Driver clears 45 bugs in 3 s. With two
 copies of every item and thorns of the whole Armor it was 1.3 bars, and a boss died in 5 s.
 
-**What regeneration heals.** Wave 8 lasts 65 s. The plain items, three Drip Feeds and two Nano
-Pastes, heal 22 HP in it, a bar of 20. Field Surgeon with everything and six Suture Guns has 59
+**What regeneration heals.** Wave 8 lasts 65 s. The plain items, three Drip Feeds and two Healing
+Ointments, heal 22 HP in it, a bar of 20. Field Surgeon with everything and six Suture Guns has 59
 heals in it. A bot that can die lives for 44 s of wave 8 with those guns at tier II instead of 28
-without the items, and 13 to 36 of the points found something to mend. On the tank that stands still the same items without the class heal 29, and
-one that can die lives for 49 s of wave 8 instead of 35 and for 33 s of wave 12 instead of 27.
-Living Battery takes Field Surgeon with six Suture Guns from 11.4 to 7.7 s on 45 bugs.
+without the items, and 13 to 36 of the points found something to mend. On the tank that stands still
+the same items without the class heal 29, and one that can die lives for 49 s of wave 8 instead of
+35 and for 33 s of wave 12 instead of 27. Living Battery takes Field Surgeon with six Suture Guns
+from 11.4 to 7.7 s on 45 bugs.
 
 **Machines and everybody else's items.** Foreman, six weapons of tier I and the whole set without
 the legendary, bars and kills on wave 8 over 4 seeds. 24 machines stand at once.
@@ -452,15 +453,15 @@ the legendary, bars and kills on wave 8 over 4 seeds. 24 machines stand at once.
 | with three Glass Eyes, Hollow Points and Exit Wound | 11 | 237 |
 | with One-Two, Overkill and Chain Detonator | 6.0 | 237 |
 | with Flywheel, Sprint Spikes, Investor's Ledger, Stim Pump, Drip Feeds and Overflow Valve | 4.2 | 245 |
-| with three Spare Springs, Tracking Chip and Ricochet Kit | 3.2 | 244 |
+| with three Spare Springs, Radar Dish and Ricochet Kit | 3.2 | 244 |
 
 - With five machines a weapon instead of four, and more pace and Engineering to buy, Foreman lost
   0.5 to 1.7 bars, so another source of Machine Count is what to be careful with.
 - A bot that stands still among them and can die lives 13 s on wave 8 and 11 on wave 12, two
   Shield Bashes and the whole tank set 38 and 25.
 
-**Speed is no shield.** Six Kinetic Rifles on wave 8 lose 46 bars, with three Rubber Treads 43. A
-Marathoner with the whole set and Slipstream loses 28 of his smaller bars.
+**Speed is no shield.** Six Kinetic Rifles on wave 8 lose 46 bars, with three pairs of Roller Skates
+43. A Marathoner with the whole set and Slipstream loses 28 of his smaller bars.
 
 **What the scrap items earn.** Six Carom Pistols of tier II on waves 3 to 8, nothing ever bought, 4
 seeds; "all" is three Coin Slots and one of each other item:
@@ -480,9 +481,10 @@ seeds; "all" is three Coin Slots and one of each other item:
 - Hoarder with six Carom Pistols clears 45 bugs in 20.1 s with an empty purse, 16.3 with 120 scrap
   and 13.9 with 240. Standard Unit takes 16.0.
 
-**Everything that gives pace at once.** Flywheel, Sprint Spikes, Slipstream, Investor's Ledger with 240
-scrap, Pyrojoy, Stim Pump with its regeneration, Belt Feeds and Overclock Chips, 17 items, six
-weapons of tier I. Attack Speed averages 160 to 200%, 236% at most. 2 seeds on the benches, 4 on wave 8:
+**Everything that gives pace at once.** Flywheel, Sprint Spikes, Slipstream, Investor's Ledger with
+240 scrap, Pyrojoy, Stim Pump with its regeneration, Belt Feeds and Computer Fans, 17 items, six
+weapons of tier I. Attack Speed averages 160 to 200%, 236% at most. 2 seeds on the benches, 4 on
+wave 8:
 
 | who | weapon | 45 bugs | boss | wave 8: bars, kills |
 |---|---|---|---|---|
@@ -501,8 +503,8 @@ many: Foreman with 26 items loses half a bar on wave 8, the best of anything mea
 |---|---|---|---|
 | Pinball, Ricochet Kit, Fresh Point, Clean Exit and the set of bouncing, Carom Pistol | 21.6 | not in 30 s | 37, 139 |
 | the same with the set of poison, Needle Pistol | 11.4 | 18.4 | 30, 179 |
-| Alchemist, the same three items and the set of bouncing, Tri Core Cannon | 6.6 | 19.6 | 28, 191 |
-| Demolitionist, the set of explosions, Singularity Core and Magnum Load, Magnum | 6.1 | 21.0 | 31, 218 |
+| Alchemist, the same three items and the set of bouncing, Roulette Cannon | 6.6 | 19.6 | 28, 191 |
+| Demolitionist, the set of explosions, Singularity and Magnum Load, Magnum | 6.1 | 21.0 | 31, 218 |
 | the same, Rocket Pod | 3.7 | 13.0 | |
 
 None of these runs away. Bounces cost Pinball so much damage that a shot through 4.5 bugs kills no
@@ -510,23 +512,23 @@ more. Bloodletter with six Combat Shotguns, Feeding Frenzy, two Leech Wires and 
 lives 29 s of wave 8 instead of 19, and 18 s of wave 12 instead of 17.
 
 **Standing still can be made safe, with 23 items.** Porcupine with six Shield Bashes of tier I, the
-whole tank set, two Titan Plates, Ice Pack, Iron Gauntlet, the whole regeneration set, Living
+whole tank set, two Knight's Visors, Ice Pack, Iron Gauntlet, the whole regeneration set, Living
 Battery, two Leech Wires, First Aid Kit and Pressure Cooker stands still and survives waves 8 and
-12, every seed. So do Defibrillators, once dead after 56 s, and Lightning Rod with Cattle Prods. It costs 1210 scrap at
-the prices of wave 1 and 3300 at those of wave 6, and a run has earned 2500 by the end of wave 11, so nobody
-has it by wave 12.
+12, every seed. So do Defibrillators, once dead after 56 s, and Lightning Rod with Cattle Prods. It
+costs 1210 scrap at the prices of wave 1 and 3300 at those of wave 6, and a run has earned 2500 by
+the end of wave 11, so nobody has it by wave 12.
 
 | Porcupine stands still on wave 12 | lives of 65 s |
 |---|---|
 | tank and regeneration with Immovable | 33 |
-| the same with one Titan Plate, with two | 41, 47 |
+| the same with one Knight's Visor, with two | 41, 47 |
 | everything but the two legendaries, Immovable and Living Battery | 46 |
-| everything but the Titan Plates | 53 |
+| everything but the Knight's Visors | 53 |
 | everything but Immovable | 54 |
 | everything but Living Battery, but the Leech Wires, or but Pressure Cooker | 65 |
 
 So Armor on top of healing does it, and no single piece. Ten Tin Buckets, also 10 Armor, do exactly
-what the two Titan Plates do, so cutting Titan Plate would change nothing:
+what the two Knight's Visors do, so cutting Knight's Visor would change nothing:
 
 | Porcupine stands still, 4 seeds, a wave of 65 s | with the plates | ten Tin Buckets instead | neither |
 |---|---|---|---|
@@ -578,7 +580,7 @@ is B, at up to 15% of the early scrap. Recommended: play first, then A if the cr
 | Piercing, Overkill and crits | each enemy passed may start a chain | Overkill's hits are `echoed`, three at most |
 | Shock from three builds | six weapons would hold a boss for ever | 2 s without shock after each |
 | Living Battery, Pressure Cooker, Lifesteal, Stim Pump | damage heals and healing deals damage | nothing answers itself (`busy`) |
-| Golden Heart, Siege Gun, Juggernaut Frame | one stat pays three times | 10 HP at most, 40%, one copy |
+| Golden Heart, Siege Gun, Roll Cage | one stat pays three times | 10 HP at most, 40%, one copy |
 | Attack Speed from Pyrojoy, Flywheel, Stim Pump, Sprint Spikes, Slipstream, Investor's Ledger, Marathoner, Hoarder, Belt Feed | all of it adds up, and pace multiplies every chance on hit | 10 to 24% from one item with its copies, one or two copies; what all of it does together is measured above |
 | Slots from Extra Arm and Arsenal Harness | nine weapons are half as many again | one copy each; Lone Gun gets nothing of them |
 

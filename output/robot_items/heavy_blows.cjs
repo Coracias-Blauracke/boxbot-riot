@@ -2,7 +2,7 @@
 const { Path2D } = require('@napi-rs/canvas');
 const { HEAD, TORSO, point } = require('../robot_base/shell.cjs');
 const { dark, light, shape, corners, circle, rounded } = require('../robot_looks/paint.cjs');
-const { red, yellow, steel, gun, brass, rod, off, tube, block } = require('./parts.cjs');
+const { red, yellow, steel, gun, leather, brass, rod, off, tube, block, seated, solid } = require('./parts.cjs');
 
 // --- Whetstone: a grindstone with a crank, on the side of the torso ----------------------------
 
@@ -20,30 +20,35 @@ function grindstone(ctx) {
     off(ctx, 'side', TORSO, 14, () => shape(ctx, circle(6, 7, 1.7), light(red, 0.25), 1.2));
 }
 
-// --- Hydraulic Arm: an excavator's ram on the shoulder; a blow drives it out and back ----------
+// --- Dumbbell: strapped to a pad on the shoulder, a blow rocks it ------------------------------
 
-const RAM_FRAMES = 10;
+const ROCK_FRAMES = 10;
 
-function ram(ctx, frame) {
-    const out = 5 + 9 * Math.sin(Math.PI * frame / RAM_FRAMES) ** 2;
-    block(ctx, 'side', TORSO, 'M-1 -1H9V7Q9 10 6 10H2Q-1 10 -1 7Z', 0, 4, gun, dark(gun, 0.3));
-    const [x, y] = point(-TORSO[0] - 5, TORSO[3] + 4, -TORSO[1] + 4);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(-0.86);
-    // the hose comes out of the bracket too
-    rod(ctx, 'M2 1Q9 -3 5.4 -12', '#2c3145', 1.6, 1);
-    ctx.lineCap = 'butt';
-    rod(ctx, `M0 -14V${-17 - out}`, '#e6eef8', 4, 1.4);
-    rod(ctx, `M-1 -15V${-17 - out}`, '#ffffff', 1.2, 0);
-    shape(ctx, `M-4.6 ${-21.5 - out}H4.6V${-15.5 - out}H-4.6Z`, gun);
-    shape(ctx, rounded(-6.4, -24.5 - out, 12.8, 4.6, 1.6), '#6b7796');
-    shape(ctx, 'M-5 1V-17H5V1Q0 4 -5 1Z', yellow, 0);
-    shape(ctx, 'M-5 1V-17H-1.8V2.4Z', dark(yellow, 0.3), 0);
-    shape(ctx, 'M-5 1V-17H5V1Q0 4 -5 1Z');
-    shape(ctx, rounded(-6, -18.6, 12, 4, 1.2), dark(yellow, 0.2), 1.4);
-    shape(ctx, circle(0, 0, 2.6), steel, 1.3);
-    ctx.restore();
+function dumbbell(ctx, frame) {
+    const [x, y] = point(-TORSO[0] - 6, TORSO[3], -TORSO[1] + 6);
+    block(ctx, 'side', TORSO, 'M-2 -1.4H15V4Q15 7.4 12 7.4H1Q-2 7.4 -2 4Z', 0, 9, leather, dark(leather, 0.3));
+    const rock = Math.sin(2 * Math.PI * frame / ROCK_FRAMES);
+    seated(ctx, [x - 4, y - 5], -0.24 - 0.2 * rock, () => {
+        rod(ctx, 'M-19.6 0H19.6', steel, 4, 1.5);
+        shape(ctx, 'M-8 -1H8', null, 1.3, '#ffffff');
+        const disc = (at, wide, tall, color) => {
+            const plate = rounded(at - wide / 2, -tall, wide, tall * 2, 1.8);
+            solid(ctx, plate, color, () => {
+                shape(ctx, `M${at - wide} ${-tall - 1}H${at + wide}V${-tall * 0.5}H${at - wide}Z`, light(color, 0.4), 0);
+                shape(ctx, `M${at - wide} ${tall * 0.45}H${at + wide}V${tall + 1}H${at - wide}Z`, dark(color, 0.34), 0);
+            });
+        };
+        for (const side of [-1, 1]) {
+            disc(side * 15.4, 4.4, 7, yellow);
+            disc(side * 10.6, 5.4, 10.6, red);
+        }
+    });
+    // over the handle and down to the pad
+    seated(ctx, [x - 4, y - 5], -0.12, () => {
+        const strap = 'M-3.4 -3.6Q0 -5.4 3.4 -3.6V9H-3.4Z';
+        solid(ctx, strap, '#e8842c', () => shape(ctx, 'M-5 -6H-1.4V10H-5Z', dark('#e8842c', 0.3), 0), 1.4);
+        shape(ctx, rounded(-2.4, 3, 4.8, 4, 0.8), brass, 1.1);
+    });
 }
 
 // --- Domino: a tile hung on the head like an ear ---------------------------------------------------
@@ -112,10 +117,10 @@ function anvil(ctx) {
 
 module.exports = {
     whetstone: [{ slot: 'side_panel_torso', place: 'on_torso', paint: grindstone }],
-    hydraulic_arm: [{
-        slot: 'shoulder_top', place: 'in_front', paint: ram,
+    dumbbell: [{
+        slot: 'shoulder_top', place: 'in_front', paint: dumbbell,
         // Actor.ATTACK_SHOWN is half a second.
-        frames: RAM_FRAMES, frames_per_second: RAM_FRAMES * 2, plays: 'attacking',
+        frames: ROCK_FRAMES, frames_per_second: ROCK_FRAMES * 2, plays: 'attacking',
     }],
     domino: [{ slot: 'temple', place: 'on_head', paint: domino }],
     follow_through: [{

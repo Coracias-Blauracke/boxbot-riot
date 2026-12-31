@@ -1077,7 +1077,7 @@ func _test_modifier_text_reads_as_a_change_not_a_value() -> void:
 ## stat.
 func _test_buying_an_authored_item_actually_changes_the_stat() -> void:
 	var shop_data: ShopData = load("res://content/shop/default_shop.tres")
-	var plating: ItemData = load("res://content/items/scrap_plating.tres")
+	var plating: ItemData = load("res://content/items/dented_hubcap.tres")
 	var sights: ItemData = load("res://content/items/machined_sights.tres")
 	if shop_data == null or plating == null or sights == null:
 		_failed += 1
@@ -1101,7 +1101,7 @@ func _test_buying_an_authored_item_actually_changes_the_stat() -> void:
 	shop.offers = [offer]
 
 	var hp_before := buyer.get_max_hp()
-	_check_bool("scrap plating is bought", shop.buy(buyer, 0), true)
+	_check_bool("dented hubcap is bought", shop.buy(buyer, 0), true)
 	_check("and max HP actually moves by the authored +2", buyer.get_max_hp(), hp_before + 2.0)
 
 	# The other direction: an item whose whole point is a NEGATIVE modifier on a
@@ -4613,30 +4613,30 @@ func _test_bought_items_show_on_the_robot() -> void:
 
 func _test_the_items_of_finished_builds_have_a_look() -> void:
 	for id: String in [
-		"ricochet_kit", "mirror_hull", "tracking_chip", "homing_core", "spare_spring",
+		"ricochet_kit", "side_mirrors", "radar_dish", "night_vision", "spare_spring",
 		"waxed_rounds", "railgun_coil", "clean_exit", "dead_end", "return_stroke",
 		"glass_eye", "spotting_scope", "exit_wound", "hollow_points", "overkill",
-		"whetstone", "hydraulic_arm", "domino", "follow_through", "dead_weight",
+		"whetstone", "dumbbell", "domino", "follow_through", "dead_weight",
 		"hand_wraps", "close_quarters", "second_skin", "one_two", "title_belt",
 		"hot_coil", "dry_grass", "flash_point", "pyrojoy", "firestorm",
-		"damp_rag", "frost_vent", "black_ice", "frost_core", "absolute_zero",
+		"damp_rag", "frost_vent", "black_ice", "frozen_gem", "absolute_zero",
 		"leaky_canister", "weak_knees", "plague_vector", "terminal_dose", "concentrate",
 		"sharp_blade", "pacemaker", "arterial_spray", "feeding_frenzy", "open_veins",
-		"short_fuse", "direct_hit", "chain_detonator", "aftershock", "singularity_core",
+		"short_fuse", "direct_hit", "chain_detonator", "aftershock", "singularity",
 		"soldering_iron", "static_soles", "grounding_rod", "conductor", "storm_crown",
-		"tin_bucket", "scrap_shrapnel", "thorn_matrix", "juggernaut_frame", "immovable",
-		"rubber_treads", "sprint_spikes", "flywheel", "mirror_plating", "slipstream",
+		"tin_bucket", "scrap_shrapnel", "steel_thorns", "roll_cage", "immovable",
+		"roller_skates", "sprint_spikes", "flywheel", "chrome_breastplate", "slipstream",
 		"coin_slot", "bounty_board", "investors_ledger", "compound_interest", "golden_heart",
-		"drip_feed", "nano_paste", "overflow_valve", "stim_pump", "living_battery",
+		"drip_feed", "healing_ointment", "overflow_valve", "stim_pump", "living_battery",
 		"spare_parts", "oil_can", "tow_cable", "blueprint", "assembly_line",
 		"duct_tape", "iron_gauntlet", "battering_ram", "ice_pack", "butchers_apron", "diverse_effect",
 		"fresh_point", "straight_razor", "spark_plug", "road_flares", "overflowing_toxins",
 		"pressure_cooker", "parking_meter", "universal_doubler",
-		"scrap_plating", "machined_sights", "bent_antenna", "fridge_magnet", "first_aid_kit", "lunch_money",
-		"coupon_book", "overclock_chip", "long_barrel", "belt_feed", "reinforced_chassis", "gyroscope",
-		"leech_wire", "crash_pad", "training_dummy", "titan_plate", "magnum_load", "emergency_shield",
-		"growth_serum", "display_case", "silver_tongue", "extra_arm", "glass_cannon", "spare_core",
-		"big_game_license", "black_market_pass", "phoenix_drive", "arsenal_harness",
+		"dented_hubcap", "machined_sights", "bent_antenna", "fridge_magnet", "first_aid_kit", "lunch_money",
+		"coupon_book", "computer_fan", "long_barrel", "belt_feed", "jack_stands", "gyroscope",
+		"leech_wire", "crash_pad", "training_dummy", "knights_visor", "magnum_load", "emergency_shield",
+		"growth_serum", "display_case", "silver_tongue", "extra_arm", "glass_cannon", "wind_up_key",
+		"big_game_license", "black_market_pass", "phoenix_feathers", "arsenal_harness",
 	]:
 		var item := load("res://content/items/%s.tres" % id) as ItemData
 		_check_bool("%s shows on the robot" % id, item.worn.is_empty(), false)

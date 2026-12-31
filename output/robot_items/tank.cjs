@@ -46,7 +46,7 @@ function shinGuard(ctx) {
     for (const [x, y] of [[-6.6, -12], [-6.8, -3.2], [2.2, -3.6], [-0.4, -13], [2.8, -8.6]]) shape(ctx, circle(x, y, 1), '#e6eef8', 0.8);
 }
 
-// --- Thorn Matrix: a plate with long steel spikes ------------------------------------------------------
+// --- Steel Thorns: a plate with long steel spikes ------------------------------------------------------
 
 function thorns(ctx) {
     const plate = '#b8433c';
@@ -70,7 +70,7 @@ function thorns(ctx) {
     for (const [x, y, long] of [[10, 5, 11], [2.6, 13.4, 15], [-1.4, 5, 15], [-10, 11.4, 17]]) spike(x, y, long);
 }
 
-// --- Juggernaut Frame: a roll cage that stands on the back --------------------------------------------------
+// --- Roll Cage: a roll cage that stands on the back --------------------------------------------------
 
 function rollCage(ctx) {
     const [tube, pad] = ['#ff9a2e', '#2f344c'];
@@ -116,7 +116,7 @@ function concreteBlock(ctx) {
 module.exports = {
     tin_bucket: [{ slot: 'crown', place: 'on_head', paint: bucket }],
     scrap_shrapnel: [{ slot: 'leg_links', place: 'on_foot', paint: shinGuard }],
-    thorn_matrix: [{ slot: 'chest_plate', place: 'on_torso', paint: thorns }],
-    juggernaut_frame: [{ slot: 'behind_head', place: 'behind', paint: rollCage }],
+    steel_thorns: [{ slot: 'chest_plate', place: 'on_torso', paint: thorns }],
+    roll_cage: [{ slot: 'behind_head', place: 'behind', paint: rollCage }],
     immovable: [{ slot: 'feet', place: 'on_foot', paint: concreteBlock }],
 };
