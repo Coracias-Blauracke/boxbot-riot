@@ -11,6 +11,7 @@ players share one screen and one process: there is no networking.
 | [docs/item_list.md](docs/item_list.md) | items |
 | [docs/character_list.md](docs/character_list.md) | characters |
 | [docs/enemy_list.md](docs/enemy_list.md) | enemies, their roles, how to add one |
+| [docs/boss_proposal.md](docs/boss_proposal.md) | four bosses and three elites: drawn and animated, their attacks proposed; not in the game |
 | [docs/balance.md](docs/balance.md) | tuning rules, simulations, findings |
 | [docs/art_guide.md](docs/art_guide.md) | style, generators, previews |
 | [docs/sound_proposal.md](docs/sound_proposal.md) | how sounds could be made and played; an idea, not in the game |

@@ -1,0 +1,70 @@
+// The charge: brace, dash down the whole lane of 600, a brake that costs the floor something, and ready again at once.
+const R = require('./rig.cjs'), { creature, C, unit, BOX, KEEP, LEG } = require('./rifthead_rig.cjs'), { track, ring, kick, T, clamp, lerp, puff, shard } = R, { sin, cos, PI, abs, max, min } = Math, q = sin;
+const Z = 1.25, W = 1240, H = 612, N = 84, gy = 284, START = 790, WARN = 6, GO = 28, BR = GO + 10, END = BR + 5, STAMP = END + 5; // world: where its middle starts; it dashes at 50 a frame, brakes over the last 100 of 600
+const u = w => w / unit, SLIDE = [38, 65, 84, 95, 100];
+function posX(f) { return f < WARN ? START + 52 * (1 - R.ease.out((f + 1) / (WARN + 1))) : f < GO ? START : f < BR ? START - 50 * (f - GO + 1) : START - 500 - SLIDE[min(4, f - BR)]; }
+const STOP = posX(N);
+function pose(f) {
+    const p = { body: {}, head: {}, jaw: {}, nh: {}, look: {}, feet: {} }, k = a => track(a, f), dash = f >= GO && f < BR, tr = f >= GO - 7 && f < GO ? q(f * 2.6) : 0, sh = f > STAMP + 3 && f < STAMP + 15 ? q((f - STAMP - 3) * 2.3) * sin(PI * (f - STAMP - 3) / 12) : 0, br = .5 + .5 * q(f * .22);
+    p.body = { x: k([[0, -20], [4, -36], [9, 10], [20, 100], [GO - 2, 124], [GO, -60, 'in'], [GO + 2, -20], [BR - 1, -30], [BR, 40, 'out'], [BR + 2, -20], [END + 1, -72, 'out'], [STAMP - 1, -50], [STAMP + 1, 14, 'in'], [STAMP + 5, 26], [STAMP + 14, 0], [N - 14, 0], [N - 6, 46], [N, 46]]) + tr * 5 + 15 * sh,
+        y: k([[0, -14], [4, 16], [9, 4], [20, 28], [GO - 2, 36], [GO, -10, 'in'], [BR - 1, -24], [BR, 20, 'out'], [BR + 2, 0], [END + 1, -92, 'out'], [STAMP - 2, -112], [STAMP, 34, 'in'], [STAMP + 4, -8], [STAMP + 8, 0], [N - 14, 0], [N - 6, 16], [N, 16]]),
+        r: k([[0, -.02], [4, -.035], [9, 0], [20, .05], [GO - 2, .075], [GO, -.05, 'in'], [BR - 1, -.03], [BR, .07, 'out'], [BR + 2, .0], [END + 1, -.24, 'out'], [STAMP - 2, -.30], [STAMP, .035, 'in'], [STAMP + 4, -.012], [STAMP + 8, 0], [N - 14, 0], [N - 6, .02], [N, .02]]) + .028 * sh,
+        sx: k([[0, 1], [9, 1], [GO - 2, .95], [GO, 1.13, 'in'], [BR - 1, 1.1], [BR + 1, .92, 'out'], [END + 1, 1.02], [STAMP, 1.04], [STAMP + 4, 1]]), sy: k([[0, 1], [9, 1], [GO - 2, .97], [GO, .93, 'in'], [BR - 1, .95], [BR + 1, 1.06, 'out'], [END + 1, 1], [STAMP, .95, 'in'], [STAMP + 4, 1]]) };
+    p.head = { r: k([[0, 0], [9, 0], [20, .05], [GO - 1, .07], [GO + 1, -.01, 'in'], [BR - 1, 0], [BR, .07, 'out'], [END + 1, .16], [STAMP - 2, .21], [STAMP, -.03, 'in'], [STAMP + 4, 0], [STAMP + 14, 0], [STAMP + 21, -.045], [N - 10, -.045], [N, .0]]) - .05 * sh, x: 0, y: k([[GO, 0], [GO + 1, 6], [BR, 0]]) };
+    // wide open for the run; what it meant to catch has gone, and they shut on nothing
+    const CL = END + 1;
+    p.jaw = { up: k([[0, .03], [9, .02], [20, .26], [GO - 1, .32], [GO + 1, .26], [CL - 1, .30], [CL, -.235, 'lin'], [CL + 1, -.19], [CL + 2, -.225], [CL + 7, -.19], [STAMP + 9, -.05], [STAMP + 14, .02], [N - 14, .03], [N - 6, .13], [N, .13]]) + tr * .012 + .05 * abs(sh) + .012 * br, lo: k([[0, 0], [9, 0], [20, -.05], [GO - 1, -.06], [CL - 1, -.07], [CL, .205, 'lin'], [CL + 1, .17], [CL + 2, .195], [CL + 7, .17], [STAMP + 9, .04], [STAMP + 14, 0], [N - 14, 0], [N - 6, -.03], [N, -.03]]) - .03 * abs(sh) };
+    p.nh = { x: k([[0, 0], [10, 0], [20, -30], [GO, -36], [GO + 2, 20], [BR - 1, 16], [CL - 1, -40, 'out'], [CL, 40, 'in'], [STAMP, 34], [STAMP + 12, 10], [STAMP + 20, -38], [N - 8, -40], [N, -30]]), y: k([[STAMP + 12, 0], [STAMP + 20, 8], [N, 4]]), r: k([[0, 0], [20, .08], [GO, .08], [BR, -.08], [CL, 0], [STAMP + 12, 0], [STAMP + 20, -.12], [N - 9, -.12], [N, .04]]) + .1 * sh, beak: k([[0, 0], [12, 0], [20, .22], [GO + 2, .3], [CL - 1, .3], [CL, 0], [STAMP + 18, 0], [STAMP + 21, .3, 'out'], [STAMP + 23, 0], [STAMP + 26, .26, 'out'], [STAMP + 28, .04], [N - 6, .2], [N, .2]]) };
+    // afterwards every eye goes down and forward, to the one who stepped aside
+    p.look = { ux: k([[0, 0], [10, -10], [CL, -10], [CL + 2, 8], [STAMP + 12, 8], [STAMP + 16, -34, 'out'], [N, -34]]), uy: k([[STAMP + 12, 0], [STAMP + 16, 12, 'out'], [N, 12]]), lx: k([[0, 0], [10, -8], [CL, -8], [CL + 2, 8], [STAMP + 13, 8], [STAMP + 17, -32, 'out'], [N, -32]]), ly: k([[STAMP + 13, 0], [STAMP + 17, 10, 'out'], [N, 10]]), nx: k([[STAMP + 14, 0], [STAMP + 18, -24, 'out'], [N, -24]]), ny: k([[STAMP + 14, 0], [STAMP + 18, 8], [N, 8]]) };
+    p.brow = k([[0, 0], [14, 7], [BR, 8], [CL, 14], [STAMP + 5, 12], [STAMP + 13, -4], [STAMP + 18, 8], [N, 10]]);
+    const bl = (...at) => track([[-9, 0], ...at.flatMap(t => [[t, 0], [t + 1, 1, 'out'], [t + 3, 1], [t + 6, 0]]), [N + 9, 0]], f); p.lid = { u: max(bl(STAMP + 8), f >= CL && f < STAMP + 2 ? .3 : 0), l: max(bl(STAMP + 10), f >= CL && f < STAMP + 2 ? .25 : 0), n: bl(5, CL, STAMP + 7) };
+    p.abd = k([[0, 0], [20, .1], [GO, .12], [GO + 2, -.2], [BR - 1, -.16], [BR + 1, .2, 'out'], [END + 2, -.22], [STAMP, -.1], [STAMP + 2, .24, 'out'], [STAMP + 7, -.06], [STAMP + 12, 0]]) + .1 * sh; p.swell = .006 * br;
+    const v = k([[0, 0], [GO - 1, 0], [GO + 1, 1], [BR - 1, 1], [BR + 1, -1, 'in'], [CL + 1, -.8], [STAMP, .8], [STAMP + 4, -.4], [STAMP + 9, 0]]); p.feel = (c, i) => c === 1 ? .035 * q(f * .42 - i * .5) + v * (i < 2 ? .16 : .05) + .06 * sh : c === 2 ? .04 * q(f * .5 - i * .6) - v * (i < 2 ? .10 : .03) : .06 * q(f * .7 - i * .6) + v * .07;
+    // --- feet. Given as offsets; one that stands keeps its place on the floor.
+    const F = p.feet, arc = (a, b, h) => f <= a || f >= b ? 0 : -h * q(PI * (f - a) / (b - a)), go = (a, b, x0, x1, h) => ({ x: lerp(x0, x1, R.ease.io(clamp((f - a) / (b - a)))), y: arc(a, b, h) });
+    if (f < WARN + 2) { const d = u(posX(f) - START); for (const [n, a, b, h, x] of [['fore', -2, 3, 40, -40], ['sm', 1, 5, 40, 70], ['f1', -1, 4, 40, 110], ['f2', 0, 4, 40, -60], ['loc', 3, 8, 90, 110]]) { F[n] = go(a, b, x, 0, h); F[n].x -= d; } }
+    else if (f < GO) { // it paws the ground twice; the big leg sets itself
+        F.fore = { x: 0, y: 0, r: 0 }; for (const [a, b] of [[10, 15], [17, 22]]) if (f > a && f < b) { const t = (f - a) / (b - a), s = q(PI * t); F.fore = { x: -70 * s * (1 - t) + 50 * s * t, y: -66 * s, r: .25 * s }; }
+        F.loc = go(12, 18, 0, 150, 34); F.sm = go(15, 19, 0, 40, 30); F.f2 = go(19, 23, 0, 40, 30); F.f1 = go(13, 17, 0, 50, 30); }
+    else if (f < BR) { const d = f - GO, fl = a => q(d * 2.2 + a), e = clamp((d - 6) / 3); F.loc = d < 1 ? { x: 150 + u(50), y: 0, r: .1 } : { x: 330 + 20 * fl(0), y: -[0, 60, 150, 190, 200, 190, 180, 170, 160, 150][d], r: .7 };
+        F.fore = { x: lerp(20 + 30 * fl(1), -130, e), y: lerp(-30 - 14 * fl(1.6), -40, e), r: lerp(-.35, .3, e) }; F.sm = { x: 130 + 50 * fl(2), y: -50 - 24 * fl(3) }; F.f1 = { x: lerp(110 + 40 * fl(0), -20, e), y: -50 - 20 * fl(1) * (1 - e) }; F.f2 = { x: 130 + 50 * fl(4), y: -56 - 20 * fl(5) }; }
+    else { const P = (n, off, at) => off + u(posX(at) - posX(f)); // off, standing since frame at
+        // the front leg ploughs for three frames, then it holds and everything else goes on over it
+        F.fore = f < BR + 2 ? { x: -130, y: 0, r: .06 } : { x: P('fore', -130, BR + 2), y: 0, r: 0 }; F.f1 = f < BR + 2 ? { x: -20, y: 0 } : { x: P('f1', -20, BR + 2), y: 0 };
+        const x1 = F.fore.x, y1 = F.f1.x; if (f >= STAMP + 6) { F.fore = go(STAMP + 6, STAMP + 11, x1, 0, 50); F.f1 = go(STAMP + 9, STAMP + 13, y1, 0, 36); }
+        F.sm = { x: k([[BR, 120], [END, 90], [STAMP - 1, 60], [STAMP + 1, 20]]), y: k([[BR, -50], [END, -90], [STAMP - 1, -100], [STAMP + 1, 0, 'in']]) }; F.f2 = { x: k([[BR, 130], [END, 90], [STAMP - 1, 60], [STAMP + 2, 10]]), y: k([[BR, -50], [END, -100], [STAMP - 1, -110], [STAMP + 2, 0, 'in']]) };
+        // the great one swings out and round, and comes down
+        F.loc = { x: k([[BR, 330], [END - 1, 470, 'lin'], [STAMP - 2, 350], [STAMP, 130, 'lin']]), y: k([[BR, -150], [END - 1, -330], [STAMP - 2, -480, 'out'], [STAMP, 0, 'in']]), r: k([[BR, .7], [END, .9], [STAMP - 2, .2], [STAMP, 0]]) };
+        if (f >= N - 13) { const t = f - (N - 13), d = clamp(t / 10), s = q(PI * clamp(t / 6)); F.fore = { x: -60 * s + 20 * s * d, y: -56 * s, r: .22 * s }; } }
+    return p;
+}
+module.exports = { pose, N, posX, Z };
+if (require.main === module) (async () => {
+    await R.load(); const PAD = 12, floor = R.floorPatch(W + 2 * PAD, H + 2 * PAD, 560, 700, Z), rnd = (i, k) => R.K.hash(i, k, 77), LY = gy - 32, x0 = STOP - 150, x1 = START + 20;
+    const lanes = require('./lanes.cjs'), LANE = process.env.LANE || 'c'; const whole = new R.Path2D(); whole.rect(x0 * Z, (LY - 108) * Z, (x1 - x0) * Z, 216 * Z); const grow = k => { const p = new R.Path2D(); p.rect(x0 * Z, (LY - 108 * k) * Z, (x1 - x0) * Z, 216 * k * Z); return p; };
+    const clods = [], add = (t, x, y, vx, vy, r, life, kind, front) => clods.push({ t, x, y, vx, vy, r, life, kind, front });
+    for (let i = 0; i < 7; i++) add(GO, START + 150 + rnd(i, 1) * 30, gy - 4 + rnd(i, 2) * 8, rnd(i, 3) * 3, -1 - rnd(i, 4) * 3, 13 + rnd(i, 5) * 9, 12 + rnd(i, 6) * 5 | 0, 0, 1); for (const t of [13, 20]) for (let i = 0; i < 3; i++) add(t, START + 20 + i * 9, gy + 2, 2 + i * 2, -1, 7 + i * 2, 8, 0, 1);
+    for (let k = 0; k < 10; k++) for (let i = 0; i < 2; i++) add(GO + k + 1, START - 50 * (k + 1) + 60 + rnd(i + k * 3, 1) * 90, gy - 2 + (rnd(i + k * 3, 2) - .5) * 22, 1 + rnd(i, k) * 2, -.8 - rnd(k, i), 11 + rnd(k, i + 9) * 9, 10, 0, i > 0);
+    // what the front leg throws up, ahead of it, and what the great one beats out
+    for (let d = 0; d < 4; d++) for (let i = 0; i < 4; i++) { const x = posX(BR + d) - 6; add(BR + d, x - rnd(i, d) * 14, gy + 2 + rnd(d, i + 5) * 8, -6 - rnd(i, d + 9) * 7, -3 - rnd(d, i) * 6, i % 2 ? 9 + rnd(i, d + 3) * 8 : 3 + rnd(i, d + 4) * 4, i % 2 ? 11 : 14, i % 2 ? 0 : 1, 1); }
+    const lx = STOP + (LEG.loc[2][0] + 130 - C[0] - 60) * unit; for (let i = 0; i < 10; i++) { const s = i % 2 ? 1 : -1; add(STAMP, lx + s * rnd(i, 51) * 16, gy + 2 + rnd(i, 52) * 6, s * (3 + rnd(i, 53) * 6), -.6 - rnd(i, 54) * 2, 9 + rnd(i, 55) * 9, 11 + i % 4, 0, i > 3); } for (let i = 0; i < 6; i++) add(STAMP, lx, gy, (i - 2.5) * 2.6, -7 - rnd(i, 56) * 5, 3 + rnd(i, 57) * 3, 15, 1, 1);
+    const dirt = (G, f, front) => clods.forEach((c, i) => { const a = f - c.t; if (a < 0 || a > c.life || !!c.front !== front) return; if (c.kind) { let y = c.y + c.vy * a + .5 * 1.25 * a * a; const lim = gy + 4 + (i % 5) * 5, x = c.x + c.vx * min(a, 11); if (y > lim) y = lim; if (a > c.life - 1) return; shard(G, x * Z, y * Z, c.r * Z * (a > c.life - 4 ? .7 : 1), a * .5 + i, i); } else puff(G, (c.x + c.vx * (a - a * a / 40)) * Z, (c.y + c.vy * a) * Z, c.r * Z, (a + .6) / (c.life + .6), i); });
+    // the grooves stay in the floor: three claws, and two lighter ones of the far leg
+    const off = (n, x) => (LEG[n][2][0] + x - C[0]) * unit, groove = (G, f, n, x, dy, w, lead) => { if (f < BR) return; const a = (posX(BR) + off(n, x) + 14) * Z, b = (posX(min(f, BR + 2)) + off(n, x) + lead) * Z, y = (gy + dy) * Z; for (const [c, o, ww] of [['#6b5a49', 1.6, w * .7], ['#241d18', 0, w]]) { G.fillStyle = c; G.fill(R.K.path([[a + 16 * Z, y + o * Z - 1, 1], [(a + b) / 2, y + (o - ww * .6) * Z], [b, y + (o - ww * .5) * Z], [b - 2 * Z, y + o * Z], [b, y + (o + ww * .5) * Z], [(a + b) / 2, y + (o + ww * .5) * Z]])); } };
+    await R.film('rifthead_charge', N, W, H, (G, f) => {
+        const s1 = kick(f, BR, f >= STAMP ? 0 : 4, 2), s2 = kick(f, STAMP, 9, 1.8), a0 = f >= STAMP ? f - STAMP : f - BR, sx = Math.round(-(s1 + s2 * .4) * cos(a0 * 2.6)), sy = Math.round(s1 * .3 * q(a0 * 2) + s2 * cos(a0 * 2.4)); G.translate(clamp(sx, -PAD, PAD), clamp(sy, -PAD, PAD)); G.drawImage(floor, -PAD, -PAD);
+        // the warning lies on the floor; the boss breaks it up as it goes over
+        if (f >= WARN && f < BR + 9) lanes.draw(G, LANE, (s, v) => [(x1 - s) * Z, (LY + v) * Z], Z, min(1, (f - WARN + 1) / (GO - WARN)), GO - WARN, f - GO, i => x1 - posX(min(GO + i, BR + 9)) + 130 + (GO + i >= END ? 60 : 0));
+        groove(G, f, 'fore', -130, 8, 4.4, -34); groove(G, f, 'fore', -130, 2, 4.8, -46); groove(G, f, 'fore', -130, -3, 4, -28); groove(G, f, 'f1', -20, -7, 3, -2);
+        if (f >= STAMP) { G.strokeStyle = '#241d18'; G.lineCap = G.lineJoin = 'round'; for (const c of [[[-10, 2], [-26, 6], [-36, 3], [-50, 9]], [[4, 5], [8, 13], [20, 17]], [[14, 1], [30, 4], [38, 0], [52, 3]], [[-4, 5], [-12, 14], [-10, 20]]]) { G.lineWidth = 2.4 * Z; G.beginPath(); c.forEach(([a, b], i) => G[i ? 'lineTo' : 'moveTo']((lx + a) * Z, (gy + b) * Z)); G.stroke(); } }
+        const X = posX(f), p = pose(f), air = f > GO && f < BR, up = clamp(-p.body.r / .2) * (f > BR && f < STAMP ? 1 : 0); R.shade(G, (X - 30 * up) * Z + 4, (gy - 2) * Z, (air ? 138 : 150 - 25 * up) * Z, (air ? 15 : 19 - 3 * up) * Z, air ? .28 : .36); dirt(G, f, false);
+        if (air) { G.lineCap = 'round'; for (let i = 0; i < 6; i++) { const y = gy - 40 - i * 31, x = X + 150 + rnd(i, f) * 40, l = (50 + rnd(i, f + 3) * 90) * min(1, (f - GO + 1) / 2); G.strokeStyle = i % 2 ? '#a08a6e' : '#c9b391'; G.lineWidth = (2 + rnd(f, i) * 2.5) * Z; G.beginPath(); G.moveTo(x * Z, y * Z); G.lineTo((x + l) * Z, y * Z); G.stroke(); } }
+        R.stamp(G, () => creature(p), BOX, ...C, X * Z, gy * Z, unit * Z);
+        // the clack: where the points meet, on nothing
+        const a = f - END - 1; if (a >= 0 && a < 4) { const cx = (X - 176) * Z, cy = (gy - 78) * Z; G.strokeStyle = '#F4EAD2'; G.lineCap = 'round'; for (let i = 0; i < 6; i++) { const t = (i < 3 ? PI * 1.5 : PI * .5) + ((i % 3) - 1) * .5, r = 26 + a * 12, l = 15 * (1 - a / 5); G.lineWidth = (3.2 - a * .6) * Z; G.beginPath(); G.moveTo(cx + cos(t) * r * Z, cy + q(t) * r * Z); G.lineTo(cx + cos(t) * (r + l) * Z, cy + q(t) * (r + l) * Z); G.stroke(); } }
+        dirt(G, f, true);
+        // the player stands in the lane, and steps out of it in time
+        const w = clamp((f - 12) / 11), py = lerp(gy + 40, gy + 142, w), walking = w > 0 && w < 1, hop = f >= STAMP && f < STAMP + 6 ? 8 * q(PI * (f - STAMP) / 6) : 0; R.player(G, 96 * Z, py * Z, Z, { face: 1, walk: walking ? f / 6 : null, stride: 20, hop });
+    }, { colors: 190, loss: 30, KEEP });
+})();

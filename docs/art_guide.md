@@ -30,6 +30,7 @@ Run every script from the project root:
 |---|---|---|
 | an enemy | `node output/enemies/<species>/draw.cjs` | its sheets, drawing and GIFs |
 | the Lyrehorn | `node output/enemies/lyrehorn/layers.cjs` | its three sheets and `layers.json` |
+| a boss or an elite | see [boss_proposal.md](boss_proposal.md#pictures) | its GIFs only, no sheets yet |
 | what statuses look like on them | `node output/enemies/status_marks/draw.cjs` | `marks.png`, `marks.json` and a preview with every sheet |
 | all enemies side by side | `node output/enemies/lineup.cjs` | `lineup.png`, `lineup.gif` |
 | the enemy palette | `node output/enemies/palettes/loess.cjs` | the palette sheet |

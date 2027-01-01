@@ -87,7 +87,9 @@ Method and findings are in [balance.md](balance.md).
 
 ## Later
 
-- Real bosses for waves 10 and 20. A Stiltfang stands in for them.
+- **Next: bosses and elites.** Four bosses for wave 20 and three elites for waves 10, 15 and 18 are drawn and
+  animated, see [boss_proposal.md](boss_proposal.md). Until they are in the game a Stiltfang stands in on waves
+  10 and 20. Livelier attacks come once the user has fought them.
 - More enemy species. Special themed waves, once the ordinary ones are approved.
 - A look of its own for every other character, and for every other item on the robot.
 - Item icons.
